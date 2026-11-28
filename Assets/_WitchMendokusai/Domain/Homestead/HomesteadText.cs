@@ -37,6 +37,8 @@ namespace WitchMendokusai
 			{ MealBuff.Move, "이동 속도" },
 			{ MealBuff.Regen, "체력 재생" },
 			{ MealBuff.Exp, "경험치" },
+			{ MealBuff.Revive, "부활" },
+			{ MealBuff.Pickup, "줍는 거리" },
 		};
 
 		private static readonly string[] GRIME_NAMES = { "마른 흙", "녹", "엉킨 실" };
@@ -58,6 +60,8 @@ namespace WitchMendokusai
 					return $"{MealBuffName(buff)} +{value / InputContributor.STAT_PER_UNIT_PER_SECOND:0.#}칸/초";
 				case MealBuff.Regen:
 					return $"{MealBuffName(buff)} {ResourceManager.Instance.SurvivalFeel.Upgrade.HpRegenInterval:0}초마다 +{value}";
+				case MealBuff.Revive:
+					return $"쓰러져도 {value}번 일어남";
 				default:
 					return $"{MealBuffName(buff)} +{value}%";
 			}
@@ -113,6 +117,8 @@ namespace WitchMendokusai
 					return "다른 길로 얻습니다.";
 				case HomesteadFailure.LanternOut:
 					return "등불이 다했습니다.";
+				case HomesteadFailure.Full:
+					return "배가 불러 더 못 먹습니다.";
 				default:
 					return string.Empty;
 			}

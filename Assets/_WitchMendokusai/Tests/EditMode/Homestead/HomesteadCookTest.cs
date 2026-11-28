@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using WitchMendokusai.DomainSDK.Homestead;
 
@@ -88,41 +89,73 @@ namespace WitchMendokusai.Tests
 			Assert.That(HomesteadCatalogCheck.Run(catalog), Is.Not.Empty);
 		}
 
+		private static readonly string[] ALONE = { };
+
 		[Test]
-		public void Meal_is_eaten_once_at_the_next_run()
+		public void Eaten_meals_stack_and_go_to_the_next_run_only()
 		{
 			HomesteadSim sim = MakeSim();
 			sim.Give("grill", 1);
-			Assert.That(sim.SetMeal("grill").Ok);
-			Assert.That(sim.Count("grill"), Is.EqualTo(0), "식탁에 올린 것은 창고에서 빠짐");
-			CookDef eaten = sim.EatMeal();
-			Assert.That(eaten.Buff, Is.EqualTo(MealBuff.Move));
-			Assert.That(eaten.Value, Is.GreaterThan(0));
-			Assert.That(sim.EatMeal(), Is.Null, "한 판만. 다시 시작하면 빈 식탁");
+			sim.Give("bread", 1);
+			Assert.That(sim.Eat("grill", ALONE).Ok);
+			Assert.That(sim.Eat("bread", ALONE).Ok);
+			Assert.That(sim.Count("grill"), Is.EqualTo(0), "먹은 것은 창고에서 빠짐");
+			Assert.That(sim.Satiety, Is.EqualTo(sim.Catalog.Get<CookDef>("k_grill").Satiety + sim.Catalog.Get<CookDef>("k_bread").Satiety));
+			List<CookDef> eaten = sim.EatMeals();
+			Assert.That(eaten.ConvertAll(meal => meal.Buff), Is.EqualTo(new[] { MealBuff.Move, MealBuff.Exp }));
+			Assert.That(sim.Satiety, Is.EqualTo(0));
+			Assert.That(sim.EatMeals(), Is.Empty, "한 판만. 다시 시작하면 빈 식탁");
 		}
 
 		[Test]
-		public void Swapping_the_meal_returns_the_old_one()
+		public void Cannot_eat_past_the_satiety_limit()
 		{
 			HomesteadSim sim = MakeSim();
-			sim.Give("grill", 1);
-			sim.Give("soup", 1);
-			sim.SetMeal("grill");
-			sim.SetMeal("soup");
-			Assert.That(sim.State.Meal, Is.EqualTo("soup"));
-			Assert.That(sim.Count("grill"), Is.EqualTo(1));
-			Assert.That(sim.ClearMeal().Ok);
-			Assert.That(sim.Count("soup"), Is.EqualTo(1));
-			Assert.That(sim.HasMeal, Is.False);
+			sim.Give("pie", 3);
+			Assert.That(sim.Eat("pie", ALONE).Ok);
+			Assert.That(sim.Eat("pie", ALONE).Ok);
+			Assert.That(sim.Eat("pie", ALONE).Failure, Is.EqualTo(HomesteadFailure.Full), "50 + 50 이 한도 100");
+			Assert.That(sim.Count("pie"), Is.EqualTo(1));
 		}
 
 		[Test]
-		public void Only_dishes_with_a_cook_go_on_the_table()
+		public void Only_dishes_with_a_cook_can_be_eaten()
 		{
 			HomesteadSim sim = MakeSim();
 			sim.Give("potato", 1);
-			Assert.That(sim.SetMeal("potato").Failure, Is.EqualTo(HomesteadFailure.Locked));
-			Assert.That(sim.SetMeal("pie").Failure, Is.EqualTo(HomesteadFailure.NotEnoughGoods));
+			Assert.That(sim.Eat("potato", ALONE).Failure, Is.EqualTo(HomesteadFailure.Locked));
+			Assert.That(sim.Eat("pie", ALONE).Failure, Is.EqualTo(HomesteadFailure.NotEnoughGoods));
+		}
+
+		[Test]
+		public void Sharing_a_favorite_dish_gives_double_affinity_once_a_day()
+		{
+			HomesteadSim sim = MakeSim();
+			sim.ResidentOf("r_trial").Arrived = true;
+			sim.Give("eel_skewer", 2);
+			string[] withTrial = { "r_trial" };
+			Assert.That(sim.Eat("eel_skewer", withTrial).Ok);
+			Assert.That(sim.ResidentOf("r_trial").Affinity, Is.EqualTo(sim.Catalog.Tuning.MealSharePoints * 2));
+			Assert.That(sim.Eat("eel_skewer", withTrial).Failure, Is.EqualTo(HomesteadFailure.DailyLimit));
+		}
+
+		[Test]
+		public void Absent_resident_cannot_share()
+		{
+			HomesteadSim sim = MakeSim();
+			sim.Give("grill", 1);
+			Assert.That(sim.Eat("grill", new[] { "r_trial" }).Failure, Is.EqualTo(HomesteadFailure.DailyLimit));
+			Assert.That(sim.Count("grill"), Is.EqualTo(1));
+		}
+
+		[Test]
+		public void Old_single_table_meal_moves_into_eaten_meals()
+		{
+			HomesteadState state = new() { Meal = "grill" };
+			state.Meals.Add("없는 음식");
+			HomesteadRepair.DropUnknown(state, HomesteadTestKit.LoadCatalog());
+			Assert.That(state.Meal, Is.Empty);
+			Assert.That(state.Meals, Is.EqualTo(new[] { "grill" }));
 		}
 
 		[Test]
@@ -132,14 +165,6 @@ namespace WitchMendokusai.Tests
 			HomesteadSim sim = MakeSim();
 			Assert.That(sim.TryGetMeal(sim.Catalog.Get<RecipeDef>("c_bread").Output, out CookDef meal));
 			Assert.That(meal.Id, Is.EqualTo("k_bread"));
-		}
-
-		[Test]
-		public void Unknown_meal_is_dropped_on_load()
-		{
-			HomesteadState state = new() { Meal = "없는 음식" };
-			HomesteadRepair.DropUnknown(state, HomesteadTestKit.LoadCatalog());
-			Assert.That(state.Meal, Is.Empty);
 		}
 
 		[Test]

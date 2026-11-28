@@ -14,6 +14,8 @@ namespace WitchMendokusai
 		private const string ICON_KEY = "stew";
 
 		private static readonly string[] TABS = { TAB_COOK, TAB_TABLE };
+		// 같이 먹기는 새 식당 화면에서. 이 쪽은 혼자 먹음
+		private static readonly string[] NO_COMPANIONS = { };
 
 		public CookPage(HomesteadManager manager) : base(manager)
 		{
@@ -22,7 +24,7 @@ namespace WitchMendokusai
 		public override string Title => "부엌";
 		protected override string IconKey => ICON_KEY;
 		public override IReadOnlyList<string> Tabs => TABS;
-		public override string Status => Sim.HasMeal ? $"식탁: {Catalog.Get<GoodsDef>(Sim.State.Meal).Name}" : "식탁이 비어 있음";
+		public override string Status => $"포만감 {Sim.Satiety} / {Sim.SatietyMax}";
 
 		public override List<HomesteadEntry> Entries(int tab)
 		{
@@ -87,28 +89,27 @@ namespace WitchMendokusai
 			};
 		}
 
+		// 식탁: 포만감과 먹은 음식. 다음 던전이 시작될 때 전부 버프로
 		private HomesteadEntry TableEntry()
 		{
-			bool has = Sim.HasMeal;
-			GoodsDef meal = has ? Catalog.Get<GoodsDef>(Sim.State.Meal) : null;
+			bool any = Sim.Meals.Count > 0;
 			return new HomesteadEntry
 			{
 				Id = TABLE_ID,
-				Icon = has ? Art.IconOf(meal) : Art.Icon(ICON_KEY),
+				Icon = any ? Art.IconOf(Catalog.Get<GoodsDef>(Sim.Meals[Sim.Meals.Count - 1])) : Art.Icon(ICON_KEY),
 				Name = "식탁",
-				Sub = has ? meal.Name : "비어 있음",
-				IsDim = has == false,
+				Sub = $"포만감 {Sim.Satiety} / {Sim.SatietyMax}, 먹은 것 {Sim.Meals.Count}",
+				IsDim = any == false,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = has ? Art.IconOf(meal) : Art.Icon(ICON_KEY), Title = "식탁", Note = "던전에 가기 전에 먹고 갑니다." };
-					if (has == false)
+					HomesteadDetail detail = new() { Icon = Art.Icon(ICON_KEY), Title = "식탁", Note = $"포만감 {Sim.Satiety} / {Sim.SatietyMax}" };
+					if (any == false)
+						detail.Lines.Add(HasAnyDish() ? "아래 음식을 먹으면 다음 던전 한 판에 힘이 됩니다." : "가진 음식이 없습니다. 요리 탭에서 만드세요.");
+					foreach (string goodsId in Sim.Meals)
 					{
-						detail.Lines.Add(HasAnyDish() ? "아래 음식 중 하나를 올리세요." : "가진 음식이 없습니다. 요리 탭에서 만드세요.");
-						return detail;
+						Sim.TryGetMeal(goodsId, out CookDef meal);
+						detail.Lines.Add($"{Catalog.Get<GoodsDef>(goodsId).Name}: {HomesteadText.MealBuffText(meal.Buff, meal.Value)}");
 					}
-					Sim.TryGetMeal(meal.Id, out CookDef cook);
-					detail.Lines.Add($"{meal.Name}: {BuffText(cook)}");
-					AddAction(detail, "내리기", HomesteadResult.Success, () => Saved(Sim.ClearMeal()));
 					return detail;
 				},
 			};
@@ -119,20 +120,19 @@ namespace WitchMendokusai
 		private HomesteadEntry MealEntry(CookDef cook)
 		{
 			GoodsDef output = Catalog.Get<GoodsDef>(cook.Output);
-			bool onTable = Sim.State.Meal == cook.Output;
 			return new HomesteadEntry
 			{
 				Id = cook.Output,
 				Icon = Art.IconOf(output),
 				Name = output.Name,
-				Sub = BuffText(cook),
+				Sub = $"{BuffText(cook)}, 포만감 {cook.Satiety}",
 				Count = Sim.Count(cook.Output).ToString(),
-				IsMarked = onTable,
+				IsMarked = Sim.CanEat(cook.Output).Ok,
 				Detail = () =>
 				{
 					HomesteadDetail detail = new() { Icon = Art.IconOf(output), Title = output.Name, Note = BuffText(cook) };
-					detail.Lines.Add(onTable ? "식탁에 있음" : $"가진 것 {Sim.Count(cook.Output)}");
-					AddAction(detail, Sim.HasMeal ? "바꿔 올리기" : "식탁에 올리기", Sim.CanSetMeal(cook.Output), () => Saved(Sim.SetMeal(cook.Output)));
+					detail.Lines.Add($"가진 것 {Sim.Count(cook.Output)}, 포만감 +{cook.Satiety} (지금 {Sim.Satiety} / {Sim.SatietyMax})");
+					AddAction(detail, "먹기", Sim.CanEat(cook.Output), () => Saved(Sim.Eat(cook.Output, NO_COMPANIONS)));
 					return detail;
 				},
 			};

@@ -31,6 +31,7 @@ namespace WitchMendokusai
 		private GameEventManager gameEventManager;
 		private IObjectResolver container;
 		private IEffectRunner effectRunner;
+		private PlayerProvider playerProvider;
 
 		public HomesteadSim Sim { get; private set; }
 		public UIHomestead Panels { get; private set; }
@@ -42,8 +43,9 @@ namespace WitchMendokusai
 		private string rescueWanted = string.Empty;
 
 		[Inject]
-		public void Construct(DataManager dataManager, SOManager soManager, GameEventManager gameEventManager, IObjectResolver container, IEffectRunner effectRunner)
+		public void Construct(DataManager dataManager, SOManager soManager, GameEventManager gameEventManager, IObjectResolver container, IEffectRunner effectRunner, PlayerProvider playerProvider)
 		{
+			this.playerProvider = playerProvider;
 			this.dataManager = dataManager;
 			this.soManager = soManager;
 			this.gameEventManager = gameEventManager;
@@ -205,22 +207,27 @@ namespace WitchMendokusai
 			Save();
 		}
 
-		// 식탁 음식을 먹음. 판 시작의 Init 과 강화 뒤라 이 판에만 걸리고, 다음 판의 Init 이 걷음
-		// 결과창에서 바로 다시 하는 판도 이 신호가 오지만 식탁이 이미 비어 아무것도 안 함
+		// 먹은 음식들의 버프를 검. 판 시작의 Init 과 강화 뒤라 이 판에만 걸리고, 다음 판의 Init 이 걷음
+		// 결과창에서 바로 다시 하는 판도 이 신호가 오지만 먹은 것이 이미 비어 아무것도 안 함
 		private void OnDungeonStart()
 		{
-			CookDef meal = Sim.EatMeal();
-			if (meal == null)
+			List<CookDef> meals = Sim.EatMeals();
+			if (meals.Count == 0)
 				return;
-			effectRunner.ApplyEffect(new EffectInfo
+			foreach (CookDef meal in meals)
 			{
-				Type = EffectType.UnitStat,
-				Data = SOHelper.GetUnitStatData(MealStat(meal.Buff)),
-				ArithmeticOperator = ArithmeticOperator.Add,
-				Value = meal.Value,
-			});
+				effectRunner.ApplyEffect(new EffectInfo
+				{
+					Type = EffectType.UnitStat,
+					Data = SOHelper.GetUnitStatData(MealStat(meal.Buff)),
+					ArithmeticOperator = ArithmeticOperator.Add,
+					Value = meal.Value,
+				});
+			}
+			// 줍는 거리는 능력치가 바뀌어도 알림이 없어 직접 다시 잼
+			playerProvider.Current.UpdatePickupRange();
 			Save();
-			Debug.Log($"[{nameof(HomesteadManager)}] 식탁 음식 {meal.Output}: {meal.Buff} +{meal.Value}");
+			Debug.Log($"[{nameof(HomesteadManager)}] 먹은 음식 {meals.Count}개: {string.Join(", ", meals.ConvertAll(meal => $"{meal.Output} {meal.Buff} +{meal.Value}"))}");
 		}
 
 		public static UnitStatType MealStat(MealBuff buff)
@@ -233,6 +240,10 @@ namespace WitchMendokusai
 					return UnitStatType.HP_REGENERATION;
 				case MealBuff.Exp:
 					return UnitStatType.EXP_BONUS;
+				case MealBuff.Revive:
+					return UnitStatType.REVIVE_COUNT;
+				case MealBuff.Pickup:
+					return UnitStatType.PICKUP_RADIUS_BONUS;
 				default:
 					throw new ArgumentOutOfRangeException(nameof(buff), buff, null);
 			}

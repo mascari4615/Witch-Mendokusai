@@ -20,6 +20,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		Move = 0,
 		Regen = 1,
 		Exp = 2,
+		// 규칙 버프: 쓰러져도 한 번 일어남
+		Revive = 3,
+		Pickup = 4,
 	}
 
 	public enum ToolKind
@@ -91,5 +94,6 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		Busy = 15,
 		Locked = 16,
 		LanternOut = 17,
+		Full = 18,
 	}
 }

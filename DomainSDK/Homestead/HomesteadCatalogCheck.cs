@@ -244,6 +244,10 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				{
 					problems.Add($"{cook.Id}: 버프 값 {cook.Value}");
 				}
+				if (cook.Satiety <= 0 || cook.Satiety > catalog.Tuning.SatietyMax)
+				{
+					problems.Add($"{cook.Id}: 포만감 {cook.Satiety} (1~{catalog.Tuning.SatietyMax})");
+				}
 			}
 		}
 

@@ -17,13 +17,13 @@ namespace WitchMendokusai
 		private string cookId = string.Empty;
 		private float cookResultTimer;
 		private bool cookFinished;
-		private HomesteadResult cookResult = HomesteadResult.Success;
+		private string cookResultLine = string.Empty;
+		// 같이 먹기는 새 식당 화면에서 고름. 지금은 혼자
+		private static readonly string[] NO_COMPANIONS = { };
 
 		private string CookRole()
 		{
-			if (Sim.HasMeal == false)
-				return "요리, 식탁은 비어 있음";
-			return $"요리, 식탁에 {Sim.Catalog.Get<GoodsDef>(Sim.State.Meal).Name}";
+			return $"요리, 포만감 {Sim.Satiety} / {Sim.SatietyMax}";
 		}
 
 		private void BeginCook(string id)
@@ -34,9 +34,9 @@ namespace WitchMendokusai
 			cookTiming = Sim.StartCookTiming();
 			cookFinished = false;
 			cookResultTimer = 0f;
-			cookResult = HomesteadResult.Success;
+			cookResultLine = string.Empty;
 			manager.Hud.ShowDuel(true);
-			manager.Hud.SetCook(cookTiming, Sim.Catalog.Get<CookDef>(id).Name, cookFinished, cookResult);
+			manager.Hud.SetCook(cookTiming, Sim.Catalog.Get<CookDef>(id).Name, cookFinished, cookResultLine);
 			// 누르는 순간만 셈. 떼는 것은 굽기에 뜻이 없어 빈 동작
 			manager.Panels.Fishing.Bind(PressCook, () => { }, EndCook, StopCook);
 			manager.Panels.Show(HomesteadPanelType.Fishing);
@@ -59,17 +59,29 @@ namespace WitchMendokusai
 			{
 				cookFinished = true;
 				// 굽는 사이 재료가 줄 수 있음 (세이브를 다시 읽음 등). 그때는 아무것도 안 나오고 실패 글과 소리
-				cookResult = Sim.Cook(cookId, cookTiming.IsWellDone);
-				if (cookResult.Ok)
+				HomesteadResult cooked = Sim.Cook(cookId, cookTiming.IsWellDone);
+				cookResultLine = cooked.Ok ? EatCooked() : "재료가 모자라 못 만들었습니다";
+				if (cooked.Ok)
 					manager.Save();
-				UiSfx.Play(cookResult.Ok == false ? UiSfxEvent.PurchaseFail : cookTiming.IsWellDone ? UiSfxEvent.LevelUp : UiSfxEvent.Purchase);
+				UiSfx.Play(cooked.Ok == false ? UiSfxEvent.PurchaseFail : cookTiming.IsWellDone ? UiSfxEvent.LevelUp : UiSfxEvent.Purchase);
 			}
-			manager.Hud.SetCook(cookTiming, Sim.Catalog.Get<CookDef>(cookId).Name, cookFinished, cookResult);
+			manager.Hud.SetCook(cookTiming, Sim.Catalog.Get<CookDef>(cookId).Name, cookFinished, cookResultLine);
 			if (cookFinished == false)
 				return;
 			cookResultTimer += Time.deltaTime;
 			if (cookResultTimer >= cookResultSeconds)
 				FinishCook();
+		}
+
+		// 다 만들면 바로 하나를 먹음. 배부르면 창고로 (덤은 늘 창고)
+		private string EatCooked()
+		{
+			string output = Sim.Catalog.Get<CookDef>(cookId).Output;
+			string made = cookTiming.IsWellDone ? "잘 됐습니다! 하나 더" : "다 됐습니다";
+			if (Sim.CanEat(output).Ok == false)
+				return $"{made}. 배가 불러 창고에";
+			Sim.Eat(output, NO_COMPANIONS);
+			return $"{made}. 먹었습니다 (포만감 {Sim.Satiety} / {Sim.SatietyMax})";
 		}
 
 		// 다 되면 부엌 화면으로 돌아감. 같은 요리를 이어 하기 좋게

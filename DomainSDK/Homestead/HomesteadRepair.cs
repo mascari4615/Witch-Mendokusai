@@ -91,11 +91,19 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				dropped.Add(state.Restoring.Relic);
 				state.Restoring = null;
 			}
-			// 식탁 음식은 요리법이 있는 음식만. 자료에서 빠졌으면 먹지 않고 비움
-			if (state.Meal.Length > 0 && catalog.Cooks.Exists(cook => cook.Output == state.Meal) == false)
+			// 옛 식탁 한 칸은 먹은 음식으로 옮김. 요리법이 자료에서 빠진 음식은 먹지 않고 비움
+			if (state.Meal.Length > 0)
 			{
-				dropped.Add(state.Meal);
+				state.Meals.Add(state.Meal);
 				state.Meal = string.Empty;
+			}
+			foreach (string meal in new List<string>(state.Meals))
+			{
+				if (catalog.Cooks.Exists(cook => cook.Output == meal) == false)
+				{
+					dropped.Add(meal);
+					state.Meals.Remove(meal);
+				}
 			}
 			return dropped;
 		}

@@ -96,5 +96,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		// 누르지 않고 이만큼 지나면 그냥 다 구워짐 (실패 없음)
 		public float CookMaxSeconds { get; set; } = 6f;
 		public int CookWellDoneBonus { get; set; } = 1;
+		// 식탁. 하루가 아니라 던전 한 판 사이의 한도
+		public int SatietyMax { get; set; } = 100;
+		public int MealCompanions { get; set; } = 2;
+		public int MealSharePoints { get; set; } = 20;
 	}
 }
