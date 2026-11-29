@@ -160,7 +160,7 @@ namespace WitchMendokusai
 				default:
 					if (Sim.CanWater(plot))
 						return Sim.IsWet(plot) ? $"{HomesteadText.Minutes(Sim.MinutesLeft(plot))}, 물 더 주기" : "물 주기";
-					return HomesteadText.Minutes(Sim.MinutesLeft(plot));
+					return WaitRole(index);
 			}
 		}
 
@@ -206,6 +206,8 @@ namespace WitchMendokusai
 					}
 					break;
 				default:
+					if (Sim.CanWater(plot) == false && TryRipen(index))
+						break;
 					if (Sim.CanWater(plot) == false)
 						Say($"{HomesteadText.Minutes(Sim.MinutesLeft(plot))} 뒤에 익습니다.");
 					else
@@ -391,7 +393,7 @@ namespace WitchMendokusai
 				case PlotPhase.Ripe:
 					return "거두기";
 				default:
-					return Sim.IsWet(plot) ? "살피기" : "물 주기";
+					return Sim.CanWater(plot) ? "물 주기" : WaitVerb(index);
 			}
 		}
 

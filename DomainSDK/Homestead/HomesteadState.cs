@@ -85,6 +85,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		// 축제 id -> 준비와 연 날
 		public Dictionary<string, FestivalState> Festivals { get; set; } = new Dictionary<string, FestivalState>();
 
+		// 연구대에서 배운 생활 주문 id (HomesteadSim.Spell)
+		public List<string> Spells { get; set; } = new List<string>();
+
 		// 이미 알린 일. 귀환 소식과 첫 안내가 되풀이되지 않게
 		public List<string> Seen { get; set; } = new List<string>();
 	}
