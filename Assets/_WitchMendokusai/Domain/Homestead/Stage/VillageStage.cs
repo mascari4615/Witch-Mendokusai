@@ -126,6 +126,7 @@ namespace WitchMendokusai
 			Sim.SetVillageBlocked(BlockedCells());
 			Sim.SetPlotCells(PlotCells());
 			BuildSites();
+			BuildStars();
 			BuildFarm();
 			BuildWild();
 			BuildWater();

@@ -231,6 +231,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 					problems.Add($"{spell.Id}: 쓰는 값이 없음");
 				}
 			}
+			StarSkyCheck.Check(catalog, problems);
 		}
 
 		// 요리법은 음식 하나에 하나 (식탁 버프를 음식으로 찾음). 나는 것은 Dish, 열림 물건은 있는 것

@@ -181,7 +181,7 @@ namespace WitchMendokusai
 		public int Hour => WorldClock.TryGetExistingInstance(out WorldClock clock) ? clock.Hour : 0;
 		public int Minute => WorldClock.TryGetExistingInstance(out WorldClock clock) ? clock.Minute : 0;
 
-		private long CalendarDay => WorldClock.TryGetExistingInstance(out WorldClock clock) ? ClockMinutes(clock) / Sim.Catalog.Tuning.MinutesPerDay : Sim.Day;
+		public long CalendarDay => WorldClock.TryGetExistingInstance(out WorldClock clock) ? ClockMinutes(clock) / Sim.Catalog.Tuning.MinutesPerDay : Sim.Day;
 
 		public bool CanRest => Sim.CanRest(CalendarDay);
 
@@ -219,6 +219,7 @@ namespace WitchMendokusai
 		private void OnDungeonStart()
 		{
 			ApplyFamiliar();
+			ApplyOmen();
 			DrinkPotion();
 			List<CookDef> meals = Sim.EatMeals();
 			if (meals.Count == 0)
@@ -272,6 +273,40 @@ namespace WitchMendokusai
 			// 줍기 반경은 스탯이 바뀌어도 알림이 없어 직접 다시 잼 (강화 뒤 GameManager 와 같은 호출)
 			container.Resolve<PlayerProvider>().Current.UpdatePickupRange();
 			Debug.Log($"[{nameof(HomesteadManager)}] 사역마 {familiar.Id}: 줍기 반경 +{familiar.Pickup}%");
+		}
+
+		// 오늘의 점 (별 보는 언덕). 음식과 따로 한 판만
+		private void ApplyOmen()
+		{
+			ConstellationDef omen = Sim.TakeOmen();
+			if (omen == null)
+				return;
+			ApplyStat(OmenStat(omen.Omen), omen.Value);
+			Save();
+			Debug.Log($"[{nameof(HomesteadManager)}] 오늘의 점 {omen.Id}: {omen.Omen} +{omen.Value}");
+		}
+
+		private void ApplyStat(UnitStatType stat, int value) => effectRunner.ApplyEffect(new EffectInfo
+		{
+			Type = EffectType.UnitStat,
+			Data = SOHelper.GetUnitStatData(stat),
+			ArithmeticOperator = ArithmeticOperator.Add,
+			Value = value,
+		});
+
+		public static UnitStatType OmenStat(OmenBuff buff)
+		{
+			switch (buff)
+			{
+				case OmenBuff.Pickup:
+					return UnitStatType.PICKUP_RADIUS_BONUS;
+				case OmenBuff.Gold:
+					return UnitStatType.GOLD_BONUS;
+				case OmenBuff.Crit:
+					return UnitStatType.CRITICAL_CHANCE;
+				default:
+					throw new ArgumentOutOfRangeException(nameof(buff), buff, null);
+			}
 		}
 
 		public static UnitStatType MealStat(MealBuff buff)
