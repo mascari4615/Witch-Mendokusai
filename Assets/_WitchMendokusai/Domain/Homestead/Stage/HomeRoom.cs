@@ -158,12 +158,17 @@ namespace WitchMendokusai
 			brewSpot = AddSpot("BrewSpot", "솥", BrewRole, () => manager.Panels.Show(HomesteadPanelType.Brew), () => "물약");
 			brewSpot.position = house.BrewSpot.position;
 			restSpot.position = house.RestSpot.position;
+			BuildFamiliars();
 		}
 
 		private Transform AddSpot(string objectName, string spotName, System.Func<string> role, System.Action use, System.Func<string> verb) =>
 			HomesteadSpot.Create(room, Vector3.zero, objectName, () => spotName, role, use, verb).transform;
 
-		private void Refresh() => RefreshFurniture();
+		private void Refresh()
+		{
+			RefreshFurniture();
+			RefreshFamiliars();
+		}
 
 		private void RefreshFurniture()
 		{

@@ -26,6 +26,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public List<BrewDef> Brews { get; set; } = new List<BrewDef>();
 		public List<BrewIngredientDef> BrewIngredients { get; set; } = new List<BrewIngredientDef>();
 		public List<BrewHazardDef> BrewHazards { get; set; } = new List<BrewHazardDef>();
+		public List<FamiliarDef> Familiars { get; set; } = new List<FamiliarDef>();
 		public List<RequestDef> Requests { get; set; } = new List<RequestDef>();
 		public List<HouseTierDef> HouseTiers { get; set; } = new List<HouseTierDef>();
 		public List<FurnitureDef> Furniture { get; set; } = new List<FurnitureDef>();
@@ -96,6 +97,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			if (type == typeof(CookDef)) return Cooks;
 			if (type == typeof(BrewDef)) return Brews;
 			if (type == typeof(BrewIngredientDef)) return BrewIngredients;
+			if (type == typeof(FamiliarDef)) return Familiars;
 			if (type == typeof(RequestDef)) return Requests;
 			if (type == typeof(FurnitureDef)) return Furniture;
 			if (type == typeof(CostumeDef)) return Costumes;

@@ -92,6 +92,12 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				dropped.Add(state.Restoring.Relic);
 				state.Restoring = null;
 			}
+			Drop<FamiliarDef, FamiliarState>(state.Familiars, familiar => familiar.Id, catalog, dropped);
+			if (state.FamiliarWith.Length > 0 && state.Familiars.Exists(familiar => familiar.Id == state.FamiliarWith) == false)
+			{
+				dropped.Add(state.FamiliarWith);
+				state.FamiliarWith = string.Empty;
+			}
 			// 옛 식탁 한 칸은 먹은 음식으로 옮김. 요리법이 자료에서 빠진 음식은 먹지 않고 비움
 			if (state.Meal.Length > 0)
 			{

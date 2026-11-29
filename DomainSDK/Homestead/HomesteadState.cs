@@ -78,6 +78,10 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		// 처방 노트. 솥 물약 id -> 처음 닿은 길 (HomesteadSim.Brew)
 		public Dictionary<string, BrewNote> BrewNotes { get; set; } = new Dictionary<string, BrewNote>();
 
+		// 깨운 사역마, 깨운 순서. 데려갈 하나 (빈 글자면 없음)
+		public List<FamiliarState> Familiars { get; set; } = new List<FamiliarState>();
+		public string FamiliarWith { get; set; } = string.Empty;
+
 		// 이미 알린 일. 귀환 소식과 첫 안내가 되풀이되지 않게
 		public List<string> Seen { get; set; } = new List<string>();
 	}
@@ -144,6 +148,12 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int Affinity { get; set; }
 		public long CareDay { get; set; } = -1;
 		public long ProductSince { get; set; }
+	}
+
+	public sealed class FamiliarState
+	{
+		public string Id { get; set; } = string.Empty;
+		public long PetDay { get; set; } = -1;
 	}
 
 	public sealed class CraftState
