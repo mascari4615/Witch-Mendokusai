@@ -123,5 +123,12 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int BrewMasterworkBonus { get; set; } = 1;
 		// 솥이 어느 칸에도 못 닿았을 때 이만큼 이상 넣었으면 마지막 재료 하나를 돌려받음
 		public int BrewMissReturnFrom { get; set; } = 2;
+
+		// 벌통. 한 판 (600분) 에 한 번 차고, 꽃은 둘레 몇 칸까지
+		public int HiveLimit { get; set; } = 2;
+		public int HiveFillMinutes { get; set; } = 600;
+		public int HiveHoney { get; set; } = 2;
+		public int HiveWax { get; set; } = 1;
+		public int HiveReach { get; set; } = 3;
 	}
 }

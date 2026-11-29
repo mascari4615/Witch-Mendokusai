@@ -112,7 +112,10 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			{
 				return HomesteadResult.Fail(HomesteadFailure.AlreadyDone);
 			}
-			return State.TownHall < placeable.TownHall ? TownHallTooLow(placeable.TownHall) : CanPay(placeable.Cost);
+			if (State.TownHall < placeable.TownHall)
+				return TownHallTooLow(placeable.TownHall);
+			HomesteadResult hive = CanMakeHive(id);
+			return hive.Ok ? CanPay(placeable.Cost) : hive;
 		}
 
 		public HomesteadResult Put(string id, int x, int z, int turn, out PlacedPiece placed)
@@ -136,6 +139,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				State.Seen.Add(firstKey);
 				AddGuildExp(Tuning.FirstPlaceGuildExp);
 			}
+			OnPiecePut(placed);
 			NotifyLayout();
 			return HomesteadResult.Success;
 		}
@@ -177,6 +181,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				return HomesteadResult.Fail(HomesteadFailure.Locked, piece.Id);
 			}
 			State.Village.Remove(piece);
+			State.Hives.Remove(uid);
 			Purse.Nyang += placeable.Cost.Nyang;
 			foreach (KeyValuePair<string, int> pair in placeable.Cost.Goods)
 			{

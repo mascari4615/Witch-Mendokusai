@@ -124,6 +124,7 @@ namespace WitchMendokusai
 			}
 			VillageLook.Ensure(transform);
 			Sim.SetVillageBlocked(BlockedCells());
+			Sim.SetPlotCells(PlotCells());
 			BuildSites();
 			BuildFarm();
 			BuildWild();
@@ -140,6 +141,7 @@ namespace WitchMendokusai
 			Destroy(mineRoot.gameObject);
 			siteBodies.Clear();
 			decorBodies.Clear();
+			hiveSpots.Clear();
 			spotObjects.Clear();
 			plots.Clear();
 			gathers.Clear();

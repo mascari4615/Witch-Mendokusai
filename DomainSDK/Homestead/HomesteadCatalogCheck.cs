@@ -13,6 +13,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			CheckSources(catalog, problems);
 			CheckLayout(catalog, problems);
 			CheckCollection(catalog, problems);
+			HoneyCheck.Run(catalog, problems);
 			return problems;
 		}
 
@@ -389,6 +390,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			catalog.Recipes.ForEach(recipe => sourced.Add(recipe.Output));
 			catalog.Cooks.ForEach(cook => sourced.Add(cook.Output));
 			catalog.Brews.ForEach(brew => sourced.Add(brew.Output));
+			sourced.UnionWith(HoneyCheck.Outputs(catalog));
 			foreach (GoodsDef goods in catalog.Goods)
 			{
 				if (sourced.Contains(goods.Id) == false)
