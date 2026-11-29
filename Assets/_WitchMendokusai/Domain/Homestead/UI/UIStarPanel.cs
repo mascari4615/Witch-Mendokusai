@@ -12,9 +12,8 @@ namespace WitchMendokusai
 	{
 		private const string BLOCK = "wm-hs-star";
 		private const long REFRESH_MS = 1000;
-		// 판 크기 상한과, 제목, 글, 닫기 칸이 차지하는 높이. 판은 남는 자리에 맞춰 정사각형
+		// 판 크기 상한. 제목, 글, 닫기 칸이 차지하는 높이는 StarTuning.BoardChromeHeight
 		private const float BOARD_MAX = 420f;
-		private const float CHROME_HEIGHT = 190f;
 		private const float ATLAS_WIDTH = 240f;
 		private const float ROW_GAP = 48f;
 		private const float BOARD_MIN = 160f;
@@ -74,7 +73,7 @@ namespace WitchMendokusai
 		private void FitBoard(VisualElement content)
 		{
 			Rect area = content.contentRect;
-			float size = Mathf.Min(BOARD_MAX, area.height - CHROME_HEIGHT, area.width - ATLAS_WIDTH - ROW_GAP);
+			float size = Mathf.Min(BOARD_MAX, area.height - Sim.Catalog.StarTuning.BoardChromeHeight, area.width - ATLAS_WIDTH - ROW_GAP);
 			size = Mathf.Max(size, BOARD_MIN);
 			board.style.width = size;
 			board.style.height = size;
