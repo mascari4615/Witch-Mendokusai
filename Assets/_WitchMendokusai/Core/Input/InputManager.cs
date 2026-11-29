@@ -100,6 +100,12 @@ namespace WitchMendokusai
 		AchievementToggle,
 		[InputEvent("전투", "큰 포화", "<Keyboard>/r")]
 		Barrage,
+		[InputEvent("건설", "돌리기", "<Keyboard>/r", EnabledInRelease = false)]
+		VillageTurn,
+		[InputEvent("건설", "거두기", "<Keyboard>/f", EnabledInRelease = false)]
+		VillageRemove,
+		[InputEvent("건설", "되돌리기", "<Keyboard>/u", EnabledInRelease = false)]
+		VillageUndo,
 	}
 
 	public enum InputEventResponseType

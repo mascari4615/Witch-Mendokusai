@@ -202,6 +202,7 @@ namespace WitchMendokusai
 			DevCommandRegistry.Instance.Register(new MapObjectCommand());
 			DevCommandRegistry.Instance.Register(new ThreatCommand());
 			DevCommandRegistry.Instance.Register(new RevealCommand());
+			DevCommandRegistry.Instance.Register(new HomesteadDevCommand());
 			DevCommandRegistry.Instance.Register(new SignatureCardCommand());
 			DevCommandRegistry.Instance.Register(new BarrageCommand());
 

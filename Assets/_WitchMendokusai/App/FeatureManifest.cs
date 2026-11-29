@@ -20,6 +20,7 @@ namespace WitchMendokusai
 			new ArenaFeature(),
 			new AlchemyMapFeature(),
 			new AchievementFeature(),
+			new HomesteadFeature(),
 			new MonsterLogFeature(),
 			new AspectScrollFeature(),
 		};

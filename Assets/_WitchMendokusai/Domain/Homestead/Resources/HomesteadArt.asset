@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8302b2306f8d8fa551cdc237a838722, type: 3}
+  m_Name: HomesteadArt
+  m_EditorClassIdentifier:
+  <StyleSheet>k__BackingField: {fileID: 7433441132597879392, guid: a91784eb50c4d00364624f4679710c93, type: 3}
+  <ShopStyleSheet>k__BackingField: {fileID: 7433441132597879392, guid: 1abd8061192a44bcbf30fd19438ec666, type: 3}
+  <FullMenuStyleSheet>k__BackingField: {fileID: 7433441132597879392, guid: 191d3549f4e64c78ac11e40352cd2020, type: 3}
+  iconSheet: {fileID: 2800000, guid: 5d7525d1515829089a01aba0b58a343b, type: 3}
+  iconNames: {fileID: 4900000, guid: 086551acdca712ac65af5af0a5242c28, type: 3}
+  iconSize: 24
+  <Plaster>k__BackingField: {fileID: 2100000, guid: ac943161114264d2bae6c571429e12a6, type: 2}
+  <Frame>k__BackingField: {fileID: 2100000, guid: bdbebed548f11221d1a2fd44f6742bd6, type: 2}
+  <Wood>k__BackingField: {fileID: 2100000, guid: 9bc8c7d5e5abf73f0865fb8e719e3a04, type: 2}
+  <Gold>k__BackingField: {fileID: 2100000, guid: 4921200763d2f914c868859ebde3a013, type: 2}
+  <Roof>k__BackingField: {fileID: 2100000, guid: ecb8e6ae41d0246a9dcc83965eb91eb3, type: 2}
+  <Stone>k__BackingField: {fileID: 2100000, guid: 8a4faf22147a68c40bca1f4d9419546d, type: 2}
+  <Soil>k__BackingField: {fileID: 2100000, guid: f757de4735655967ae08cf9d3958b3c8, type: 2}
+  <Leaf>k__BackingField: {fileID: 2100000, guid: f7ac3ab682f06b08981c3927e9ece1df, type: 2}
+  <Metal>k__BackingField: {fileID: 2100000, guid: d0e684ab6a16326aeb634bc65645b2a0, type: 2}
+  <Dark>k__BackingField: {fileID: 2100000, guid: df34226acd90d1d42a94a418fc439a51, type: 2}
+  <Glass>k__BackingField: {fileID: 2100000, guid: a279b95cdd3cd6743ba1f45e3fdb7f2b, type: 2}
+  <Glow>k__BackingField: {fileID: 2100000, guid: ebf60e5237cafa447ac802cef00d3936, type: 2}
+  <GlowPurple>k__BackingField: {fileID: 2100000, guid: d0ebfa64e60c1874598a68116ae0d79f, type: 2}
+  <Cloth>k__BackingField: {fileID: 2100000, guid: b53dee4773af2317de37bdc754328df1, type: 2}
+  <Water>k__BackingField: {fileID: 2100000, guid: 8562b1d94492a1aa3eed5ae791f47dd0, type: 2}
+  <GroundDisc>k__BackingField: {fileID: 21300000, guid: 582b14c49a9d0604ca8bc263fc0b6400, type: 3}
+  <SpriteMaterial>k__BackingField: {fileID: 2100000, guid: 498f73d56bb87ab4cb040563514df458, type: 2}
+  <Sky>k__BackingField: {fileID: 2100000, guid: 55da0a3d7dd599da6e09e5edc67a779b, type: 2}
+  <Shaft>k__BackingField: {fileID: 2100000, guid: e9df3cb527d0a10b73219eae44f34454, type: 2}
+  animals:
+  - Id: hen
+    Frames:
+    - {fileID: 21300000, guid: 7899f249b9e8eeb658c06bee9440742e, type: 3}
+    - {fileID: 21300000, guid: f90f49f62bbe3b5856a28db5d261a3d3, type: 3}
+    - {fileID: 21300000, guid: ee86d28885b5cde0ce475a4a763b48e7, type: 3}
+  - Id: hen
+    Frames:
+    - {fileID: 21300000, guid: e0eaee37e3c871b24af68b3853d65839, type: 3}
+    - {fileID: 21300000, guid: 0253a3a055e97be1f406af307ebf5b20, type: 3}
+    - {fileID: 21300000, guid: b01db19c73d7fe9da44af446fdfb0910, type: 3}
+  - Id: sheep
+    Frames:
+    - {fileID: 21300000, guid: 91edd4aa14a8cbcdc8972926619388e1, type: 3}
+    - {fileID: 21300000, guid: fde33c24d16e675158485e7d25f11a6d, type: 3}
+    - {fileID: 21300000, guid: 316fde7e1722441aa9cbc18723552751, type: 3}
+  - Id: cow
+    Frames:
+    - {fileID: 21300000, guid: f57b38496def07902e366cf6f1414d79, type: 3}
+    - {fileID: 21300000, guid: abef4693777c59c77c04ef504123bdb4, type: 3}
+    - {fileID: 21300000, guid: 36c6e355a296685f779524bd2d6be405, type: 3}

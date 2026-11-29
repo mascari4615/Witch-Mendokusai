@@ -1,0 +1,1934 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a3f54ff41589236eb79e5eee7b339c6, type: 3}
+  m_Name: VillageModels
+  m_EditorClassIdentifier: 
+  models:
+  - Key: HouseMended
+    Mesh: {fileID: 4300000, guid: 72787e884105c7c9e202cfe8b5bd57ed, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.99, z: 0.3}
+      m_Extent: {x: 1.98, y: 0.99, z: 1.65}
+  - Key: HouseDone
+    Mesh: {fileID: 4300000, guid: c00de5049a96c1f140d1efa4eb141215, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 1.05, z: 0.55}
+      m_Extent: {x: 1.75, y: 1.05, z: 1.4}
+  - Key: HouseBlue
+    Mesh: {fileID: 4300000, guid: 97de433f0af2a91402af6e507da7c686, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.99, z: 0.3}
+      m_Extent: {x: 1.98, y: 0.99, z: 1.65}
+  - Key: StoneWall
+    Mesh: {fileID: 4300000, guid: 962baa32ffabe29e21c2a9cbda9f7944, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.31, z: 0}
+      m_Extent: {x: 0.5, y: 0.31, z: 0.21}
+  - Key: StoneWallB
+    Mesh: {fileID: 4300000, guid: c063f8efac4e1ff95cbf9b0900162280, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.31, z: 0}
+      m_Extent: {x: 0.5, y: 0.31, z: 0.21}
+  - Key: StonePath
+    Mesh: {fileID: 4300000, guid: 544d1afe55c98bf8c4698c11fb770bb7, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: StonePathB
+    Mesh: {fileID: 4300000, guid: 1ada858e97116ca825f7164f43bc62e5, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Fence
+    Mesh: {fileID: 4300000, guid: 1c586da3c16c79363107f4752c70cc8a, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.4, z: 0}
+      m_Extent: {x: 0.5, y: 0.4, z: 0.06}
+  - Key: Well
+    Mesh: {fileID: 4300000, guid: 4671a5b5c7684d8450ce1595a04a310d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 2, y: 2}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.855, y: 0.45, z: 0.855}
+  - Key: Lamp
+    Mesh: {fileID: 4300000, guid: dcfa081a918c9621e7cb62781dbcfd5c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.85, z: 0}
+      m_Extent: {x: 0.1275, y: 0.85, z: 0.1275}
+  - Key: Board
+    Mesh: {fileID: 4300000, guid: 78f27ee0be5adad14d59d1dff8494d6f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 3, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.9, z: 0}
+      m_Extent: {x: 0.945, y: 0.9, z: 0.135}
+  - Key: Tent
+    Mesh: {fileID: 4300000, guid: 9424989a7d39c5f4cf8e5089c71e2e96, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 7, y: 5}
+    Solids:
+    - m_Center: {x: 0, y: 0.8, z: 1.6}
+      m_Extent: {x: 2.4, y: 0.8, z: 0.2}
+    - m_Center: {x: -2.4, y: 0.4, z: 0.32}
+      m_Extent: {x: 0.2, y: 0.4, z: 1.28}
+    - m_Center: {x: 0, y: 0.32, z: 0.16}
+      m_Extent: {x: 0.88, y: 0.32, z: 0.4}
+  - Key: BankStones
+    Mesh: {fileID: 4300000, guid: 0f85e25381e78417f2607875d1254bb6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Reeds
+    Mesh: {fileID: 4300000, guid: 5313fec5f63bc9b5dca061bef5f2760e, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: LilyPads
+    Mesh: {fileID: 4300000, guid: b644ec0670264cfefc5c327d8863b30d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Shop
+    Mesh: {fileID: 4300000, guid: 6e51d4b0407d6cf6415a89dd10635764, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.99, z: 0.35}
+      m_Extent: {x: 1.98, y: 0.99, z: 1.65}
+    - m_Center: {x: -0.99, y: 0.264, z: -1.597}
+      m_Extent: {x: 0.759, y: 0.264, z: 0.165}
+  - Key: Workshop
+    Mesh: {fileID: 4300000, guid: 96203cc2432b5e7aeb15f4979c39e244, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.99, z: 0.35}
+      m_Extent: {x: 1.98, y: 0.99, z: 1.65}
+    - m_Center: {x: -1.452, y: 0.198, z: -1.564}
+      m_Extent: {x: 0.429, y: 0.198, z: 0.198}
+    - m_Center: {x: 1.221, y: 0.198, z: -1.597}
+      m_Extent: {x: 0.462, y: 0.231, z: 0.165}
+  - Key: Smithy
+    Mesh: {fileID: 4300000, guid: d167f349f6c7b4bac32d1f719576f792, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 1.11, z: 0.5}
+      m_Extent: {x: 1.85, y: 1.11, z: 1.48}
+    - m_Center: {x: -0.888, y: 0.37, z: -1.313}
+      m_Extent: {x: 0.444, y: 0.37, z: 0.222}
+    - m_Center: {x: 0.074, y: 0.222, z: -1.424}
+      m_Extent: {x: 0.222, y: 0.222, z: 0.185}
+  - Key: Shed
+    Mesh: {fileID: 4300000, guid: 2eedeb8284f2007dddd88b912d52e286, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 1.11, z: 0.5}
+      m_Extent: {x: 1.85, y: 1.11, z: 1.48}
+  - Key: Tailor
+    Mesh: {fileID: 4300000, guid: 794154112dfd4ef54c17910932174eea, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 1.11, z: 0.5}
+      m_Extent: {x: 1.85, y: 1.11, z: 1.48}
+  - Key: Barn
+    Mesh: {fileID: 4300000, guid: cdb6ebaeb2619dd49096e5260d6bea43, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.99, z: 0.35}
+      m_Extent: {x: 1.98, y: 0.99, z: 1.65}
+  - Key: Museum
+    Mesh: {fileID: 4300000, guid: 00ee7ac026e13838f954587da9db416f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 7, y: 5}
+    Solids:
+    - m_Center: {x: 0, y: 1.292, z: 0.25}
+      m_Extent: {x: 3.42, y: 1.292, z: 2.28}
+  - Key: Hall2
+    Mesh: {fileID: 4300000, guid: 826f495228cc0abea420f6825c659ce8, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 7, y: 5}
+    Solids:
+    - m_Center: {x: 0, y: 1.17, z: 0.3}
+      m_Extent: {x: 2.73, y: 1.17, z: 1.95}
+  - Key: Hall3
+    Mesh: {fileID: 4300000, guid: b2724ffc63bb03e06b30bf2a48cde50e, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 7, y: 5}
+    Solids:
+    - m_Center: {x: 0, y: 1.216, z: 0.2}
+      m_Extent: {x: 3.04, y: 1.216, z: 2.28}
+  - Key: Hall4
+    Mesh: {fileID: 4300000, guid: 2bd51a702709791712024f18d4be988f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 7, y: 5}
+    Solids:
+    - m_Center: {x: 0, y: 1.292, z: 0.25}
+      m_Extent: {x: 3.42, y: 1.292, z: 2.28}
+  - Key: Training
+    Mesh: {fileID: 4300000, guid: b9fd57b92873d26059fd87dc62921d98, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.12, y: 0.64, z: 0.72}
+      m_Extent: {x: 0.24, y: 0.64, z: 0.2}
+    - m_Center: {x: 0, y: 0.64, z: 0.72}
+      m_Extent: {x: 0.24, y: 0.64, z: 0.2}
+    - m_Center: {x: 1.12, y: 0.64, z: 0.72}
+      m_Extent: {x: 0.24, y: 0.64, z: 0.2}
+  - Key: Dock
+    Mesh: {fileID: 4300000, guid: 288376f942bd843dafb9cb262f425bf6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 2, y: 2}
+    Solids: []
+  - Key: Quarry
+    Mesh: {fileID: 4300000, guid: 955d78f01fde05683721485f528559b7, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 6, y: 5}
+    Solids:
+    - m_Center: {x: 0, y: 1.11, z: 0.834}
+      m_Extent: {x: 2.59, y: 1.11, z: 1.48}
+  - Key: Trial
+    Mesh: {fileID: 4300000, guid: 7730c83b021555992402c090cfdb8fdc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 1.4287, y: 0.74, z: 0.780505}
+      m_Extent: {x: 0.222, y: 0.74, z: 0.222}
+    - m_Center: {x: 0.0392793, y: 0.74, z: 1.62753}
+      m_Extent: {x: 0.222, y: 0.74, z: 0.222}
+    - m_Center: {x: -1.38939, y: 0.74, z: 0.848518}
+      m_Extent: {x: 0.222, y: 0.74, z: 0.222}
+    - m_Center: {x: -1.42995, y: 0.74, z: -0.778228}
+      m_Extent: {x: 0.222, y: 0.74, z: 0.222}
+    - m_Center: {x: -0.0418713, y: 0.74, z: -1.62746}
+      m_Extent: {x: 0.222, y: 0.74, z: 0.222}
+    - m_Center: {x: 1.38804, y: 0.74, z: -0.850729}
+      m_Extent: {x: 0.222, y: 0.74, z: 0.222}
+  - Key: Work
+    Mesh: {fileID: 4300000, guid: 0ed020ffe2e71dd2f3c0fe753bdcb953, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.884, z: 0.2}
+      m_Extent: {x: 2.04, y: 0.884, z: 1.7}
+  - Key: WorkDone
+    Mesh: {fileID: 4300000, guid: 848e4b3c0e4327d0dfba3db00bf6a230, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.858, z: 0.2}
+      m_Extent: {x: 1.98, y: 0.858, z: 1.65}
+  - Key: RuinYard
+    Mesh: {fileID: 4300000, guid: f29f7c3bd42ec181186f432613c0f8cd, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids: []
+  - Key: YardWork
+    Mesh: {fileID: 4300000, guid: be2df76d51ce9046de1f6657fec25147, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -0.35, y: 0.3, z: -0.2}
+      m_Extent: {x: 0.85, y: 0.3, z: 0.4}
+    - m_Center: {x: 1.1, y: 0.3, z: 0.5}
+      m_Extent: {x: 0.4, y: 0.3, z: 0.4}
+  - Key: YardWorkDone
+    Mesh: {fileID: 4300000, guid: c0ece6de7045f310058de7f777b64b87, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: 0, y: 0.6, z: 0}
+      m_Extent: {x: 1.3, y: 0.6, z: 0.9}
+  - Key: PlotDry
+    Mesh: {fileID: 4300000, guid: 0f0f870671d94956b945a48e76d44c84, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: PlotWet
+    Mesh: {fileID: 4300000, guid: 5a3245b45f3ba069435810bd2095f110, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: PlotWild
+    Mesh: {fileID: 4300000, guid: 741dc6fd27379627cfacc909816c6e92, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: PlotOver
+    Mesh: {fileID: 4300000, guid: 47ae2556aa354ac578f363a42ee43bd6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Rock
+    Mesh: {fileID: 4300000, guid: 2802d0336146d9e8608bbabc140f59cb, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.4, z: 0}
+      m_Extent: {x: 0.6, y: 0.4, z: 0.5}
+  - Key: Rubble
+    Mesh: {fileID: 4300000, guid: 23e284890a9749249ae60957a65055d0, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Stump
+    Mesh: {fileID: 4300000, guid: 4a303f5d299007f1747b67dd0a2243a9, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Bush
+    Mesh: {fileID: 4300000, guid: 25cc286998723f3fe52c5738e813245b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Herb
+    Mesh: {fileID: 4300000, guid: 8273d539ebb5f3f2c301b71225f1c2b3, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Cut
+    Mesh: {fileID: 4300000, guid: 9fdc6a80936145c4c17098437d2a0ddc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Mushrooms
+    Mesh: {fileID: 4300000, guid: afa86cf73ce7c03123892522fbbf4149, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Props
+    Mesh: {fileID: 4300000, guid: ab54193c8de2cb7cf2cd8c207425a406, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 2, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.34, z: 0}
+      m_Extent: {x: 0.765, y: 0.34, z: 0.2975}
+  - Key: F_wood_bed
+    Mesh: {fileID: 4300000, guid: 3b37b5f38218e2036a493cc2f9da8a6c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.54, y: 0.5, z: 0.9}
+  - Key: F_wood_table
+    Mesh: {fileID: 4300000, guid: 92179ea8f0aa0b6b0d16e3ed7209b373, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.63, y: 0.5, z: 0.405}
+  - Key: F_wood_chair
+    Mesh: {fileID: 4300000, guid: b6ece25932d3f34dfd511425a32bf7cc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.27, y: 0.5, z: 0.27}
+  - Key: F_wood_shelf
+    Mesh: {fileID: 4300000, guid: b84c0d02b2da7a05f96865d6a71d0475, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.54, y: 0.5, z: 0.2025}
+  - Key: F_wood_dresser
+    Mesh: {fileID: 4300000, guid: 78f6a3dc799ab3686bff59217ac3c50a, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.54, y: 0.5, z: 0.225}
+  - Key: F_wood_bench
+    Mesh: {fileID: 4300000, guid: 206a4f674913aa9954e767a596b2209c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.63, y: 0.5, z: 0.225}
+  - Key: F_wall_window
+    Mesh: {fileID: 4300000, guid: e59039376e45bc4e4bbd12855cc29535, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_fireplace
+    Mesh: {fileID: 4300000, guid: a60480e797245dbae4011f635c592246, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.72, y: 0.5, z: 0.27}
+  - Key: F_round_rug
+    Mesh: {fileID: 4300000, guid: 23d0e3f9259fe59376c740da523054fc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_long_rug
+    Mesh: {fileID: 4300000, guid: 6fbfd4c99542abf6a0b5ac5d6834712e, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_cushion
+    Mesh: {fileID: 4300000, guid: 103f7d615f2d606338f616b7cc66bd40, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.27, y: 0.5, z: 0.27}
+  - Key: F_sewing_desk
+    Mesh: {fileID: 4300000, guid: 48432285c4350f7a10889c35dc819e25, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.54, y: 0.5, z: 0.315}
+  - Key: F_thread_rack
+    Mesh: {fileID: 4300000, guid: 7a072e74fefb5029a7bff703705f0bd5, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_quilt_wall
+    Mesh: {fileID: 4300000, guid: c43864f5cba7afa736022cf42cde792f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_plant_pot
+    Mesh: {fileID: 4300000, guid: b5228f15c0960f5d52db4da3c70ac60c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.225, y: 0.5, z: 0.225}
+  - Key: F_flower_stand
+    Mesh: {fileID: 4300000, guid: 72743b44f275f7a9ad0788792fb49ff8, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.27, y: 0.5, z: 0.27}
+  - Key: F_herb_rack
+    Mesh: {fileID: 4300000, guid: bac77ac06eae6fb58020da2bb3ae2ecd, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_lavender_vase
+    Mesh: {fileID: 4300000, guid: fb3afb0d9d1492c1bd1ef2da3f627302, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.18, y: 0.5, z: 0.18}
+  - Key: F_moss_rug
+    Mesh: {fileID: 4300000, guid: 5aa3045e55b5180c13bbe44bd4dc276b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_planter
+    Mesh: {fileID: 4300000, guid: 143650d15de90d53f047d9f3a4f73dc7, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.63, y: 0.5, z: 0.225}
+  - Key: F_gem_lamp
+    Mesh: {fileID: 4300000, guid: 1f258c8382436587e6ffc0aecd864435, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.225, y: 0.5, z: 0.225}
+  - Key: F_crystal_cluster
+    Mesh: {fileID: 4300000, guid: 1563ab312ad2264c0b17107e10b740a1, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.36, y: 0.5, z: 0.36}
+  - Key: F_star_globe
+    Mesh: {fileID: 4300000, guid: 27b41015a413f7e401e1c6fbe35eb521, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.315, y: 0.5, z: 0.315}
+  - Key: F_telescope
+    Mesh: {fileID: 4300000, guid: 277290322a78d8a848bca1dea5e15807, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.315, y: 0.5, z: 0.315}
+  - Key: F_star_lamp
+    Mesh: {fileID: 4300000, guid: a93b1bc808c7ead7399af948cbcc1766, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_moon_rug
+    Mesh: {fileID: 4300000, guid: 07d77d3377999214a8c23cc8d40e688c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_cauldron
+    Mesh: {fileID: 4300000, guid: 2e7263dc53ae2c22d12c9b8f640eb111, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.405, y: 0.5, z: 0.405}
+  - Key: F_potion_shelf
+    Mesh: {fileID: 4300000, guid: 2d1824fadabf6b722a9934cbe2329f17, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_broom
+    Mesh: {fileID: 4300000, guid: 7677666899032e8b829d93aad3f4d833, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_book_pile
+    Mesh: {fileID: 4300000, guid: 055e3487894906a9d196633d17164e4d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.27, y: 0.5, z: 0.27}
+  - Key: F_candle_stand
+    Mesh: {fileID: 4300000, guid: 629d0e8c8c80ae45a97025de67f2979b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.18, y: 0.5, z: 0.18}
+  - Key: F_magic_desk
+    Mesh: {fileID: 4300000, guid: fb5e270240c53bfad6e0ed8ffceec834, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.675, y: 0.5, z: 0.36}
+  - Key: F_fish_bowl
+    Mesh: {fileID: 4300000, guid: 8b020fdab7c4fb6cbd461174057af971, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 407d1098b56076abeffb2c7d268873fe, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.225, y: 0.5, z: 0.225}
+  - Key: F_net_wall
+    Mesh: {fileID: 4300000, guid: 463909dc3da2e4fb684d658f3f8ac088, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_big_tank
+    Mesh: {fileID: 4300000, guid: 02da47e978829c93fe732aaeb4f8b056, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.81, y: 0.5, z: 0.315}
+  - Key: F_old_frame
+    Mesh: {fileID: 4300000, guid: 9050e4d52976d5d35ffb2e94145ba14c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_music_box
+    Mesh: {fileID: 4300000, guid: 109f529f033ea6ea117ef117cf13208c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.225, y: 0.5, z: 0.225}
+  - Key: F_guild_banner
+    Mesh: {fileID: 4300000, guid: 72095cda611a223adb67f8b0ed84bdf0, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_guild_statue
+    Mesh: {fileID: 4300000, guid: abc0780c3cc9a7c07266cedb1288dc49, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.405, y: 0.5, z: 0.405}
+  - Key: F_shop_sign
+    Mesh: {fileID: 4300000, guid: 84586cd3280e423402ab42860e023fc5, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: F_doll_shelf
+    Mesh: {fileID: 4300000, guid: e0c3044edc52ee6136154807e35dffe5, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.54, y: 0.5, z: 0.2025}
+  - Key: RoomDoor
+    Mesh: {fileID: 4300000, guid: 8493825e4fc264896e25aa4750330be7, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 1.3, z: 0}
+      m_Extent: {x: 1, y: 1.3, z: 0.15}
+  - Key: RoomCeiling
+    Mesh: {fileID: 4300000, guid: ee84f7ee1c94a9f2ede0b641abd6ed44, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomCeilingBeam
+    Mesh: {fileID: 4300000, guid: 2712866a36d7fde3e3a6d390130c3d0e, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomFloor
+    Mesh: {fileID: 4300000, guid: 283337ae4468012f0dd7cd2b0a19cd62, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomFloorB
+    Mesh: {fileID: 4300000, guid: ba0af814fbe2e51772190699948de09a, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomWall
+    Mesh: {fileID: 4300000, guid: 7ae63522c3c36b2c0f06c0477e4f4e6a, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomWallPost
+    Mesh: {fileID: 4300000, guid: d1fc48a99ab7ea1889b7076dbb14668a, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomCorner
+    Mesh: {fileID: 4300000, guid: 926b7d6fafc6c3a77e5a974a4ed31a99, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomSill
+    Mesh: {fileID: 4300000, guid: 2b699107560b813bfa14c67d59d7929f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: RoomChest
+    Mesh: {fileID: 4300000, guid: adcef96a1e0724517526aa027feb2d28, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.3, z: 0}
+      m_Extent: {x: 0.4, y: 0.3, z: 0.25}
+  - Key: Workbench
+    Mesh: {fileID: 4300000, guid: 18894e88851285cfcd41b3054ad6daa9, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 0}
+      m_Extent: {x: 0.95, y: 0.5, z: 0.45}
+  - Key: Wardrobe
+    Mesh: {fileID: 4300000, guid: d4d0a7c5fff3720a50dc380aa6efe52d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 1, z: 0}
+      m_Extent: {x: 0.7, y: 1, z: 0.3}
+  - Key: Pedestal
+    Mesh: {fileID: 4300000, guid: ffc96f35e45152c9a104e762a8c0a05d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.4, z: 0}
+      m_Extent: {x: 0.3, y: 0.4, z: 0.3}
+  - Key: FlowerBed
+    Mesh: {fileID: 4300000, guid: b9364ce3eedaab7ebd5b43e363183e2f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: FlowerBedB
+    Mesh: {fileID: 4300000, guid: 9d96de6925c782e47633551889c0ed1d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Bench
+    Mesh: {fileID: 4300000, guid: 4905dc1380047c990511212b6d7da6b1, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 2, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.35, z: 0}
+      m_Extent: {x: 0.9, y: 0.35, z: 0.25}
+  - Key: Hedge
+    Mesh: {fileID: 4300000, guid: c7435acb66b0da1345f10e36c2a62c39, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.4, z: 0}
+      m_Extent: {x: 0.5, y: 0.4, z: 0.3}
+  - Key: GardenTree
+    Mesh: {fileID: 4300000, guid: 0a19505365d0668d6bf0447f6a4bc918, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    CastShadow: 1
+    Cells: {x: 2, y: 2}
+    Solids:
+    - m_Center: {x: 0, y: 0.8, z: 0}
+      m_Extent: {x: 0.2, y: 0.8, z: 0.2}
+  - Key: CropSprout
+    Mesh: {fileID: 4300000, guid: 3dc3b6b16ba68598fad2e43a1164a190, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: FieldEdge
+    Mesh: {fileID: 4300000, guid: 7ae2058bf833ef9808468e8316416214, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Scarecrow
+    Mesh: {fileID: 4300000, guid: 65af53afbf47c660597bf79b851d5369, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.7, z: 0}
+      m_Extent: {x: 0.15, y: 0.7, z: 0.15}
+  - Key: Crop_turnip_a
+    Mesh: {fileID: 4300000, guid: 2708151c60a1312e02e38b130657ea45, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_turnip_b
+    Mesh: {fileID: 4300000, guid: 69b98a16c2ab7c4bf2697df64cf697d2, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_turnip_c
+    Mesh: {fileID: 4300000, guid: 7a98f6c7c708a60374144c2ba9e76c0e, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_potato_a
+    Mesh: {fileID: 4300000, guid: d6b18d2ed7a01b6abe6c5419e10111e1, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_potato_b
+    Mesh: {fileID: 4300000, guid: 7ff07f65d31ac53a00bae65c720b0616, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_potato_c
+    Mesh: {fileID: 4300000, guid: 384f1bbc9bfbf1d42a11c84aab1cca27, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_wheat_a
+    Mesh: {fileID: 4300000, guid: c3601bb62eb2f60ed3bc9a34622d79c1, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_wheat_b
+    Mesh: {fileID: 4300000, guid: 439f10740eff2e919c11fa8b293f11a2, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_wheat_c
+    Mesh: {fileID: 4300000, guid: a678a47d15b36cccfe40a4d8b5056a7a, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_carrot_a
+    Mesh: {fileID: 4300000, guid: 2946e44591a0e568b0dccb11bcba2518, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_carrot_b
+    Mesh: {fileID: 4300000, guid: 8725fb54f6fc8c1bcc7845342ad14dc0, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_carrot_c
+    Mesh: {fileID: 4300000, guid: 24e5a010d61598338d46bfc7a21b0347, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_tomato_a
+    Mesh: {fileID: 4300000, guid: 4ba0d55c293ff18c73bc49c02f15ff66, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_tomato_b
+    Mesh: {fileID: 4300000, guid: 6d7e87fb6ce88565c0b0fc7551573962, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_tomato_c
+    Mesh: {fileID: 4300000, guid: 1193b9574590f4ae8b88ad43983a3a94, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_chili_a
+    Mesh: {fileID: 4300000, guid: 6d5e5c6c2fc36139df6726d69a813d87, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_chili_b
+    Mesh: {fileID: 4300000, guid: 0f1ba01af5693839b8374d31ad19082d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_chili_c
+    Mesh: {fileID: 4300000, guid: 190967cd97408f6c08c50af816902bfc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_pumpkin_a
+    Mesh: {fileID: 4300000, guid: 5192b4279e4f0fbb97f7550783dbe9b6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_pumpkin_b
+    Mesh: {fileID: 4300000, guid: 21e99642ea91e984730260eee9c83843, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_pumpkin_c
+    Mesh: {fileID: 4300000, guid: cb4938570416b64958104c5cc0683cd8, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_strawberry_a
+    Mesh: {fileID: 4300000, guid: 8c59a8e4eec2b854d5babd175e6924e8, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_strawberry_b
+    Mesh: {fileID: 4300000, guid: 6e65d9a1bd9eb6c9d64ee1fb3a93e3c6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_strawberry_c
+    Mesh: {fileID: 4300000, guid: 52e3cbc799833c5ffae8176e3dcffb1c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_moonbean_a
+    Mesh: {fileID: 4300000, guid: 9d479b924ad1945a0673a4c7e864cf19, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_moonbean_b
+    Mesh: {fileID: 4300000, guid: 650fddd5546eea86ba953770d131105c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_moonbean_c
+    Mesh: {fileID: 4300000, guid: 60e721f59ed12eaa6768ddbe1194e0b2, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_snowcress_a
+    Mesh: {fileID: 4300000, guid: 8b78656fdecc8f83416ee7e1add7dedc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_snowcress_b
+    Mesh: {fileID: 4300000, guid: 939b490ccd5622c796b5d5f7ecab5bc3, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Crop_snowcress_c
+    Mesh: {fileID: 4300000, guid: 084f71d56a4fa823c8eb22f148565294, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: MineShell
+    Mesh: {fileID: 4300000, guid: dfa5ebcdb823f9cd0df0fe0752fe23dc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: MineLift
+    Mesh: {fileID: 4300000, guid: bb7baf8a41428289aa9851e031af1a6d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: MineHole
+    Mesh: {fileID: 4300000, guid: e97a4ac3e401c1ba025bbe6eb6161409, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: MineGlint
+    Mesh: {fileID: 4300000, guid: 0e7db780ee430c884e6979c0394aa80c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    CastShadow: 0
+    Cells: {x: 1, y: 1}
+    Solids: []
+  - Key: Mine_n_stone
+    Mesh: {fileID: 4300000, guid: 74b2f67b24fe5e05ec1b57841004e49b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_coal
+    Mesh: {fileID: 4300000, guid: a212b06ae029e8cc39fae3bb08eb395b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_copper
+    Mesh: {fileID: 4300000, guid: 70d3d86030f46e9af2beb37d55acff26, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_iron
+    Mesh: {fileID: 4300000, guid: d880fba73bccb011df83c5b9e963081e, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_gold
+    Mesh: {fileID: 4300000, guid: af57c3a3f8684d2ca34b222fcdcfb1b6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_quartz
+    Mesh: {fileID: 4300000, guid: 62cfea08e7cac64420cbcde6ad614da8, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_amethyst
+    Mesh: {fileID: 4300000, guid: 1d00239da5eb1d0e6888a51b09c43f41, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_gem
+    Mesh: {fileID: 4300000, guid: ac35423688534c53a7926fff3ccdf3fd, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_obsidian
+    Mesh: {fileID: 4300000, guid: a3f805d085ebefa3122ccf8f0597ec1d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Mine_n_rainbow
+    Mesh: {fileID: 4300000, guid: f67cb6a4ba8db85c97d6a9d3438ef710, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.45, z: 0}
+      m_Extent: {x: 0.55, y: 0.45, z: 0.5}
+  - Key: Museum_hall
+    Mesh: {fileID: 4300000, guid: 0a142cd2ca3c387e114c8c753aa269a2, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: a5bc24171cee0a7445d3dcc4790375d9, type: 2}
+    - {fileID: 2100000, guid: 77b0b2e20154ec7d0cfcd9f3a119b2a0, type: 2}
+    - {fileID: 2100000, guid: 9c522ded2e2bb8c5e3fcf8c02be11a27, type: 2}
+    - {fileID: 2100000, guid: 1a6f09cf0f854d76cf32aee40aae208e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.6, z: 4.35}
+      m_Extent: {x: 1.7, y: 0.6, z: 0.55}
+    - m_Center: {x: -5.78, y: 0.25, z: -3.591}
+      m_Extent: {x: 0.9, y: 0.25, z: 0.25}
+    - m_Center: {x: 5.78, y: 0.25, z: -3.591}
+      m_Extent: {x: 0.9, y: 0.25, z: 0.25}
+  - Key: Museum_plants
+    Mesh: {fileID: 4300000, guid: b11d35bd374a305ff9f8a375d1099ad9, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: 77b0b2e20154ec7d0cfcd9f3a119b2a0, type: 2}
+    - {fileID: 2100000, guid: 9c522ded2e2bb8c5e3fcf8c02be11a27, type: 2}
+    - {fileID: 2100000, guid: 1a6f09cf0f854d76cf32aee40aae208e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 3.57}
+      m_Extent: {x: 1, y: 0.5, z: 1}
+    - m_Center: {x: 0, y: 0.51, z: 3.57}
+      m_Extent: {x: 2.295, y: 0.51, z: 2.125}
+    - m_Center: {x: -2.89, y: 2.1, z: -6.63}
+      m_Extent: {x: 0.15, y: 2.1, z: 0.15}
+    - m_Center: {x: -2.89, y: 2.1, z: -4.08}
+      m_Extent: {x: 0.15, y: 2.1, z: 0.15}
+    - m_Center: {x: -2.89, y: 2.1, z: -1.53}
+      m_Extent: {x: 0.15, y: 2.1, z: 0.15}
+    - m_Center: {x: 2.89, y: 2.1, z: -6.63}
+      m_Extent: {x: 0.15, y: 2.1, z: 0.15}
+    - m_Center: {x: 2.89, y: 2.1, z: -4.08}
+      m_Extent: {x: 0.15, y: 2.1, z: 0.15}
+    - m_Center: {x: 2.89, y: 2.1, z: -1.53}
+      m_Extent: {x: 0.15, y: 2.1, z: 0.15}
+    - m_Center: {x: -4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 10.304, y: 1.05, z: -4.4}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+  - Key: Museum_waters
+    Mesh: {fileID: 4300000, guid: 58fec1f05934fc95d9b46fc0aee1c26b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: e5e3cb20a70d0fa0b83be809b28a51cc, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: a5bc24171cee0a7445d3dcc4790375d9, type: 2}
+    - {fileID: 2100000, guid: 77b0b2e20154ec7d0cfcd9f3a119b2a0, type: 2}
+    - {fileID: 2100000, guid: 9c522ded2e2bb8c5e3fcf8c02be11a27, type: 2}
+    - {fileID: 2100000, guid: 1a6f09cf0f854d76cf32aee40aae208e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 3.57}
+      m_Extent: {x: 1, y: 0.5, z: 1}
+    - m_Center: {x: 0, y: 0.5, z: 3.57}
+      m_Extent: {x: 1.955, y: 0.5, z: 1.955}
+    - m_Center: {x: -4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 10.304, y: 1.05, z: -5.2}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+  - Key: Museum_stones
+    Mesh: {fileID: 4300000, guid: 7ba707cc053cd1d34ce96aa94a1babab, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: 77b0b2e20154ec7d0cfcd9f3a119b2a0, type: 2}
+    - {fileID: 2100000, guid: 9c522ded2e2bb8c5e3fcf8c02be11a27, type: 2}
+    - {fileID: 2100000, guid: 1a6f09cf0f854d76cf32aee40aae208e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.5, z: 3.57}
+      m_Extent: {x: 1, y: 0.5, z: 1}
+    - m_Center: {x: -6.46, y: 3.57, z: -2.72}
+      m_Extent: {x: 0.765, y: 3.57, z: 0.765}
+    - m_Center: {x: 6.46, y: 3.57, z: -2.72}
+      m_Extent: {x: 0.765, y: 3.57, z: 0.765}
+    - m_Center: {x: -6.46, y: 3.57, z: 4.59}
+      m_Extent: {x: 0.765, y: 3.57, z: 0.765}
+    - m_Center: {x: 6.46, y: 3.57, z: 4.59}
+      m_Extent: {x: 0.765, y: 3.57, z: 0.765}
+    - m_Center: {x: -4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 5.2, y: 1.05, z: 7.754}
+      m_Extent: {x: 0.5, y: 1.05, z: 0.21}
+    - m_Center: {x: 7.8, y: 1.05, z: 7.754}
+      m_Extent: {x: 0.5, y: 1.05, z: 0.21}
+    - m_Center: {x: 10.304, y: 1.05, z: 5.2}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+    - m_Center: {x: 10.304, y: 1.05, z: 2.6}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+    - m_Center: {x: 10.304, y: 1.05, z: 0}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+    - m_Center: {x: 10.304, y: 1.05, z: -2.6}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+    - m_Center: {x: 10.304, y: 1.05, z: -5.2}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+  - Key: Museum_relics
+    Mesh: {fileID: 4300000, guid: 3911b33e5ace4c86d3f653b2bac50829, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    - {fileID: 2100000, guid: 04b1b7468d74c3c74ba1e13f6ab6b41e, type: 2}
+    - {fileID: 2100000, guid: 05b66c8b00fd4af555d9ca477fd2d51e, type: 2}
+    - {fileID: 2100000, guid: a5bc24171cee0a7445d3dcc4790375d9, type: 2}
+    - {fileID: 2100000, guid: 77b0b2e20154ec7d0cfcd9f3a119b2a0, type: 2}
+    - {fileID: 2100000, guid: 9c522ded2e2bb8c5e3fcf8c02be11a27, type: 2}
+    - {fileID: 2100000, guid: 1a6f09cf0f854d76cf32aee40aae208e, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.908, z: 3.57}
+      m_Extent: {x: 1, y: 0.5, z: 1}
+    - m_Center: {x: -7.14, y: 2.2, z: -5.61}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: -7.14, y: 2.2, z: -1.87}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: -7.14, y: 2.2, z: 1.87}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: -7.14, y: 2.2, z: 5.61}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: 7.14, y: 2.2, z: -5.61}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: 7.14, y: 2.2, z: -1.87}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: 7.14, y: 2.2, z: 1.87}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: 7.14, y: 2.2, z: 5.61}
+      m_Extent: {x: 0.51, y: 2.2, z: 0.51}
+    - m_Center: {x: 0, y: 0.204, z: 3.57}
+      m_Extent: {x: 2.55, y: 0.204, z: 2.21}
+    - m_Center: {x: -4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 4.08, y: 0.75, z: 0.85}
+      m_Extent: {x: 0.53, y: 0.75, z: 0.38}
+    - m_Center: {x: 10.304, y: 1.05, z: 0}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+    - m_Center: {x: 10.304, y: 1.05, z: -2.4}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+    - m_Center: {x: 10.304, y: 1.05, z: -4.8}
+      m_Extent: {x: 0.21, y: 1.05, z: 0.5}
+  - Key: Stand_plants
+    Mesh: {fileID: 4300000, guid: 3f8ef100e16e85804ff771c8e9c535b1, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.3, z: 0}
+      m_Extent: {x: 0.5, y: 0.3, z: 0.475}
+  - Key: Stand_waters
+    Mesh: {fileID: 4300000, guid: fcbf234220951d7951547d11cce026ca, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: e5e3cb20a70d0fa0b83be809b28a51cc, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.7, z: 0}
+      m_Extent: {x: 0.875, y: 0.7, z: 0.425}
+  - Key: Stand_stones
+    Mesh: {fileID: 4300000, guid: 6ae8dc9f126922e79838a780a95135af, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.3, z: 0}
+      m_Extent: {x: 0.4, y: 0.3, z: 0.375}
+  - Key: Stand_relics
+    Mesh: {fileID: 4300000, guid: de9956eebe01f52933591aea5190180c, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: 1b60e9405641f6fc0147005266a1ca40, type: 2}
+    CastShadow: 1
+    Cells: {x: 1, y: 1}
+    Solids:
+    - m_Center: {x: 0, y: 0.4, z: 0}
+      m_Extent: {x: 0.4, y: 0.4, z: 0.4}
+  - Key: RuinA
+    Mesh: {fileID: 4300000, guid: a2225b4c9bd8f441aa161e25c3f0b39d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+  - Key: RuinB
+    Mesh: {fileID: 4300000, guid: 5956f605bb748cabd6f2b54cf3723ffb, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+  - Key: RuinC
+    Mesh: {fileID: 4300000, guid: a475d9d572d4bb3a74a9aaefd24a95fc, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+  - Key: RuinD
+    Mesh: {fileID: 4300000, guid: 24f7b9ecfc919740f4a8c7eab5d4ad61, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+  - Key: RuinE
+    Mesh: {fileID: 4300000, guid: 2a3f1f7d3704fedf2fb45e103a09a0f2, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+  - Key: RuinF
+    Mesh: {fileID: 4300000, guid: 5893d0e318b1be4750bebd28258bf39d, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+  - Key: RuinG
+    Mesh: {fileID: 4300000, guid: bae1b62a3aa49a7d1189e09e001ae6cb, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 44e880ff078cbb9d8d20c792b04452a6, type: 2}
+    - {fileID: 2100000, guid: 08736de305f2022cf7da134a83aedfc9, type: 2}
+    - {fileID: 2100000, guid: 1f09afe12f102f1f194f154b5f85605f, type: 2}
+    - {fileID: 2100000, guid: dea9a867a3e9a9df3cff91adc74e5497, type: 2}
+    - {fileID: 2100000, guid: c86a6287c691fa2bffb93b5259890e03, type: 2}
+    - {fileID: 2100000, guid: df37b9ad118cebdb93389873033391fa, type: 2}
+    - {fileID: 2100000, guid: 0828f00823bb802b133a2e8aef3cfff9, type: 2}
+    - {fileID: 2100000, guid: d5d3b2bae1d403402a1c4b7656298917, type: 2}
+    CastShadow: 1
+    Cells: {x: 4, y: 4}
+    Solids:
+    - m_Center: {x: -1.089, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.627, y: 0.726, z: 0.165}
+    - m_Center: {x: 1.023, y: 0.726, z: -1.186}
+      m_Extent: {x: 0.693, y: 0.726, z: 0.165}
+    - m_Center: {x: 0, y: 0.726, z: 1.586}
+      m_Extent: {x: 1.716, y: 0.726, z: 0.165}
+    - m_Center: {x: -1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
+    - m_Center: {x: 1.716, y: 0.726, z: 0.2}
+      m_Extent: {x: 0.165, y: 0.726, z: 1.386}
