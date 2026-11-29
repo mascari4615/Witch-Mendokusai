@@ -211,11 +211,11 @@ namespace WitchMendokusai.Tests
 			HomesteadSim sim = MakeSim();
 			sim.Give("potato", 2);
 			sim.Cook("k_potato", false);
-			sim.SetMeal("potato_bake");
+			sim.Eat("potato_bake", System.Array.Empty<string>());
 			StarLink link = sim.StartStarLink(3, NIGHT, DAY);
 			DrawAll(link);
 			sim.FinishStargaze(link, NIGHT, DAY);
-			Assert.That(sim.EatMeal(), Is.Not.Null);
+			Assert.That(sim.EatMeals(), Is.Not.Empty);
 			Assert.That(sim.TakeOmen(), Is.Not.Null);
 		}
 

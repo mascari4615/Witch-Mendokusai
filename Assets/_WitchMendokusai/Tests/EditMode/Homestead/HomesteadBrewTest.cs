@@ -198,9 +198,9 @@ namespace WitchMendokusai.Tests
 			sim.Give("p_magnet", 1);
 			sim.Give("bread", 1);
 			Assert.That(sim.SetPotion("p_magnet").Ok);
-			Assert.That(sim.SetMeal("bread").Ok);
+			Assert.That(sim.Eat("bread", System.Array.Empty<string>()).Ok);
 			Assert.That(sim.DrinkPotion(), Is.Not.Null);
-			Assert.That(sim.EatMeal(), Is.Not.Null);
+			Assert.That(sim.EatMeals(), Is.Not.Empty);
 		}
 
 		// 물약은 기존 포션 그림만 빌림. 던전 가방의 포션과 셈하지도 꺼내 쓰지도 않음
