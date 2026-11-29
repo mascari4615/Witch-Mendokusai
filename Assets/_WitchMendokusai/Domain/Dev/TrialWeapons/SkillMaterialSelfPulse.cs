@@ -15,6 +15,7 @@ namespace WitchMendokusai
 		[SerializeField, Min(0f)] private float calmSeconds = 0f;
 		[SerializeField] private CombatFx healFx;
 		[SerializeField, Min(0f)] private float healFxRadius = 1f;
+		[SerializeField, Min(0.05f)] private float healFxSeconds = 0.4f;
 		[SerializeField, Min(0)] private int shieldCharges = 0;
 		[SerializeField, Min(0f)] private float shieldSeconds = 0f;
 		// 막은 직후 짧은 무적. 한 번에 여러 겹이 깨지지 않게
@@ -80,7 +81,7 @@ namespace WitchMendokusai
 		{
 			context.User.Health.ReceiveHeal(healAmount);
 			if (healFx != null)
-				healFx.Play(new CombatFxContext { Position = context.User.transform.position, Origin = context.User.transform.position, Direction = Vector3.forward, Follow = context.User.transform, Radius = healFxRadius, Length = healFxRadius, Width = healFxRadius });
+				healFx.Play(new CombatFxContext { Position = context.User.transform.position, Origin = context.User.transform.position, Direction = Vector3.forward, Follow = context.User.transform, Radius = healFxRadius, Length = healFxRadius, Width = healFxRadius, Seconds = healFxSeconds });
 		}
 
 		public bool TryAbsorb(DamageInfo damageInfo)

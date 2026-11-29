@@ -17,7 +17,8 @@ namespace WitchMendokusai
 	}
 
 	// 이펙트 겹 하나. 종류마다 쓰는 칸이 다름
-	// - Burst: Radius, Seconds, RingSeconds (그린 터짐)
+	// - Burst: Radius, Seconds, RingSeconds (켜질 때 그린 터짐)
+	// - HitFx: Asset (CombatFx 에셋 경로), Radius, Seconds (맞을 때마다 맞은 자리에서 재생. 판정이 있는 탄만)
 	// - CombatFx: Asset (CombatFx 에셋 경로), Radius, Length, Width, Seconds, Follow, TurnsPerSecond (기존 전투 연출 재생)
 	// OnBlast 면 탄이 아니라 탄이 내는 일격 (터짐 프리팹) 에 붙음. 일격을 내는 모양 (강화 일격, 지연 일격) 만
 	internal sealed class SkillMaterialLayer
@@ -51,6 +52,7 @@ namespace WitchMendokusai
 		public float Float(string key) => Value(key).Value<float>();
 		public int Int(string key) => Value(key).Value<int>();
 		public string Text(string key) => Value(key).Value<string>();
+		public bool Bool(string key) => Value(key).Value<bool>();
 
 		private JToken Value(string key) => Values.TryGetValue(key, out JToken token) ? token : throw new InvalidOperationException($"{Id}: 값 없음 {key}");
 	}
@@ -67,6 +69,7 @@ namespace WitchMendokusai
 		private static readonly Dictionary<string, HashSet<string>> LAYER_KEYS = new()
 		{
 			["Burst"] = new HashSet<string> { "Kind", "Radius", "Seconds", "RingSeconds", "OnBlast" },
+			["HitFx"] = new HashSet<string> { "Kind", "Asset", "Radius", "Seconds", "OnBlast" },
 			["CombatFx"] = new HashSet<string> { "Kind", "Asset", "Radius", "Length", "Width", "Seconds", "Follow", "TurnsPerSecond", "OnBlast" },
 		};
 

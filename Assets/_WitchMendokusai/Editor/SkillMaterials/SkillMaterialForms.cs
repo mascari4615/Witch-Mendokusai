@@ -130,6 +130,12 @@ namespace WitchMendokusai
 				SkillMaterialAssets.AddLayers(root, spec, onBlast);
 				extra?.Invoke(root);
 				SkillMaterialAssets.ApplyLook(root, spec);
+				// 범위 원 그림을 끔 (판정은 그대로). 겹이 범위를 그릴 때 회색 원이 겹쳐 장판으로 읽히지 않게
+				if (spec.Bool("HideBody"))
+				{
+					foreach (Renderer body in root.GetComponentsInChildren<Renderer>(true))
+						body.enabled = false;
+				}
 				return SkillMaterialAssets.SaveShot(root, spec.Id + suffix);
 			}
 			finally

@@ -64,6 +64,14 @@ namespace WitchMendokusai
 						SetColor(burst, "tint", Color.Lerp(spec.Color, Color.white, spec.BodyWhiten));
 						SetColor(burst, "ringTint", spec.Color);
 						break;
+					case "HitFx":
+						CombatFx hitFx = AssetDatabase.LoadAssetAtPath<CombatFx>(layer.Asset);
+						if (hitFx == null)
+							throw new InvalidOperationException($"{spec.Id}: CombatFx 에셋 없음 {layer.Asset}");
+						if (shot.GetComponentInChildren<DamagingObject>(true) == null)
+							throw new InvalidOperationException($"{spec.Id}: HitFx 는 판정 (DamagingObject) 이 있는 탄만");
+						SetFields(shot.AddComponent<SkillMaterialHitFx>(), ("fx", hitFx), ("radius", layer.Radius), ("seconds", layer.Seconds));
+						break;
 					case "CombatFx":
 						CombatFx fx = AssetDatabase.LoadAssetAtPath<CombatFx>(layer.Asset);
 						if (fx == null)

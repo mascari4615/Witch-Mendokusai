@@ -11,7 +11,8 @@
 		"SpawnPosition": "Player",
 		"SpawnAim": "NearestEnemy",
 		"Spread": 0,
-		"BodyScale": 1
+		"BodyScale": 1,
+		"HideBody": false
 	},
 	"Forms": {
 		"LineShot": {
