@@ -82,6 +82,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public List<FamiliarState> Familiars { get; set; } = new List<FamiliarState>();
 		public string FamiliarWith { get; set; } = string.Empty;
 
+		// 축제 id -> 준비와 연 날
+		public Dictionary<string, FestivalState> Festivals { get; set; } = new Dictionary<string, FestivalState>();
+
 		// 이미 알린 일. 귀환 소식과 첫 안내가 되풀이되지 않게
 		public List<string> Seen { get; set; } = new List<string>();
 	}
