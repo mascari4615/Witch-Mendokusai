@@ -212,6 +212,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				Need<GoodsDef>(catalog, animal.FineProduct, animal.Id, problems);
 			}
 			CheckCooks(catalog, problems);
+			CheckBrews(catalog, problems);
 		}
 
 		// 요리법은 음식 하나에 하나 (식탁 버프를 음식으로 찾음). 나는 것은 Dish, 열림 물건은 있는 것
@@ -387,6 +388,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			}
 			catalog.Recipes.ForEach(recipe => sourced.Add(recipe.Output));
 			catalog.Cooks.ForEach(cook => sourced.Add(cook.Output));
+			catalog.Brews.ForEach(brew => sourced.Add(brew.Output));
 			foreach (GoodsDef goods in catalog.Goods)
 			{
 				if (sourced.Contains(goods.Id) == false)
