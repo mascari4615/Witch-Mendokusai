@@ -14,6 +14,17 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		Seed = 8,
 	}
 
+	// 식탁 음식이 다음 던전 한 판에 거는 것. 게임 쪽이 능력치 하나로 옮김
+	public enum MealBuff
+	{
+		Move = 0,
+		Regen = 1,
+		Exp = 2,
+		// 규칙 버프: 쓰러져도 한 번 일어남
+		Revive = 3,
+		Pickup = 4,
+	}
+
 	public enum ToolKind
 	{
 		Hoe = 0,
@@ -83,5 +94,6 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		Busy = 15,
 		Locked = 16,
 		LanternOut = 17,
+		Full = 18,
 	}
 }

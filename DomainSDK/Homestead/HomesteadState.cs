@@ -65,6 +65,12 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public long RequestDay { get; set; } = -1;
 		public int RequestsDone { get; set; }
 
+		// 옛 식탁 한 칸 (2026-11-28 판). 읽을 때 Meals 로 옮기고 비움 (HomesteadRepair)
+		public string Meal { get; set; } = string.Empty;
+		// 먹은 음식 (물건 id). 다음 던전이 시작될 때 버프로 걸고 비움
+		public List<string> Meals { get; set; } = new List<string>();
+		public int Satiety { get; set; }
+
 		// 이미 알린 일. 귀환 소식과 첫 안내가 되풀이되지 않게
 		public List<string> Seen { get; set; } = new List<string>();
 	}
@@ -85,6 +91,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int ClaimedSteps { get; set; }
 		public long GiftDay { get; set; } = -1;
 		public long FacilityDay { get; set; } = -1;
+		public long MealDay { get; set; } = -1;
 	}
 
 	public sealed class PlotState

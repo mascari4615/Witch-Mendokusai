@@ -105,5 +105,18 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int CraftSlots { get; set; } = 2;
 		// 칸 하나의 묶음 상한 (공작소 단계별)
 		public List<int> CraftQueue { get; set; } = new List<int>();
+
+		// 집 부엌. 바늘이 0 과 1 사이를 오가고 알맞은 칸에서 누르면 잘 구움
+		public float CookSweetFrom { get; set; } = 0.62f;
+		public float CookSweetTo { get; set; } = 0.8f;
+		// 바늘이 한 번 오가는 데 걸리는 초
+		public float CookSwingSeconds { get; set; } = 1.4f;
+		// 누르지 않고 이만큼 지나면 그냥 다 구워짐 (실패 없음)
+		public float CookMaxSeconds { get; set; } = 6f;
+		public int CookWellDoneBonus { get; set; } = 1;
+		// 식탁. 하루가 아니라 던전 한 판 사이의 한도
+		public int SatietyMax { get; set; } = 100;
+		public int MealCompanions { get; set; } = 2;
+		public int MealSharePoints { get; set; } = 20;
 	}
 }
