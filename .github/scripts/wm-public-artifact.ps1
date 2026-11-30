@@ -46,18 +46,20 @@ $manifest = [ordered]@{
 }
 $utf8 = [Text.UTF8Encoding]::new($false)
 [IO.File]::WriteAllText((Join-Path $publicDir "WitchMendokusai-$tag-windows.manifest.json"), ($manifest | ConvertTo-Json -Depth 8), $utf8)
+$notesRoot = Join-Path (Split-Path $PSScriptRoot -Parent) 'release-notes'
+$playerNotesPath = Join-Path $notesRoot "$Version.md"
+if (-not (Test-Path -LiteralPath $playerNotesPath)) { $playerNotesPath = Join-Path $notesRoot 'development.md' }
+$playerNotes = [IO.File]::ReadAllText($playerNotesPath).Trim().Replace('{{version}}', $tag)
 $notes = @"
 <!-- wm:public-notes:start -->
-## Windows Development build $tag
+$playerNotes
+<!-- wm:public-notes:end -->
 
-A genuine Unity Development build of the integrated main game, with its own prerelease version. This is a development test build, not a final release.
-
-Download the Windows ZIP, extract the complete folder, and run WitchMendokusai.exe. Keep the game data and DLL files beside it. Script debugger attachment, profiler autoconnect, remote-log credentials, and debug symbols are not included.
-
+## Build metadata
 Source: $SourceCommit
 Unity: $UnityVersion
 SHA-256: $digest
-<!-- wm:public-notes:end -->
+Development: true; script debugging: false; profiler autoconnect: false; device-log credentials: absent; debug symbols: excluded.
 "@
 [IO.File]::WriteAllText((Join-Path $publicDir 'release-notes.md'), $notes, $utf8)
 Write-Host "Verified Development player: $tag / $($manifest.asset.bytes) bytes / SHA256 $digest"
