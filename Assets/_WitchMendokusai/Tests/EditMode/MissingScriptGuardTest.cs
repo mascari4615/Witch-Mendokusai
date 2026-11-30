@@ -27,7 +27,7 @@ namespace WitchMendokusai.Tests
     ///         에 정상 등재돼 해소되므로 오탐 없음).
     ///   - SO(.asset): 로드 후 null 서브에셋 또는 SerializedObject.m_Script == null
     ///     (SkyPreset 류 — m_EditorClassIdentifier fallback 으로 로드는 되나 m_Script
-    ///     끊긴 케이스. 2026-05-16 SkyPreset_AnimalCrossing 실증).
+    ///     끊긴 케이스. 2026-05-16 SkyPreset_Default 실증).
     /// </summary>
     public sealed class MissingScriptGuardTest
     {

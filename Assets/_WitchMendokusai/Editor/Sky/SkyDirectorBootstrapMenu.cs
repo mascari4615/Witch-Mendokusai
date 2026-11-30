@@ -3,11 +3,12 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	// SkyPresetSO + SkyboxGradient material + SkyDirector prefab 자동 생성.
-	// Domain Reload 시 missing 검사 → 자동 부트스트랩. (TASK-WM-054-C C1)
+	// # GENERATED-OK 생성기 본체 경로 상수 갱신
+	// SkyPresetSO, SkyboxGradient 재질, SkyDirector 프리팹 부트스트랩 도구.
+	// Domain Reload 시 누락 검사 후 부트스트랩. (TASK-WM-054-C C1)
 	public static class SkyDirectorBootstrapMenu
 	{
-		private const string PRESET_PATH = "Assets/_WitchMendokusai/Core/Resources/SkyPreset_AnimalCrossing.asset";
+		private const string PRESET_PATH = "Assets/_WitchMendokusai/Core/Resources/SkyPreset_Default.asset";
 		private const string MATERIAL_PATH = "Assets/_WitchMendokusai/Core/Resources/SkyboxGradient.mat";
 		private const string PREFAB_PATH = "Assets/_WitchMendokusai/Core/Resources/Singletons/SkyDirector.prefab";
 		private const string SHADER_NAME = "WM/SkyboxGradient";

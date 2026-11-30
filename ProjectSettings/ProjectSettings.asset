@@ -192,7 +192,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.Karmotrine.WitchIdle
-    Standalone: com.DefaultCompany.2DProject
+    Standalone: com.KarmoDDrine.WitchMendokusai
   buildNumber:
     Bratwurst: 0
     Standalone: 0

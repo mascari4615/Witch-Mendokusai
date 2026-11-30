@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8066ad0830248a94e8849559d47406e3, type: 3}
-  m_Name: SkyPreset_AnimalCrossing
+  m_Name: SkyPreset_Default
   m_EditorClassIdentifier: WM.Domain:WitchMendokusai:SkyPresetSO
-  <DisplayName>k__BackingField: Animal Crossing
+  <DisplayName>k__BackingField: Default
   <ZenithColor>k__BackingField:
     serializedVersion: 2
     key0: {r: 0.1, g: 0.08, b: 0.25, a: 1}
