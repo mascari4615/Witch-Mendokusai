@@ -130,7 +130,8 @@ namespace WitchMendokusai
 			raw = new Vector2(raw.x, -raw.y);
 
 			// 죽은 구역 — 살짝 스친 것을 「걸어라」로 읽으면 캐릭터가 계속 실룩거린다.
-			stickValue = raw.magnitude <= stickDeadZone ? Vector2.zero : raw;
+			// 넘었으면 설정에 따라 기울인 만큼 또는 늘 최대 속도
+			stickValue = raw.magnitude <= stickDeadZone ? Vector2.zero : MobileStickSettings.ApplySpeedMode(raw);
 		}
 
 		/// <summary> 누른 채로 적어 둔 버튼 하나를 놓는다. 두 번 놓아도 안전(멱등). </summary>

@@ -39,12 +39,7 @@ namespace WitchMendokusai
 			if (lookBackdrop == null || layoutEditMode)
 				return;
 
-			// 제목·로비처럼 아직 아무도 등록 안 한 화면에서 그냥 물으면 *매 프레임* 널 참조로 터진다.
-			bool uiHoldsInput = UIChat.IsChatting
-				|| DialogueStageBridge.IsHoldingInput
-				|| (GameConditionBridge.HasInstance
-					&& GameConditionBridge.Get(GameConditionType.IsViewingUI));
-
+			bool uiHoldsInput = IsUIHoldingInput;
 			PickingMode wanted = uiHoldsInput ? PickingMode.Ignore : PickingMode.Position;
 			if (lookBackdrop.pickingMode == wanted)
 				return;
@@ -53,6 +48,13 @@ namespace WitchMendokusai
 			if (uiHoldsInput)
 				lookAccumulated = Vector2.zero; // 창이 뜨는 순간 남아 있던 훑기량으로 시점이 튀지 않게
 		}
+
+		/// <summary> 대화, 채팅, 전체 화면 창 (레벨업 카드, 보상) 이 손가락을 쥔 상태 </summary>
+		// 제목, 로비처럼 아직 아무도 등록 안 한 화면에서 그냥 물으면 매 프레임 널 참조
+		private static bool IsUIHoldingInput => UIChat.IsChatting
+			|| DialogueStageBridge.IsHoldingInput
+			|| (GameConditionBridge.HasInstance
+				&& GameConditionBridge.Get(GameConditionType.IsViewingUI));
 
 		private static bool IsLookLocked => CameraManager.TryGetExistingInstance(out CameraManager cameraManager) && cameraManager.IsTouchLookLocked;
 

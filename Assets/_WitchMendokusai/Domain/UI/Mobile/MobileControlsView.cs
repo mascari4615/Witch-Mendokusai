@@ -99,10 +99,16 @@ namespace WitchMendokusai
 			show = show && holders.Count == 0;
 			DisplayStyle display = show ? DisplayStyle.Flex : DisplayStyle.None;
 			if (lookBackdrop.style.display != display)
-			{
 				lookBackdrop.style.display = display;
-				controlsRoot.style.display = display;
-				if (show == false)
+
+			// ★ 레벨업 카드, 보상 같은 창이 떠 있으면 스틱과 동작 버튼도 숨김 (사용자 2026-11-30)
+			//   창 버튼과 겹치고 창을 누르려던 손가락이 스킬을 씀. 자리 옮기기 중엔 유지
+			bool showControls = show && (IsUIHoldingInput == false || layoutEditMode);
+			DisplayStyle controlsDisplay = showControls ? DisplayStyle.Flex : DisplayStyle.None;
+			if (controlsRoot.style.display != controlsDisplay)
+			{
+				controlsRoot.style.display = controlsDisplay;
+				if (showControls == false)
 				{
 					ReleaseStick();
 					ReleaseAllHeld();

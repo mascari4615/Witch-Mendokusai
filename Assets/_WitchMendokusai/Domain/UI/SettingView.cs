@@ -269,6 +269,11 @@ namespace WitchMendokusai
 			sfxVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.SFX, evt.newValue));
 			content.Add(WrapSlider(sfxVolume));
 
+			Label touchHeader = new Label("터치 조작");
+			touchHeader.AddToClassList("wm-setting-header");
+			content.Add(touchHeader);
+			CreateToggle("스틱 기울인 만큼 속도", MobileStickSettings.AnalogSpeed, DescribeStickSpeed, isOn => MobileStickSettings.AnalogSpeed = isOn, content);
+
 			// 위험한 동작은 따로 묶음 (왼쪽 목록의 데이터 칸)
 			Label dataHeader = new Label("데이터");
 			dataHeader.AddToClassList("wm-setting-header");
@@ -315,6 +320,7 @@ namespace WitchMendokusai
 			=> CreateToggle(label, value, DescribeOnOff, onChanged, parent);
 
 		private static string DescribeOnOff(bool isOn) => isOn ? "켜짐" : "꺼짐";
+		private static string DescribeStickSpeed(bool isOn) => isOn ? "기울인 만큼" : "늘 최대";
 
 		private Toggle CreateToggle(string label, bool value, Func<bool, string> describe, Action<bool> onChanged, VisualElement parent)
 		{
