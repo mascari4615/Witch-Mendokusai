@@ -281,7 +281,9 @@ jobs:
         run: dotnet run --project Tools/dialogue-harness
 
       # TASK-WM-217 -- 웹 창이 계약을 따라가고 있나(문법·서버 말·손잡이). 창엔 시험이 없다.
+      # 2026-12-01 WM 웹 일시중지 (사용자 결정): 웹 관문은 재개 말이 있을 때까지 끈다. 되돌리려면 if 줄을 지운다.
       - name: Run web client gate
+        if: ${{ false }}
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-client-gate.mjs
 
       # TASK-WM-217 -- 「번호 0을 없음으로」 쓰는 자리를 막는다. WM 의 나무가 0번이라
@@ -297,15 +299,18 @@ jobs:
       # TASK-WM-217 -- 웹 창이 <b>보여 주는 글</b>이 맞나(「나무 2/2」 같은 것).
       # 창의 순수 계산(picker.mjs)만 떼어 진짜 데이터로 돌린다 — DOM 없이 도는 자리다.
       - name: Run web picker test
+        if: ${{ false }}
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-picker-test.mjs
 
       # TASK-WM-217 -- 끊긴 줄을 언제 다시 이을까 (웹 창 몫). 게임 창엔 있고 웹엔 없던 규칙이다.
       - name: Run web link test
+        if: ${{ false }}
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-link-test.mjs
 
       # TASK-WM-235 -- 걷는 자리가 둘이 됐다(지도 2D · 세계 3D). 같은 규칙을 두 벌 적으면
       # 갈라지고, 갈라진 걸음은 「나만 다른 데 서 있는」 세계가 된다. 한 벌을 여기서 못박는다.
       - name: Run web walk test
+        if: ${{ false }}
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-walk-test.mjs
 
       - name: Run zero-id guard
@@ -313,6 +318,9 @@ jobs:
 
   web-live:
     name: web window lives (real browser)
+    # 2026-12-01 WM 웹 일시중지 (사용자 결정): 8갈래 실제 브라우저 관문을 재개 말이 있을 때까지 끈다.
+    # 되돌리려면 아래 if 줄을 지운다.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # ★ 갈래가 <b>같이</b> 돈다 (TASK-WM-369) — 한 러너에서 차례로 돌 때 8~14분이었다.

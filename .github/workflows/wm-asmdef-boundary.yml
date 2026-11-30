@@ -20,10 +20,7 @@ on:
       - 'Assets/_WitchMendokusai/Mods/**'
       - 'Assets/_WitchMendokusai/Network/**'
       - 'Portable/**'
-      # ★ 이 게이트는 서버 시험도 돌린다 — 그런데 그 입력이 트리거에 없었다 (2026-08-12).
-      #   서버·서버 시험만 고친 커밋에서는 **이 게이트가 한 번도 안 돌았다**. 빨간 게 아니라
-      #   실행이 없어서 초록으로 읽힌다(memo repo gates 가 같은 사고를 겪고 남긴 교훈).
-      - 'Server/**'
+      # 2026-12-01 WM 웹 일시중지: Server/** 트리거를 뺐다 (서버 시험 단계가 꺼져 있음). 재개 때 복원.
       - 'Assets/_WitchMendokusai/Tests/**'
       # ★ 이 게이트가 <b>부르는 스크립트</b>도 트리거다 (2026-08-13): 그 파일만 고친 커밋에서는
       #   게이트가 아예 안 돌아 「초록」으로 읽힌다 — 안 도는 것과 통과한 것은 다르다.
@@ -37,10 +34,7 @@ on:
       - 'Assets/_WitchMendokusai/Mods/**'
       - 'Assets/_WitchMendokusai/Network/**'
       - 'Portable/**'
-      # ★ 이 게이트는 서버 시험도 돌린다 — 그런데 그 입력이 트리거에 없었다 (2026-08-12).
-      #   서버·서버 시험만 고친 커밋에서는 **이 게이트가 한 번도 안 돌았다**. 빨간 게 아니라
-      #   실행이 없어서 초록으로 읽힌다(memo repo gates 가 같은 사고를 겪고 남긴 교훈).
-      - 'Server/**'
+      # 2026-12-01 WM 웹 일시중지: Server/** 트리거를 뺐다 (서버 시험 단계가 꺼져 있음). 재개 때 복원.
       - 'Assets/_WitchMendokusai/Tests/**'
       # ★ push 쪽과 <b>같은 목록</b>이어야 한다 — 부르는 스크립트만 고친 PR 에서는 안 돌았다.
       - '.github/scripts/wm-sdk-name-collision.sh'
@@ -229,7 +223,9 @@ jobs:
           fi
           echo "엔진 밖 시험 ${PASSED}개 통과."
 
+      # 2026-12-01 WM 웹 일시중지 (사용자 결정): 서버 시험은 재개 말이 있을 때까지 끈다. 되돌리려면 if 줄을 지운다.
       - name: Test — 서버 판정 시험
+        if: ${{ false }}
         run: |
           set -euo pipefail
           # 서버는 게임과 같은 규칙 위에 선다(TASK-WM-216). 그 위에서 「클라 값을 그대로 믿지 않는다」를
