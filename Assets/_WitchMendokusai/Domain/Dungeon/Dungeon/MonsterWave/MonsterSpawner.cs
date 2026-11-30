@@ -183,8 +183,9 @@ namespace WitchMendokusai
 			// 높이와 층은 공급자가. 이미 바닥 위인 자리는 그 높이를 기준으로 (그 층), 아니면 플레이어 발밑 바닥
 			// 설 곳이 없으면 대체 자리. 사건, 정예, 패턴은 버리지 않음 (알림과 상자 보장이 이미 나감). 대형을 지키려고 다시 고르지 않음
 			float referenceHeight = positionIsGrounded ? position.y : AnchorFloorHeight();
-			if (TryResolveSpawnSite(position, referenceHeight, out SpawnSite site) == false)
-				site = FallbackSite(position, referenceHeight, monster.name);
+			if (TryResolveSpawnSite(position, referenceHeight, out SpawnSite site) == false &&
+				TryFallbackSite(position, referenceHeight, monster.name, out site) == false)
+				yield break;
 			position = site.Position;
 			pendingSpawns++;
 			GameObject spawnCircle = objectPoolManager.Spawn(spawnCirclePrefab);
@@ -332,9 +333,9 @@ namespace WitchMendokusai
 			// 높이와 층은 공급자가. 몇 번 골라도 설 곳이 없으면 주기 생성은 이번 한 마리를 건너뜀 (다음 틱에 보충)
 			if (TryPickPeriodicSite(out SpawnSite site) == false)
 			{
-				if (mustSpawn == false)
+				if (mustSpawn == false ||
+					TryFallbackSite(PickPeriodicSpawnPosition(), AnchorFloorHeight(), monster.name, out site) == false)
 					yield break;
-				site = FallbackSite(PickPeriodicSpawnPosition(), AnchorFloorHeight(), monster.name);
 			}
 			pendingSpawns++;
 			Vector3 spawnPos = site.Position;

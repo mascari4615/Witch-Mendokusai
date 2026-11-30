@@ -36,7 +36,7 @@ namespace WitchMendokusai
 				distance = Vector3.Distance(playerTr.position, actualTargetPosition);
 				Vector3 direction = actualTargetPosition - playerTr.position;
 
-				if (distance >= minDistance)
+				if (distance >= minDistance || LayeredDungeonTerrain.BlocksBodies(playerTr.position, target.transform.position))
 					return false;
 
 				// Debug.DrawRay(transform.position, direction, Color.red, 0.1f);

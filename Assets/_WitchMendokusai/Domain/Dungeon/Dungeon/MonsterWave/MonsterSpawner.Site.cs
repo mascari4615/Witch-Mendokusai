@@ -51,15 +51,22 @@ namespace WitchMendokusai
 				Band = SpawnSiteBand.NearReference,
 				Layer = SpawnLayer.Ground,
 			};
-			return SiteSource.TryProject(query, out site);
+			if (SiteSource.TryProject(query, out site) == false)
+				return false;
+			LayeredDungeonTerrain terrain = LayeredDungeonTerrain.Active;
+			return terrain == null || terrain.OwnsGround(site.Ground) && terrain.CanSpawnAt(site.Ground);
 		}
 
 		// 설 곳을 못 찾았을 때의 대체 자리. 플레이어 몸 높이가 아니라 발밑 바닥 높이
-		private SpawnSite FallbackSite(Vector3 candidate, float referenceHeight, string reason)
+		private bool TryFallbackSite(Vector3 candidate, float referenceHeight, string reason, out SpawnSite site)
 		{
+			LayeredDungeonTerrain terrain = LayeredDungeonTerrain.Active;
+			if (terrain != null)
+				return terrain.TryFallbackSpawn(candidate, playerProvider.Current.transform.position, out site);
 			Debug.LogWarning($"[MonsterSpawner] 설 자리 없음 ({reason}). 대체 자리 {candidate.x:F1}, {referenceHeight:F1}, {candidate.z:F1}");
 			Vector3 position = new(candidate.x, referenceHeight, candidate.z);
-			return new SpawnSite { Position = position, Ground = position };
+			site = new SpawnSite { Position = position, Ground = position };
+			return true;
 		}
 
 		// 플레이어 발밑 바닥 높이. 몸 높이가 아니라서 점프해도 그대로. 구멍 위처럼 바닥이 없으면 마지막으로 찾은 높이
@@ -97,6 +104,9 @@ namespace WitchMendokusai
 			for (int attempt = 0; attempt < spawnSiteAttempts; attempt++)
 				if (TryResolveSpawnSite(PickPeriodicSpawnPosition(), out site))
 					return true;
+			LayeredDungeonTerrain terrain = LayeredDungeonTerrain.Active;
+			if (terrain != null)
+				return terrain.TryFallbackSpawn(PickPeriodicSpawnPosition(), playerProvider.Current.transform.position, out site);
 			site = default;
 			return false;
 		}

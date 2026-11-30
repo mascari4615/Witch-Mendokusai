@@ -157,6 +157,8 @@ namespace WitchMendokusai
 			CurStageObject.gameObject.SetActive(true);
 
 			CurStage = stage;
+			if (CurStageObject.TryGetComponent(out LayeredDungeonTerrain terrain))
+				terrain.Activate(playerPosition);
 			CurStageStrategy = StageStrategyFactory.Create(stage);
 			CurStageStrategy.Init(stage);
 			playerProvider.CurrentObject.UnitMovement.Teleport(playerPosition);

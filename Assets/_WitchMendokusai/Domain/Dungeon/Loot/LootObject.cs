@@ -45,10 +45,17 @@ namespace WitchMendokusai
 			if (_moveLoop != null)
 				return;
 
-			if (other.CompareTag("PlayerExpCollider"))
+			if (other.CompareTag("PlayerExpCollider") &&
+				LayeredDungeonTerrain.BlocksBodies(transform.position, playerProvider.Current.transform.position) == false)
 			{
 				BeginPull(PullLoop());
 			}
+		}
+
+		private void OnTriggerStay(Collider other)
+		{
+			if (LayeredDungeonTerrain.Active != null)
+				OnTriggerEnter(other);
 		}
 
 		// 자석. 거리가 멀어 곡선 대신 일정 속도로 끌림

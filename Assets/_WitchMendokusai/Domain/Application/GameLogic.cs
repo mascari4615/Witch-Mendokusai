@@ -47,10 +47,16 @@ namespace WitchMendokusai
 				activeExpGems[0].AddValue(value, config);
 				return null;
 			}
-			GameObject exp = objectPoolManager.Spawn(
-				resourceManager.EXPPrefab,
-				GetRandomSpawnPosOffset(position)
-			);
+			Vector3 drop = GetRandomSpawnPosOffset(position);
+			LayeredDungeonTerrain terrain = LayeredDungeonTerrain.Active;
+			if (terrain != null)
+			{
+				if (SpawnSites.TryNearBody(drop, position, out SpawnSite site) && Mathf.Abs(site.Ground.y - position.y) <= terrain.LootFloorTolerance)
+					drop = site.Ground + Vector3.up * LOOT_ITEM_SPAWN_POS_OFFSET_Y;
+				else
+					drop = position + Vector3.up * LOOT_ITEM_SPAWN_POS_OFFSET_Y;
+			}
+			GameObject exp = objectPoolManager.Spawn(resourceManager.EXPPrefab, drop);
 			ExpObject expObject = exp.GetComponent<ExpObject>();
 			expObject.SetValue(value, config, activeExpGems);
 			exp.SetActive(true);

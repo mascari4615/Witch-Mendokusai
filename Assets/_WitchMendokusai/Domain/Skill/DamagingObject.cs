@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
@@ -43,6 +43,7 @@ namespace WitchMendokusai
 		private IDamageModifier[] damageModifiers;
 		private BulletMovement hitMovement;
 		private bool hitMovementSearched;
+		private bool isProjectileHit;
 
 		private PlayerProvider playerProvider;
 
@@ -96,6 +97,16 @@ namespace WitchMendokusai
 				return;
 
 			other.TryGetComponent(out IDamageable damageable);
+
+			if (LayeredDungeonTerrain.Active != null && damageable is UnitHealth victim && skillObject != null && skillObject.Context?.User != null)
+			{
+				Vector3 target = LayeredDungeonTerrain.BodyTarget(victim.Unit.transform.position);
+				UnitObject owner = skillObject.Context.User;
+				Vector3 origin = isProjectileHit
+					? transform.position : LayeredDungeonTerrain.BodyTarget(owner.transform.position);
+				if (LayeredDungeonTerrain.BlocksSegment(origin, target))
+					return;
+			}
 
 			// 피격 무적 중인 유닛은 적중으로 치지 않음. 한 번만 맞히는 판정이나 관통 횟수를 아끼려고 기록 전에 거름
 			// 관통 횟수는 소모해 탄이 무적 보스를 그냥 통과하지 않게 함
@@ -157,6 +168,7 @@ namespace WitchMendokusai
 			// 아레나 경로 판정용 — 공격자(skill User)의 MatchCombatant 캐싱. 비-아레나면 null.
 			UnitObject owner = skillObject.Context != null ? skillObject.Context.User : null;
 			ownerCombatant = owner != null ? owner.GetComponent<MatchCombatant>() : null;
+			isProjectileHit = LayeredDungeonTerrain.Active != null && skillObject.GetComponentInChildren<BulletMovement>(true) != null;
 		}
 
 		private bool IsOwnerSuspended()

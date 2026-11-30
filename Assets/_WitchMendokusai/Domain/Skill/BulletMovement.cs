@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 // ★ 조준 셈(ProjectileAim)은 판정이다 (TASK-WM-214) — 엔진 값은 캐스트로 들여 넘긴다.
 using VContainer;
 
@@ -7,6 +7,7 @@ namespace WitchMendokusai
 	public class BulletMovement : SkillComponent
 	{
 		private Vector3 moveDirection;
+		private SkillObject ownerSkill;
 		[SerializeField] private float moveSpeed;
 		[SerializeField] private bool useAutoAim;
 
@@ -28,30 +29,49 @@ namespace WitchMendokusai
 
 		private void Update()
 		{
-			transform.position += moveSpeed * Time.deltaTime * moveDirection;
+			Vector3 next = transform.position + moveSpeed * Time.deltaTime * moveDirection;
+			if (ownerSkill != null && LayeredDungeonTerrain.BlocksSegment(transform.position, next))
+			{
+				ownerSkill.gameObject.SetActive(false);
+				return;
+			}
+			transform.position = next;
 		}
 
 		public override void InitContext(SkillObject skillObject)
 		{
+			ownerSkill = skillObject;
 			if (skillObject.UsedByPlayer)
 			{
 				if (useAutoAim == false)
 				{
 					moveDirection = playerProvider.Current.AimDirection;
-					moveDirection.y = 0;
+					if (LayeredDungeonTerrain.Active == null)
+						moveDirection.y = 0;
 				}
 				else
 				{
 					moveDirection = playerProvider.Current.NearestTarget != null
-						? (playerProvider.Current.NearestTarget.position - transform.position).normalized
+						? (LayeredDungeonTerrain.BodyTarget(playerProvider.Current.NearestTarget.position) - transform.position).normalized
 						: playerProvider.Current.AimDirection;
-					moveDirection.y = 0;
+					if (LayeredDungeonTerrain.Active == null)
+						moveDirection.y = 0;
 				}
 			}
 			else
 			{
 				// WM-165: 비-플레이어(아레나 AI 등) 발사 — 전술 타겟 우선 호밍, 없으면 레거시(플레이어 위치). Current null 가드.
 				// 조준 셈(ProjectileAim)은 판정 쪽이라 엔진 좌표를 캐스트로 들인다 (TASK-WM-214).
+				UnitObject target = skillObject.Context.Target;
+				if (LayeredDungeonTerrain.Active != null)
+				{
+					Transform targetTransform = target != null ? target.transform : playerProvider.Current?.transform;
+					moveDirection = targetTransform != null
+						? (LayeredDungeonTerrain.BodyTarget(targetTransform.position) - transform.position).normalized
+						: transform.forward;
+					return;
+				}
+
 				Numerics.Vector3 origin = skillObject.Context.User.transform.position.ToSim();
 				Numerics.Vector3? targetPosition = skillObject.Context.Target != null
 					? skillObject.Context.Target.transform.position.ToSim()

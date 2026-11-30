@@ -26,6 +26,8 @@ namespace WitchMendokusai
 		// 피해를 주고, 체력이 실제로 줄었을 때만 효과를 걺. 무적, 회피, 보호막에 막히면 효과도 없음
 		public void Strike(UnitObject source, Vector3 center, PlayerObject player, DamageInfo damageInfo)
 		{
+			if (LayeredDungeonTerrain.BlocksBodies(center, player.transform.position))
+				return;
 			int healthBefore = player.UnitStat[UnitStatType.HP_CUR];
 			player.ReceiveDamage(damageInfo);
 			if (player.IsAlive && player.UnitStat[UnitStatType.HP_CUR] < healthBefore)

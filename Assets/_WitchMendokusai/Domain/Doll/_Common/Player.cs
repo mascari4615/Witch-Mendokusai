@@ -150,7 +150,9 @@ namespace WitchMendokusai
 
 			CalcMoveDirection();
 			// 손가락 조작은 뛰기 버튼이 따로 있고, 스틱을 놓았다 다시 미는 일이 잦아서 두 번 누름 판정 끔
-			bool canSprint = DungeonManagerBridge.IsDungeon == false && inputManager.CurrentInputMode != InputMode.Build;
+			bool stageAllowsSprint = LayeredDungeonTerrain.Active?.AllowSprint == true;
+			bool canSprint = (DungeonManagerBridge.IsDungeon == false || stageAllowsSprint) &&
+				inputManager.CurrentInputMode != InputMode.Build;
 			doubleTapSprint.Tick(inputManager.MoveInput, Time.unscaledTime, canSprint && inputManager.IsTouchMode == false,
 				doubleTapWindowSeconds, doubleTapSameDirectionMinDot, doubleTapPressThreshold);
 			ApplySprint(canSprint);
