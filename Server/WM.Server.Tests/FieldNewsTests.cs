@@ -95,5 +95,19 @@ namespace WitchMendokusai.ServerTests
 			Assert.That(choice.Changed, Is.Empty);
 			Assert.That(choice.Gone, Is.Empty);
 		}
+
+		[Test]
+		public void 판번호가_0에서_시작해도_미수신_창은_통째로_받고_첫_채집은_델타로_간다()
+		{
+			FieldNews news = new FieldNews();
+
+			FieldNews.Choice initial = news.PickFor("0:0", 0, Field(10, 11, 12), FieldNews.UNSEEN_VERSION);
+			Assert.That(initial.Whole, Is.True);
+			Assert.That(initial.Changed, Is.EquivalentTo(new[] { 10, 11, 12 }));
+
+			FieldNews.Choice firstTake = news.PickFor("0:0", 1, Field(10, 12), 0);
+			Assert.That(firstTake.Whole, Is.False);
+			Assert.That(firstTake.Gone, Is.EquivalentTo(new[] { 11 }));
+		}
 	}
 }

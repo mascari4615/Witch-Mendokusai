@@ -2237,44 +2237,64 @@ const eyeAt = new THREE.Vector3();
  *   둘 다 「바뀐 것만」이면 사람·나감·들판을 이어 붙인다 — 뒤 판의 값이 이긴다(더 최신이다).
  */
 function mergePlates(waiting, fresh) {
-	if (waiting === null || fresh.changed !== true) return fresh;
+	if (waiting === null) return fresh;
 
-	const dolls = new Map((waiting.dolls || []).map((one) => [one.id, one]));
-	for (const one of fresh.dolls || []) dolls.set(one.id, one);
+	let merged;
+	if (fresh.changed === true) {
+		const dolls = new Map((waiting.dolls || []).map((one) => [one.id, one]));
+		for (const one of fresh.dolls || []) dolls.set(one.id, one);
 
-	const gone = [...(waiting.gone || []), ...(fresh.gone || [])];
-	// 나갔다가 같은 판에 다시 온 사람은 <b>다시 온 쪽</b>이 이긴다(안 그러면 멀쩡한 사람이 지워진다).
-	const goneNow = gone.filter((id) => (fresh.dolls || []).some((one) => one.id === id) === false);
+		const gone = [...(waiting.gone || []), ...(fresh.gone || [])];
+		const goneNow = gone.filter((id) => (fresh.dolls || []).some((one) => one.id === id) === false);
 
-	const merged = { ...waiting, ...fresh, dolls: [...dolls.values()], gone: goneNow };
+		merged = { ...waiting, ...fresh, dolls: [...dolls.values()], gone: goneNow };
+		if (waiting.changed !== true) {
+			delete merged.changed;
+			delete merged.gone;
+			for (const goneId of goneNow) dolls.delete(goneId);
+			merged.dolls = [...dolls.values()];
+		}
+	} else {
+		// 새 판이 인형 전체여도 앞 판의 들판, 건물, 솥 소식은 아래에서 보존
+		merged = { ...waiting, ...fresh, dolls: fresh.dolls };
+		delete merged.changed;
+		delete merged.gone;
+	}
 
-	// ★ <b>통째 판이 델타 판에 먹히면 안 된다</b> (TASK-WM-343): 앞 판이 「들판 전부」인데 뒤 판이
-	//   「바뀐 자리만」이면, 그냥 덮어쓸 경우 전부가 통째로 사라지고 창은 <b>낡은 들판 위에</b> 델타를 얹는다 —
-	//   그러면 남이 주워 간 자리가 영영 남는다(밀린 창에서 실제로 그랬다).
-	//   그러니 <b>전부를 먼저 깔고</b> 그 위에 델타를 얹는다.
-	if (waiting.fieldChanged === false && waiting.gatherables !== undefined && fresh.fieldChanged === true) {
+	// 들판 합치기: 통째 판은 fieldChanged 키가 생략되므로 !== true 로 판정
+	if (fresh.gatherables === undefined) {
+		if (waiting.gatherables !== undefined) {
+			merged.gatherables = waiting.gatherables;
+			merged.fieldChanged = waiting.fieldChanged;
+			merged.fieldGone = waiting.fieldGone;
+		}
+	} else if (fresh.fieldChanged !== true) {
+		merged.gatherables = fresh.gatherables;
+		delete merged.fieldChanged;
+		delete merged.fieldGone;
+	} else if (waiting.gatherables !== undefined && waiting.fieldChanged !== true) {
 		const field = new Map((waiting.gatherables || []).map((one) => [one.id, one]));
 		for (const one of fresh.gatherables || []) field.set(one.id, one);
 		for (const goneId of fresh.fieldGone || []) field.delete(goneId);
 
 		merged.gatherables = [...field.values()];
-		merged.fieldChanged = false;   // 창은 이걸 <b>통째로</b> 받아들인다
-		merged.fieldGone = [];
-	} else if (waiting.fieldChanged === true && fresh.fieldChanged === true) {
+		delete merged.fieldChanged;
+		delete merged.fieldGone;
+	} else if (waiting.gatherables !== undefined && waiting.fieldChanged === true) {
 		const field = new Map((waiting.gatherables || []).map((one) => [one.id, one]));
+		for (const goneId of waiting.fieldGone || []) field.delete(goneId);
 		for (const one of fresh.gatherables || []) field.set(one.id, one);
+		for (const goneId of fresh.fieldGone || []) field.delete(goneId);
 
+		const goneAll = [...new Set([...(waiting.fieldGone || []), ...(fresh.fieldGone || [])])]
+			.filter((id) => (fresh.gatherables || []).some((one) => one.id === id) === false);
 		merged.gatherables = [...field.values()];
-		merged.fieldGone = [...(waiting.fieldGone || []), ...(fresh.fieldGone || [])];
-	} else if (fresh.gatherables === undefined && waiting.gatherables !== undefined) {
-		// 새 판이 들판 얘기를 안 했으면 앞 판의 들판 얘기를 잃지 않는다.
-		merged.gatherables = waiting.gatherables;
-		merged.fieldChanged = waiting.fieldChanged;
-		merged.fieldGone = waiting.fieldGone;
+		merged.fieldChanged = true;
+		merged.fieldGone = goneAll;
 	}
 
-	// 집도 마찬가지 — 새 판이 말 안 했으면 앞 판 것을 들고 간다.
 	if (fresh.buildings === undefined && waiting.buildings !== undefined) merged.buildings = waiting.buildings;
+	if (fresh.cauldrons === undefined && waiting.cauldrons !== undefined) merged.cauldrons = waiting.cauldrons;
 
 	return merged;
 }

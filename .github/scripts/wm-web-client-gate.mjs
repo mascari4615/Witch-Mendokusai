@@ -152,6 +152,40 @@ for (const [needle, what] of HANDLES) {
 
 console.log(`[web-client] 계약의 서버 말 ${names.length}개 · 손잡이 ${HANDLES.length}개 확인`);
 
+// ④ mergePlates 합치기 규칙 검증 (새 인형 전체 판, fieldChanged 생략 통째 들판 보존)
+{
+  const fnMatch = page.match(/function mergePlates\(waiting, fresh\)\s*\{[\s\S]*?\r?\n\}/);
+  if (fnMatch === null) {
+    problems.push('index.html 에서 mergePlates 함수를 못 찾았다');
+  } else {
+    const mergePlates = new Function(`${fnMatch[0]}\nreturn mergePlates;`)();
+    // 1) 들판 삭제 델타 뒤에 들판 없는 인형 전체 판(SmallPlate 등)이 와도 삭제 델타 보존
+    const m1 = mergePlates(
+      { changed: true, dolls: [], gatherables: [], fieldChanged: true, fieldGone: [42] },
+      { dolls: [{ id: 1, x: 0, z: 0 }] },
+    );
+    if (!m1.gatherables || m1.fieldChanged !== true || !(m1.fieldGone || []).includes(42)) {
+      problems.push('mergePlates: 인형 전체 판이 앞 판의 들판 삭제 소식을 덮어썼다');
+    }
+    // 2) fieldChanged 키가 생략된 통째 들판 위에 델타가 오면 통째 들판에서 삭제 반영
+    const m2 = mergePlates(
+      { changed: true, dolls: [], gatherables: [{ id: 10 }, { id: 11 }] },
+      { changed: true, dolls: [], gatherables: [], fieldChanged: true, fieldGone: [11] },
+    );
+    if (m2.fieldChanged === true || (m2.gatherables || []).some((n) => n.id === 11)) {
+      problems.push('mergePlates: 통째 들판(fieldChanged 생략) 위 델타 합치기 실패');
+    }
+    // 3) 델타 들판 뒤에 통째 들판(fieldChanged 생략)이 오면 fieldChanged 잔류 없이 통째 교체
+    const m3 = mergePlates(
+      { changed: true, dolls: [], gatherables: [{ id: 99 }], fieldChanged: true, fieldGone: [] },
+      { changed: true, dolls: [], gatherables: [{ id: 10 }] },
+    );
+    if (m3.fieldChanged === true || (m3.gatherables || []).some((n) => n.id === 99)) {
+      problems.push('mergePlates: 통째 들판에 앞 판 fieldChanged 표식이 남아 오염됐다');
+    }
+  }
+}
+
 if (problems.length === 0) {
   console.log('[web-client] ✅ 창이 계약을 따라가고 있다');
   process.exit(0);

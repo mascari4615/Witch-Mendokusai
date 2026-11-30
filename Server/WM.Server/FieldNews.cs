@@ -20,6 +20,9 @@ namespace WitchMendokusai.Server
 	/// </summary>
 	public sealed class FieldNews
 	{
+		/// <summary>아직 들판을 한 번도 받지 못한 창 표식</summary>
+		public const long UNSEEN_VERSION = -1;
+
 		/// <summary>
 		/// 이 칸의 <b>지금</b>과 <b>바로 앞</b> 모습 — 둘을 다 들고 있어야 같은 판의 창들이 서로를 굶기지 않는다.
 		///
@@ -62,20 +65,22 @@ namespace WitchMendokusai.Server
 
 			byCell.TryGetValue(cell, out (long Version, Dictionary<int, int> Amounts, long WasVersion, Dictionary<int, int> Was) last);
 
-			// 판이 넘어갔으면 「바로 앞」을 한 칸 밀어 둔다 — 같은 판 안에서는 안 민다.
 			if (last.Amounts == null)
-				byCell[cell] = (nowVersion, now, 0, null);
+				byCell[cell] = (nowVersion, now, UNSEEN_VERSION, null);
 			else if (last.Version != nowVersion)
 				byCell[cell] = (nowVersion, now, last.Version, last.Amounts);
 
 			byCell.TryGetValue(cell, out (long Version, Dictionary<int, int> Amounts, long WasVersion, Dictionary<int, int> Was) book);
 
-			// 이미 이번 판까지 받은 창 — 줄 것이 없다.
+			// 미수신 표식(-1)이나 1 이상 판에서의 옛 미수신 값(0, 단 Was 가 0 판이 아닐 때)은 통째 전송
+			bool unseen = windowSawVersion < 0 || (windowSawVersion == 0 && book.Version > 0 && book.WasVersion > 0);
+			if (unseen)
+				return new Choice(true, new List<int>(book.Amounts.Keys), new List<int>());
+
 			if (windowSawVersion == book.Version)
 				return new Choice(false, new List<int>(), new List<int>());
 
-			// 바로 앞 판까지 받은 창 → 그 사이의 델타.
-			if (windowSawVersion > 0 && windowSawVersion == book.WasVersion && book.Was != null)
+			if (windowSawVersion == book.WasVersion && book.Was != null)
 			{
 				List<int> changed = new List<int>();
 				List<int> gone = new List<int>();

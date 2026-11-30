@@ -2516,6 +2516,11 @@ namespace WitchMendokusai.Server
 				// 이름표는 <b>바뀔 때만</b> — 자리는 초당 20번 바뀌지만 이름은 거의 안 바뀐다 (TASK-WM-220).
 				await TellChangedNamesAsync();
 
+				// 스냅샷 조립 직전 최신 판 번호 재확보
+				buildVersion = World.BuildVersion;
+				fieldVersion = World.Gatherables.Version;
+				potVersion = World.Cauldrons.Version;
+
 				long sequence = NextSnapshotSequence();
 
 				// ★ § 조용한 창 쓸어내기 (TASK-WM-355) — 1초에 한 번만 훑는다(스무 판마다).
@@ -2666,15 +2671,11 @@ namespace WitchMendokusai.Server
 						target.MissedAPlate = false;
 					}
 					bool sendBuildings = buildVersion != target.SentBuildVersion || interestChanged;
-					bool sendField = fieldVersion != target.SentFieldVersion || interestChanged;
+					bool includeField = fieldVersion != target.SentFieldVersion || interestChanged || target.NeedsWholeField;
 					bool sendPots = potVersion != target.SentPotVersion || interestChanged;
 
-					// ★ <b>들판을 한 판이라도 놓쳤으면 통째로 준다</b> (TASK-WM-343, 재현 3판 중 2판).
-					//   들판 델타는 <b>칸 장부</b>에서 만들어진다 — 그 칸의 「없어졌다」는 한 판만 실리고
-					//   장부가 갱신된다. 그 판을 건너뛴 창(밀려서 덜 받는 창)은 다음 판에 아무것도 못 받고
-					//   그 자리를 <b>영영</b> 그린다. 칸 장부에 기대지 말고 <b>그 창이 어디까지 받았나</b>로 가른다.
-					bool fieldFromScratchForThisWindow = sendField
-						&& (interestChanged || target.SentFieldVersion == 0 || target.NeedsWholeField);
+					bool fieldFromScratchForThisWindow = includeField
+						&& (interestChanged || target.SentFieldVersion < 0 || target.NeedsWholeField);
 
 					// ⚠ 칸을 막 옮긴 창은 <b>전부</b> 받아야 한다 — 「바뀐 것만」을 주면 안 움직이는 사람들이
 					//   그 창에는 영영 안 보인다(들어올 때 한 장을 못 받은 셈이다).
@@ -2682,19 +2683,19 @@ namespace WitchMendokusai.Server
 					//   그래야 「같은 칸 · 같은 시점」인 창끼리만 한 판을 나눠 쓴다.
 					string key = (interestChanged ? "F" : string.Empty)
 						+ (fieldFromScratchForThisWindow ? "S" : string.Empty)
-						+ (sendField ? "v" + target.SentFieldVersion : string.Empty)
+						+ (includeField ? "v" + target.SentFieldVersion : string.Empty)
 						+ target.InterestCellX + ":" + target.InterestCellZ + "@" + target.InterestCellSize
 						+ (sendBuildings ? "b" : string.Empty)
-						+ (sendField ? "f" : string.Empty)
+						+ (includeField ? "f" : string.Empty)
 						+ (sendPots ? "p" : string.Empty);
 
 					if (madeForCell.TryGetValue(key, out (byte[] Bytes, System.Collections.Generic.HashSet<int> Inside) ready) == false)
 					{
 						(string text, System.Collections.Generic.HashSet<int> inside) = SnapshotForCell(
 							everyone, target.InterestCellX, target.InterestCellZ, target.InterestCellSize,
-							sendBuildings, sendField, sendPots, sequence, interestChanged,
+							sendBuildings, includeField, sendPots, sequence, interestChanged,
 							fieldFromScratchForThisWindow, fieldVersion,
-							fieldFromScratchForThisWindow ? 0 : target.SentFieldVersion);
+							fieldFromScratchForThisWindow ? FieldNews.UNSEEN_VERSION : target.SentFieldVersion);
 
 						// ★ 글자 → 바이트는 <b>한 번만</b>. 이 한 벌을 그 칸의 모든 창이 같이 쓴다.
 						ready = (Encoding.UTF8.GetBytes(text), inside);
@@ -2732,7 +2733,7 @@ namespace WitchMendokusai.Server
 						target.NeedsWholeField = false;
 
 					_ = SendSnapshotAsync(target, snapshot, sendBuildings ? buildVersion : (int?)null,
-						sendField ? fieldVersion : (int?)null, sendPots ? potVersion : (int?)null);
+						includeField ? fieldVersion : (int?)null, sendPots ? potVersion : (int?)null);
 				}
 
 				// 셈은 TickSchedule 에 있다(거기서 시험한다) — 여기서는 그만큼 잘 뿐이다.
@@ -3740,8 +3741,8 @@ namespace WitchMendokusai.Server
 		/// </summary>
 		private (string Text, System.Collections.Generic.HashSet<int> Inside) SnapshotForCell(
 			WorldDoll[] everyone, int cellX, int cellZ, float cellSize,
-			bool sendBuildings, bool sendField, bool sendPots, long sequence, bool forceFull = false,
-			bool fieldFromScratch = false, int fieldVersionNow = 0, int windowSawFieldVersion = 0)
+			bool sendBuildings, bool includeField, bool sendPots, long sequence, bool forceFull = false,
+			bool fieldFromScratch = false, int fieldVersionNow = 0, long windowSawFieldVersion = FieldNews.UNSEEN_VERSION)
 		{
 			// ⚠ 칸 크기는 <b>자리마다 다르다</b> (TASK-WM-398) — 몰린 자리는 쪼개져 있다.
 			if (cellSize <= 0f)
@@ -3844,7 +3845,7 @@ namespace WitchMendokusai.Server
 			System.Collections.Generic.List<int> fieldGone = null;
 			bool fieldIsDelta = false;
 
-			if (sendField)
+			if (includeField)
 			{
 				System.Collections.Generic.List<GatherableNode> nearby = GatherablesNear(center, reach);
 
