@@ -2622,7 +2622,7 @@ MonoBehaviour:
   grassMaterial: {fileID: 2100000, guid: 8b0904c6f635f374fa2cebe66e681143, type: 2}
   grassSeed: 5
   grassAttempts: 3200000
-  grassCellSize: 16
+  grassCellSize: 8
   grassPathCull: 1.5
   grassEarthCull: 0.5
   grassClumpScale: 0.12

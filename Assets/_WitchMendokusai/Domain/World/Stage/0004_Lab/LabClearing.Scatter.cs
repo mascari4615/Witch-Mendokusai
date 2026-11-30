@@ -24,7 +24,12 @@ namespace WitchMendokusai
 		[SerializeField] private Material grassMaterial;
 		[SerializeField] private int grassSeed = 5;
 		[SerializeField] private int grassAttempts = 3200000;
-		[SerializeField] private float grassCellSize = 16f;
+		[Tooltip("풀을 묶는 칸 한 변 (m). 칸 단위로 화면 밖 컬링과 거리 LOD 가 걸리므로 작을수록 덜 그림")]
+		[SerializeField] private float grassCellSize = 8f;
+		[Tooltip("풀잎을 세 묶음으로 나누는 비율 (먼 데서도 남는 묶음, 중간까지 남는 묶음). 나머지는 가까이서만")]
+		[SerializeField] private Vector2 grassLodShares = new(0.2f, 0.3f);
+		[Tooltip("LODGroup 화면 높이 문턱: 전부, 둘째 묶음까지, 첫 묶음만. 그 아래는 안 그림. 잎 수는 그대로고 먼 칸만 덜 그림 (사용자 2026-11-30 폰 프레임)")]
+		[SerializeField] private Vector3 grassLodScreenHeights = new(0.5f, 0.25f, 0.08f);
 		[SerializeField] private float grassPathCull = 1.5f;
 		[SerializeField] private float grassEarthCull = 0.5f;
 		[SerializeField] private float grassClumpScale = 0.12f;
@@ -112,9 +117,13 @@ namespace WitchMendokusai
 			System.Random random = new(grassSeed);
 			int columns = Mathf.CeilToInt(scatterArea.width / grassCellSize);
 			int rows = Mathf.CeilToInt(scatterArea.height / grassCellSize);
-			ForestFloor.GrassCell[] cells = new ForestFloor.GrassCell[columns * rows];
-			for (int i = 0; i < cells.Length; i++)
-				cells[i] = new ForestFloor.GrassCell();
+			// 칸마다 잎을 세 묶음으로 나눔. 겹치는 사본 없이 가까우면 셋, 멀면 하나만 그림
+			ForestFloor.GrassCell[,] cells = new ForestFloor.GrassCell[columns * rows, GRASS_LOD_COUNT];
+			for (int i = 0; i < columns * rows; i++)
+				for (int tier = 0; tier < GRASS_LOD_COUNT; tier++)
+					cells[i, tier] = new ForestFloor.GrassCell();
+			// 배치 난수열과 따로 굴려서 묶음 나누기가 잎 자리를 바꾸지 않게
+			System.Random tierRandom = new(grassSeed + 1);
 			for (int attempt = 0; attempt < grassAttempts; attempt++)
 			{
 				float x = scatterArea.xMin + (float)random.NextDouble() * scatterArea.width;
@@ -154,14 +163,56 @@ namespace WitchMendokusai
 				tip.a = 255;
 				int column = Mathf.Min(columns - 1, (int)((x - scatterArea.xMin) / grassCellSize));
 				int row = Mathf.Min(rows - 1, (int)((z - scatterArea.yMin) / grassCellSize));
-				cells[row * columns + column].AddBlade(basePoint, side, lean, height, isFlower, root, middle, tip);
+				cells[row * columns + column, GrassTier(tierRandom)].AddBlade(basePoint, side, lean, height, isFlower, root, middle, tip);
 			}
-			for (int i = 0; i < cells.Length; i++)
+			for (int i = 0; i < columns * rows; i++)
+				AddGrassCell(i, cells);
+		}
+
+		private const int GRASS_LOD_COUNT = 3;
+
+		// 묶음 0 은 멀리서도, 1 은 중간까지, 2 는 가까이서만 그림
+		private int GrassTier(System.Random random)
+		{
+			double roll = random.NextDouble();
+			if (roll < grassLodShares.x)
+				return 0;
+			return roll < grassLodShares.x + grassLodShares.y ? 1 : 2;
+		}
+
+		// 칸 하나에 LODGroup 하나와 묶음 렌더러 셋. LOD 단계 k 는 묶음 0..(2-k) 를 그림
+		private void AddGrassCell(int cellIndex, ForestFloor.GrassCell[,] cells)
+		{
+			MeshRenderer[] tierRenderers = new MeshRenderer[GRASS_LOD_COUNT];
+			bool isEmpty = true;
+			for (int tier = 0; tier < GRASS_LOD_COUNT; tier++)
 			{
-				if (cells[i].IsEmpty)
+				if (cells[cellIndex, tier].IsEmpty)
 					continue;
-				AddChildMesh("Grass " + i, cells[i].ToMesh("LabGrass" + i), grassMaterial);
+				isEmpty = false;
+				tierRenderers[tier] = AddChildMesh($"Grass {cellIndex}.{tier}", cells[cellIndex, tier].ToMesh($"LabGrass{cellIndex}.{tier}"), grassMaterial);
 			}
+			if (isEmpty)
+				return;
+
+			GameObject cell = new("Grass " + cellIndex);
+			cell.transform.SetParent(transform, false);
+			for (int tier = 0; tier < GRASS_LOD_COUNT; tier++)
+				if (tierRenderers[tier] != null)
+					tierRenderers[tier].transform.SetParent(cell.transform, false);
+
+			LOD[] lods = new LOD[GRASS_LOD_COUNT];
+			for (int level = 0; level < GRASS_LOD_COUNT; level++)
+			{
+				List<Renderer> shown = new();
+				for (int tier = 0; tier < GRASS_LOD_COUNT - level; tier++)
+					if (tierRenderers[tier] != null)
+						shown.Add(tierRenderers[tier]);
+				lods[level] = new LOD(grassLodScreenHeights[level], shown.ToArray());
+			}
+			LODGroup lodGroup = cell.AddComponent<LODGroup>();
+			lodGroup.SetLODs(lods);
+			lodGroup.RecalculateBounds();
 		}
 
 		private void BuildFlowers()
@@ -232,7 +283,7 @@ namespace WitchMendokusai
 			AddChildMesh("Ferns", batch.ToMesh("LabFerns"), fernMaterial);
 		}
 
-		private void AddChildMesh(string objectName, Mesh mesh, Material material)
+		private MeshRenderer AddChildMesh(string objectName, Mesh mesh, Material material)
 		{
 			generated.Add(mesh);
 			GameObject child = new(objectName);
@@ -241,6 +292,7 @@ namespace WitchMendokusai
 			MeshRenderer childRenderer = child.AddComponent<MeshRenderer>();
 			childRenderer.sharedMaterial = material;
 			childRenderer.shadowCastingMode = ShadowCastingMode.Off;
+			return childRenderer;
 		}
 	}
 }
