@@ -9,7 +9,7 @@
   진단 장치가 진단 불가로 사라지는 것이 이 과제에서 가장 나쁜 실패라, 여기만 못 박는다.
 -->
 <linker>
-  <assembly fullname="WM.Core">
+  <assembly fullname="WM.Core" ignoreIfMissing="1">
     <type fullname="WitchMendokusai.DeviceLogRelay" preserve="all" />
     <type fullname="WitchMendokusai.DeviceLogSettings" preserve="all" />
     <type fullname="WitchMendokusai.DeviceLogBuffer" preserve="all" />
@@ -18,18 +18,48 @@
     <type fullname="WitchMendokusai.BuildStampOverlay" preserve="all" />
     <type fullname="WitchMendokusai.BuildStampSettings" preserve="all" />
     <type fullname="WitchMendokusai.BuildInfo" preserve="all" />
-    <!-- 세이브 JSON 복원용. 코드 호출이 없어 Unity 7 High 가지치기에서 생성자와 setter 삭제 -->
+    <!-- 세이브 JSON 복원용 DTO -->
     <type fullname="WitchMendokusai.Work" preserve="all" />
+    <type fullname="WitchMendokusai.WindowLayoutEntry" preserve="all" />
   </assembly>
-  <assembly fullname="WM.Domain">
-    <!-- Json.NET 반사 생성과 필드 복원, 중첩 트리 DTO 네 종류만 보존 -->
+  <assembly fullname="WM.Domain" ignoreIfMissing="1">
+    <!-- Json.NET 반사 생성과 필드 복원 대상인 트리, 세이브, UGC DTO 보존 -->
     <type fullname="WitchMendokusai.SkillTreeFile" preserve="all" />
     <type fullname="WitchMendokusai.SkillTreeNodeFile" preserve="all" />
     <type fullname="WitchMendokusai.SkillTreeEffectFile" preserve="all" />
     <type fullname="WitchMendokusai.SkillTreeRequireFile" preserve="all" />
+    <type fullname="WitchMendokusai.GameData" preserve="all" />
+    <type fullname="WitchMendokusai.InventorySlotSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DollSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DollEquipmentSlotSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DungeonSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DungeonBestRecords" preserve="all" />
+    <type fullname="WitchMendokusai.UpgradeSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DialogueHistorySaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DialogueChoiceRecord" preserve="all" />
+    <type fullname="WitchMendokusai.AchievementSaveSlice" preserve="all" />
+    <type fullname="WitchMendokusai.AchievementRecord" preserve="all" />
+    <type fullname="WitchMendokusai.ScrollSaveSlice" preserve="all" />
+    <type fullname="WitchMendokusai.MonsterLogSaveSlice" preserve="all" />
+    <type fullname="WitchMendokusai.UGCTargetRef" preserve="all" />
+    <type fullname="WitchMendokusai.UGCConditionData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCActionData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCTriggerEventData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCVector3Data" preserve="all" />
+    <type fullname="WitchMendokusai.UGCSpawnPointData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCCheckpointData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCMapObjectData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCZoneData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCMapManifestData" preserve="all" />
+    <type fullname="WitchMendokusai.SeedSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.UGCSeedManifestData" preserve="all" />
   </assembly>
-  <assembly fullname="WitchMendokusai.DomainSDK.Aspect">
-    <!-- Json.NET 이 반사로 만드는 성질 놀이 자료 -->
+  <assembly fullname="WM.Domain.TowerDefense" ignoreIfMissing="1">
+    <!-- 개척 세이브 조각 JSON DTO -->
+    <type fullname="WitchMendokusai.TowerDefenseSaveSlice" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Aspect" ignoreIfMissing="1">
+    <!-- 성질 놀이 자료와 두루마리 세이브 JSON DTO -->
     <type fullname="WitchMendokusai.DomainSDK.Aspect.AspectPuzzleBook" preserve="all" />
     <type fullname="WitchMendokusai.DomainSDK.Aspect.AspectRecipe" preserve="all" />
     <type fullname="WitchMendokusai.DomainSDK.Aspect.HexSpot" preserve="all" />
@@ -39,5 +69,67 @@
     <type fullname="WitchMendokusai.DomainSDK.Aspect.TurnDoll" preserve="all" />
     <type fullname="WitchMendokusai.DomainSDK.Aspect.TurnRun" preserve="all" />
     <type fullname="WitchMendokusai.DomainSDK.Aspect.TurnBoardData" preserve="all" />
+    <type fullname="WitchMendokusai.DomainSDK.Aspect.ScrollKnowledge" preserve="all" />
   </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Discovery" ignoreIfMissing="1">
+    <!-- 몬스터 도감 세이브 기록 DTO -->
+    <type fullname="WitchMendokusai.DomainSDK.Discovery.MonsterLogRecord" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Farming" ignoreIfMissing="1">
+    <!-- 월드 스테이지 밭 세이브 DTO -->
+    <type fullname="WitchMendokusai.DomainSDK.Farming.FarmSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DomainSDK.Farming.FarmPlotSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.DomainSDK.Farming.FarmCoord" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Quest" ignoreIfMissing="1">
+    <!-- 런타임 퀘스트 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.RuntimeQuestSaveData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Criteria" ignoreIfMissing="1">
+    <!-- 런타임 조건 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.RuntimeCriteriaSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.CriteriaInfoSaveData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Effect" ignoreIfMissing="1">
+    <!-- 효과 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.EffectInfoData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Reward" ignoreIfMissing="1">
+    <!-- 보상 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.RewardInfoData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.World" ignoreIfMissing="1">
+    <!-- 월드 스테이지 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.WorldStageSaveData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Building" ignoreIfMissing="1">
+    <!-- 배치 건물 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.BuildingInstanceData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.City" ignoreIfMissing="1">
+    <!-- 도시 도로, 구역, 경제, 시민, 전력 세이브 구조체 보존 -->
+    <type fullname="WitchMendokusai.RoadCellData" preserve="all" />
+    <type fullname="WitchMendokusai.ZoneCellData" preserve="all" />
+    <type fullname="WitchMendokusai.CityEconomySaveData" preserve="all" />
+    <type fullname="WitchMendokusai.CitizenSaveData" preserve="all" />
+    <type fullname="WitchMendokusai.PowerSourceData" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Numerics" ignoreIfMissing="1">
+    <!-- 세이브 좌표 키 구조체 보존 -->
+    <type fullname="WitchMendokusai.Numerics.Vector3Int" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.Alchemy" ignoreIfMissing="1">
+    <!-- UGC 마도서 레시피 JSON DTO -->
+    <type fullname="WitchMendokusai.DomainSDK.Alchemy.UGCRecipeManifest" preserve="all" />
+    <type fullname="WitchMendokusai.DomainSDK.Alchemy.UGCRecipeEntry" preserve="all" />
+  </assembly>
+  <!-- 생활 카탈로그 정의(*Def)와 세이브(*State) 전체를 Json.NET 반사로 적재 -->
+  <assembly fullname="WitchMendokusai.DomainSDK.Homestead" preserve="all" ignoreIfMissing="1" />
+  <!-- 런타임 장면, 외형, 동작, 리깅, 의상, 시퀀스 로컬 패키지 JSON 문서 모델 보존 -->
+  <assembly fullname="Appearance.Core" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="Motion.Core" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="Rigging.Core" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="SceneContent.Core" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="SceneSequence.Core" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="Wardrobe.Core" preserve="all" ignoreIfMissing="1" />
 </linker>
