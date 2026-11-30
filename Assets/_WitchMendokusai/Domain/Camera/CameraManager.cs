@@ -62,6 +62,7 @@ namespace WitchMendokusai
 
 		private MCamera[] cameras;
 		private MCamera curCamera;
+		private CinemachineComponentDeoccluder dungeonDeoccluder;
 		private RaycastHit[] obstructionHits = new RaycastHit[16];
 		private readonly List<TransparentObject> transparentObjects = new();
 
@@ -327,6 +328,11 @@ namespace WitchMendokusai
 			if (previousCamera != curCamera)
 				SetOrbitAngles(new Vector2(yaw, 0f));
 			curCamera.SetOrbitProfile(OrbitProfile);
+			bool useDungeonDeoccluder = mode == ContentCameraMode.Dungeon && LayeredDungeonTerrain.Active != null;
+			if (useDungeonDeoccluder && dungeonDeoccluder == null)
+				dungeonDeoccluder = curCamera.gameObject.AddComponent<CinemachineComponentDeoccluder>();
+			if (dungeonDeoccluder != null)
+				dungeonDeoccluder.enabled = useDungeonDeoccluder;
 
 			// 카메라 블렌딩 설정 (던전일 경우 Cut, 그 외 EaseInOut)
 			cinemachineBrain.DefaultBlend.Style = curCamera.BlendStyle;
