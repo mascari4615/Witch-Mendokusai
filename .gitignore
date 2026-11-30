@@ -111,6 +111,9 @@ fmod_editor.log
 /Assets/Plugins/FMOD/Resources/FMODStudioCache.asset
 # /Assets/Plugins/FMOD*
 
+# DOTween 1회성 업그레이더 (Unity 7에서 IsValidBuildTargetGroup 예외로 자가 삭제 실패 및 무한 루프 유발)
+/Assets/Plugins/Demigiant/DOTween/Editor/DOTweenUpgradeManager.*
+
 /FMODAssets/.cache/*
 
 # 비영리, 변경 금지 라이선스 음원. 반입 금지 (2026-11-20 제거)
