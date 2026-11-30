@@ -46,6 +46,7 @@ try {
     $names = @($archive.Entries | ForEach-Object { $_.FullName })
     if ('WitchMendokusai.exe' -notin $names -or @($names | Where-Object { $_ -match '\.pdb$|unity-build.log|build-report.json' }).Count) { throw 'Public ZIP filtering failed' }
 } finally { $archive.Dispose() }
+$env:GITHUB_SHA = $sourceCommit
 $env:WM_DEVICE_LOG_TOKEN = 'fixture-only'
 Must-Reject @{}
 $env:WM_DEVICE_LOG_TOKEN = ''
