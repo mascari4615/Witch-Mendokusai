@@ -34,6 +34,11 @@ asset metadata. A ready manifest does not claim a runtime play test.
 
 Release notes may include a player-facing block delimited by
 `<!-- wm:public-notes:start -->` and `<!-- wm:public-notes:end -->`.
+Player text comes from `.github/release-notes/<version>.md`, falling back to
+`development.md`. Keep these short, in Korean, and limited to verified player
+changes. Build source, hashes and operational instructions stay outside the block.
+After publication, the release body is the editable editorial source; never
+replace immutable tags or binary assets to correct prose.
 
 Local contract test:
 

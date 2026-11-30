@@ -39,6 +39,9 @@ $env:GITHUB_SHA = 'abcdef0123456789abcdef0123456789abcdef01'
 $manifest = Get-Content (Join-Path $valid 'public/WitchMendokusai-v0.0.10-dev.1-windows.manifest.json') -Raw | ConvertFrom-Json
 if ($manifest.status -ne 'ready' -or -not $manifest.development -or $manifest.diagnostics.deviceLogTokenIncluded) { throw 'Incorrect manifest' }
 if ($manifest.source.commit -ne $sourceCommit -or $manifest.ci.orchestrationCommit -ne $env:GITHUB_SHA) { throw 'Player and orchestration provenance conflated' }
+$notes = [IO.File]::ReadAllText((Join-Path $valid 'public/release-notes.md'))
+$playerNotes = [regex]::Match($notes, '(?s)<!-- wm:public-notes:start -->(.*?)<!-- wm:public-notes:end -->').Groups[1].Value
+if (-not $playerNotes.Contains([string][char]0xAC1C) -or $playerNotes -match 'Source:|SHA-256:|##') { throw 'Player notes contain operational metadata or lost Korean text' }
 $zip = Join-Path $valid 'public/WitchMendokusai-v0.0.10-dev.1-windows.zip'
 if ($manifest.asset.sha256 -ne (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'Digest mismatch' }
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
