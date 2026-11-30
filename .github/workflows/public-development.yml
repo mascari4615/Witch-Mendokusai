@@ -14,6 +14,9 @@ concurrency:
 
 jobs:
   build:
+    defaults:
+      run:
+        working-directory: public-player-${{ github.run_id }}
     permissions:
       contents: write
     runs-on: [self-hosted, unity, windows-build]
@@ -26,6 +29,13 @@ jobs:
         with:
           clean: false
           fetch-depth: 0
+      - name: Checkout isolated immutable player source
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          path: public-player-${{ github.run_id }}
+          clean: true
+          fetch-depth: 0
       - name: Validate immutable public build source
         shell: powershell
         env:
@@ -33,7 +43,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:PUBLIC_VERSION -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-dev\.([1-9][0-9]*)$') { throw 'Expected SemVer development prerelease' }
-          if ($env:GITHUB_REF -ne "refs/tags/v$env:PUBLIC_VERSION") { throw 'Dispatch the matching immutable tag' }
+          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Dispatch current main orchestration; player source comes from its immutable tag' }
+          $source = git rev-parse HEAD
+          $tagCommit = git rev-parse "refs/tags/v$env:PUBLIC_VERSION^{}"
+          if ($LASTEXITCODE -ne 0 -or $source -ne $tagCommit) { throw 'Player source differs from the requested immutable tag' }
           git fetch origin main
           if ($LASTEXITCODE -ne 0) { throw 'Cannot verify main ancestry' }
           git merge-base --is-ancestor HEAD origin/main
@@ -56,7 +69,7 @@ jobs:
         shell: powershell
         env:
           PUBLIC_VERSION: ${{ inputs.version }}
-        run: .\.github\scripts\wm-public-development.ps1 -Version $env:PUBLIC_VERSION
+        run: '& "$env:GITHUB_WORKSPACE\.github\scripts\wm-public-development.ps1" -Version $env:PUBLIC_VERSION'
       - name: Preserve verified public assets
         uses: actions/upload-artifact@v4
         with:
