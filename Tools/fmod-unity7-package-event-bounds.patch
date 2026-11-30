@@ -1,0 +1,13 @@
+diff --git a/src/Editor/FMODPackagesEventHandler.cs b/src/Editor/FMODPackagesEventHandler.cs
+index 187748c..432a3c7 100644
+--- a/src/Editor/FMODPackagesEventHandler.cs
++++ b/src/Editor/FMODPackagesEventHandler.cs
+@@ -30,7 +30,7 @@ namespace FMOD.Editor
+                 }
+             }
+ 
+-            for (int i = 0; i <= packageRegistrationEventArgs.changedFrom.Count; i++)
++            for (int i = 0; i < packageRegistrationEventArgs.changedFrom.Count; i++)
+             {
+                 var oldPackage = packageRegistrationEventArgs.changedFrom[i];
+                 var newPackage = packageRegistrationEventArgs.changedTo[i];

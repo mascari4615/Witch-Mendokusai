@@ -1,0 +1,1906 @@
+diff --git a/platforms/android/lib/arm64-v8a/libfmod.so.meta b/platforms/android/lib/arm64-v8a/libfmod.so.meta
+index 9c6fcf4..153a70b 100644
+--- a/platforms/android/lib/arm64-v8a/libfmod.so.meta
++++ b/platforms/android/lib/arm64-v8a/libfmod.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 1
+-guid: 159cb3726937c6c498fa49eb627b0d96
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARM64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 159cb3726937c6c498fa49eb627b0d96
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARM64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/arm64-v8a/libfmodL.so.meta b/platforms/android/lib/arm64-v8a/libfmodL.so.meta
+index 5b89f9f..b6748ad 100644
+--- a/platforms/android/lib/arm64-v8a/libfmodL.so.meta
++++ b/platforms/android/lib/arm64-v8a/libfmodL.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 1
+-guid: 6f74d8321b529d948a7672da4ca54356
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARM64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 6f74d8321b529d948a7672da4ca54356
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARM64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/arm64-v8a/libfmodstudio.so.meta b/platforms/android/lib/arm64-v8a/libfmodstudio.so.meta
+index eaf906f..b8753df 100644
+--- a/platforms/android/lib/arm64-v8a/libfmodstudio.so.meta
++++ b/platforms/android/lib/arm64-v8a/libfmodstudio.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 1
+-guid: e4d6c68823f34e440bfe4e4ecba4c113
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARM64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: e4d6c68823f34e440bfe4e4ecba4c113
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARM64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/arm64-v8a/libfmodstudioL.so.meta b/platforms/android/lib/arm64-v8a/libfmodstudioL.so.meta
+index 2a14f6f..eab31f7 100644
+--- a/platforms/android/lib/arm64-v8a/libfmodstudioL.so.meta
++++ b/platforms/android/lib/arm64-v8a/libfmodstudioL.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 1
+-guid: 85af50ee41bfd9c4fbd8107aee814c50
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARM64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 85af50ee41bfd9c4fbd8107aee814c50
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARM64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/armeabi-v7a/libfmod.so.meta b/platforms/android/lib/armeabi-v7a/libfmod.so.meta
+index a5d9796..186c8c5 100644
+--- a/platforms/android/lib/armeabi-v7a/libfmod.so.meta
++++ b/platforms/android/lib/armeabi-v7a/libfmod.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: f71c8f89be7646142baed6d482d5e89c
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARMv7
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: f71c8f89be7646142baed6d482d5e89c
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARMv7
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/armeabi-v7a/libfmodL.so.meta b/platforms/android/lib/armeabi-v7a/libfmodL.so.meta
+index e65ac8c..a6311fb 100644
+--- a/platforms/android/lib/armeabi-v7a/libfmodL.so.meta
++++ b/platforms/android/lib/armeabi-v7a/libfmodL.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: 0e95029f987dfa248934eaa63745b504
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARMv7
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 0e95029f987dfa248934eaa63745b504
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARMv7
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/armeabi-v7a/libfmodstudio.so.meta b/platforms/android/lib/armeabi-v7a/libfmodstudio.so.meta
+index 32a556f..dae3f66 100644
+--- a/platforms/android/lib/armeabi-v7a/libfmodstudio.so.meta
++++ b/platforms/android/lib/armeabi-v7a/libfmodstudio.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: cf01ad74bd6e5df46996c61b81ba590c
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARMv7
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: cf01ad74bd6e5df46996c61b81ba590c
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARMv7
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/armeabi-v7a/libfmodstudioL.so.meta b/platforms/android/lib/armeabi-v7a/libfmodstudioL.so.meta
+index dc7579c..30586b1 100644
+--- a/platforms/android/lib/armeabi-v7a/libfmodstudioL.so.meta
++++ b/platforms/android/lib/armeabi-v7a/libfmodstudioL.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: 8de47c7524234f64fb6a7d661154b1a3
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARMv7
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 8de47c7524234f64fb6a7d661154b1a3
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARMv7
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/armeabi-v7a/libresonanceaudio.so.meta b/platforms/android/lib/armeabi-v7a/libresonanceaudio.so.meta
+index 1a47aaa..1f05593 100644
+--- a/platforms/android/lib/armeabi-v7a/libresonanceaudio.so.meta
++++ b/platforms/android/lib/armeabi-v7a/libresonanceaudio.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: fb0aabfc61c4c1548ac6990286c84327
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: ARMv7
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: fb0aabfc61c4c1548ac6990286c84327
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: ARMv7
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86/libfmod.so.meta b/platforms/android/lib/x86/libfmod.so.meta
+index 01a0984..7a085db 100644
+--- a/platforms/android/lib/x86/libfmod.so.meta
++++ b/platforms/android/lib/x86/libfmod.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: 099e80baee62d0c439475fae45e69f4e
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 099e80baee62d0c439475fae45e69f4e
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86/libfmodL.so.meta b/platforms/android/lib/x86/libfmodL.so.meta
+index b99f6cc..c48fbdb 100644
+--- a/platforms/android/lib/x86/libfmodL.so.meta
++++ b/platforms/android/lib/x86/libfmodL.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: 54236e4c5b88f494598efb4d226b44f0
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 54236e4c5b88f494598efb4d226b44f0
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86/libfmodstudio.so.meta b/platforms/android/lib/x86/libfmodstudio.so.meta
+index 6845b41..f063b77 100644
+--- a/platforms/android/lib/x86/libfmodstudio.so.meta
++++ b/platforms/android/lib/x86/libfmodstudio.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: a20d361b085100b4997c4e5b0b83af31
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: a20d361b085100b4997c4e5b0b83af31
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86/libfmodstudioL.so.meta b/platforms/android/lib/x86/libfmodstudioL.so.meta
+index 1df26b1..21461ba 100644
+--- a/platforms/android/lib/x86/libfmodstudioL.so.meta
++++ b/platforms/android/lib/x86/libfmodstudioL.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: 0975b093811db4e4e9e67bc483ad2299
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 0975b093811db4e4e9e67bc483ad2299
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86/libresonanceaudio.so.meta b/platforms/android/lib/x86/libresonanceaudio.so.meta
+index 275946e..6fd3b03 100644
+--- a/platforms/android/lib/x86/libresonanceaudio.so.meta
++++ b/platforms/android/lib/x86/libresonanceaudio.so.meta
+@@ -1,23 +1,28 @@
+-fileFormatVersion: 2
+-guid: 5c35d7fa6769b114aa63172aaf1fd782
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 5c35d7fa6769b114aa63172aaf1fd782
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86
++        Is16KbAligned: false
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86_64/libfmod.so.meta b/platforms/android/lib/x86_64/libfmod.so.meta
+index ca53370..ee4b894 100644
+--- a/platforms/android/lib/x86_64/libfmod.so.meta
++++ b/platforms/android/lib/x86_64/libfmod.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 2
+-guid: 7b1a5b0e7617bcf49885fb2dd09d7085
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 7b1a5b0e7617bcf49885fb2dd09d7085
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86_64/libfmodL.so.meta b/platforms/android/lib/x86_64/libfmodL.so.meta
+index f25a887..b9dba2e 100644
+--- a/platforms/android/lib/x86_64/libfmodL.so.meta
++++ b/platforms/android/lib/x86_64/libfmodL.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 2
+-guid: 51dea0d403c47f345a6efe70b23fe6e3
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 51dea0d403c47f345a6efe70b23fe6e3
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86_64/libfmodstudio.so.meta b/platforms/android/lib/x86_64/libfmodstudio.so.meta
+index d830416..0ecbdd4 100644
+--- a/platforms/android/lib/x86_64/libfmodstudio.so.meta
++++ b/platforms/android/lib/x86_64/libfmodstudio.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 2
+-guid: 8c078c4748d95c2489bb3b82aa144194
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 8c078c4748d95c2489bb3b82aa144194
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86_64/libfmodstudioL.so.meta b/platforms/android/lib/x86_64/libfmodstudioL.so.meta
+index 960555a..b98b282 100644
+--- a/platforms/android/lib/x86_64/libfmodstudioL.so.meta
++++ b/platforms/android/lib/x86_64/libfmodstudioL.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 2
+-guid: 9a5fc9953c8c261488bf0cb6c202e04b
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 9a5fc9953c8c261488bf0cb6c202e04b
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/android/lib/x86_64/libresonanceaudio.so.meta b/platforms/android/lib/x86_64/libresonanceaudio.so.meta
+index 6ead423..dada69a 100644
+--- a/platforms/android/lib/x86_64/libresonanceaudio.so.meta
++++ b/platforms/android/lib/x86_64/libresonanceaudio.so.meta
+@@ -1,24 +1,28 @@
+-fileFormatVersion: 2
+-guid: 295b4c80a560c81409d44c273128b743
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        Is16KbAligned: true
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 295b4c80a560c81409d44c273128b743
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/ios/lib/libfmodstudiounityplugin.a.meta b/platforms/ios/lib/libfmodstudiounityplugin.a.meta
+index 3873ef3..087e0a1 100644
+--- a/platforms/ios/lib/libfmodstudiounityplugin.a.meta
++++ b/platforms/ios/lib/libfmodstudiounityplugin.a.meta
+@@ -1,21 +1,26 @@
+-fileFormatVersion: 2
+-guid: 79c89db1833831740aee981c0d90d2d4
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-    iOS:
+-      enabled: 1
+-      settings: {}
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 79c89db1833831740aee981c0d90d2d4
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++    iOS:
++      enabled: 1
++      settings: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/ios/lib/libfmodstudiounitypluginL.a.meta b/platforms/ios/lib/libfmodstudiounitypluginL.a.meta
+index 1b10142..e2291a4 100644
+--- a/platforms/ios/lib/libfmodstudiounitypluginL.a.meta
++++ b/platforms/ios/lib/libfmodstudiounitypluginL.a.meta
+@@ -1,21 +1,26 @@
+-fileFormatVersion: 2
+-guid: 5aa4057a8deee1c45a69677125e2c241
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-    iOS:
+-      enabled: 0
+-      settings: {}
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 5aa4057a8deee1c45a69677125e2c241
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++    iOS:
++      enabled: 0
++      settings: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/ios/lib/libresonanceaudio.a.meta b/platforms/ios/lib/libresonanceaudio.a.meta
+index f589998..8733dd8 100644
+--- a/platforms/ios/lib/libresonanceaudio.a.meta
++++ b/platforms/ios/lib/libresonanceaudio.a.meta
+@@ -1,61 +1,48 @@
+-fileFormatVersion: 2
+-guid: bc5d15d8f7607af478126b815040cbd2
+-timeCreated: 1511469552
+-licenseType: Free
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Android:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-        DefaultValueInitialized: true
+-        OS: AnyOS
+-    Linux:
+-      enabled: 0
+-      settings:
+-        CPU: x86
+-    Linux64:
+-      enabled: 0
+-      settings:
+-        CPU: x86_64
+-    LinuxUniversal:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    OSXIntel:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXIntel64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXUniversal:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Win:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Win64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    iOS:
+-      enabled: 1
+-      settings: {}
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: bc5d15d8f7607af478126b815040cbd2
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++        DefaultValueInitialized: true
++        OS: AnyOS
++    Linux64:
++      enabled: 0
++      settings:
++        CPU: x86_64
++    OSXUniversal:
++      enabled: 0
++      settings:
++        CPU: None
++    Win:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Win64:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    iOS:
++      enabled: 1
++      settings: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/linux/lib/x86_64/libresonanceaudio.so.meta b/platforms/linux/lib/x86_64/libresonanceaudio.so.meta
+index 7da30e6..b60a8cb 100644
+--- a/platforms/linux/lib/x86_64/libresonanceaudio.so.meta
++++ b/platforms/linux/lib/x86_64/libresonanceaudio.so.meta
+@@ -1,59 +1,52 @@
+-fileFormatVersion: 2
+-guid: bca6f630c310b4945b52486d2ed1da0a
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  isOverridable: 0
+-  platformData:
+-    Android:
+-      enabled: 0
+-      settings:
+-        CPU: ARMv7
+-    Any:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Editor:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        DefaultValueInitialized: true
+-        OS: Linux
+-    Linux:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Linux64:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-    LinuxUniversal:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-    OSXIntel:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    OSXUniversal:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Win:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Win64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    iOS:
+-      enabled: 0
+-      settings:
+-        CompileFlags: 
+-        FrameworkDependencies: 
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: bca6f630c310b4945b52486d2ed1da0a
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 0
++      settings:
++        CPU: ARMv7
++        Is16KbAligned: true
++    Any:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Editor:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        DefaultValueInitialized: true
++        OS: Linux
++    Linux64:
++      enabled: 1
++      settings:
++        CPU: x86_64
++    OSXUniversal:
++      enabled: 0
++      settings:
++        CPU: None
++    Win:
++      enabled: 0
++      settings:
++        CPU: None
++    Win64:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    iOS:
++      enabled: 0
++      settings:
++        CompileFlags: 
++        FrameworkDependencies: 
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/mac/lib/resonanceaudio.bundle.meta b/platforms/mac/lib/resonanceaudio.bundle.meta
+index 6d93fc6..d791605 100644
+--- a/platforms/mac/lib/resonanceaudio.bundle.meta
++++ b/platforms/mac/lib/resonanceaudio.bundle.meta
+@@ -1,50 +1,52 @@
+-fileFormatVersion: 2
+-guid: 04e20ff877bea8747ae257229c720dcc
+-folderAsset: yes
+-timeCreated: 1511469544
+-licenseType: Free
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Android:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Any:
+-      enabled: 0
+-      settings:
+-        Exclude Editor: 0
+-        Exclude GameCoreScarlett: 1
+-        Exclude GameCoreXboxOne: 1
+-        Exclude Linux64: 1
+-        Exclude OSXUniversal: 1
+-        Exclude Win: 1
+-        Exclude Win64: 1
+-    Editor:
+-      enabled: 1
+-      settings:
+-        CPU: AnyCPU
+-        DefaultValueInitialized: true
+-        OS: OSX
+-    Linux64:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    OSXUniversal:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Win:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Win64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 04e20ff877bea8747ae257229c720dcc
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Any:
++      enabled: 0
++      settings:
++        Exclude Editor: 0
++        Exclude GameCoreScarlett: 1
++        Exclude GameCoreXboxOne: 1
++        Exclude Linux64: 1
++        Exclude OSXUniversal: 1
++        Exclude Win: 1
++        Exclude Win64: 1
++    Editor:
++      enabled: 1
++      settings:
++        CPU: AnyCPU
++        DefaultValueInitialized: true
++        OS: OSX
++    Linux64:
++      enabled: 0
++      settings:
++        CPU: None
++    OSXUniversal:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Win:
++      enabled: 0
++      settings:
++        CPU: None
++    Win64:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/tvos/lib/libfmodstudiounityplugin.a.meta b/platforms/tvos/lib/libfmodstudiounityplugin.a.meta
+index 856dcf3..56ce0a1 100644
+--- a/platforms/tvos/lib/libfmodstudiounityplugin.a.meta
++++ b/platforms/tvos/lib/libfmodstudiounityplugin.a.meta
+@@ -1,18 +1,23 @@
+-fileFormatVersion: 2
+-guid: 4abc247d0f34143ec95396c7b6bec6a8
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    tvOS:
+-      enabled: 1
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 4abc247d0f34143ec95396c7b6bec6a8
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++    tvOS:
++      enabled: 1
++      settings: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/tvos/lib/libfmodstudiounitypluginL.a.meta b/platforms/tvos/lib/libfmodstudiounitypluginL.a.meta
+index ba7ba80..bc4c289 100644
+--- a/platforms/tvos/lib/libfmodstudiounitypluginL.a.meta
++++ b/platforms/tvos/lib/libfmodstudiounitypluginL.a.meta
+@@ -1,20 +1,23 @@
+-fileFormatVersion: 2
+-guid: 982978af662f9ea43b7979c7f61bbad3
+-timeCreated: 1507179416
+-licenseType: Free
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        DefaultValueInitialized: true
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 982978af662f9ea43b7979c7f61bbad3
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        DefaultValueInitialized: true
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/win/lib/x86/resonanceaudio.dll.meta b/platforms/win/lib/x86/resonanceaudio.dll.meta
+index b3274db..e293e66 100644
+--- a/platforms/win/lib/x86/resonanceaudio.dll.meta
++++ b/platforms/win/lib/x86/resonanceaudio.dll.meta
+@@ -1,55 +1,46 @@
+-fileFormatVersion: 2
+-guid: b2c11f1e03736f748bd861d7bf4f8952
+-timeCreated: 1511469552
+-licenseType: Free
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Android:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Editor:
+-      enabled: 0
+-      settings:
+-        CPU: x86
+-        DefaultValueInitialized: true
+-        OS: AnyOS
+-    Linux:
+-      enabled: 0
+-      settings:
+-        CPU: x86
+-    Linux64:
+-      enabled: 0
+-      settings:
+-        CPU: x86_64
+-    LinuxUniversal:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXIntel:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXIntel64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXUniversal:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Win:
+-      enabled: 1
+-      settings:
+-        CPU: AnyCPU
+-    Win64:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: b2c11f1e03736f748bd861d7bf4f8952
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Any:
++      enabled: 0
++      settings:
++        Exclude Editor: 1
++    Editor:
++      enabled: 0
++      settings:
++        CPU: x86
++        DefaultValueInitialized: true
++        OS: AnyOS
++    Linux64:
++      enabled: 0
++      settings:
++        CPU: x86_64
++    OSXUniversal:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Win:
++      enabled: 1
++      settings:
++        CPU: AnyCPU
++    Win64:
++      enabled: 0
++      settings:
++        CPU: None
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/win/lib/x86_64/fmod_haptics.dll.meta b/platforms/win/lib/x86_64/fmod_haptics.dll.meta
+index 200d4e8..7a0a3f9 100644
+--- a/platforms/win/lib/x86_64/fmod_haptics.dll.meta
++++ b/platforms/win/lib/x86_64/fmod_haptics.dll.meta
+@@ -1,50 +1,41 @@
+-fileFormatVersion: 2
+-guid: fd2f2e1f681d25d4e84aa02353d6e510
+-timeCreated: 1511469552
+-licenseType: Free
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Android:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 1
+-      settings:
+-        CPU: x86_64
+-        DefaultValueInitialized: true
+-        OS: AnyOS
+-    Linux:
+-      enabled: 0
+-      settings:
+-        CPU: x86
+-    Linux64:
+-      enabled: 0
+-      settings:
+-        CPU: x86_64
+-    OSXIntel:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXIntel64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Win:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Win64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: fd2f2e1f681d25d4e84aa02353d6e510
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 1
++      settings:
++        CPU: x86_64
++        DefaultValueInitialized: true
++        OS: AnyOS
++    Linux64:
++      enabled: 0
++      settings:
++        CPU: x86_64
++    Win:
++      enabled: 0
++      settings:
++        CPU: None
++    Win64:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/platforms/win/lib/x86_64/resonanceaudio.dll.meta b/platforms/win/lib/x86_64/resonanceaudio.dll.meta
+index 611e72f..eea6d36 100644
+--- a/platforms/win/lib/x86_64/resonanceaudio.dll.meta
++++ b/platforms/win/lib/x86_64/resonanceaudio.dll.meta
+@@ -1,50 +1,41 @@
+-fileFormatVersion: 2
+-guid: 4c8fb9b92ea2eae4f9112a3941c4f128
+-timeCreated: 1511469552
+-licenseType: Free
+-PluginImporter:
+-  serializedVersion: 1
+-  iconMap: {}
+-  executionOrder: {}
+-  isPreloaded: 0
+-  platformData:
+-    Android:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Any:
+-      enabled: 0
+-      settings: {}
+-    Editor:
+-      enabled: 0
+-      settings:
+-        CPU: x86_64
+-        DefaultValueInitialized: true
+-        OS: AnyOS
+-    Linux:
+-      enabled: 0
+-      settings:
+-        CPU: x86
+-    Linux64:
+-      enabled: 0
+-      settings:
+-        CPU: x86_64
+-    OSXIntel:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    OSXIntel64:
+-      enabled: 0
+-      settings:
+-        CPU: AnyCPU
+-    Win:
+-      enabled: 0
+-      settings:
+-        CPU: None
+-    Win64:
+-      enabled: 1
+-      settings:
+-        CPU: AnyCPU
+-  userData: 
+-  assetBundleName: 
+-  assetBundleVariant: 
++fileFormatVersion: 2
++guid: 4c8fb9b92ea2eae4f9112a3941c4f128
++PluginImporter:
++  externalObjects: {}
++  serializedVersion: 3
++  iconMap: {}
++  executionOrder: {}
++  defineConstraints: []
++  isPreloaded: 0
++  isOverridable: 0
++  isExplicitlyReferenced: 0
++  validateReferences: 1
++  platformData:
++    Android:
++      enabled: 0
++      settings:
++        CPU: AnyCPU
++    Any:
++      enabled: 0
++      settings: {}
++    Editor:
++      enabled: 0
++      settings:
++        CPU: x86_64
++        DefaultValueInitialized: true
++        OS: AnyOS
++    Linux64:
++      enabled: 0
++      settings:
++        CPU: x86_64
++    Win:
++      enabled: 0
++      settings:
++        CPU: None
++    Win64:
++      enabled: 1
++      settings:
++        CPU: AnyCPU
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 

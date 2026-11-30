@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Archive = $env:WM_FMOD_ARCHIVE
 )
 
@@ -9,18 +9,28 @@ $archiveHash = '4D4FF8080710AA4F781D516E7998EB36070996E9C69725E09573037E3F9D5600
 $root = Split-Path -Parent $PSScriptRoot
 $package = Join-Path $root "Packages/$packageName"
 $patch = Join-Path $PSScriptRoot 'fmod-unity7-serialized-guid.patch'
+$metaPatch = Join-Path $PSScriptRoot 'fmod-unity7-plugin-importer-v2.patch'
+$eventPatch = Join-Path $PSScriptRoot 'fmod-unity7-package-event-bounds.patch'
 $patchHash = (Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash
-$markerText = "$archiveHash $patchHash"
+$metaPatchHash = (Get-FileHash -LiteralPath $metaPatch -Algorithm SHA256).Hash
+$eventPatchHash = (Get-FileHash -LiteralPath $eventPatch -Algorithm SHA256).Hash
+$markerText = "$archiveHash $patchHash $metaPatchHash $eventPatchHash"
 $marker = Join-Path $package '.wm-fmod-package'
+$upgradeExisting = $false
 
 if (Test-Path -LiteralPath $package) {
-    if ((Test-Path -LiteralPath $marker -PathType Leaf) -and
-        (Get-Content -LiteralPath $marker -Raw).Trim() -eq $markerText -and
-        (Test-Path -LiteralPath (Join-Path $package 'FMODUnity.asmdef') -PathType Leaf)) {
+    $hasAsmdef = Test-Path -LiteralPath (Join-Path $package 'FMODUnity.asmdef') -PathType Leaf
+    $existingMarker = if (Test-Path -LiteralPath $marker -PathType Leaf) { (Get-Content -LiteralPath $marker -Raw).Trim() } else { '' }
+    if ($hasAsmdef -and $existingMarker -eq $markerText) {
         Write-Output "FMOD $version ready"
         exit 0
     }
-    throw "Unexpected existing FMOD package at $package. Move it aside before preparing the locked package."
+    # 같은 공식 아카이브 구버전 마커 - 변경 파일만 교체해 에디터 DLL 잠금 회피
+    if ($hasAsmdef -and $existingMarker.StartsWith("$archiveHash ", [StringComparison]::Ordinal)) {
+        $upgradeExisting = $true
+    } else {
+        throw "Unexpected existing FMOD package at $package. Move it aside before preparing the locked package."
+    }
 }
 
 if (!$Archive) {
@@ -47,10 +57,57 @@ try {
     if ($identity.name -ne $packageName -or $identity.version -ne $version) {
         throw 'Unexpected FMOD package identity.'
     }
+    # 줄바꿈 경고가 Stop 에 걸리지 않게 종료 코드로 판정
+    $ErrorActionPreference = 'Continue'
     & git -C $temp apply --unidiff-zero -p4 $patch
-    if ($LASTEXITCODE -ne 0) { throw 'WM FMOD serialization patch failed.' }
-    Set-Content -LiteralPath (Join-Path $temp '.wm-fmod-package') -Value $markerText -Encoding ascii
-    Move-Item -LiteralPath $temp -Destination $package
+    $patchExit = $LASTEXITCODE
+    if ($patchExit -eq 0) {
+        & git -C $temp apply --unidiff-zero -p1 $metaPatch
+        $metaExit = $LASTEXITCODE
+    } else {
+        $metaExit = 0
+    }
+    if ($patchExit -eq 0 -and $metaExit -eq 0) {
+        & git -C $temp apply --unidiff-zero -p1 $eventPatch
+        $eventExit = $LASTEXITCODE
+    } else {
+        $eventExit = 0
+    }
+    $ErrorActionPreference = 'Stop'
+    if ($patchExit -ne 0) { throw 'WM FMOD serialization patch failed.' }
+    if ($metaExit -ne 0) { throw 'WM FMOD Unity 7 plugin importer v2 patch failed.' }
+    if ($eventExit -ne 0) { throw 'WM FMOD package event bounds patch failed.' }
+
+    if ($upgradeExisting) {
+        # 기존 폴더 유지 - 내용이 다른 파일만 교체해 에디터 DLL 잠금 회피
+        $srcRoot = (Resolve-Path -LiteralPath $temp).Path.TrimEnd('\', '/')
+        $dstRoot = (Resolve-Path -LiteralPath $package).Path.TrimEnd('\', '/')
+        foreach ($file in Get-ChildItem -LiteralPath $srcRoot -Recurse -File) {
+            $rel = $file.FullName.Substring($srcRoot.Length + 1)
+            $dstFile = Join-Path $dstRoot $rel
+            $needCopy = !(Test-Path -LiteralPath $dstFile -PathType Leaf)
+            if (!$needCopy) {
+                $srcHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+                $dstHash = (Get-FileHash -LiteralPath $dstFile -Algorithm SHA256).Hash
+                if ($srcHash -ne $dstHash) { $needCopy = $true }
+            }
+            if ($needCopy) {
+                $dstDir = Split-Path -Parent $dstFile
+                if (!(Test-Path -LiteralPath $dstDir -PathType Container)) {
+                    New-Item -Path $dstDir -ItemType Directory -Force | Out-Null
+                }
+                Copy-Item -LiteralPath $file.FullName -Destination $dstFile -Force
+            }
+        }
+        Set-Content -LiteralPath $marker -Value $markerText -Encoding ascii
+    } else {
+        $packagesParent = Split-Path -Parent $package
+        if (!(Test-Path -LiteralPath $packagesParent -PathType Container)) {
+            New-Item -Path $packagesParent -ItemType Directory -Force | Out-Null
+        }
+        Set-Content -LiteralPath (Join-Path $temp '.wm-fmod-package') -Value $markerText -Encoding ascii
+        Move-Item -LiteralPath $temp -Destination $package
+    }
     Write-Output "FMOD $version ready"
 } finally {
     if (Test-Path -LiteralPath $temp) {
