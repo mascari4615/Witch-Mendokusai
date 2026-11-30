@@ -265,7 +265,10 @@ namespace WitchMendokusai.EditorTools
                     outPath = outPath.Replace('\\', '/'),
                     version = PlayerSettings.bundleVersion,
                     target = platform.Key,
-                    development = development,
+                    development = (summary.options & BuildOptions.Development) != 0,
+                    buildOptions = (int)summary.options,
+                    scriptDebugging = (summary.options & BuildOptions.AllowDebugging) != 0,
+                    profilerAutoconnect = (summary.options & BuildOptions.ConnectWithProfiler) != 0,
                     totalSizeBytes = (long)summary.totalSize,
                     exeSizeBytes = sizeBytes,
                     totalSeconds = summary.totalTime.TotalSeconds,
@@ -293,6 +296,9 @@ namespace WitchMendokusai.EditorTools
             public string version;
             public string target;
             public bool development;
+            public int buildOptions;
+            public bool scriptDebugging;
+            public bool profilerAutoconnect;
             public long totalSizeBytes;
             public long exeSizeBytes;
             public double totalSeconds;

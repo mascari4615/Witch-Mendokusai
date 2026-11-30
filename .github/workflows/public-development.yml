@@ -1,0 +1,81 @@
+name: Public Development prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact SemVer prerelease matching the immutable tag, e.g. 0.0.10-dev.1'
+        type: string
+        required: true
+
+concurrency:
+  group: wm-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    runs-on: [self-hosted, unity, windows-build]
+    timeout-minutes: 240
+    env:
+      WM_DEVICE_LOG_TOKEN: ''
+      WM_DIAG_BUILD_STEPS: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          clean: false
+          fetch-depth: 0
+      - name: Validate immutable public build source
+        shell: powershell
+        env:
+          PUBLIC_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:PUBLIC_VERSION -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-dev\.([1-9][0-9]*)$') { throw 'Expected SemVer development prerelease' }
+          if ($env:GITHUB_REF -ne "refs/tags/v$env:PUBLIC_VERSION") { throw 'Dispatch the matching immutable tag' }
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot verify main ancestry' }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'Only integrated main history may be published' }
+          $tracked = git status --porcelain --untracked-files=no
+          if ($tracked) { throw 'Tracked checkout differs from tagged source' }
+          $token = 'Assets/_WitchMendokusai/Core/Resources/DeviceLogToken.txt'
+          if (Test-Path -LiteralPath $token) { Remove-Item -LiteralPath $token -Force }
+          if (Test-Path -LiteralPath "$token.meta") { Remove-Item -LiteralPath "$token.meta" -Force }
+      - name: Prepare build prerequisites
+        shell: powershell
+        run: .\Tools\Prepare-Fmod.ps1
+      - name: Reject untracked player source
+        shell: powershell
+        run: |
+          $files = @(git ls-files --others --exclude-standard Assets Packages ProjectSettings | Where-Object { $_ -notlike '*.meta' })
+          if ($files.Count -gt 0) { throw 'Untracked player source exists; inspect runner without deleting it' }
+      - name: Build and verify public Development player
+        id: player
+        shell: powershell
+        env:
+          PUBLIC_VERSION: ${{ inputs.version }}
+        run: .\.github\scripts\wm-public-development.ps1 -Version $env:PUBLIC_VERSION
+      - name: Preserve verified public assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: WitchMendokusai-v${{ inputs.version }}-windows
+          path: ${{ steps.player.outputs.public_dir }}/*
+          retention-days: 14
+          if-no-files-found: error
+      - name: Publish immutable prerelease
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLIC_VERSION: ${{ inputs.version }}
+          PUBLIC_DIR: ${{ steps.player.outputs.public_dir }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:PUBLIC_VERSION"
+          gh release view $tag --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { throw 'Release already exists; never replace immutable assets' }
+          $zip = Join-Path $env:PUBLIC_DIR "WitchMendokusai-$tag-windows.zip"
+          $manifest = Join-Path $env:PUBLIC_DIR "WitchMendokusai-$tag-windows.manifest.json"
+          gh release create $tag $zip $manifest --verify-tag --prerelease --latest=false --title "Witch: Mendokusai! $tag (Development)" --notes-file (Join-Path $env:PUBLIC_DIR 'release-notes.md')
+          if ($LASTEXITCODE -ne 0) { throw 'Prerelease publish failed' }

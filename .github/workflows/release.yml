@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   release:
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (full history for tag/log)
@@ -37,7 +38,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
           # 이전 tag (current 제외, semver 정렬)
-          PREV_TAG=$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vFx "$TAG" | head -1 || true)
+          PREV_TAG=$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -v '-' | grep -vFx "$TAG" | head -1 || true)
           {
             echo "tag=$TAG"
             echo "version=$VERSION"
