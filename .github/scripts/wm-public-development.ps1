@@ -9,6 +9,8 @@ if ($env:WM_DEVICE_LOG_TOKEN) { throw 'Public builds must not receive a device-l
 . "$PSScriptRoot/wm-build-card.ps1"
 $unity = Resolve-UnityEditor -Platform windows -InstallLogDir $env:RUNNER_TEMP
 $root = (Get-Location).Path
+$sourceCommit = (git rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $sourceCommit -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve exact player source' }
 $outDir = Join-Path $BuildRoot "public-$Version-$env:GITHUB_RUN_ID"
 $publicDir = Join-Path $outDir 'public'
 if (Test-Path -LiteralPath $outDir) { throw 'Output exists; use a fresh run instead of overwriting' }
@@ -17,7 +19,7 @@ $resourceDir = Join-Path $root 'Assets/_WitchMendokusai/Core/Resources'
 $token = Join-Path $resourceDir 'DeviceLogToken.txt'
 if (Test-Path -LiteralPath $token) { throw 'Device-log token asset must be absent' }
 $info = [ordered]@{
-    commit = $env:GITHUB_SHA; branch = $env:GITHUB_REF_NAME
+    commit = $sourceCommit; branch = "v$Version"
     buildNumber = [int]$env:GITHUB_RUN_NUMBER
     builtAtKst = [DateTime]::UtcNow.AddHours(9).ToString('yyyy-MM-dd HH:mm')
     channel = 'dev'; platform = 'windows'; unityVersion = $unity.Version
@@ -28,7 +30,7 @@ $info = [ordered]@{
 $exe = Join-Path $outDir 'WitchMendokusai.exe'
 $report = Join-Path $outDir 'build-report.json'
 $log = Join-Path $outDir 'unity-build.log'
-$arguments = @('-quit', '-batchmode', '-nographics', '-projectPath', "`"$root`"", '-logFile', "`"$log`"", '-executeMethod', 'WitchMendokusai.EditorTools.WMBuilder.BuildFromCLI', '-buildTarget', 'Win64', '-wmTarget', 'windows', '-wmDev', '-wmVersion', $Version, '-wmOut', "`"$exe`"", '-wmReport', "`"$report`"", '-wmBuildNumber', $env:GITHUB_RUN_NUMBER, '-wmCommit', $env:GITHUB_SHA.Substring(0, 9))
+$arguments = @('-quit', '-batchmode', '-nographics', '-projectPath', "`"$root`"", '-logFile', "`"$log`"", '-executeMethod', 'WitchMendokusai.EditorTools.WMBuilder.BuildFromCLI', '-buildTarget', 'Win64', '-wmTarget', 'windows', '-wmDev', '-wmVersion', $Version, '-wmOut', "`"$exe`"", '-wmReport', "`"$report`"", '-wmBuildNumber', $env:GITHUB_RUN_NUMBER, '-wmCommit', $sourceCommit.Substring(0, 9))
 try {
     $process = Start-Process -FilePath $unity.Exe -ArgumentList $arguments -PassThru -WindowStyle Hidden
     while (-not $process.HasExited) {
@@ -37,7 +39,7 @@ try {
     }
     $process.Refresh()
     if ($process.ExitCode -ne 0) { throw "Unity failed: $($process.ExitCode). Inspect runner log." }
-    & "$PSScriptRoot/wm-public-artifact.ps1" -BuildDirectory $outDir -Version $Version -UnityVersion $unity.Version
+    & "$PSScriptRoot/wm-public-artifact.ps1" -BuildDirectory $outDir -Version $Version -UnityVersion $unity.Version -SourceCommit $sourceCommit -SourceRef "refs/tags/v$Version"
     if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw 'Public artifact verification failed' }
     "public_dir=$publicDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 } finally {

@@ -6,7 +6,9 @@ profiler autoconnect, remote-log credentials and debug symbols are excluded.
 
 1. Integrate scoped build changes into `main` and verify the exact commit.
 2. Create a new immutable `vX.Y.Z-dev.N` tag on that commit. Never move an old tag.
-3. Dispatch `public-development.yml` against that tag with the matching version.
+3. Dispatch `public-development.yml` from current `main` with the matching version.
+   Orchestration checks out the immutable player tag in a new run-specific tree.
+   Existing runner source files are neither removed nor included in the player.
 4. The workflow verifies main ancestry, compiles the Windows player, checks the
    actual Unity report, archives it and publishes a GitHub prerelease. It does not
    replace the stable latest release. Failed builds publish no ready manifest.
@@ -20,7 +22,7 @@ Each successful release attaches the Windows ZIP and
 - `version`, `tag`, `channel: development`, `development: true`, `platform: windows-x64`
 - `status: ready`, `bundleVersion`, `unityVersion`, `builtAtUtc`
 - `source`: repository, full commit, immutable ref and `baseRef: main`
-- `ci`: workflow event, run ID and run URL
+- `ci`: workflow event, run ID, run URL and separate orchestration commit
 - `asset`: exact name, public URL, byte count and SHA-256
 - `diagnostics`: explicit false flags for debugger, profiler, token and symbols
 - `verification`: actual build result/options, error and warning counts, ZIP entries

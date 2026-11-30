@@ -33,9 +33,12 @@ function Must-Reject {
 }
 foreach ($changes in @(@{development = $false}, @{buildOptions = 0}, @{scriptDebugging = $true}, @{profilerAutoconnect = $true}, @{version = '0.0.9'}, @{errors = 1})) { Must-Reject $changes }
 $valid = New-Fixture
-& "$PSScriptRoot/wm-public-artifact.ps1" -BuildDirectory $valid -Version '0.0.10-dev.1' -UnityVersion '7000.0.0a12'
+$sourceCommit = $env:GITHUB_SHA
+$env:GITHUB_SHA = 'abcdef0123456789abcdef0123456789abcdef01'
+& "$PSScriptRoot/wm-public-artifact.ps1" -BuildDirectory $valid -Version '0.0.10-dev.1' -UnityVersion '7000.0.0a12' -SourceCommit $sourceCommit -SourceRef 'refs/tags/v0.0.10-dev.1'
 $manifest = Get-Content (Join-Path $valid 'public/WitchMendokusai-v0.0.10-dev.1-windows.manifest.json') -Raw | ConvertFrom-Json
 if ($manifest.status -ne 'ready' -or -not $manifest.development -or $manifest.diagnostics.deviceLogTokenIncluded) { throw 'Incorrect manifest' }
+if ($manifest.source.commit -ne $sourceCommit -or $manifest.ci.orchestrationCommit -ne $env:GITHUB_SHA) { throw 'Player and orchestration provenance conflated' }
 $zip = Join-Path $valid 'public/WitchMendokusai-v0.0.10-dev.1-windows.zip'
 if ($manifest.asset.sha256 -ne (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'Digest mismatch' }
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)

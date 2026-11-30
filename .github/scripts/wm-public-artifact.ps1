@@ -1,7 +1,9 @@
 param(
     [Parameter(Mandatory = $true)][string]$BuildDirectory,
     [Parameter(Mandatory = $true)][string]$Version,
-    [Parameter(Mandatory = $true)][string]$UnityVersion
+    [Parameter(Mandatory = $true)][string]$UnityVersion,
+    [string]$SourceCommit = $env:GITHUB_SHA,
+    [string]$SourceRef = $env:GITHUB_REF
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/wm-build-card.ps1"
@@ -9,7 +11,7 @@ $report = Get-Content -LiteralPath (Join-Path $BuildDirectory 'build-report.json
 if (-not $report.succeeded -or $report.result -ne 'Succeeded' -or $report.errors -ne 0) { throw 'Unity build report does not prove success' }
 if (-not $report.development -or ([int]$report.buildOptions -band 1) -eq 0) { throw 'Not a genuine Unity Development player' }
 if ($null -eq $report.scriptDebugging -or $null -eq $report.profilerAutoconnect -or $report.scriptDebugging -or $report.profilerAutoconnect) { throw 'Script debugger and profiler must be disabled' }
-if ($report.target -ne 'windows' -or $report.version -ne "$Version+$($env:GITHUB_SHA.Substring(0, 9))") { throw 'Build target/version differs from publication' }
+if ($report.target -ne 'windows' -or $report.version -ne "$Version+$($SourceCommit.Substring(0, 9))") { throw 'Build target/version differs from publication' }
 if (-not (Test-Path -LiteralPath (Join-Path $BuildDirectory 'WitchMendokusai.exe'))) { throw 'Game executable missing' }
 if (-not (Test-Path -LiteralPath (Join-Path $BuildDirectory 'WitchMendokusai_Data'))) { throw 'Game data missing' }
 $token = Join-Path (Get-Location) 'Assets/_WitchMendokusai/Core/Resources/DeviceLogToken.txt'
@@ -36,8 +38,8 @@ $manifest = [ordered]@{
     development = $true; platform = 'windows-x64'; status = 'ready'
     bundleVersion = $report.version; unityVersion = $UnityVersion
     builtAtUtc = $report.finishedAtUtc
-    source = @{ repository = "https://github.com/$env:GITHUB_REPOSITORY"; commit = $env:GITHUB_SHA; ref = $env:GITHUB_REF; baseRef = 'main' }
-    ci = @{ event = $env:GITHUB_EVENT_NAME; runId = $env:GITHUB_RUN_ID; runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID" }
+    source = @{ repository = "https://github.com/$env:GITHUB_REPOSITORY"; commit = $SourceCommit; ref = $SourceRef; baseRef = 'main' }
+    ci = @{ event = $env:GITHUB_EVENT_NAME; runId = $env:GITHUB_RUN_ID; runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"; orchestrationCommit = $env:GITHUB_SHA }
     asset = @{ name = $name; url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$name"; bytes = (Get-Item -LiteralPath $zip).Length; sha256 = $digest }
     diagnostics = @{ scriptDebugging = $false; profilerAutoconnect = $false; deviceLogTokenIncluded = $false; debugSymbolsIncluded = $false }
     verification = @{ buildResult = $report.result; buildOptions = $report.buildOptions; errors = $report.errors; warnings = $report.warnings; zipEntryCount = $entries.Count }
@@ -52,7 +54,7 @@ A genuine Unity Development build of the integrated main game, with its own prer
 
 Download the Windows ZIP, extract the complete folder, and run WitchMendokusai.exe. Keep the game data and DLL files beside it. Script debugger attachment, profiler autoconnect, remote-log credentials, and debug symbols are not included.
 
-Source: $env:GITHUB_SHA
+Source: $SourceCommit
 Unity: $UnityVersion
 SHA-256: $digest
 <!-- wm:public-notes:end -->
