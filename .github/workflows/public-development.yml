@@ -86,8 +86,13 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $tag = "v$env:PUBLIC_VERSION"
-          gh release view $tag --json tagName 2>$null
-          if ($LASTEXITCODE -eq 0) { throw 'Release already exists; never replace immutable assets' }
+          [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+          try {
+            [void](Invoke-RestMethod -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases/tags/$tag" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' })
+            throw 'Release already exists; never replace immutable assets'
+          } catch [Net.WebException] {
+            if (-not $_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 404) { throw 'Cannot verify existing release state' }
+          }
           $zip = Join-Path $env:PUBLIC_DIR "WitchMendokusai-$tag-windows.zip"
           $manifest = Join-Path $env:PUBLIC_DIR "WitchMendokusai-$tag-windows.manifest.json"
           gh release create $tag $zip $manifest --verify-tag --prerelease --latest=false --title "Witch: Mendokusai! $tag (Development)" --notes-file (Join-Path $env:PUBLIC_DIR 'release-notes.md')
