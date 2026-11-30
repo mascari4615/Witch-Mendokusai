@@ -29,7 +29,7 @@ namespace WitchMendokusai.Tests
 
 		[Test]
 		public void Unused_key_is_ok()
-			=> Assert.AreEqual(KeybindRegistry.RebindCheck.Ok, KeybindRegistry.Check(InputEventType.Status, "<Keyboard>/u", out _));
+			=> Assert.AreEqual(KeybindRegistry.RebindCheck.Ok, KeybindRegistry.Check(InputEventType.Status, "<Keyboard>/f10", out _));
 
 		[Test]
 		public void Swap_exchanges_paths_and_reset_restores_defaults()
@@ -74,6 +74,13 @@ namespace WitchMendokusai.Tests
 		{
 			Assert.AreEqual("<Keyboard>/w", KeybindRegistry.NormalizePath("<Keyboard>/#(W)"));
 			Assert.AreEqual("<Keyboard>/j", KeybindRegistry.NormalizePath("<Keyboard>/j"));
+		}
+
+		[Test]
+		public void Interaction_and_build_removal_have_distinct_default_keys()
+		{
+			Assert.AreEqual("<Keyboard>/f", KeybindRegistry.GetDefaultPath(InputEventType.Submit));
+			Assert.AreEqual("<Keyboard>/delete", KeybindRegistry.GetDefaultPath(InputEventType.VillageRemove));
 		}
 
 		[Test]

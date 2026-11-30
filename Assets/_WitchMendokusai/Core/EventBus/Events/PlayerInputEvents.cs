@@ -35,4 +35,8 @@ namespace WitchMendokusai
 	public struct PlayerInteractRequestedEvent
 	{
 	}
+
+	public struct PlayerGatherRequestedEvent
+	{
+	}
 }

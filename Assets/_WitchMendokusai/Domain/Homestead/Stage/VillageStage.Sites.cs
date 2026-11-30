@@ -326,8 +326,8 @@ namespace WitchMendokusai
 			}
 		}
 
-		// 상호작용과 창의 들어가기 버튼이 같은 Z (UI Submit) 를 씀. 같은 프레임에 열면 열리며 초점을 받은 들어가기 버튼이 그 누름까지 받아
-		// Z 한 번에 창이 안 보이고 바로 던전으로 갔음 (2026-11-27 실측). 누름이 지난 다음 프레임에 엶
+		// 상호작용과 창의 들어가기 버튼이 같은 확인 키 (UI Submit) 를 씀. 같은 프레임에 열면 열리며 초점을 받은 들어가기 버튼이 그 누름까지 받아
+		// 키 한 번에 창이 안 보이고 바로 던전으로 갔음 (2026-11-27 실측). 누름이 지난 다음 프레임에 엶
 		private async UniTaskVoid OpenTrialNextFrame()
 		{
 			await UniTask.NextFrame();

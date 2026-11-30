@@ -162,7 +162,7 @@ namespace WitchMendokusai
 			// 키 안내 줄은 키보드와 패드에서만
 			VisualElement keys = KeyHint.KeyOnly(Make("keys", stage));
 			AddKey(keys, "방향키", "이동");
-			AddKey(keys, "Z", "담기, 결제");
+			AddKey(keys, KeybindFormat.GetCurrentKey(InputEventType.Submit), "담기, 결제");
 			AddKey(keys, "X", "빼기, 닫기");
 			AddKey(keys, "Tab", "분류");
 		}

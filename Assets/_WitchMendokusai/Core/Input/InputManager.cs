@@ -36,11 +36,9 @@ namespace WitchMendokusai
 		Crouch,
 		[InputEvent("월드", "건축 모드", "<Keyboard>/g", EnabledInRelease = false)]
 		BuildModeToggle,
-		[InputEvent("월드", "줍기", "<Keyboard>/e")]
-		Gather,
 		// HotbarSlot1~9는 연속 정의 유지 — UIHotbar이 (HotbarSlot1 + i) 산수에 의존
 		[InputEvent("핫바", "핫바 슬롯 1", "<Keyboard>/1", EnabledInRelease = false)]
-		HotbarSlot1,
+		HotbarSlot1 = 10,
 		[InputEvent("핫바", "핫바 슬롯 2", "<Keyboard>/2", EnabledInRelease = false)]
 		HotbarSlot2,
 		[InputEvent("핫바", "핫바 슬롯 3", "<Keyboard>/3", EnabledInRelease = false)]
@@ -59,7 +57,7 @@ namespace WitchMendokusai
 		HotbarSlot9,
 
 		// UI
-		[InputEvent("UI 탐색", "확인", "<Keyboard>/z")]
+		[InputEvent("UI 탐색", "상호작용, 확인", "<Keyboard>/f")]
 		Submit,
 		[InputEvent("UI 탐색", "취소", "<Keyboard>/x")]
 		Cancel,
@@ -102,7 +100,7 @@ namespace WitchMendokusai
 		Barrage,
 		[InputEvent("건설", "돌리기", "<Keyboard>/r", EnabledInRelease = false)]
 		VillageTurn,
-		[InputEvent("건설", "거두기", "<Keyboard>/f", EnabledInRelease = false)]
+		[InputEvent("건설", "거두기", "<Keyboard>/delete", EnabledInRelease = false)]
 		VillageRemove,
 		[InputEvent("건설", "되돌리기", "<Keyboard>/u", EnabledInRelease = false)]
 		VillageUndo,

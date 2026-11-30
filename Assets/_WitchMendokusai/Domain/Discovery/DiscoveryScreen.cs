@@ -176,7 +176,7 @@ namespace WitchMendokusai
 			VisualElement bottom = AchievementElements.Part(stage, "wm-ach__bottom");
 			VisualElement hints = KeyHint.KeyOnly(AchievementElements.Part(bottom, "wm-ach-hints"));
 			moveHint = AchievementElements.Hint(hints, "방향키", string.Empty);
-			openHint = AchievementElements.Hint(hints, "Z", "기록 보기").parent;
+			openHint = AchievementElements.Hint(hints, KeybindFormat.GetCurrentKey(InputEventType.Submit), "기록 보기").parent;
 			AchievementElements.Hint(hints, "ESC", "뒤로");
 		}
 

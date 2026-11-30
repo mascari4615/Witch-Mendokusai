@@ -7,7 +7,7 @@ using WitchMendokusai.DomainSDK.Homestead;
 namespace WitchMendokusai
 {
 	// 생활 화면 하나. 틀과 조작은 같고 내용 (IHomesteadPage) 만 갈림
-	// 방향키로 목록과 할 일을 오가고, Z 로 고르고, X 로 한 단계 뒤로, Tab 으로 분류
+	// 방향키로 목록과 할 일을 오가고, 확인 키로 고르고, X 로 한 단계 뒤로, Tab 으로 분류
 	public class UIHomesteadPanel : UIToolkitPanel, IUIPanelInputOwner
 	{
 		[SerializeField] private int popVisibleMilliseconds = 900;

@@ -152,7 +152,7 @@ namespace WitchMendokusai
 			bottomBar = bottom;
 			VisualElement hints = KeyHint.KeyOnly(Part(bottom, "wm-mb-hints"));
 			AddHint(hints, "방향키", "별 고르기");
-			AddHint(hints, "Z", "자세히");
+			AddHint(hints, KeybindFormat.GetCurrentKey(InputEventType.Submit), "자세히");
 			AddHint(hints, "휠", "확대");
 			AddHint(hints, "끌기", "하늘 옮기기");
 			AddHint(hints, "ESC", "뒤로");

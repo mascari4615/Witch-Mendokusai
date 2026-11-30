@@ -23,7 +23,6 @@ namespace WitchMendokusai
 			{ InputEventType.Sprint, InputMapType.Player },
 			{ InputEventType.Crouch, InputMapType.Player },
 			{ InputEventType.BuildModeToggle, InputMapType.Player },
-			{ InputEventType.Gather, InputMapType.Player },
 			{ InputEventType.HotbarSlot1, InputMapType.Player },
 			{ InputEventType.HotbarSlot2, InputMapType.Player },
 			{ InputEventType.HotbarSlot3, InputMapType.Player },
@@ -83,11 +82,20 @@ namespace WitchMendokusai
 		///   화면을 톡 하는 것도 「아무거나」에 들어가야 뜻이 맞는다.
 		/// </summary>
 		public bool IsAnyKeyPressedThisFrame =>
-			(Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
-			|| (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-			|| (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame);
+			Keyboard.current?.anyKey.wasPressedThisFrame == true || WasPrimaryPointerPressedThisFrame;
 
-		public bool IsAnyKeyboardKeyPressedThisFrame => Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
+		public bool WasPrimaryPointerPressedThisFrame =>
+			Mouse.current?.leftButton.wasPressedThisFrame == true
+			|| Touchscreen.current?.primaryTouch.press.wasPressedThisFrame == true;
+
+		public bool WasDialogueAdvancePressedThisFrame()
+		{
+			if (Keyboard.current?.spaceKey.wasPressedThisFrame == true)
+				return true;
+
+			InputAction submit = inputActionAsset["UI/Submit"];
+			return submit.WasPressedThisFrame() && submit.activeControl?.device is InputDevice device && device is not Keyboard;
+		}
 
 		// 입력 잠금 중에도 읽는 대화 진행용. 사건 등록과 달리 IsTyping 관문을 안 지남
 		public bool WasActionPressedThisFrame(InputEventType inputEventType) =>

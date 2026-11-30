@@ -25,8 +25,7 @@ namespace WitchMendokusai
 
 		private PlayerInteraction interaction;
 		private PlayerAim aim;
-		// 달리기 키 누름 여부. 실제 달리기는 ApplySprint 가 던전 여부와 합쳐 정함
-		private bool isSprintRequested;
+		private SprintInput sprintInput;
 		private readonly MoveDoubleTapSprint doubleTapSprint = new();
 
 		public Vector3 AimDirection { get; private set; }
@@ -114,7 +113,7 @@ namespace WitchMendokusai
 		{
 			if (hasFocus == false && Object != null)
 			{
-				isSprintRequested = false;
+				sprintInput = default;
 				doubleTapSprint.Cancel();
 				Object.UnitMovement.CancelMovementInput();
 			}
@@ -122,7 +121,7 @@ namespace WitchMendokusai
 
 		private void OnDisable()
 		{
-			isSprintRequested = false;
+			sprintInput = default;
 			doubleTapSprint.Cancel();
 			if (Object != null)
 				Object.UnitMovement.CancelMovementInput();
@@ -131,7 +130,7 @@ namespace WitchMendokusai
 		private void OnJumpRequested(PlayerJumpRequestedEvent evt) => TryJump();
 		private void OnJumpReleased(PlayerJumpReleasedEvent evt) => StopJump();
 		private void OnSkillUseRequested(PlayerSkillUseRequestedEvent evt) => TryUseSkill(evt.SkillIndex);
-		private void OnSprintChanged(PlayerSprintChangedEvent evt) => SetSprinting(evt.IsSprinting);
+		private void OnSprintChanged(PlayerSprintChangedEvent evt) => sprintInput.SetPressed(evt.IsSprinting);
 		private void OnCrouchChanged(PlayerCrouchChangedEvent evt) => SetCrouching(evt.IsCrouching);
 		private void OnAutoAimToggled(PlayerAutoAimToggledEvent evt) => SetAutoAim(IsAutoAim == false);
 		private void OnInteractRequested(PlayerInteractRequestedEvent evt) => TryInteract();
@@ -151,9 +150,10 @@ namespace WitchMendokusai
 
 			CalcMoveDirection();
 			// 손가락 조작은 뛰기 버튼이 따로 있고, 스틱을 놓았다 다시 미는 일이 잦아서 두 번 누름 판정 끔
-			doubleTapSprint.Tick(inputManager.MoveInput, Time.unscaledTime, inputManager.IsTouchMode == false,
+			bool canSprint = DungeonManagerBridge.IsDungeon == false && inputManager.CurrentInputMode != InputMode.Build;
+			doubleTapSprint.Tick(inputManager.MoveInput, Time.unscaledTime, canSprint && inputManager.IsTouchMode == false,
 				doubleTapWindowSeconds, doubleTapSameDirectionMinDot, doubleTapPressThreshold);
-			ApplySprint();
+			ApplySprint(canSprint);
 		}
 
 		public void UpdatePickupRange()
@@ -164,7 +164,8 @@ namespace WitchMendokusai
 
 		public void TryInteract()
 		{
-			interaction.TryInteraction();
+			if (interaction.TryInteraction() == false)
+				EventBusBridge.Publish(new PlayerGatherRequestedEvent());
 		}
 
 		public void TryUseSkill(int skillIndex)
@@ -203,20 +204,11 @@ namespace WitchMendokusai
 			Object.UnitMovement.SetAnalogMoveDirection(inputManager.MoveInput);
 		}
 
-		public void SetSprinting(bool isSprinting)
+		private void ApplySprint(bool canSprint)
 		{
-			isSprintRequested = isSprinting;
-			ApplySprint();
-		}
-
-		/// <summary>
-		/// 달리기 키 또는 이동 두 번 누름이면 달림. 생존 던전 안에서는 둘 다 금지 (사용자 2026-11-18 "던전에서는 못달리게").
-		/// 매 프레임 다시 맞춤. 마을에서 누른 채 던전에 들어가면 멈추고, 누른 채 나오면 다시 달림
-		/// </summary>
-		private void ApplySprint()
-		{
-			bool isRequested = isSprintRequested || doubleTapSprint.IsSprinting;
-			int wanted = isRequested && DungeonManagerBridge.IsDungeon == false ? 1 : 0;
+			bool moving = canSprint && inputManager.MoveInput.sqrMagnitude > 0f;
+			bool requested = sprintInput.Update(SprintInput.ToggleEnabled, moving);
+			int wanted = moving && (requested || doubleTapSprint.IsSprinting) ? 1 : 0;
 			if (UnitStat[UnitStatType.IS_SPRINTING] != wanted)
 				UnitStat[UnitStatType.IS_SPRINTING] = wanted;
 		}

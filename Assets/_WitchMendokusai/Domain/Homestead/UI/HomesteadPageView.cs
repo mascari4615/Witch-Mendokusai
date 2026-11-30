@@ -105,7 +105,7 @@ namespace WitchMendokusai
 
 			VisualElement keys = KeyHint.KeyOnly(Make(SHOP + "keys", stage));
 			AddKey(keys, "방향키", "이동");
-			AddKey(keys, "Z", "고르기");
+			AddKey(keys, KeybindFormat.GetCurrentKey(InputEventType.Submit), "고르기");
 			AddKey(keys, "X", "뒤로");
 			AddKey(keys, "Tab", "분류");
 

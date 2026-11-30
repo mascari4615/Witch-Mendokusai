@@ -58,7 +58,7 @@ namespace WitchMendokusai
 			root.Add(touchHint);
 			VisualElement tools = Make("tools", root);
 			AddTool(tools, "돌리기", "R", actions.Turn);
-			AddTool(tools, "거두기", "F", actions.Remove);
+			AddTool(tools, "거두기", KeybindFormat.GetCurrentKey(InputEventType.VillageRemove), actions.Remove);
 			dropButton = AddTool(tools, "그만두기", "우클릭", actions.Drop);
 			undoButton = AddTool(tools, "되돌리기", "U", actions.Undo);
 			AddTool(tools, "마치기", "F6", actions.Leave);
@@ -122,7 +122,11 @@ namespace WitchMendokusai
 			}
 			undoButton.SetEnabled(canUndo);
 			dropButton.SetEnabled(held != null);
-			idleHint = held == null ? "집기 좌클릭, Z   거두기 F   움직이기 WASD   돌아보기 Q E" : $"{held.Name}   놓기 좌클릭, Z   돌리기 R   그만두기 우클릭";
+			string submitKey = KeybindFormat.GetCurrentKey(InputEventType.Submit);
+			string removeKey = KeybindFormat.GetCurrentKey(InputEventType.VillageRemove);
+			idleHint = held == null
+				? $"집기 좌클릭, {submitKey}   거두기 {removeKey}   움직이기 WASD   돌아보기 Q E"
+				: $"{held.Name}   놓기 좌클릭, {submitKey}   돌리기 R   그만두기 우클릭";
 			idleTouchHint = held == null ? "칸을 톡 하면 집기   두 손가락으로 밀기, 비틀기, 오므리기" : $"{held.Name}   톡 하면 자리 보기, 같은 칸 한 번 더 톡 하면 놓기";
 			ShowHint(idleHint, idleTouchHint, false);
 		}

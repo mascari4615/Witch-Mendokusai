@@ -21,7 +21,7 @@ namespace WitchMendokusai
 			bool isMoving = moveInput.magnitude >= pressThreshold;
 			if (isEnabled == false)
 			{
-				IsSprinting = false;
+				Cancel();
 				wasMoving = isMoving;
 				return;
 			}

@@ -65,9 +65,7 @@ namespace WitchMendokusai
 				return;
 			}
 
-			bool wasAdvancePressed = inputManager.WasActionPressedThisFrame(InputEventType.Submit)
-				|| (inputManager.IsAnyKeyboardKeyPressedThisFrame && inputManager.WasActionPressedThisFrame(InputEventType.Cancel) == false);
-			if (wasAdvancePressed)
+			if (inputManager.WasDialogueAdvancePressedThisFrame())
 				PressAdvance();
 
 			if (advancer.Tick(deltaTime))

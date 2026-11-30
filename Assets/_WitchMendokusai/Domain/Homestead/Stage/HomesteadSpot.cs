@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	// 다가가 Z 로 쓰는 자리 하나. 이름과 할 일은 놓은 쪽이 줌
+	// 다가가 상호작용 키로 쓰는 자리 하나. 이름과 할 일은 놓은 쪽이 줌
 	// 기존 상호작용 (InteractiveObject, 1.5m) 과 표시 (InteractPromptView) 를 그대로 탐
 	// verb 는 손가락 상호작용 버튼 글자. role 은 "1 / 3" 같은 값도 있어 버튼에 못 씀. 없으면 버튼은 기본 그림
 	public sealed class HomesteadSpot : MonoBehaviour, IInteractable, IInteractPromptSource, IInteractVerbSource

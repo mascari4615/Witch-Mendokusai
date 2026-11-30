@@ -221,15 +221,6 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
-                },
-                {
-                    "name": "Gather",
-                    "type": "Button",
-                    "id": "ca01d0ce-0217-4b00-0000-000000000217",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -936,17 +927,6 @@
                     "action": "BuildModeToggle",
                     "isComposite": false,
                     "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "ca01b1d0-0217-4b00-0000-000000000217",
-                    "path": "<Keyboard>/e",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Gather",
-                    "isComposite": false,
-                    "isPartOfComposite": false
                 }
             ]
         },
@@ -1504,7 +1484,7 @@
                 {
                     "name": "",
                     "id": "871ca84b-e75f-4aed-a1b5-9161169bc2bc",
-                    "path": "<Keyboard>/z",
+                    "path": "<Keyboard>/f",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -1823,7 +1803,7 @@
                 {
                     "name": "",
                     "id": "1461366d-ce7f-0a43-4033-80695b3f2880",
-                    "path": "<Keyboard>/f",
+                    "path": "<Keyboard>/delete",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

@@ -157,7 +157,7 @@ namespace WitchMendokusai
 			bottom = AchievementElements.Part(stage, "wm-ach__bottom");
 			VisualElement hints = KeyHint.KeyOnly(AchievementElements.Part(bottom, "wm-ach-hints"));
 			AchievementElements.Hint(hints, "방향키", "고르기");
-			AchievementElements.Hint(hints, "Z", "자세히, 고르기");
+			AchievementElements.Hint(hints, KeybindFormat.GetCurrentKey(InputEventType.Submit), "자세히, 고르기");
 			AchievementElements.Hint(hints, "ESC", "뒤로");
 
 			detail = new AchievementDetail(Settings, focus, glowTexture, ToggleWall, Back);

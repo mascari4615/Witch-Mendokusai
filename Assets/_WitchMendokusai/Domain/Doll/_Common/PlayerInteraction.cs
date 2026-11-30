@@ -12,12 +12,13 @@ namespace WitchMendokusai
 			this.player = player;
 		}
 
-		public void TryInteraction()
+		public bool TryInteraction()
 		{
 			InteractiveObject nearest = InteractiveObject.GetNearest(player.position, InteractionDistance);
 			if (nearest == null)
-				return;
-			nearest.GetComponent<InteractiveObject>().Interact();
+				return false;
+			nearest.Interact();
+			return true;
 		}
 	}
 }

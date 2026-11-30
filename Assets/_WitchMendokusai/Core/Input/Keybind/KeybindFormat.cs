@@ -8,6 +8,8 @@ namespace WitchMendokusai
 	{
 		public const string NONE_TEXT = "(없음)";
 
+		public static string GetCurrentKey(InputEventType eventType) => FormatPath(KeybindRegistry.GetCurrentPath(eventType));
+
 		public static string FormatPath(string path)
 		{
 			if (string.IsNullOrEmpty(path))
@@ -46,6 +48,7 @@ namespace WitchMendokusai
 				"slash" => "/",
 				"space" => "Space",
 				"tab" => "Tab",
+				"delete" => "Delete",
 				_ => key.Length == 1 ? key.ToUpper() : key
 			};
 		}

@@ -66,7 +66,7 @@ namespace WitchMendokusai
 			afterShort = MakeLabel("after-short", afterRow);
 
 			payButton = Make("pay", summary, picking: true);
-			KeyHint.KeyOnly(MakeLabel("pay-key", payButton, "Z"));
+			KeyHint.KeyOnly(MakeLabel("pay-key", payButton, KeybindFormat.GetCurrentKey(InputEventType.Submit)));
 			payLabel = MakeLabel("pay-label", payButton, "결제");
 			payButton.RegisterCallback<PointerMoveEvent>(evt =>
 			{

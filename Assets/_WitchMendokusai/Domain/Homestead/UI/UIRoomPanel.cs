@@ -7,7 +7,7 @@ using WitchMendokusai.DomainSDK.Homestead;
 namespace WitchMendokusai
 {
 	// 방 꾸미기. 위에서 본 평면에 가구를 놓고 옮기고 돌림. 격자 선 없음
-	// 방향키로 옮기고 Z 로 놓기, Tab 으로 돌리기, X 로 물리기. 마우스와 손가락은 끌기
+	// 방향키로 옮기고 확인 키로 놓기, Tab 으로 돌리기, X 로 물리기. 마우스와 손가락은 끌기
 	public sealed partial class UIRoomPanel : UIToolkitPanel, IUIPanelInputOwner
 	{
 		private enum Focus
@@ -108,7 +108,7 @@ namespace WitchMendokusai
 
 			VisualElement keys = KeyHint.KeyOnly(Make(SHOP + "keys", stage));
 			AddKey(keys, "방향키", "옮기기");
-			AddKey(keys, "Z", "들기, 놓기");
+			AddKey(keys, KeybindFormat.GetCurrentKey(InputEventType.Submit), "들기, 놓기");
 			AddKey(keys, "Tab", "돌리기");
 			AddKey(keys, "X", "거두기, 뒤로");
 

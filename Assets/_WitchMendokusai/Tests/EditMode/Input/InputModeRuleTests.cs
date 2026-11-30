@@ -27,7 +27,6 @@ namespace WitchMendokusai.Tests
 		[TestCase(InputEventType.Crouch)]
 		[TestCase(InputEventType.ChangeMode)]
 		[TestCase(InputEventType.BuildModeToggle)]
-		[TestCase(InputEventType.Gather)]
 		[TestCase(InputEventType.Scroll)]
 		public void 건설_중에는_전투와_이동_입력이_안_나간다(InputEventType inputEventType)
 		{

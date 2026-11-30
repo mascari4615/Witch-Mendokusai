@@ -269,6 +269,13 @@ namespace WitchMendokusai
 			sfxVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.SFX, evt.newValue));
 			content.Add(WrapSlider(sfxVolume));
 
+			if (KeybindRegistry.IsEnabledInThisBuild(InputEventType.Sprint))
+			{
+				Label inputHeader = new Label("이동 조작");
+				inputHeader.AddToClassList("wm-setting-header");
+				content.Add(inputHeader);
+				CreateToggle("달리기 입력", SprintInput.ToggleEnabled, isOn => isOn ? "토글" : "누르는 동안", isOn => SprintInput.ToggleEnabled = isOn, content);
+			}
 			Label touchHeader = new Label("터치 조작");
 			touchHeader.AddToClassList("wm-setting-header");
 			content.Add(touchHeader);

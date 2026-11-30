@@ -30,7 +30,6 @@ namespace WitchMendokusai
 		private readonly List<int> gone = new List<int>();
 
 		private IWorldLink link;
-		private InputManager inputManager;
 		private Material nearMaterial;
 		private Material farMaterial;
 
@@ -38,17 +37,12 @@ namespace WitchMendokusai
 		{
 			// 문은 통신 층이 세우고 여기 꽂아 둔다 — 로비·게임은 통신을 몰라야 한다.
 			link = Net.WorldDoor.Current;
+			EventBusBridge.Subscribe<PlayerGatherRequestedEvent>(GatherNearest);
 		}
 
-		private void Start()
+		private void OnDisable()
 		{
-			inputManager = InputManager.Instance;
-			inputManager?.RegisterInputEvent(InputEventType.Gather, InputEventResponseType.Performed, GatherNearest);
-		}
-
-		private void OnDestroy()
-		{
-			inputManager?.UnregisterInputEvent(InputEventType.Gather, InputEventResponseType.Performed, GatherNearest);
+			EventBusBridge.Unsubscribe<PlayerGatherRequestedEvent>(GatherNearest);
 		}
 
 		private void Update()
@@ -117,7 +111,7 @@ namespace WitchMendokusai
 		}
 
 		/// <summary>가장 가까운 것을 줍는다 — 정말 줍히는지는 세계가 본다(멀면 아무 일도 안 일어난다).</summary>
-		private void GatherNearest()
+		private void GatherNearest(PlayerGatherRequestedEvent _)
 		{
 			if (link == null || CanGatherHere() == false)
 				return;

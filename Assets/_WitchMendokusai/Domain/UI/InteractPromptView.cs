@@ -12,7 +12,6 @@ namespace WitchMendokusai
 	{
 		private const string USS_ROOT = "wm-interact-prompt";
 		private const string USS_VISIBLE = USS_ROOT + "--visible";
-		private const string KEY_LABEL = "Z";
 		private const string TOUCH_LABEL = "›";
 		private const string CLONE_SUFFIX = "(Clone)";
 
@@ -38,6 +37,7 @@ namespace WitchMendokusai
 		private InteractiveObject current;
 		private InteractiveObject shownTarget;
 		private bool shownTouchMode;
+		private string shownKeyPath;
 		private bool isShown;
 
 		// 꺼진 동안 줄과 흐림 요청도 숨김
@@ -74,7 +74,7 @@ namespace WitchMendokusai
 			VisualElement tail = new VisualElement { pickingMode = PickingMode.Ignore };
 			tail.AddToClassList(USS_ROOT + "__tail");
 			row.Add(tail);
-			keyLabel = new Label(KEY_LABEL) { pickingMode = PickingMode.Ignore };
+			keyLabel = new Label() { pickingMode = PickingMode.Ignore };
 			keyLabel.AddToClassList(USS_ROOT + "__key");
 			row.Add(keyLabel);
 			VisualElement divider = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -139,6 +139,12 @@ namespace WitchMendokusai
 			}
 
 			bool isTouchMode = IsTouchMode();
+			string keyPath = isTouchMode ? null : KeybindRegistry.GetCurrentPath(InputEventType.Submit);
+			if (keyPath != shownKeyPath || isTouchMode != shownTouchMode || current != shownTarget)
+			{
+				shownKeyPath = keyPath;
+				keyLabel.text = isTouchMode ? TOUCH_LABEL : KeybindFormat.FormatPath(keyPath);
+			}
 			int siteStamp = PromptStamp(current);
 			if (current != shownTarget || isTouchMode != shownTouchMode || siteStamp != shownSiteStamp)
 				ApplyContent(current, isTouchMode, siteStamp);
@@ -183,7 +189,6 @@ namespace WitchMendokusai
 			shownSiteStamp = siteStamp;
 			previewChip.style.display = DisplayStyle.None;
 			costLabel.style.display = DisplayStyle.None;
-			keyLabel.text = isTouchMode ? TOUCH_LABEL : KEY_LABEL;
 			// 숨긴 동안과 마우스 모드는 클릭을 잡지 않음 (월드 클릭 보호)
 			row.pickingMode = isTouchMode ? PickingMode.Position : PickingMode.Ignore;
 

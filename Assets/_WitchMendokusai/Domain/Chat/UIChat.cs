@@ -248,14 +248,14 @@ namespace WitchMendokusai
 				Coroutine coroutine = StartCoroutine(PrintLine(lineData));
 
 				do yield return null;
-				while (lineText.text != lineData.line && inputManager.IsAnyKeyPressedThisFrame == false);
+				while (lineText.text != lineData.line && WasAdvancePressed() == false);
 
 				StopCoroutine(coroutine);
 				lineText.text = lineData.line;
 				nextMark.SetActive(true);
 
 				do yield return null;
-				while (inputManager.IsAnyKeyPressedThisFrame == false);
+				while (WasAdvancePressed() == false);
 			}
 
 			IsChatting = false;
@@ -267,6 +267,10 @@ namespace WitchMendokusai
 
 			endAction?.Invoke();
 		}
+
+		private bool WasAdvancePressed() => inputManager.IsRebinding == false
+			&& UIToolkitFocus.IsAnyTextFieldFocused() == false
+			&& (inputManager.WasDialogueAdvancePressedThisFrame() || inputManager.WasPrimaryPointerPressedThisFrame);
 
 		private IEnumerator PrintLine(LineData lineData)
 		{

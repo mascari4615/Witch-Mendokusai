@@ -3,6 +3,7 @@
     "rootNamespace": "WitchMendokusai",
     "references": [
         "WitchMendokusai.DomainSDK.Building",
+        "WitchMendokusai.DomainSDK.EventBus",
         "WitchMendokusai.DomainSDK.Identity",
         "WitchMendokusai.DomainSDK.Net",
         "WitchMendokusai.DomainSDK.Network",
