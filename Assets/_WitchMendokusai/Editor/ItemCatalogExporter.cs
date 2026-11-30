@@ -8,20 +8,15 @@ namespace WitchMendokusai.EditorTools
 	/// <summary>
 	/// 게임의 아이템 정의를 <b>세계가 읽을 수 있는 목록</b>으로 뽑는다 (TASK-WM-217).
 	///
-	/// ★ 왜: 서버는 유니티 에셋을 못 읽는다. 그렇다고 서버에 손으로 적으면 반드시 갈라진다
-	///   (게임에 아이템 하나 추가할 때마다 서버도 고쳐야 한다). <b>정본은 게임 자산</b>이고,
-	///   이 도구가 그걸 한 벌로 뽑는다 — 서버·웹·내 안의 세계가 같은 파일을 본다.
+	/// ★ 왜: 세계 코드는 유니티 에셋을 못 읽음. 손으로 따로 적으면 갈라지므로 <b>정본은 게임 자산</b>
+	///   이 도구가 그걸 한 벌로 뽑음 (2026-12-01 서버 삭제 뒤 내 안의 세계만 이 파일을 사용)
 	///
-	/// 넣는 곳 두 군데: 서버 옆(<c>Server/WM.Server/items.json</c>)과 게임 안
-	/// (<c>Resources/items.json</c> — 인터넷 없이 혼자 놀 때 쓴다).
+	/// 넣는 곳: 게임 안 (<c>Resources/items.json</c>, 인터넷 없이 혼자 놀 때 사용)
 	/// </summary>
 	public static class ItemCatalogExporter
 	{
-		private const string SERVER_RELATIVE = "Server/WM.Server/items.json";
 		private const string RESOURCES_PATH = "Assets/_WitchMendokusai/Resources/items.json";
-		private const string BUILDINGS_SERVER_RELATIVE = "Server/WM.Server/buildings.json";
 		private const string BUILDINGS_RESOURCES_PATH = "Assets/_WitchMendokusai/Resources/buildings.json";
-		private const string CRAFTS_SERVER_RELATIVE = "Server/WM.Server/crafts.json";
 		private const string CRAFTS_RESOURCES_PATH = "Assets/_WitchMendokusai/Resources/crafts.json";
 
 		[MenuItem("WM/Export Item Catalog (for World)")]
@@ -58,8 +53,6 @@ namespace WitchMendokusai.EditorTools
 			ItemCatalogData catalog = new ItemCatalogData { items = entries.ToArray() };
 			string json = JsonUtility.ToJson(catalog, true);
 
-			string projectRoot = Directory.GetParent(Application.dataPath).Parent.FullName;
-			WriteIfChanged(Path.Combine(projectRoot, "WitchMendokusai", SERVER_RELATIVE), json);
 			WriteIfChanged(RESOURCES_PATH, json);
 
 			ExportBuildings();
@@ -124,8 +117,6 @@ namespace WitchMendokusai.EditorTools
 			}
 
 			string json = JsonUtility.ToJson(new CraftCatalogData { recipes = entries.ToArray() }, true);
-			string projectRoot = Directory.GetParent(Application.dataPath).Parent.FullName;
-			WriteIfChanged(Path.Combine(projectRoot, "WitchMendokusai", CRAFTS_SERVER_RELATIVE), json);
 			WriteIfChanged(CRAFTS_RESOURCES_PATH, json);
 
 			Debug.Log($"[crafts] 제작 {entries.Count}줄을 뽑았다.");
@@ -167,8 +158,6 @@ namespace WitchMendokusai.EditorTools
 			}
 
 			string json = JsonUtility.ToJson(new BuildingCatalogData { buildings = entries.ToArray() }, true);
-			string projectRoot = Directory.GetParent(Application.dataPath).Parent.FullName;
-			WriteIfChanged(Path.Combine(projectRoot, "WitchMendokusai", BUILDINGS_SERVER_RELATIVE), json);
 			WriteIfChanged(BUILDINGS_RESOURCES_PATH, json);
 			Debug.Log($"[buildings] 지을 것 {entries.Count}종을 뽑았다.");
 		}

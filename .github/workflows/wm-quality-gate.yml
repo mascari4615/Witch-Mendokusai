@@ -46,62 +46,10 @@ on:
       #   고친 커밋조차 이 게이트를 못 띄운다. 검사기·기준선·「도는 자리」 셋 다 넣는다.
       - '.github/scripts/wm-editmode-coverage-audit.mjs'
       - '.github/scripts/wm-editmode-coverage-baseline.tsv'
-      - 'Server/WM.Server.Tests/WM.Server.Tests.csproj'
       - 'Portable/DomainSDK.Tests/DomainSDK.Tests.csproj'
-      # 웹 창·계약과 그 검사기 — 창에는 시험이 없어 이 게이트가 유일한 눈이다.
-      - '.github/scripts/wm-web-client-gate.mjs'
-      - '.github/scripts/wm-web-picker-test.mjs'
-      - '.github/scripts/wm-web-link-test.mjs'
-      - '.github/scripts/wm-web-walk-test.mjs'
-      - '.github/scripts/wm-web-reconnect-smoke.mjs'
-      - '.github/scripts/wm-web-crowd-smoke.mjs'
-      - '.github/scripts/wm-web-crowd-windows-test.mjs'
-      - '.github/scripts/wm-flood-budget-test.mjs'
-      - '.github/scripts/wm-world-full-test.mjs'
-      - '.github/scripts/wm-frozen-line-test.mjs'
-      - '.github/scripts/wm-frozen-neighbour-test.mjs'
-      - '.github/scripts/wm-web-chest-test.mjs'
-      - '.github/scripts/wm-web-frozen-door-test.mjs'
-      - '.github/scripts/wm-web-thaw-test.mjs'
-      - '.github/scripts/wm-web-new-build-test.mjs'
-      - '.github/scripts/wm-build-race-test.mjs'
-      - '.github/scripts/wm-gather-race-test.mjs'
-      - '.github/scripts/wm-honest-budget-test.mjs'
-      - '.github/scripts/wm-web-smoothness-test.mjs'
-      - '.github/scripts/wm-web-badline-test.mjs'
-      - '.github/scripts/wm-web-narrow-line-test.mjs'
-      - '.github/scripts/wm-web-herd-test.mjs'
-      - '.github/scripts/wm-web-map-only-test.mjs'
-      - '.github/scripts/wm-web-border-test.mjs'
-      - '.github/scripts/wm-web-strike-lag-test.mjs'
-      - '.github/scripts/wm-web-beyond-test.mjs'
-      - '.github/scripts/wm-web-say-test.mjs'
-      - '.github/scripts/wm-web-crowd-badline-test.mjs'
-      - '.github/scripts/wm-web-lead-test.mjs'
-      - '.github/scripts/wm-web-contest-test.mjs'
-      - '.github/scripts/wm-web-still-me-test.mjs'
-      - '.github/scripts/wm-web-placed-test.mjs'
-      - '.github/scripts/wm-web-answer-test.mjs'
-      - '.github/scripts/wm-web-build-test.mjs'
-      - '.github/scripts/wm-server-soak-test.mjs'
-      - '.github/scripts/wm-web-long-outage-test.mjs'
-      - '.github/scripts/wm-web-alone-test.mjs'
-      - '.github/scripts/wm-badline-strike-fairness-test.mjs'
-      - '.github/scripts/wm-web-smooth-test.mjs'
-      - '.github/scripts/wm-lost-action-test.mjs'
-      - '.github/scripts/wm-web-ghost-test.mjs'
-      - '.github/scripts/wm-action-once-audit.mjs'
-      - '.github/scripts/wm-border-cut-test.mjs'
-      - '.github/scripts/wm-crash-durability-test.mjs'
-      - '.github/scripts/wm-save-failure-test.mjs'
-      - '.github/scripts/wm-web-many-windows-test.mjs'
-      - '.github/scripts/wm-border-stampede-test.mjs'
-      - '.github/scripts/wm-stale-sky-test.mjs'
-      - '.github/scripts/wm-dead-parameter-audit.mjs'
-      - '.github/scripts/lib/bad-line.mjs'
+      # 게임 창이 세계 계약을 따르는지 보는 검사기와 0번 번호 막이.
       - '.github/scripts/wm-game-client-gate.mjs'
       - '.github/scripts/wm-zero-id-guard.mjs'
-      - 'Server/WM.Server/wwwroot/**'
       # 대화 하네스도 이 워크플로가 직접 돌린다 — 하네스만 고치면 안 돌던 자리.
       - 'Tools/dialogue-harness/**'
       - '.github/workflows/wm-quality-gate.yml'
@@ -127,62 +75,10 @@ on:
       #   고친 커밋조차 이 게이트를 못 띄운다. 검사기·기준선·「도는 자리」 셋 다 넣는다.
       - '.github/scripts/wm-editmode-coverage-audit.mjs'
       - '.github/scripts/wm-editmode-coverage-baseline.tsv'
-      - 'Server/WM.Server.Tests/WM.Server.Tests.csproj'
       - 'Portable/DomainSDK.Tests/DomainSDK.Tests.csproj'
-      # 웹 창·계약과 그 검사기 — 창에는 시험이 없어 이 게이트가 유일한 눈이다.
-      - '.github/scripts/wm-web-client-gate.mjs'
-      - '.github/scripts/wm-web-picker-test.mjs'
-      - '.github/scripts/wm-web-link-test.mjs'
-      - '.github/scripts/wm-web-walk-test.mjs'
-      - '.github/scripts/wm-web-reconnect-smoke.mjs'
-      - '.github/scripts/wm-web-crowd-smoke.mjs'
-      - '.github/scripts/wm-web-crowd-windows-test.mjs'
-      - '.github/scripts/wm-flood-budget-test.mjs'
-      - '.github/scripts/wm-world-full-test.mjs'
-      - '.github/scripts/wm-frozen-line-test.mjs'
-      - '.github/scripts/wm-frozen-neighbour-test.mjs'
-      - '.github/scripts/wm-web-chest-test.mjs'
-      - '.github/scripts/wm-web-frozen-door-test.mjs'
-      - '.github/scripts/wm-web-thaw-test.mjs'
-      - '.github/scripts/wm-web-new-build-test.mjs'
-      - '.github/scripts/wm-build-race-test.mjs'
-      - '.github/scripts/wm-gather-race-test.mjs'
-      - '.github/scripts/wm-honest-budget-test.mjs'
-      - '.github/scripts/wm-web-smoothness-test.mjs'
-      - '.github/scripts/wm-web-badline-test.mjs'
-      - '.github/scripts/wm-web-narrow-line-test.mjs'
-      - '.github/scripts/wm-web-herd-test.mjs'
-      - '.github/scripts/wm-web-map-only-test.mjs'
-      - '.github/scripts/wm-web-border-test.mjs'
-      - '.github/scripts/wm-web-strike-lag-test.mjs'
-      - '.github/scripts/wm-web-beyond-test.mjs'
-      - '.github/scripts/wm-web-say-test.mjs'
-      - '.github/scripts/wm-web-crowd-badline-test.mjs'
-      - '.github/scripts/wm-web-lead-test.mjs'
-      - '.github/scripts/wm-web-contest-test.mjs'
-      - '.github/scripts/wm-web-still-me-test.mjs'
-      - '.github/scripts/wm-web-placed-test.mjs'
-      - '.github/scripts/wm-web-answer-test.mjs'
-      - '.github/scripts/wm-web-build-test.mjs'
-      - '.github/scripts/wm-server-soak-test.mjs'
-      - '.github/scripts/wm-web-long-outage-test.mjs'
-      - '.github/scripts/wm-web-alone-test.mjs'
-      - '.github/scripts/wm-badline-strike-fairness-test.mjs'
-      - '.github/scripts/wm-web-smooth-test.mjs'
-      - '.github/scripts/wm-lost-action-test.mjs'
-      - '.github/scripts/wm-web-ghost-test.mjs'
-      - '.github/scripts/wm-action-once-audit.mjs'
-      - '.github/scripts/wm-border-cut-test.mjs'
-      - '.github/scripts/wm-crash-durability-test.mjs'
-      - '.github/scripts/wm-save-failure-test.mjs'
-      - '.github/scripts/wm-web-many-windows-test.mjs'
-      - '.github/scripts/wm-border-stampede-test.mjs'
-      - '.github/scripts/wm-stale-sky-test.mjs'
-      - '.github/scripts/wm-dead-parameter-audit.mjs'
-      - '.github/scripts/lib/bad-line.mjs'
+      # 게임 창이 세계 계약을 따르는지 보는 검사기와 0번 번호 막이.
       - '.github/scripts/wm-game-client-gate.mjs'
       - '.github/scripts/wm-zero-id-guard.mjs'
-      - 'Server/WM.Server/wwwroot/**'
       # 대화 하네스도 이 워크플로가 직접 돌린다 — 하네스만 고치면 안 돌던 자리.
       - 'Tools/dialogue-harness/**'
       - '.github/workflows/wm-quality-gate.yml'
@@ -243,9 +139,6 @@ jobs:
       - name: Run threshold audit
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-threshold-audit.mjs
 
-      - name: Run dead-parameter audit
-        run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-dead-parameter-audit.mjs
-
       # 검사기가 아직 눈을 뜨고 있나 — 표본으로 먼저 본다 (TASK-WM-211).
       #
       # ★ 왜 검사기를 검사하나: 이 게이트는 찾는 이름이 한 글자 어긋난 채로 오래 초록이었다.
@@ -280,12 +173,6 @@ jobs:
       - name: Run dialogue harness
         run: dotnet run --project Tools/dialogue-harness
 
-      # TASK-WM-217 -- 웹 창이 계약을 따라가고 있나(문법·서버 말·손잡이). 창엔 시험이 없다.
-      # 2026-12-01 WM 웹 일시중지 (사용자 결정): 웹 관문은 재개 말이 있을 때까지 끈다. 되돌리려면 if 줄을 지운다.
-      - name: Run web client gate
-        if: ${{ false }}
-        run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-client-gate.mjs
-
       # TASK-WM-217 -- 「번호 0을 없음으로」 쓰는 자리를 막는다. WM 의 나무가 0번이라
       # 그 자리는 그 종류를 조용히 지운다(하루에 세 번 밟았다 — 사람 기억으로 막을 부류가 아니다).
       # ★ 이 둘은 한때 memo 체크아웃에 살았다 — 그래서 리눅스 러너에서 파일을 못 찾았다.
@@ -296,89 +183,9 @@ jobs:
       - name: Run game client gate
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-game-client-gate.mjs
 
-      # TASK-WM-217 -- 웹 창이 <b>보여 주는 글</b>이 맞나(「나무 2/2」 같은 것).
-      # 창의 순수 계산(picker.mjs)만 떼어 진짜 데이터로 돌린다 — DOM 없이 도는 자리다.
-      - name: Run web picker test
-        if: ${{ false }}
-        run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-picker-test.mjs
-
-      # TASK-WM-217 -- 끊긴 줄을 언제 다시 이을까 (웹 창 몫). 게임 창엔 있고 웹엔 없던 규칙이다.
-      - name: Run web link test
-        if: ${{ false }}
-        run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-link-test.mjs
-
-      # TASK-WM-235 -- 걷는 자리가 둘이 됐다(지도 2D · 세계 3D). 같은 규칙을 두 벌 적으면
-      # 갈라지고, 갈라진 걸음은 「나만 다른 데 서 있는」 세계가 된다. 한 벌을 여기서 못박는다.
-      - name: Run web walk test
-        if: ${{ false }}
-        run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-web-walk-test.mjs
-
       - name: Run zero-id guard
         run: node ./.github/scripts/run-gate.mjs ./.github/scripts/wm-zero-id-guard.mjs
 
-  web-live:
-    name: web window lives (real browser)
-    # 2026-12-01 WM 웹 일시중지 (사용자 결정): 8갈래 실제 브라우저 관문을 재개 말이 있을 때까지 끈다.
-    # 되돌리려면 아래 if 줄을 지운다.
-    if: ${{ false }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # ★ 갈래가 <b>같이</b> 돈다 (TASK-WM-369) — 한 러너에서 차례로 돌 때 8~14분이었다.
-    #   실측 2026-08-14: 갈래 셋으로 550·428·474초 → 다섯 → 관문이 늘어 갈래마다 780초가 됐다.
-    #   여덟으로 늘린다(어림 490초). 벽시계는 <b>가장 긴 갈래</b>다 (TASK-WM-390).
-    #
-    # ⚠ 갈래 수는 <b>여기 한 곳</b>에만 적는다 — 아래 `--of` 는 `strategy.job-total` 로 받는다.
-    #   전에는 세 곳(matrix·단 이름·--of)에 적혀 있었다: 하나만 고치면 <b>관문 일부가 조용히 안 돈다</b>.
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-    steps:
-      - uses: actions/checkout@v4
-
-      # ★ 8.0.x 다 — 저장소 root 의 `global.json` 이 SDK 를 못박는다(위 잡 주석과 같은 이유).
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      # WM 저장소에는 node 의존성이 없다 — 브라우저는 임시 폴더에 깔고 자리만 알려 준다.
-      # ★ 캐시 (change.dev-loop-speedup, 2026-08-23): 샤드 8개가 **각자** playwright 꾸러미와
-      #   chromium 을 처음부터 받고 있었다 — 샤드당 1~2분 × 8, 내용은 판마다 같다.
-      #   키 = playwright 판 번호. 아래 `npm i playwright@…` 판을 올리면 키도 같이 올려라
-      #   (안 올리면 옛 판이 계속 나온다). `--with-deps` 의 apt 몫은 캐시 밖 — 그건 원래 싸다.
-      - name: Cache playwright (package + chromium)
-        uses: actions/cache@v4
-        with:
-          path: |
-            /tmp/wm-playwright/node_modules
-            ~/.cache/ms-playwright
-          key: wm-playwright-1.62.1-${{ runner.os }}
-      - name: Install playwright chromium
-        run: |
-          mkdir -p /tmp/wm-playwright
-          cd /tmp/wm-playwright
-          npm init -y >/dev/null
-          if [ ! -d node_modules/playwright ]; then npm i playwright@1.62.1 >/dev/null; fi
-          npx playwright install --with-deps chromium
-
-      # TASK-WM-217 -- 웹 창은 문법·계약만 봤다. 여기서는 진짜 세계를 띄우고 진짜 창을 열어
-      # <b>세계를 죽였다 살린다</b> — 사람 손 없이 다시 붙어 소식이 다시 흐르는지까지 본다.
-      - name: Run gate wiring audit
-        run: node ./.github/scripts/wm-gate-wiring-audit.mjs --strict
-
-      - name: Run EditMode coverage audit
-        run: node ./.github/scripts/wm-editmode-coverage-audit.mjs --strict
-
-      # ★ 관문을 <b>갈래로 나눠</b> 돌린다 (TASK-WM-369) — 목록은 wm-web-gates.tsv 한 곳이다.
-      #   관문을 새로 만들면 그 목록에 한 줄만 더한다(워크플로는 안 고친다).
-      - name: Run web gates (shard ${{ matrix.shard }}/${{ strategy.job-total }})
-        env:
-          WM_PLAYWRIGHT_ROOT: /tmp/wm-playwright
-        run: node ./.github/scripts/run-web-gates.mjs --shard ${{ matrix.shard }} --of ${{ strategy.job-total }}
   unity:
     name: EditMode tests (laptop runner)
     runs-on: [self-hosted, unity, windows-build]

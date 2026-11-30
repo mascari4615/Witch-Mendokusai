@@ -37,12 +37,11 @@ ExportedObj/
 *.csproj
 
 # ⚠ 위 `*.csproj` 는 <b>유니티가 만드는</b> 것들을 막는 규칙이다. 그런데 손으로 쓴 프로젝트도
-#   같이 삼킨다 — 2026-08-20 에 `Portable/DomainSDK.Wasm/DomainSDK.Wasm.csproj` 가 그렇게
+#   같이 삼킨다 — 2026-08-20 에 손으로 쓴 `.csproj` 하나가 그렇게
 #   사라져, 소스 4개만 커밋되고 프로젝트 파일만 빠졌다. 그 결과 `WM server deploy` 가
 #   30판 내리 `MSB1009: 프로젝트 파일이 없습니다` 로 죽었다(만든 사람 기계에만 있던 파일).
-#   손으로 쓰는 프로젝트가 사는 두 곳은 <b>예외로 박는다</b> — 다시 조용히 사라지지 않게.
+#   손으로 쓰는 프로젝트가 사는 곳(Portable)은 <b>예외로 박는다</b> — 다시 조용히 사라지지 않게.
 !Portable/**/*.csproj
-!Server/**/*.csproj
 *.unityproj
 *.sln
 *.slnx
@@ -160,7 +159,3 @@ bash.exe.stackdump*
 # Unity 강제 종료 뒤 남는 씬 복구본 — 남의 미저장 편집이 공개 레포로 새는 자리다.
 /Assets/_Recovery/
 /Assets/_Recovery.meta
-
-# 웹어셈블리 판정 산출물 (TASK-WM-411) — 소스는 DomainSDK 하나뿐이고 이건 구워 낸 것이다.
-# 배포 때 워크플로가 다시 굽는다(저장소에 5MB 짜리 바이너리를 넣지 않는다).
-Server/WM.Server/wwwroot/versus/_framework/

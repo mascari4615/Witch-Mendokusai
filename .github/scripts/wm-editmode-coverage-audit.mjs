@@ -20,11 +20,10 @@ import { resolve, join } from 'node:path';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = resolve(here, '..', '..');
 const editMode = join(repo, 'Assets', '_WitchMendokusai', 'Tests', 'EditMode');
-// ⚠ <b>도는 자리는 둘이다</b> (2026-08-14 실측): 서버 시험 묶음 말고 <b>엔진 밖 묶음</b>(Portable)도
-//   같은 EditMode 파일을 링크해서 CI 에서 돌린다(445개). 하나만 보고 세면 「자는 시험」이 부풀어
-//   빚을 실제보다 크게 적게 된다 — 자가 틀리면 래칫이 헛것을 지킨다(관문 규율 ⑧).
+// 도는 자리는 엔진 밖 묶음(Portable) 하나. 서버 시험 묶음은 2026-12-01 에 서버와 함께 삭제
+//   Net 시험은 이미 이 묶음에 있고, 서버 타입을 안 쓰는 시험 열 개는 NetRules/ 로 이관
+//   서버 카탈로그를 고정 데이터로 쓰던 WorldSim 시험 네 파일 (10개) 은 이관 못 하고 삭제 (git 이력 b7df8b832)
 const projects = [
-	join(repo, 'Server', 'WM.Server.Tests', 'WM.Server.Tests.csproj'),
 	join(repo, 'Portable', 'DomainSDK.Tests', 'DomainSDK.Tests.csproj'),
 ];
 const baselinePath = join(here, 'wm-editmode-coverage-baseline.tsv');
@@ -113,7 +112,7 @@ console.log(`[EditMode] 기준선 ${baseline}개 · 지금 ${sleepingTests}개`)
 
 if (sleepingTests > baseline) {
 	console.log('\n[EditMode] 자는 시험이 <b>늘었다</b> — 유니티 없이 도는 시험을 새로 만들었으면');
-	console.log('           WM.Server.Tests.csproj 에도 걸어라(복사 X, 링크). 정말 못 걸면 기준선을 올리고 사유를 적어라.');
+	console.log('           DomainSDK.Tests.csproj 에도 걸어라(복사 X, 링크). 정말 못 걸면 기준선을 올리고 사유를 적어라.');
 	if (process.argv.includes('--strict')) process.exit(1);
 }
 

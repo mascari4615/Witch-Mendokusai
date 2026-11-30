@@ -9,8 +9,8 @@ namespace WitchMendokusai
 	///
 	/// ★ 왜 판정 층인가: 웹 창은 이미 이 계산을 갖고 있는데(picker.mjs) 게임 창에는 없었다.
 	///   없으면 사람은 「왜 안 되지」를 눌러 봐야 안다 — 그건 손해만 보는 배움이다.
-	///   그리고 두 창이 <b>각자</b> 계산하면 언젠가 다른 말을 한다. 답은 골든 표
-	///   (<c>wwwroot/picker-golden.json</c>)에 한 벌로 적혀 있고, 양쪽이 그것과 대조한다.
+	///   그리고 두 창이 <b>각자</b> 계산하면 언젠가 다른 말을 함. 그래서 계산은 이 한 곳에 둠
+	///   (웹 창과 골든 표는 2026-12-01 삭제)
 	/// </summary>
 	public static class CraftAffordability
 	{

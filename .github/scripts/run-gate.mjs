@@ -9,7 +9,7 @@
 // ★ 왜 스텝마다가 아니라 여기인가: 스텝마다 `if ($code -eq 2)` 를 적으면 다음에 붙는 관문은
 //   또 잊는다. 관문을 <b>부르는 길</b>을 하나로 두면 새 관문도 처음부터 옳게 돈다.
 //
-// 쓰는 법: node .github/scripts/run-gate.mjs .github/scripts/wm-web-smooth-test.mjs [인자…]
+// 쓰는 법: node .github/scripts/run-gate.mjs .github/scripts/wm-threshold-audit.mjs [인자...]
 // exit: 0 = 초록 <b>또는</b> 못 쟀다(경고) · 1 = 빨강 · 2 = 부를 것을 못 찾음
 
 import { spawn } from 'node:child_process';

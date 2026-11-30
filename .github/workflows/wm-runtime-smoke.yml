@@ -161,8 +161,7 @@ jobs:
 
           # -Project 를 명시한다 — 하위 게이트의 기본값은 데스크톱 배치라 러너에선 없는 경로다.
           # -SkipNet: FishNet 2-peer 관문은 은퇴했다 (TASK-WM-217/218).
-          # 그 자리는 아래 "world 2-peer" 관문이 대신하고, 그쪽은 2026-08-09 초록을 봤다
-          # (진짜 판 둘이 같은 세계에서 서로 봄: dolls=2 local=false). 부팅 관문은 그대로 돈다.
+          # 서버 판 2-peer 관문도 서버와 함께 2026-12-01 에 지웠다. 부팅 관문과 혼자 놀기 관문은 그대로 돈다.
           & powershell -NoProfile -ExecutionPolicy Bypass -File $gate `
               -BuildOut '${{ steps.build.outputs.exe }}' `
               -Project $env:GITHUB_WORKSPACE `
@@ -199,36 +198,6 @@ jobs:
           if ($code -eq 2)
           {
               Write-Host "ERROR: solo gate could not run (exit 2) -- treating as failure."
-              exit 1
-          }
-          exit $code
-
-      # TASK-WM-217 -- WS(.NET 서버) 판 2-peer. FishNet 관문의 대체품이라, 지우기 전에
-      # 먼저 여기서 초록이 나야 한다. FishNet 관문(위 단계)과 당분간 나란히 돈다.
-      - name: Run world 2-peer gate (WS server)
-        shell: powershell
-        run: |
-          $scripts = $env:WM_MEMO_SCRIPTS
-          if ([string]::IsNullOrWhiteSpace($scripts))
-          {
-              $scripts = 'C:\Users\masca\repos\karmoddrine\memo\dotfiles\scripts'
-          }
-          $gate = Join-Path $scripts 'wm-world-2peer-smoke.ps1'
-          if (-not (Test-Path $gate))
-          {
-              Write-Host "ERROR: world 2-peer gate not found: $gate"
-              exit 1
-          }
-
-          & powershell -NoProfile -ExecutionPolicy Bypass -File $gate `
-              -BuildOut '${{ steps.build.outputs.exe }}' `
-              -Project $env:GITHUB_WORKSPACE
-          $code = $LASTEXITCODE
-
-          # exit 2 = cannot-run. A gate that could not run is not a pass.
-          if ($code -eq 2)
-          {
-              Write-Host "ERROR: world 2-peer gate could not run (exit 2) -- treating as failure."
               exit 1
           }
           exit $code

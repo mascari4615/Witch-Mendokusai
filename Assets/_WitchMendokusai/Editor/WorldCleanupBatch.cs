@@ -66,7 +66,7 @@ namespace WitchMendokusai.EditorTools
 		private static string ExportItems()
 		{
 			ItemCatalogExporter.Export();
-			return "게임 자산 → items.json (서버 옆 + Resources)";
+			return "게임 자산 → items.json (Resources)";
 		}
 
 		/// <summary>

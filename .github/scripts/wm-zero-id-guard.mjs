@@ -20,7 +20,6 @@ import { resolve, join } from 'node:path';
 const ROOTS = [
   'WitchMendokusai/Assets/_WitchMendokusai',
   'WitchMendokusai/DomainSDK',
-  'WitchMendokusai/Server',
 ];
 
 // 「아이템 번호를 0과 비교」하는 모양. 변수 이름에 item 이 들어간 것만 본다

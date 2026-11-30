@@ -14,7 +14,7 @@
 // exit: 0 = 다 걸려 있다 · 1 = 안 걸린 관문 있음(--strict) · 2 = 못 돌림
 //
 // [빨강-확인] 워크플로에서 「무리 속 창 셋」 관문의 돌리는 줄을 지워 보니
-//   「안 걸린 관문 1개 — wm-web-crowd-windows-test.mjs」로 빨강 (2026-08-14).
+//   안 걸린 관문 1개로 빨강 (2026-08-14).
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -43,20 +43,8 @@ const yaml = readdirSync(workflows)
 
 if (yaml.length === 0) cannotRun('워크플로 글이 비었다');
 
-// ★ 진짜 창 관문은 <b>목록 파일</b>로 돈다 (TASK-WM-369) — 워크플로에는 갈래 한 줄만 있고,
-//   무엇을 도는지는 이 목록이 정한다. 그러니 목록에 있는 것도 「돌린다」로 친다.
-const webListPath = join(here, 'wm-web-gates.tsv');
-const webList = existsSync(webListPath) ? readFileSync(webListPath, 'utf8') : '';
-
 /** 그 관문을 <b>실제로 돌리는</b> 줄이 있나 — 이름만 적힌 트리거 목록은 안 친다. */
 function isRun(gate) {
-	// 목록에 <b>주석이 아닌 줄</b>로 적혀 있으면 갈래 러너가 돌린다.
-	for (const line of webList.split(String.fromCharCode(10))) {
-		const trimmed = line.trim();
-		if (trimmed.startsWith('#') || trimmed.length === 0) continue;
-		if (trimmed.split(String.fromCharCode(9))[0].trim() === gate) return true;
-	}
-
 	for (const line of yaml.split('\n')) {
 		if (line.includes(gate) === false) continue;
 
@@ -69,8 +57,8 @@ function isRun(gate) {
 }
 
 // ★ <b>손으로 부르는 자</b>는 안 센다 (TASK-WM-390) — 파일 첫머리에 그렇게 적혀 있어야 한다.
-//   왜 필요한가: prod 세계는 노트북 안에만 있어 CI 러너가 못 닿는다(`wm-prod-border-smoke.mjs`).
-//   그런 자를 목록에 넣으면 CI 는 <b>영영 못 도는 관문</b>을 들고 빨개진다.
+//   필요한 이유: CI 러너가 못 닿는 곳 (노트북 안의 서비스 등) 을 상대하는 관문을 목록에 넣으면
+//   영영 못 도는 관문 때문에 CI 가 빨강
 //   ⚠ 표를 <b>파일 안에</b> 두는 이유: 여기 이름을 적어 두면 나중에 파일만 지웠을 때 표가 남는다.
 const BY_HAND = '[손-호출]';
 const byHand = gates.filter((gate) => readFileSync(join(here, gate), 'utf8').slice(0, 2000).includes(BY_HAND));

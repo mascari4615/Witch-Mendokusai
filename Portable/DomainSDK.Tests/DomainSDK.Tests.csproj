@@ -268,6 +268,10 @@
   <!-- 생활 컨텐츠. 자료 파일을 읽는 시험이라 EditMode 폴더에 있고, 읽는 코드 (엔진 타입 없음) 와 함께 이어 굽음 -->
   <ItemGroup>
     <Compile Include="$(TestsRoot)../Homestead/*.cs" Exclude="$(TestsRoot)../Homestead/HomesteadArtTest.cs" />
+    <!-- 서버 시험 묶음에만 걸려 있던 도시 수요 시험. 서버를 지우며 여기로 옮겼다 (2026-12-01) -->
+    <Compile Include="$(TestsRoot)../RciDemandModelTest.cs" />
+    <!-- 서버 시험 묶음에 있던 DomainSDK 전용 시험 열 개 (서버 타입을 안 씀). 서버를 지우며 여기로 옮겼다 (2026-12-01) -->
+    <Compile Include="NetRules/*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Assets/_WitchMendokusai/Domain/Homestead/HomesteadCatalogJson.cs" />
   </ItemGroup>
 
