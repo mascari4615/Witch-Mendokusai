@@ -49,6 +49,11 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/wm-prune-retention.test.ps1
 
+      - name: Public Development artifact contract holds
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/wm-public-artifact.test.ps1
+
       - name: Nightly build freshness policy holds
         shell: powershell
         run: |

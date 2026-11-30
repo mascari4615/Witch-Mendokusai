@@ -310,7 +310,7 @@ $script:WM_DO_NOT_SHIP = @('*_BackUpThisFolder_ButDontShipItWithYourGame', '*_Bu
 $script:WM_DO_NOT_SHIP_FILES = @('unity-build.log', 'build-report.json')
 
 function New-ShippableZip {
-    param([string]$SourceDir, [string]$ZipPath)
+    param([string]$SourceDir, [string]$ZipPath, [switch]$ExcludeSymbols)
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $root = (Get-Item -LiteralPath $SourceDir).FullName.TrimEnd('\')
@@ -322,6 +322,7 @@ function New-ShippableZip {
     try {
         foreach ($file in Get-ChildItem -LiteralPath $root -Recurse -File) {
             $full = $file.FullName
+            if ($ExcludeSymbols -and $file.Extension -in @('.pdb', '.mdb')) { continue }
             if ($file.DirectoryName -eq $root -and $script:WM_DO_NOT_SHIP_FILES -contains $file.Name) { continue }
             if (@($skip | Where-Object { $full.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0) { continue }
             $entry = $full.Substring($root.Length + 1).Replace('\', '/')

@@ -59,6 +59,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'push' || !contains(github.ref_name, '-') }}
     # This repo's default workflow token is read-only, and the tag path ends with
     # `gh release upload`. Without this the release attach 403s *after* a 40-minute
     # build - the one place a permission mistake costs the most. contents:write is
