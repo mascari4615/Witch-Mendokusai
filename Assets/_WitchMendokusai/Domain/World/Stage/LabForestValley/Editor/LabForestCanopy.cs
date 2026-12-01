@@ -9,8 +9,8 @@ namespace WitchMendokusai
 		{
 			float Sample(float min, float max) => treeRandom == null ? Range(min, max) : Mathf.Lerp(min, max, (float)treeRandom.NextDouble());
 
-			var crown = new Geometry();
-			var wood = new Geometry();
+			Geometry crown = new Geometry();
+			Geometry wood = new Geometry();
 			float bend = Sample(-.14f, .14f);
 			Vector3 baseBend = ground + new Vector3(height * bend * .52f, height * .29f, height * .045f);
 			Vector3 fork = ground + new Vector3(height * bend, height * Sample(.46f, .65f), height * .075f);
@@ -24,7 +24,7 @@ namespace WitchMendokusai
 			{
 				float angle = phase + branch * 2.39996f;
 				float level = Mathf.Clamp01(branch / 9f + Sample(-.095f, .095f));
-				var direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+				Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
 				Vector3 joint = Vector3.Lerp(fork, leader, level * .86f);
 				float span = height * Mathf.Lerp(.51f, .18f, level) * Sample(.78f, 1.22f);
 				Vector3 elbow = joint + direction * span * .53f + Vector3.up * span * .24f;
@@ -48,7 +48,7 @@ namespace WitchMendokusai
 					{
 						float azimuth = Sample(0f, Mathf.PI * 2f);
 						float radius = Mathf.Sqrt(Sample(0f, 1f)) * spread;
-						var delta = new Vector3(Mathf.Cos(azimuth) * radius, Sample(-.53f, .55f) * spread, Mathf.Sin(azimuth) * radius);
+						Vector3 delta = new Vector3(Mathf.Cos(azimuth) * radius, Sample(-.53f, .55f) * spread, Mathf.Sin(azimuth) * radius);
 						Color32 color = Color32.Lerp(RGB(36, 81, 53), RGB(140, 173, 76), Mathf.Clamp01(.17f + level * .36f + Sample(0f, .43f)));
 						Leaf(crown, center + delta, azimuth, height * Sample(.021f, .049f), color);
 					}
@@ -61,7 +61,7 @@ namespace WitchMendokusai
 
 		private void BuildUnderstory(Transform parent, Material leaves)
 		{
-			var brush = new Geometry();
+			Geometry brush = new Geometry();
 			for (int cluster = 0; cluster < 39; cluster++)
 			{
 				float z = Range(-2f, 37f);
@@ -83,8 +83,8 @@ namespace WitchMendokusai
 		}
 		private void BuildFarBankCanopy(Transform parent, Material leaves, Material bark)
 		{
-			var crown = new Geometry();
-			var wood = new Geometry();
+			Geometry crown = new Geometry();
+			Geometry wood = new Geometry();
 			for (int grove = 0; grove < 7; grove++)
 			{
 				float centerX = -84f + 22f * grove;
@@ -105,7 +105,7 @@ namespace WitchMendokusai
 					{
 						float angle = heading + spray * 2.39996f;
 						float level = spray / 16f;
-						var radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+						Vector3 radial = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
 						Vector3 center = root + lean + Vector3.up * height * (.47f + level * .53f)
 							+ radial * (height * Mathf.Lerp(.32f, .06f, level));
 						float silhouette = height * Mathf.Lerp(.20f, .105f, level) * (.75f + Noise(x * .71f + spray, z) * .48f);
@@ -185,8 +185,8 @@ namespace WitchMendokusai
 
 		private static void Leaf(Geometry mesh, Vector3 root, float angle, float length, Color32 color)
 		{
-			var forward = new Vector3(Mathf.Cos(angle), .18f + .51f * Mathf.Sin(angle * 2.7f), Mathf.Sin(angle));
-			var side = new Vector3(-forward.z, -.19f, forward.x) * length * .24f;
+			Vector3 forward = new Vector3(Mathf.Cos(angle), .18f + .51f * Mathf.Sin(angle * 2.7f), Mathf.Sin(angle));
+			Vector3 side = new Vector3(-forward.z, -.19f, forward.x) * length * .24f;
 			Vector3 middle = root + forward * length * .47f;
 			Color32 rib = Color32.Lerp(color, RGB(177, 200, 102), .2f);
 			int index = mesh.Add(root, color, Vector2.zero);

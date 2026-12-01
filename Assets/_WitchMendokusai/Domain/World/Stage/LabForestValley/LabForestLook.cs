@@ -77,7 +77,7 @@ namespace WitchMendokusai
 			foreach (Surface surface in surfaces)
 				surface.renderer.sharedMaterials = baseline ? surface.original : surface.improved;
 			foreach (GameObject detail in finishingDetails)
-				detail.SetActive(!baseline);
+				detail.SetActive(baseline == false);
 
 			exposure.weight = baseline ? 0f : 1f;
 			if (managesPipeline)
@@ -95,7 +95,7 @@ namespace WitchMendokusai
 			RenderSettings.fogStartDistance = baseline ? 40f : 31f;
 			RenderSettings.fogEndDistance = baseline ? 283f : 345f;
 
-			bool enhancedDaylight = !baseline && daylightPipeline;
+			bool enhancedDaylight = baseline == false && daylightPipeline;
 			sun.colorTemperature = baseline ? 6500f : enhancedDaylight ? 5150f : 5250f;
 			sun.useColorTemperature = true;
 			sun.intensity = baseline ? 1.02f : enhancedDaylight ? 1.64f : 1.15f;

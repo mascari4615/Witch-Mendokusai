@@ -12,10 +12,10 @@ namespace WitchMendokusai
 	{
 		private const string BiomeFolder = WmRoot + "Domain/World/Stage/BiomeBlockouts";
 
-		[MenuItem("Tools/WM/World/Build Biome Blockouts")]
+		[MenuItem("WM/World/Build Biome Blockouts")]
 		public static void BuildBiomeBlockouts()
 		{
-			if (!AssetDatabase.IsValidFolder(BiomeFolder))
+			if (AssetDatabase.IsValidFolder(BiomeFolder) == false)
 				AssetDatabase.CreateFolder(WmRoot + "Domain/World/Stage", "BiomeBlockouts");
 			BuildBiome("Grassland", RGB(85, 125, 60), RGB(158, 178, 94), 0);
 			BuildBiome("MountainPass", RGB(66, 85, 93), RGB(161, 170, 173), 1);
@@ -27,7 +27,7 @@ namespace WitchMendokusai
 		private static void BuildBiome(string name, Color32 low, Color32 high, int biome)
 		{
 			string folder = BiomeFolder + "/" + name;
-			if (!AssetDatabase.IsValidFolder(folder))
+			if (AssetDatabase.IsValidFolder(folder) == false)
 				AssetDatabase.CreateFolder(BiomeFolder, name);
 			Scene previous = SceneManager.GetActiveScene();
 			Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
@@ -47,7 +47,7 @@ namespace WitchMendokusai
 					};
 				}
 
-				var ground = new GameObject(name + " ground");
+				GameObject ground = new GameObject(name + " ground");
 				Mesh mesh = Grid(110, 95, -61f, 61f, -18f, 100f, (x, z) =>
 				{
 					float height = Elevation(x, z);
@@ -73,7 +73,7 @@ namespace WitchMendokusai
 				ground.AddComponent<CameraLiftGround>();
 				string materialPath = folder + "/Ground.mat";
 				Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-				if (!material)
+				if (material == null)
 				{
 					material = new Material(Shader.Find("WM/Preview/Lab Forest Surface"));
 					material.SetFloat("_ReferenceLook", 0f);
@@ -84,7 +84,7 @@ namespace WitchMendokusai
 				if (biome == 3)
 					BuildCityBlocks(folder);
 
-				var light = new GameObject("Daylight").AddComponent<Light>();
+				Light light = new GameObject("Daylight").AddComponent<Light>();
 				light.type = LightType.Directional;
 				light.transform.rotation = Quaternion.Euler(43f, 135f, 0f);
 				light.intensity = 1.25f;
@@ -94,12 +94,12 @@ namespace WitchMendokusai
 				RenderSettings.ambientSkyColor = RGB(147, 172, 196);
 				RenderSettings.ambientEquatorColor = RGB(111, 127, 132);
 				RenderSettings.ambientGroundColor = RGB(84, 88, 81);
-				var camera = new GameObject("Blockout camera").AddComponent<Camera>();
+				Camera camera = new GameObject("Blockout camera").AddComponent<Camera>();
 				camera.tag = "MainCamera";
 				camera.transform.position = new Vector3(0f, Elevation(0f, -8f) + 4f, -8f);
 				camera.transform.LookAt(new Vector3(5f, Elevation(5f, 37f) + 2f, 37f));
 				camera.fieldOfView = 52f;
-				if (!EditorSceneManager.SaveScene(scene, folder + "/" + name + ".unity"))
+				if (EditorSceneManager.SaveScene(scene, folder + "/" + name + ".unity") == false)
 					throw new InvalidOperationException("Could not save biome blockout: " + name);
 			}
 			finally
@@ -114,7 +114,7 @@ namespace WitchMendokusai
 		{
 			string path = folder + "/Masonry.mat";
 			Material masonry = AssetDatabase.LoadAssetAtPath<Material>(path);
-			if (!masonry)
+			if (masonry == null)
 			{
 				masonry = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(.69f, .58f, .48f) };
 				AssetDatabase.CreateAsset(masonry, path);
@@ -123,7 +123,7 @@ namespace WitchMendokusai
 			for (int row = 0; row < 5; row++)
 			{
 				float height = 6f + (row * 3 + side + 6) % 5;
-				var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+				GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
 				block.name = "Courtyard building mass";
 				block.transform.position = new Vector3(side * (row == 2 ? 16f : 10f), height * .5f, 5f + row * 13f);
 				block.transform.localScale = new Vector3(8f, height, 9f);

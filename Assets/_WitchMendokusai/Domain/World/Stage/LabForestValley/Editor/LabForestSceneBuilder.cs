@@ -19,17 +19,17 @@ namespace WitchMendokusai
 		private const string WmRoot = "Assets/_WitchMendokusai/";
 		private const string ScenePath = Folder + "/LabForestValley.unity";
 		private const string Generated = Folder + "/Baked";
-		private enum SurfaceKind { Ground, Grass, Water, Soil, Slate, Canopy, Bark, Turf }
+		private enum SurfaceKind { Ground = 0, Grass = 1, Water = 2, Soil = 3, Slate = 4, Canopy = 5, Bark = 6, Turf = 7 }
 
 		private readonly List<LabForestLook.Surface> surfaces = new();
 		private readonly List<GameObject> finishingDetails = new();
 		private readonly Dictionary<(Material, int), Material> treeMaterials = new();
 		private readonly System.Random random = new(76109);
 
-		[MenuItem("Tools/WM/Previews/Rebuild Lab Forest Valley")]
+		[MenuItem("WM/Previews/Rebuild Lab Forest Valley")]
 		public static void Rebuild()
 		{
-			if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+			if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() == false)
 				return;
 			new LabForestSceneBuilder().Build();
 		}
@@ -37,7 +37,7 @@ namespace WitchMendokusai
 		private void Build()
 		{
 			EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-			if (!AssetDatabase.IsValidFolder(Generated))
+			if (AssetDatabase.IsValidFolder(Generated) == false)
 				AssetDatabase.CreateFolder(Folder, "Baked");
 
 			Texture2D meadowTexture = Grain("Meadow grain", 2);
@@ -74,7 +74,7 @@ namespace WitchMendokusai
 			BuildUnderstory(vegetation, crown);
 			ScatterGrass(vegetation, land, oldBlades, blades, turf);
 			BuildFarBankCanopy(vegetation, crown, bark);
-			var contacts = new Geometry();
+			Geometry contacts = new Geometry();
 			Transform masonry = Group("Slate retaining wall and outcrops");
 			BuildStonework(masonry, contacts, oldStone, stone);
 			BuildFarBankCliffs(masonry, stone, crown);
@@ -106,7 +106,7 @@ namespace WitchMendokusai
 			cameraData.renderPostProcessing = true;
 			cameraData.requiresDepthOption = CameraOverrideOption.On;
 			cameraData.requiresColorOption = CameraOverrideOption.On;
-			var controller = new GameObject("Forest Walk");
+			GameObject controller = new GameObject("Forest Walk");
 			LabForestLook look = controller.AddComponent<LabForestLook>();
 			Volume exposure = CreateExposure();
 			Material sky = Save(new Material(Shader.Find("WM/Preview/Lab Forest Sky")), "Clear late morning");
@@ -123,25 +123,25 @@ namespace WitchMendokusai
 
 		private static UniversalRenderPipelineAsset CreateStagePipeline()
 		{
-			var source = Load<UniversalRenderPipelineAsset>("Assets/Settings/URP_High.asset");
-			var renderer = UnityEngine.Object.Instantiate((UniversalRendererData)source.rendererDataList[0]);
+			UniversalRenderPipelineAsset source = Load<UniversalRenderPipelineAsset>("Assets/Settings/URP_High.asset");
+			UniversalRendererData renderer = UnityEngine.Object.Instantiate((UniversalRendererData)source.rendererDataList[0]);
 			renderer.rendererFeatures.Clear();
 			renderer.copyDepthMode = CopyDepthMode.AfterOpaques;
 			renderer = Save(renderer, "Forest daylight renderer");
 
 			ScreenSpaceAmbientOcclusion occlusion = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(renderer))
 				.OfType<ScreenSpaceAmbientOcclusion>().FirstOrDefault();
-			if (!occlusion)
+			if (occlusion == null)
 			{
 				occlusion = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
 				occlusion.name = "Forest ground-truth occlusion";
 				AssetDatabase.AddObjectToAsset(occlusion, renderer);
 			}
 			renderer.rendererFeatures.Add(occlusion);
-			if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(occlusion, out _, out long featureId))
+			if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(occlusion, out _, out long featureId) == false)
 				throw new InvalidOperationException("The forest ambient occlusion feature has no asset file ID.");
 
-			var rendererSettings = new SerializedObject(renderer);
+			SerializedObject rendererSettings = new SerializedObject(renderer);
 			SerializedProperty featureMap = rendererSettings.FindProperty("m_RendererFeatureMap");
 			featureMap.arraySize = 1;
 			featureMap.GetArrayElementAtIndex(0).longValue = featureId;
@@ -149,8 +149,8 @@ namespace WitchMendokusai
 			renderer.SetDirty();
 			EditorUtility.SetDirty(renderer);
 
-			var pipeline = UnityEngine.Object.Instantiate(source);
-			var serialized = new SerializedObject(pipeline);
+			UniversalRenderPipelineAsset pipeline = UnityEngine.Object.Instantiate(source);
+			SerializedObject serialized = new SerializedObject(pipeline);
 			SerializedProperty rendererList = serialized.FindProperty("m_RendererDataList");
 			rendererList.arraySize = 1;
 			rendererList.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
@@ -171,7 +171,7 @@ namespace WitchMendokusai
 		{
 			const string path = Generated + "/Daylight exposure.asset";
 			VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
-			if (!profile)
+			if (profile == null)
 			{
 				profile = ScriptableObject.CreateInstance<VolumeProfile>();
 				AssetDatabase.CreateAsset(profile, path);
@@ -201,7 +201,7 @@ namespace WitchMendokusai
 
 		private static T VolumeOverride<T>(VolumeProfile profile) where T : VolumeComponent
 		{
-			if (!profile.TryGet(out T component))
+			if (profile.TryGet(out T component) == false)
 			{
 				component = profile.Add<T>();
 				AssetDatabase.AddObjectToAsset(component, profile);
@@ -228,7 +228,7 @@ namespace WitchMendokusai
 				float scale = 1.48f / bounds.size.y;
 				character.transform.localScale = Vector3.one * scale;
 				Transform model = character.transform;
-				var scaleReference = new GameObject("Walker");
+				GameObject scaleReference = new GameObject("Walker");
 				model.SetParent(scaleReference.transform, true);
 				model.localPosition = Vector3.down * (bounds.min.y * scale);
 				return scaleReference.transform;
@@ -239,7 +239,7 @@ namespace WitchMendokusai
 		private static T Load<T>(string path) where T : UnityEngine.Object
 		{
 			T asset = AssetDatabase.LoadAssetAtPath<T>(path);
-			if (!asset)
+			if (asset == null)
 				throw new FileNotFoundException($"Missing preview dependency: {path}");
 			return asset;
 		}
@@ -263,7 +263,7 @@ namespace WitchMendokusai
 
 		private static Material Surface(string name, Texture2D texture, SurfaceKind kind, float wash, float fill)
 		{
-			var material = new Material(Shader.Find("WM/Preview/Lab Forest Surface"));
+			Material material = new Material(Shader.Find("WM/Preview/Lab Forest Surface"));
 			material.SetTexture("_BaseMap", texture);
 			material.SetFloat("_SurfaceType", (int)kind);
 			material.SetFloat("_Wash", wash);
@@ -271,7 +271,7 @@ namespace WitchMendokusai
 			bool baseline = name.StartsWith("WM ", StringComparison.Ordinal);
 			material.SetFloat("_ReferenceLook", baseline ? 1f : 0f);
 			material.SetFloat("_PigmentMix", baseline && kind != SurfaceKind.Water ? .52f : 1f);
-			if (kind == SurfaceKind.Water && !baseline)
+			if (kind == SurfaceKind.Water && baseline == false)
 				material.renderQueue = (int)RenderQueue.Transparent;
 			material.SetVector("_FillTint", baseline ? new Vector4(.98f, 1.01f, 1.05f, 1f) : new Vector4(.78f, 1.02f, 1.21f, 1f));
 			return Save(material, name);
@@ -279,7 +279,7 @@ namespace WitchMendokusai
 
 		private MeshRenderer SceneMesh(Transform parent, string name, Geometry geometry, Material original, Material improved)
 		{
-			var item = new GameObject(name);
+			GameObject item = new GameObject(name);
 			item.transform.SetParent(parent, false);
 			item.AddComponent<MeshFilter>().sharedMesh = Save(geometry.ToMesh(), name);
 			MeshRenderer renderer = item.AddComponent<MeshRenderer>();
@@ -293,8 +293,8 @@ namespace WitchMendokusai
 		private static Texture2D Grain(string name, int seed)
 		{
 			const int size = 128;
-			var texture = new Texture2D(size, size, TextureFormat.RGB24, true);
-			var pixels = new Color32[size * size];
+			Texture2D texture = new Texture2D(size, size, TextureFormat.RGB24, true);
+			Color32[] pixels = new Color32[size * size];
 			for (int z = 0; z < size; ++z)
 			for (int x = 0; x < size; ++x)
 			{
@@ -351,7 +351,7 @@ namespace WitchMendokusai
 
 			public Mesh ToMesh()
 			{
-				var mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+				Mesh mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
 				mesh.SetVertices(vertices);
 				mesh.SetUVs(0, uv);
 				mesh.SetColors(colors);

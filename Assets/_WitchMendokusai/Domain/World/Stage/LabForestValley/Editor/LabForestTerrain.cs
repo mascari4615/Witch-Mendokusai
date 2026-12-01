@@ -86,7 +86,7 @@ namespace WitchMendokusai
 		{
 			const int rows = 181;
 			const int columns = 13;
-			var geometry = new Geometry();
+			Geometry geometry = new Geometry();
 			for (int row = 0; row < rows; ++row)
 			{
 				float z = Mathf.Lerp(-12f, 42.1f, row / (float)(rows - 1));
@@ -131,7 +131,7 @@ namespace WitchMendokusai
 		{
 			const int columns = 9;
 			const int rows = 151;
-			var geometry = new Geometry();
+			Geometry geometry = new Geometry();
 			for (int row = 0; row < rows; ++row)
 			{
 				float x = Mathf.Lerp(125f, -125f, row / (float)(rows - 1));
@@ -150,7 +150,7 @@ namespace WitchMendokusai
 		private static Geometry Grid(int columns, int rows, float minX, float maxX, float minZ, float maxZ,
 			Func<float, float, (float height, Color32 color)> sample, float textureScale)
 		{
-			var geometry = new Geometry();
+			Geometry geometry = new Geometry();
 			for (int row = 0; row < rows; ++row)
 			for (int col = 0; col < columns; ++col)
 			{

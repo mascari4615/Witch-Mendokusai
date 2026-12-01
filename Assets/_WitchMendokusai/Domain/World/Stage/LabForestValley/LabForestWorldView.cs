@@ -17,7 +17,7 @@ namespace WitchMendokusai
 			if (activeCamera == camera)
 				return;
 			Restore();
-			if (!activeCamera || !activeCamera.TryGetComponent(out UniversalAdditionalCameraData data))
+			if (activeCamera == null || activeCamera.TryGetComponent(out UniversalAdditionalCameraData data) == false)
 				return;
 			camera = activeCamera;
 			cameraData = data;

@@ -47,7 +47,7 @@ namespace WitchMendokusai
 				string type = species[random.Next(species.Length)];
 				float yaw = Range(0f, 360f);
 				float size = i < 145 ? Range(.61f, 1.23f) : Range(.49f, .83f);
-				var scale = new Vector3(size * Range(.82f, 1.05f), size * Range(1f, 1.35f), size);
+				Vector3 scale = new Vector3(size * Range(.82f, 1.05f), size * Range(1f, 1.35f), size);
 				Vector3 foot = new(x, Height(x, z) - .22f, z);
 				if (i < 45 && Mathf.Abs(x - LabForestWalk.TrailX(z)) < 15f)
 				{
@@ -55,8 +55,8 @@ namespace WitchMendokusai
 					continue;
 				}
 
-				var treePrefab = Load<GameObject>(Forest + type + ".prefab");
-				var tree = (GameObject)PrefabUtility.InstantiatePrefab(treePrefab, parent);
+				GameObject treePrefab = Load<GameObject>(Forest + type + ".prefab");
+				GameObject tree = (GameObject)PrefabUtility.InstantiatePrefab(treePrefab, parent);
 				tree.transform.SetLocalPositionAndRotation(foot, Quaternion.Euler(0f, yaw, 0f));
 				tree.transform.localScale = scale;
 				foreach (MeshRenderer renderer in tree.GetComponentsInChildren<MeshRenderer>(true))
@@ -70,7 +70,7 @@ namespace WitchMendokusai
 
 		private Material TreeMaterial(Material original, int variation)
 		{
-			if (!original || !original.HasProperty("_BaseColor"))
+			if (original == null || original.HasProperty("_BaseColor") == false)
 				return original;
 			if (treeMaterials.TryGetValue((original, variation), out Material saved))
 				return saved;
@@ -79,7 +79,7 @@ namespace WitchMendokusai
 			bool interior = original.name.Contains("Inner", StringComparison.OrdinalIgnoreCase) || original.name.Contains("Blob", StringComparison.OrdinalIgnoreCase);
 			Color pigment = wood ? RGB(236, 205, 184) : interior ? RGB(173, 224, 198) : RGB(231, 245, 170);
 			Color varied = Color.Lerp(pigment, wood ? RGB(206, 224, 218) : RGB(182, 215, 214), variation * .22f);
-			var material = new Material(original);
+			Material material = new Material(original);
 			material.SetColor("_BaseColor", original.GetColor("_BaseColor") * Color.Lerp(Color.white, varied, .69f));
 			saved = Save(material, $"{original.name} valley {variation + 1}");
 			treeMaterials.Add((original, variation), saved);
@@ -90,8 +90,8 @@ namespace WitchMendokusai
 		{
 			for (int patch = 0; patch < 8; ++patch)
 			{
-				var grass = new Geometry();
-				var flowers = new Geometry();
+				Geometry grass = new Geometry();
+				Geometry flowers = new Geometry();
 				float begin = -7f + patch * 7f;
 				for (int i = 0; i < 2300; ++i)
 				{
@@ -107,7 +107,7 @@ namespace WitchMendokusai
 					Color32 tip = Color32.Lerp(RGB(117, 157, 95), RGB(153, 183, 102), sunlit);
 					tip = Color32.Lerp(tip, RGB(92, 130, 76), Range(0f, .45f));
 					float height = Range(.10f, .42f) * (0.75f + patchNoise * .55f);
-					var root = new Vector3(x, h - .02f, z);
+					Vector3 root = new Vector3(x, h - .02f, z);
 					for (int blade = 0; blade < 4; ++blade)
 					{
 						float angle = Range(0f, Mathf.PI * 2f);
@@ -130,7 +130,7 @@ namespace WitchMendokusai
 
 			BuildFineTurf(parent, land, legacy, turf);
 
-			var ferns = new Geometry();
+			Geometry ferns = new Geometry();
 			for (int i = 0; i < 64; ++i)
 			{
 				float z = Range(-2f, 39f);
@@ -144,13 +144,13 @@ namespace WitchMendokusai
 
 		private void BuildFineTurf(Transform parent, Geometry land, Material legacy, Material turf)
 		{
-			var seed = new System.Random(93707);
+			System.Random seed = new System.Random(93707);
 			float Sample() => (float)seed.NextDouble();
-			var groundCoverSeed = new System.Random(38129);
+			System.Random groundCoverSeed = new System.Random(38129);
 			float SampleCover() => (float)groundCoverSeed.NextDouble();
 			for (int patch = 0; patch < 8; patch++)
 			{
-				var blades = new Geometry();
+				Geometry blades = new Geometry();
 				float start = -8f + patch * 7f;
 				for (int side = -1; side <= 1; side += 2)
 				for (int row = 0; row < 24; row++)
@@ -188,7 +188,7 @@ namespace WitchMendokusai
 								float offset = Mathf.Lerp(.007f, .052f, SampleCover());
 								float cx = centerX + Mathf.Cos(direction) * offset;
 								float cz = centerZ + Mathf.Sin(direction) * offset;
-								var basePoint = new Vector3(cx, LandHeight(land, cx, cz) - .007f, cz);
+								Vector3 basePoint = new Vector3(cx, LandHeight(land, cx, cz) - .007f, cz);
 								float length = coverHeight * Mathf.Lerp(.73f, 1.31f, SampleCover());
 								TurfBlade(blades, basePoint, direction, length, Mathf.Lerp(.011f, .021f, SampleCover()),
 									Mathf.Lerp(.47f, .82f, SampleCover()), coverRoot, coverTip);
@@ -210,7 +210,7 @@ namespace WitchMendokusai
 						float leaf = Sample();
 						float direction = heading + i * 2.399963f + (Sample() - .5f) * .48f;
 						float scatter = Mathf.Lerp(.021f, .082f, Sample()) * Mathf.Lerp(1.27f, .76f, colony);
-						var point = new Vector3(Mathf.Cos(direction) * scatter, 0f, Mathf.Sin(direction) * scatter);
+						Vector3 point = new Vector3(Mathf.Cos(direction) * scatter, 0f, Mathf.Sin(direction) * scatter);
 						Vector3 bladeRoot = root + point;
 						bladeRoot.y = LandHeight(land, bladeRoot.x, bladeRoot.z) - .012f;
 						float width = Sample();
@@ -233,15 +233,15 @@ namespace WitchMendokusai
 		private static void TurfBlade(Geometry grass, Vector3 root, float angle, float height, float width,
 			float lean, Color32 baseColor, Color32 tip)
 		{
-			var forward = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-			var side = new Vector3(-forward.z, 0f, forward.x) * width;
+			Vector3 forward = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+			Vector3 side = new Vector3(-forward.z, 0f, forward.x) * width;
 			// Deterministic variation avoids repeating the same curl across a tuft.
 			float shape = Noise(root.x * 15.7f + angle, root.z * 17.3f - angle);
 			float pitch = Mathf.Lerp(1.58f, 2.02f, shape);
 			float tipHeight = Mathf.Lerp(.76f, .99f, shape);
 			float bend = Mathf.Lerp(.27f, 1.32f, shape);
 			float twist = Mathf.Sin(angle * 2.3f + root.x * 4.1f) * Mathf.Lerp(.15f, .88f, shape);
-			var fold = (Vector3.up - forward * .38f) * (width * Mathf.Lerp(.25f, .51f, shape));
+			Vector3 fold = (Vector3.up - forward * .38f) * (width * Mathf.Lerp(.25f, .51f, shape));
 			int row = 0;
 			for (int segment = 0; segment < 3; segment++)
 			{
@@ -268,8 +268,8 @@ namespace WitchMendokusai
 
 		private static void Blade(Geometry grass, Vector3 root, float angle, float height, float width, Color32 baseColor, Color32 tip)
 		{
-			var direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-			var side = new Vector3(-direction.z, 0f, direction.x) * width;
+			Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+			Vector3 side = new Vector3(-direction.z, 0f, direction.x) * width;
 			int start = grass.Add(root - side * .58f, baseColor, Vector2.zero);
 			grass.Add(root + side * .58f, baseColor, Vector2.right);
 			for (int segment = 1; segment <= 3; segment++)
@@ -289,8 +289,8 @@ namespace WitchMendokusai
 
 		private static void Fern(Geometry geometry, Vector3 root, float angle, float length)
 		{
-			var direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-			var side = new Vector3(-direction.z, 0f, direction.x);
+			Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+			Vector3 side = new Vector3(-direction.z, 0f, direction.x);
 			for (int step = 1; step < 9; ++step)
 			{
 				float t = step / 10f;
@@ -314,7 +314,7 @@ namespace WitchMendokusai
 			for (int petal = 0; petal < 5; ++petal)
 			{
 				float a = petal * 1.257f;
-				var axis = new Vector3(Mathf.Cos(a), .23f, Mathf.Sin(a));
+				Vector3 axis = new Vector3(Mathf.Cos(a), .23f, Mathf.Sin(a));
 				Vector3 side = Vector3.Cross(Vector3.up, axis) * .029f;
 				int index = geometry.Add(head, RGB(226, 168, 67), Vector2.zero);
 				geometry.Add(head + axis * .065f + side, tint, Vector2.right);

@@ -26,18 +26,18 @@ namespace WitchMendokusai
 			EditorApplication.quitting += Restore;
 		}
 
-		[MenuItem("Tools/WM/Previews/Play Lab Forest Valley")]
+		[MenuItem("WM/Previews/Play Lab Forest Valley")]
 		internal static void PlaySavedScene()
 		{
 			if (EditorApplication.isPlayingOrWillChangePlaymode)
 				return;
-			if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+			if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() == false)
 				return;
 
 			Restore();
 			EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 			EditorBuildSettingsScene[] original = EditorBuildSettings.scenes;
-			var snapshot = new BuildSceneList
+			BuildSceneList snapshot = new BuildSceneList
 			{
 				paths = original.Select(scene => scene.path).ToArray(),
 				enabled = original.Select(scene => scene.enabled).ToArray()

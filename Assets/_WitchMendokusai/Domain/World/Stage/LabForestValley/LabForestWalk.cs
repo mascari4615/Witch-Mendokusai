@@ -24,6 +24,14 @@ namespace WitchMendokusai
 		private bool guided;
 		private bool baseline;
 		private float walkedDistance;
+		private InputAction moveInput;
+		private InputAction lookInput;
+		private InputAction orbitInput;
+		private InputAction guideInput;
+		private InputAction comparisonInput;
+		private InputAction shadeInput;
+		private InputAction bendInput;
+		private InputAction outlookInput;
 
 		public float Progress => progress;
 		public float WalkedDistance => walkedDistance;
@@ -63,33 +71,65 @@ namespace WitchMendokusai
 			lighting.Apply(value);
 		}
 
-		private void Awake() => animationPlayer = walker.GetComponentInChildren<Animator>();
+		private void Awake()
+		{
+			animationPlayer = walker.GetComponentInChildren<Animator>();
+			moveInput = new InputAction("Preview move", InputActionType.Value);
+			moveInput.AddCompositeBinding("2DVector(mode=2)")
+				.With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+				.With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+			lookInput = new InputAction("Preview look", InputActionType.Value, "<Mouse>/delta");
+			orbitInput = new InputAction("Preview orbit", InputActionType.Button, "<Mouse>/rightButton");
+			guideInput = new InputAction("Guide walk", InputActionType.Button, "<Keyboard>/space");
+			comparisonInput = new InputAction("Compare materials", InputActionType.Button, "<Keyboard>/tab");
+			shadeInput = new InputAction("Preview shade", InputActionType.Button, "<Keyboard>/1");
+			bendInput = new InputAction("Preview bend", InputActionType.Button, "<Keyboard>/2");
+			outlookInput = new InputAction("Preview outlook", InputActionType.Button, "<Keyboard>/3");
+		}
+
+		private InputAction[] controls;
+
+		private void OnEnable()
+		{
+			controls ??= new[] { moveInput, lookInput, orbitInput, guideInput, comparisonInput, shadeInput, bendInput, outlookInput };
+			foreach (InputAction control in controls)
+				control.Enable();
+		}
+
+		private void OnDisable()
+		{
+			foreach (InputAction control in controls)
+				control.Disable();
+		}
+
+		private void OnDestroy()
+		{
+			foreach (InputAction control in controls)
+				control.Dispose();
+		}
 
 		private void Update()
 		{
-			Keyboard keyboard = Keyboard.current;
-			Mouse mouse = Mouse.current;
-			if (keyboard?.spaceKey.wasPressedThisFrame == true)
+			if (guideInput.WasPressedThisFrame())
 				StartGuidedWalk();
-			if (keyboard?.tabKey.wasPressedThisFrame == true)
-				ShowBaseline(!baseline);
-			if (keyboard?.digit1Key.wasPressedThisFrame == true)
+			if (comparisonInput.WasPressedThisFrame())
+				ShowBaseline(baseline == false);
+			if (shadeInput.WasPressedThisFrame())
 				PlaceAt(Shade);
-			if (keyboard?.digit2Key.wasPressedThisFrame == true)
+			if (bendInput.WasPressedThisFrame())
 				PlaceAt(Bend);
-			if (keyboard?.digit3Key.wasPressedThisFrame == true)
+			if (outlookInput.WasPressedThisFrame())
 				PlaceAt(Outlook);
 
-			float forward = guided ? 1f : 0f;
-			if (!guided && keyboard != null)
+			Vector2 movement = moveInput.ReadValue<Vector2>();
+			float forward = guided ? 1f : movement.y;
+			if (guided == false)
 			{
-				forward = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
-				float sideways = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
-				offset = Mathf.Clamp(offset + sideways * 2.5f * Time.deltaTime, -1.5f, 1.5f);
+				offset = Mathf.Clamp(offset + movement.x * 2.5f * Time.deltaTime, -1.5f, 1.5f);
 			}
-			if (mouse?.rightButton.isPressed == true)
+			if (orbitInput.IsPressed())
 			{
-				Vector2 delta = mouse.delta.ReadValue() * 0.13f;
+				Vector2 delta = lookInput.ReadValue<Vector2>() * 0.13f;
 				yaw = Mathf.Clamp(yaw + delta.x, -155f, 155f);
 				pitch = Mathf.Clamp(pitch - delta.y, -20f, 30f);
 			}

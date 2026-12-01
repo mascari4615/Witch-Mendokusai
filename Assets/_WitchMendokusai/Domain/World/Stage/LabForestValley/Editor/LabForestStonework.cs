@@ -7,7 +7,7 @@ namespace WitchMendokusai
 	{
 		private void BuildStonework(Transform parent, Geometry shadows, Material legacy, Material slate)
 		{
-			var retainingWall = new Geometry();
+			Geometry retainingWall = new Geometry();
 			for (int i = 0; i < 25; ++i)
 			{
 				float z = 3f + i * 1.18f;
@@ -19,7 +19,7 @@ namespace WitchMendokusai
 				float x = LabForestWalk.TrailX(z) + side * (2.7f + .17f * Mathf.Sin(z * .81f));
 				float ground = Height(x, z);
 				float stack = z < 20f ? 1f : .65f;
-				var position = new Vector3(x, ground - .19f, z);
+				Vector3 position = new Vector3(x, ground - .19f, z);
 				Slate(retainingWall, position, new Vector3(Range(.48f, .73f), .73f * stack, Range(.61f, .76f)), .21f);
 				Slate(retainingWall, position + new Vector3(side * .13f, .49f * stack, .33f),
 					new Vector3(Range(.43f, .59f), Range(.43f, .54f) * stack, Range(.51f, .67f)), .58f);
@@ -30,7 +30,7 @@ namespace WitchMendokusai
 			}
 			SceneMesh(parent, "Stacked slate along the trail", retainingWall, legacy, slate);
 
-			var boulders = new Geometry();
+			Geometry boulders = new Geometry();
 			for (int i = 0; i < 100; ++i)
 			{
 				float z = i < 40 ? Range(-4f, 39f) : Range(35f, 103f);
@@ -92,9 +92,9 @@ namespace WitchMendokusai
 		private void BuildFarBankCliffs(Transform parent, Material slate, Material leaves)
 		{
 			const int columns = 121;
-			var rock = new Geometry();
-			var scrub = new Geometry();
-			var bank = new float[columns];
+			Geometry rock = new Geometry();
+			Geometry scrub = new Geometry();
+			float[] bank = new float[columns];
 			for (int i = 0; i < columns; i++)
 			{
 				float x = Mathf.Lerp(-112f, 68f, i / (columns - 1f));
@@ -147,14 +147,14 @@ namespace WitchMendokusai
 			float[] outline = new float[sides];
 			for (int i = 0; i < sides; ++i)
 				outline[i] = Range(.79f, 1.17f);
-			var rings = new Vector3[3, sides];
+			Vector3[,] rings = new Vector3[3, sides];
 			for (int ring = 0; ring < 3; ++ring)
 			for (int i = 0; i < sides; ++i)
 			{
 				float angle = i * (Mathf.PI * 2f / sides) + rotate;
 				float radius = outline[i] * (ring == 0 ? .83f : ring == 1 ? 1f : .67f);
 				float height = ring == 0 ? 0f : ring == 1 ? .68f + Range(-.15f, .13f) : 1f + Range(-.11f, .10f);
-				var shift = new Vector3(ring * .035f, 0f, ring * -.057f);
+				Vector3 shift = new Vector3(ring * .035f, 0f, ring * -.057f);
 				rings[ring, i] = origin + Vector3.Scale(scale, new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius) + shift);
 			}
 			for (int i = 0; i < sides; ++i)
