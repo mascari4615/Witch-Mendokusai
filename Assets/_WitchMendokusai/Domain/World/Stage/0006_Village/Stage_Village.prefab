@@ -60,6 +60,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 740fff591798d4167e8d6462de065940, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  cellPathNoise: 0.22
+  cellPathRange: {x: 0.02, y: 0.34}
+  cellWornRange: {x: 0, y: 0.9}
+  cellWorn: 0.5
+  grassMargin: 0.06
+  shaftSeed: 17
+  shaftCount: 26
+  shaftEdge: {x: -3, y: 5}
+  shaftLength: {x: 9, y: 15}
+  shaftHalfWidth: {x: 0.5, y: 1.3}
   waterMaxDepth: 1.2
   waterLevel: 0.2
   bankWidth: 2.4
@@ -107,7 +117,7 @@ MonoBehaviour:
     height: 76
   grassAttempts: 900000
   grassCellSize: 16
-  grassHeight: {x: 0.28, y: 0.6}
+  bladeHeight: {x: 0.16, y: 0.34}
   grassWidth: {x: 0.05, y: 0.1}
   settled:
     serializedVersion: 2
@@ -116,7 +126,7 @@ MonoBehaviour:
     width: 42
     height: 38
   settledFade: 5
-  settledHeight: 0.42
+  settledBlade: 0.7
   grassWind: {x: 0.32, y: 0.2}
   grassClumpScale: 0.12
   grassHueScale: 0.04
@@ -176,10 +186,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad7ab954ee0c48ff6dae7b3560c015fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  buildHeight: 24
+  buildLimit: 30
+  buildZoom: {x: 9, y: 46}
+  buildZoomStep: 4
+  pointerWake: 3
+  footprintHeight: 0.12
+  footprintOk: {r: 0.45, g: 1, b: 0.55, a: 0.42}
+  footprintNo: {r: 1, g: 0.35, b: 0.3, a: 0.5}
+  footprintIdle: {r: 1, g: 0.92, b: 0.5, a: 0.35}
   farmOrigin: {x: -23.5, y: 0, z: -6.5}
   plotGap: {x: 1, y: 1}
   plotColumns: 6
-  cropHeight: {x: 0.25, y: 0.95}
+  cropSteps: {x: 0.25, y: 0.62}
+  fieldClear: 1
+  fieldEdgeOut: 0.62
+  scarecrowPosition: {x: -24.8, y: 0, z: -9.8}
+  scarecrowYaw: 30
   hitShakeSeconds: 0.18
   hitShakeAngle: 5
   gatherSites:
@@ -229,17 +252,41 @@ MonoBehaviour:
     Position: {x: 20, y: 0, z: 20.6}
   - Gather: rock
     Position: {x: -15, y: 0, z: -17}
-  gridArea:
-    x: -30
-    y: -24
-    width: 60
-    height: 52
+  glowColor: {r: 1, g: 0.82, b: 0.6, a: 1}
+  shadeColor: {r: 0.35, g: 0.3, b: 0.42, a: 1}
   gridHeight: 0.16
   gridColor: {r: 1, g: 1, b: 1, a: 0.16}
   gridTakenColor: {r: 1, g: 0.86, b: 0.35, a: 0.95}
   personHeight: 1.15
-  animalHeight: 0.9
-  ranchYard: {x: -21.6, y: 0, z: 4.8}
+  farmWorkerWander: 2.2
+  ranchYard:
+    Spacing: 1.4
+    FirstAhead: 0
+    InnerSide: 1.3
+    Columns: 6
+    Wander: 0.25
+  doorYard:
+    PersonSide: 1.6
+    PersonWander: 0.3
+    QueueGap: 0.8
+  mineDomeRadius: 30
+  mineShade: 0.35
+  mineLampAngle: 0.52
+  mineLampRadius: 9.2
+  mineLampHeight: 2.4
+  liftPosition: {x: 0, y: 0, z: -6.8}
+  holePosition: {x: 0, y: 0, z: 5.2}
+  holeGlowRange: 4
+  holeGlowIntensity: 2.4
+  glintHeight: 1.05
+  glintTurn: 120
+  glintScale: {x: 1.6, y: 0.35, z: 0.6}
+  mineWallSize: {x: 3, y: 4, z: 1}
+  mineRoofHeight: 6.6
+  mineArrival: {x: 0, y: 0.1, z: -4}
+  liftGlow: {x: 1, y: 2, z: 0}
+  liftSpot: {x: 0, y: 0, z: 0.4}
+  holeGlow: {x: 0.7, y: 1.2, z: 0.4}
   mineRadius: 9
   mineNodeGap: 2.6
   mineLampRange: 8
@@ -253,15 +300,6 @@ MonoBehaviour:
   - {r: 0.94, g: 0.84, b: 0.56, a: 1}
   - {r: 0.78, g: 0.72, b: 0.96, a: 1}
   - {r: 0.6, g: 0.58, b: 0.8, a: 1}
-  roomHeight: 2.8
-  glowColor: {r: 1, g: 0.82, b: 0.6, a: 1}
-  shadeColor: {r: 0.35, g: 0.3, b: 0.42, a: 1}
-  roomLightIntensity: 3.2
-  furnitureGlowRange: 3.5
-  furnitureGlowIntensity: 1.6
-  gardenOrigin: {x: 5.6, y: 0, z: 18.2}
-  gardenColumns: 15
-  gardenGap: {x: 1.05, y: 1.25}
   riseSeconds: 0.7
   riseOvershoot: 0.12
   lampOnHour: 17
@@ -269,95 +307,28 @@ MonoBehaviour:
   lampRange: 7
   lampIntensity: 2.4
   lampLightOffset: {x: 0.4, y: 1.6, z: 0}
+  doorAhead: 0.45
+  starModelScale: 1.8
+  starModelYaw: 200
+  starSpotAhead: 0.9
+  pondWalls: 44
   streamFrom: {x: 24, y: 0, z: -5}
   streamTo: {x: 33, y: 0, z: 6}
   streamWidth: 3.6
   streamSpot: {x: 24.4, y: 0, z: -1.4}
+  dockHalfWidth: 0.72
+  dockLength: 5.5
+  wallHeight: 3
+  wallThickness: 0.4
+  wallInset: 0.2
+  dockLanding: 1.2
   resultSeconds: 1.6
-  floatHeight: 0.5
-  lineWidth: 0.02
-  lineSag: 0.5
-  rodTip: {x: 0.4, y: 0.9, z: 0}
-  townHallPosition: {x: 0, y: 0, z: 14}
-  townHallDoor: {x: 0, y: 0, z: -3.6}
-  boardPosition: {x: 4, y: 0, z: 11}
-  housePosition: {x: -15, y: 0, z: 10}
-  houseDoor: {x: 0, y: 0, z: -3.2}
-  houseYaw: 0
-  wellPosition: {x: 4, y: 0, z: 2}
-  plazaCenter: {x: 0, y: 0, z: 5}
+  pondCast: {x: 0, y: -0.16, z: 0.6}
+  streamCast: {x: 2, y: -0.16, z: 0.8}
   pondCenter: {x: 21, y: 0, z: -11}
   pondRadius: 6.5
-  roomOffset: {x: 300, y: 0, z: 0}
   mineOffset: {x: -300, y: 0, z: 0}
-  streets:
-  - {x: 0, y: -24, z: 0, w: 11}
-  - {x: -24, y: 6, z: 20, w: 6}
-  - {x: -16, y: -6, z: 13, w: -6}
-  - {x: -18, y: 18, z: 18, w: 18}
-  - {x: -3, y: 6, z: -3, w: 18}
-  - {x: 18, y: 6, z: 18, w: 18}
-  sites:
-  - Id: farm
-    Position: {x: -20, y: 0, z: -2}
-    Yaw: 0
-    Size: {x: 3, y: 2.6}
-    Door: {x: 0, y: 0, z: -2}
-  - Id: workshop
-    Position: {x: 8, y: 0, z: 10}
-    Yaw: 0
-    Size: {x: 4.2, y: 3.2}
-    Door: {x: 0, y: 0, z: -2.4}
-  - Id: dock
-    Position: {x: 11.6, y: 0, z: -11}
-    Yaw: -90
-    Size: {x: 2.2, y: 2}
-    Door: {x: 0, y: 0, z: -0.4}
-  - Id: quarry
-    Position: {x: 24, y: 0, z: 14}
-    Yaw: 0
-    Size: {x: 4, y: 3}
-    Door: {x: 0, y: 0, z: -2.6}
-  - Id: museum
-    Position: {x: 13, y: 0, z: 22}
-    Yaw: 0
-    Size: {x: 6, y: 4}
-    Door: {x: 0, y: 0, z: -4}
-  - Id: ranch
-    Position: {x: -22, y: 0, z: 10}
-    Yaw: 0
-    Size: {x: 3.6, y: 3}
-    Door: {x: 0, y: 0, z: -2.6}
-  - Id: tailor
-    Position: {x: -6, y: 0, z: 22}
-    Yaw: 0
-    Size: {x: 3.8, y: 3}
-    Door: {x: 0, y: 0, z: -2.6}
-  - Id: training
-    Position: {x: -16, y: 0, z: 22}
-    Yaw: 0
-    Size: {x: 4.6, y: 3.6}
-    Door: {x: 0, y: 0, z: -1.6}
-  - Id: shop
-    Position: {x: 8, y: 0, z: -2}
-    Yaw: 0
-    Size: {x: 3.4, y: 2.8}
-    Door: {x: 0, y: 0, z: -2.4}
-  - Id: smithy
-    Position: {x: -8, y: 0, z: 10}
-    Yaw: 0
-    Size: {x: 3.8, y: 3}
-    Door: {x: 0, y: 0, z: -2.6}
-  - Id: atelier
-    Position: {x: -8, y: 0, z: -2}
-    Yaw: 0
-    Size: {x: 4, y: 3.2}
-    Door: {x: 0, y: 0, z: -2.6}
-  - Id: trial
-    Position: {x: 24, y: 0, z: 4}
-    Yaw: 0
-    Size: {x: 4.6, y: 4.6}
-    Door: {x: 0, y: 0, z: -2.6}
+  entryRoad: {x: 0, y: -24, z: 0, w: -13}
 --- !u!114 &6100000000000000007
 MonoBehaviour:
   m_ObjectHideFlags: 0
