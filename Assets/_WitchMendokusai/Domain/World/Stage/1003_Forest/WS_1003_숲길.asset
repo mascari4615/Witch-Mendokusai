@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc4da72a8ab50c34eab4693fa14a70d7, type: 3}
-  m_Name: WS_1003_숲길
+  m_Name: "WS_1003_\uC232\uAE38"
   m_EditorClassIdentifier: WM.Domain::WitchMendokusai.WorldStage
   <ID>k__BackingField: 1003
   <Name>k__BackingField: "\uC232\uAE38"
-  <Description>k__BackingField: "\uC5F0\uAD6C\uC18C \uBC16 \uC232\uAE38. \uD48D\uACBD \uC2DC\uC548 forestz21 \uC744 \uC62E\uAE34 \uC2DC\uD5D8 \uC2A4\uD14C\uC774\uC9C0"
+  <Description>k__BackingField: "\uC5F0\uAD6C\uC18C \uBC14\uAE65 \uC232\uAE38. \uB098\uBB34 \uADF8\uB298\uC744 \uC9C0\uB098 \uAC15\uACFC \uC0B0 \uB2A5\uC120\uC774 \uBCF4\uC774\uB294 \uC804\uB9DD\uB300\uC5D0 \uB2FF\uB294\uB2E4."
   <Sprite>k__BackingField: {fileID: 0}
   <Sprites>k__BackingField: []
   <Type>k__BackingField: 0
   <Prefab>k__BackingField: {fileID: 7817080695715772627, guid: 93200fad98a023547869d04b0d0f9de9, type: 3}
   <ShareWorldPosition>k__BackingField: 0
   <DevOnly>k__BackingField: 1
-  <DisplayName>k__BackingField: "숲길"
+  <DisplayName>k__BackingField: "\uC232\uAE38"
   <AmbientParticles>k__BackingField: {fileID: 8769372543539429349, guid: e5a551dcad7c47aabb0586f24ecacccb, type: 3}
   <RealSecondsPerGrowthMinute>k__BackingField: 60

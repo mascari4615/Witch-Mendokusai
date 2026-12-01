@@ -50,6 +50,13 @@
         "WitchMendokusai.DomainSDK.Mods",
         "WM.Domain.TowerDefense",
         "WM.App",
+        "WitchMendokusai.DomainSDK.Aspect",
+        "Appearance.Core",
+        "Motion.Core",
+        "Rigging.Core",
+        "SceneContent.Core",
+        "SceneSequence.Core",
+        "Wardrobe.Core",
         "Unity.Timeline",
         "Unity.TextMeshPro"
     ],
