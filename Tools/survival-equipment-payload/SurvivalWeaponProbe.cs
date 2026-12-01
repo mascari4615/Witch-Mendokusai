@@ -37,7 +37,7 @@ namespace WitchMendokusai
 			ObjectBufferManager.ClearObjects(ObjectType.Skill);
 			Clear();
 
-			currentEquipment = SOHelper.Get<EquipmentData>(equipmentId);
+			currentEquipment = (EquipmentData)SOHelper.Get<ItemData>(equipmentId);
 			if (currentEquipment.Object != null)
 			{
 				currentObject = ObjectPoolManager.Instance.Spawn(currentEquipment.Object);
