@@ -87,13 +87,16 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void TimetoKeepsTheFlatDungeonAndOffersTheDeveloperStage()
+		public void TimetoKeepsTheFlatDungeonAndOmitsTheDeveloperStage()
 		{
 			const string path = "Assets/_WitchMendokusai/Domain/NPC/Human/Timeto/NPC_7_티메토.asset";
 			NPC timeto = AssetDatabase.LoadAssetAtPath<NPC>(path);
 			Dungeon[] dungeons = timeto.PanelInfos.Where(panel => panel.Type == NPCPanelType.DungeonEntrance)
 				.SelectMany(panel => panel.DataSOs).OfType<Dungeon>().ToArray();
-			Dungeon layered = dungeons.Single(dungeon => dungeon.ID == 9018);
+			const string layeredPath = "Assets/_WitchMendokusai/Domain/Dungeon/Dungeon/D_9018_SluiceRavine.asset";
+			Dungeon layered = AssetDatabase.LoadAssetAtPath<Dungeon>(layeredPath);
+			Assert.That(layered.ID, Is.EqualTo(9018));
+			Assert.That(dungeons.Any(dungeon => dungeon.ID == layered.ID), Is.False);
 			Dungeon flat = dungeons.Single(dungeon => dungeon.ID == 0);
 
 			Assert.That(layered.DevBuildOnly, Is.True);
