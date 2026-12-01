@@ -57,9 +57,12 @@ namespace WitchMendokusai
 		/// 호출 시점 = panel-group Init(Awake, Construct 후) → uiRoot/container 보장.
 		/// TASK-WM-113 S2 substrate.
 		/// </summary>
+		private readonly List<UIToolkitPanel> createdToolkitPanels = new();
+
 		public T CreateToolkitPanel<T>() where T : UIToolkitPanel
 		{
 			T panel = uiRoot.gameObject.AddComponent<T>();
+			createdToolkitPanels.Add(panel);
 			container.Inject(panel);
 			return panel;
 		}
@@ -160,6 +163,13 @@ namespace WitchMendokusai
 				Destroy(DialogueStage);
 			if (Transition != null)
 				Destroy(Transition);
+
+			for (int i = createdToolkitPanels.Count - 1; i >= 0; i--)
+			{
+				if (createdToolkitPanels[i] != null)
+					Destroy(createdToolkitPanels[i]);
+			}
+			createdToolkitPanels.Clear();
 
 			if (Instance == this)
 				Instance = null;

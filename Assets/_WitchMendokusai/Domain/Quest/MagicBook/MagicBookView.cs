@@ -79,7 +79,7 @@ namespace WitchMendokusai
 			}
 
 			// 하늘은 화면 끝까지 (container), 칸과 글은 안전 영역 (frame.Content). 기본 닫힘
-			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "MagicBook");
+			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "MagicBook", persistent: true);
 			container = frame.Root;
 			container.AddToClassList(USS_ROOT);
 			container.AddToClassList(USS_CLASS);

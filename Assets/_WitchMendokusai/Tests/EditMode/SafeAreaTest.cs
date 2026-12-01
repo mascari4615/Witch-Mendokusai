@@ -91,7 +91,7 @@ namespace WitchMendokusai.Tests
 		{
 			string root = Path.Combine(Application.dataPath, "_WitchMendokusai");
 			string[] offenders = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
-				.Where(path => Path.GetFileName(path) != "UIRoot.cs" && Path.GetFileName(path) != "SafeAreaTest.cs")
+				.Where(path => Path.GetFileName(path) != "UIRoot.cs" && Path.GetFileName(path).StartsWith("UIRoot.") == false && Path.GetFileName(path) != "SafeAreaTest.cs")
 				.Where(path => File.ReadAllText(path).Contains(SCREEN_LAYER_ADD) || File.ReadAllText(path).Contains(SCREEN_LAYER_INSERT))
 				.Select(path => path.Substring(root.Length + 1))
 				.ToArray();

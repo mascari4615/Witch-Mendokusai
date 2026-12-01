@@ -55,8 +55,9 @@ namespace WitchMendokusai.SequenceLibrary
             launcher.style.minWidth = 140;
             launcher.style.minHeight = 44;
             root.OverlayLayer.Add(launcher);
+            root.MarkPersistent(launcher);
             // 배경은 화면 끝까지 (panel), 목록은 안전 영역 (panelContent)
-            FullScreenFrame screenFrame = root.CreateFullScreenFrame(root.ScreenLayer, "sequence-library-panel");
+            FullScreenFrame screenFrame = root.CreateFullScreenFrame(root.ScreenLayer, "sequence-library-panel", persistent: true);
             panel = screenFrame.Root;
             VisualElement panelContent = screenFrame.Content;
             panelContent.style.paddingLeft = 24;

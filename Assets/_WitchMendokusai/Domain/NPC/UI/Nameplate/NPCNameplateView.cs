@@ -61,6 +61,7 @@ namespace WitchMendokusai
 			layer.styleSheets.Add(Settings.Style);
 			// HUD 층 맨 앞에 넣어 상호작용 표시와 다른 HUD 보다 아래에 그림
 			hudLayer.Insert(0, layer);
+			UIRoot.Instance.MarkPersistent(layer);
 			return true;
 		}
 

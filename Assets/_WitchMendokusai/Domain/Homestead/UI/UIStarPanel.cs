@@ -94,7 +94,11 @@ namespace WitchMendokusai
 			MobileControlsView.Hold(this, false);
 		}
 
-		private void OnDestroy() => MobileControlsView.Hold(this, false);
+		protected override void OnDestroy()
+		{
+			base.OnDestroy();
+			MobileControlsView.Hold(this, false);
+		}
 
 		private void Begin()
 		{

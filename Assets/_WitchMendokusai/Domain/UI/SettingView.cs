@@ -86,7 +86,7 @@ namespace WitchMendokusai
 		private void Start()
 		{
 			// 어두운 막은 화면 끝까지 (container), 설정판은 안전 영역 (safeContent) 가운데
-			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "SettingView");
+			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "SettingView", persistent: true);
 			container = frame.Root;
 			safeContent = frame.Content;
 			container.AddToClassList(USS_CLASS);

@@ -127,6 +127,7 @@ namespace WitchMendokusai
 
 		private void OnDetached(DetachFromPanelEvent evt)
 		{
+			windowManager?.SetNavigating(false);
 			windowManager?.NotifyClosed(this);
 			windowManager?.Unregister(this);
 			windowManager = null;

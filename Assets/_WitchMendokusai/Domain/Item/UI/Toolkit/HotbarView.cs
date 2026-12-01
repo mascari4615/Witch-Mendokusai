@@ -58,7 +58,7 @@ namespace WitchMendokusai
 		{
 			grid?.Unbind();
 			UnregisterInputs();
-
+			hotbarContainer?.RemoveFromHierarchy();
 		}
 
 		private void LateUpdate()

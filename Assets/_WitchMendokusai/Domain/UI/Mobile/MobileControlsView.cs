@@ -145,6 +145,8 @@ namespace WitchMendokusai
 			// 옛 층에 남아 있던 것은 떼고 다시 붙인다 — 안 그러면 유령이 겹겹이 쌓인다.
 			lookBackdrop?.RemoveFromHierarchy();
 			controlsRoot?.RemoveFromHierarchy();
+			overheadHint?.RemoveFromHierarchy();
+			arenaExitButton?.RemoveFromHierarchy();
 
 			// ★ 잡고 있던 손가락 번호도 같이 버린다. 새 스틱은 그 손가락을 붙잡은 적이 없는데
 			//   번호만 남아 있으면 「이미 누가 잡고 있다」고 오해해 *새 스틱이 죽은 채로 시작한다*
@@ -190,6 +192,7 @@ namespace WitchMendokusai
 			BuildWindowMenu(controlsRoot);
 
 			uiRoot.HudLayer.Add(controlsRoot);
+			uiRoot.MarkPersistent(controlsRoot);
 			RestoreMovedPositions();
 		}
 		private int dragPointerId = -1;

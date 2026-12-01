@@ -94,7 +94,7 @@ namespace WitchMendokusai
         private void BuildPanel()
         {
             // 막은 화면 끝까지 (container), 로비 틀은 안전 영역 가운데 (content)
-            FullScreenFrame screenFrame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, nameof(MultiplayerLobbyController));
+            FullScreenFrame screenFrame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, nameof(MultiplayerLobbyController), persistent: true);
             container = screenFrame.Root;
             VisualElement content = screenFrame.Content;
             content.style.alignItems = Align.Center;

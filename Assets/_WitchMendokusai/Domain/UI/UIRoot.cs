@@ -22,7 +22,7 @@ namespace WitchMendokusai
 	/// </summary>
 	[DefaultExecutionOrder(-50)]
 	[RequireComponent(typeof(UIDocument))]
-	public class UIRoot : MonoBehaviour
+	public partial class UIRoot : MonoBehaviour
 	{
 		public static UIRoot Instance { get; private set; }
 
@@ -95,11 +95,16 @@ namespace WitchMendokusai
 		{
 			if (Instance != null && Instance != this)
 			{
-				Destroy(gameObject);
+				gameObject.SetActive(false);
+				if (Application.isPlaying)
+					Destroy(gameObject);
+				else
+					DestroyImmediate(gameObject);
 				return;
 			}
 			Instance = this;
 			Document = GetComponent<UIDocument>();
+			CapturePermanentComponents();
 		}
 
 		private void OnDestroy()
@@ -137,13 +142,27 @@ namespace WitchMendokusai
 			gameObject.AddComponent<InteractPromptView>().Style = interactPromptStyle;
 			// 마을 NPC 머리 위 퀘스트 표식과 발밑 이름표 (옛 SpriteRenderer 표식 대체, 2026-11-23)
 			gameObject.AddComponent<NPCNameplateView>().Settings = npcNameplateSettings;
+			CapturePermanentComponents();
 		}
 
 		private void OnEnable()
 		{
-			UIToolkitFocus.Register(Document);
-			VisualElement root = Document.rootVisualElement;
+			if (Instance != null && Instance != this)
+				return;
 
+			UnityEngine.SceneManagement.SceneManager.sceneUnloaded += OnSceneUnloaded;
+			if (Document == null)
+				Document = GetComponent<UIDocument>();
+			VisualElement root = Document != null ? Document.rootVisualElement : null;
+			if (root == null)
+				return;
+
+			UIToolkitFocus.Register(Document);
+			InitializeLayers(root);
+		}
+
+		public void InitializeLayers(VisualElement root)
+		{
 			if (styleSheet != null && root.styleSheets.Contains(styleSheet) == false)
 				root.styleSheets.Add(styleSheet);
 
@@ -177,16 +196,19 @@ namespace WitchMendokusai
 			// 즉시 Resolve<TooltipController>() 호출 시 같은 Lazy 재진입 →
 			// InvalidOperationException("ValueFactory attempted to access the
 			// Value property"). factory lambda 로 첫 사용 시점까지 미뤄 cycle break.
-			root.userData = new UIServices(discoveryPreviewController, windowManager, () => container.Resolve<TooltipController>());
+			root.userData = new UIServices(discoveryPreviewController, windowManager, () => container != null ? container.Resolve<TooltipController>() : null);
 
 			HoldingOverlay = new HoldingOverlay();
 			OverlayLayer.Add(HoldingOverlay);
-			holdingManager.RegisterOverlay(HoldingOverlay);
-			windowManager.WindowClosed += holdingManager.ReturnHeld;
+			MarkPersistent(HoldingOverlay);
+			holdingManager?.RegisterOverlay(HoldingOverlay);
+			if (windowManager != null && holdingManager != null)
+				windowManager.WindowClosed += holdingManager.ReturnHeld;
 		}
 
 		private void OnDisable()
 		{
+			UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= OnSceneUnloaded;
 			UIToolkitFocus.Unregister(Document);
 			if (windowManager != null && holdingManager != null)
 				windowManager.WindowClosed -= holdingManager.ReturnHeld;
@@ -197,6 +219,8 @@ namespace WitchMendokusai
 		private void Update()
 		{
 			ApplySafeArea();
+			if (inputManager == null || Document == null || Document.rootVisualElement == null)
+				return;
 			// 키 안내와 손가락 안내 전환. 규칙은 KeyHint 와 Slot.uss
 			Document.rootVisualElement.EnableInClassList(KeyHint.TOUCH_ROOT_CLASS, inputManager.IsTouchMode);
 
@@ -229,7 +253,7 @@ namespace WitchMendokusai
 		/// - Content: 안전 영역. 버튼, 목록, 글처럼 손가락이 닿거나 읽어야 하는 것
 		/// 층 (ScreenLayer, WindowsLayer) 은 안전 영역만큼 줄어 있음. Root 는 그 밖으로 넓히고 Content 는 다시 안으로
 		/// </summary>
-		public FullScreenFrame CreateFullScreenFrame(VisualElement layer, string name)
+		public FullScreenFrame CreateFullScreenFrame(VisualElement layer, string name, bool persistent = false)
 		{
 			VisualElement root = new() { name = name };
 			root.style.position = Position.Absolute;
@@ -248,6 +272,8 @@ namespace WitchMendokusai
 			root.Add(content);
 
 			layer.Add(root);
+			if (persistent)
+				MarkPersistent(root);
 			frameContents[root] = content;
 			RegisterFullBleed(root);
 			return new FullScreenFrame(root, content);

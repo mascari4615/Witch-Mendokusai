@@ -83,7 +83,7 @@ namespace WitchMendokusai
 		{
 			if (root != null)
 				return;
-			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, nameof(MenuConfirmView));
+			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, nameof(MenuConfirmView), persistent: true);
 			root = frame.Root;
 			// 어두운 막이 화면 끝까지 덮게 Root 에 둠. 상자는 가운데라 안전 영역 안
 			dialog = new UIConfirmDialog();

@@ -72,5 +72,15 @@ namespace WitchMendokusai
 		{
 			LobbyManager.ReturnFromWorld(dataManager, inputManager);
 		}
+
+		// 씬 전환 시 전체 메뉴 재오픈 없이 설정창만 즉시 정리 (SettingView.cs 줄 수 상한 분리)
+		public void CloseForSceneUnload()
+		{
+			if (IsOpen == false)
+				return;
+			if (IsConfirmOpen)
+				CancelConfirm();
+			Close(false);
+		}
 	}
 }

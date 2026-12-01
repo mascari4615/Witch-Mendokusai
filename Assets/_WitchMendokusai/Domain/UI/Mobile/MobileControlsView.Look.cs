@@ -94,6 +94,7 @@ namespace WitchMendokusai
 
 			BuildLookHint();
 			uiRoot.HudLayer.Insert(0, lookBackdrop);
+			uiRoot.MarkPersistent(lookBackdrop);
 		}
 
 		/// <summary>

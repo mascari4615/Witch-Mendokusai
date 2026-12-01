@@ -63,7 +63,7 @@ namespace WitchMendokusai
 				throw new InvalidOperationException($"{nameof(FullMenuView)}: UIRoot 프리팹의 fullMenuSettings 가 비어 있음");
 
 			// 어두운 배경은 화면 끝까지 (container), 버튼과 글은 안전 영역 (safeContent)
-			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "FullMenu");
+			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "FullMenu", persistent: true);
 			container = frame.Root;
 			safeContent = frame.Content;
 			container.AddToClassList(USS_CLASS);

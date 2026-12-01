@@ -107,8 +107,9 @@ namespace WitchMendokusai
 			Root?.panel?.focusController?.focusedElement?.Blur();
 		}
 
-		private void OnDestroy()
+		protected override void OnDestroy()
 		{
+			base.OnDestroy();
 			if (inputManager != null)
 				inputManager.UnregisterInputEvent(InputEventType.CameraControlModeToggle, InputEventResponseType.Performed, OnTabInput);
 		}

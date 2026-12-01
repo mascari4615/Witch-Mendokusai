@@ -49,7 +49,7 @@ namespace WitchMendokusai
 			int generation = ++state.Generation;
 			UIFxRunner.CaptureScreen(captured =>
 			{
-				if (generation != state.Generation)
+				if (generation != state.Generation || panelRoot == null || panelRoot.parent == null)
 				{
 					Destroy(captured);
 					return;
@@ -82,6 +82,20 @@ namespace WitchMendokusai
 					Destroy(state.Texture);
 				state.Texture = null;
 			});
+		}
+
+		// 패널 파괴 시 페이드 없이 배경 층과 캡처 텍스처 즉시 해제
+		public void Release(VisualElement panelRoot)
+		{
+			if (panelRoot == null || states.TryGetValue(panelRoot, out State state) == false)
+				return;
+			state.Generation++;
+			state.Cancel?.Invoke();
+			state.Cancel = null;
+			state.Layer?.RemoveFromHierarchy();
+			if (state.Texture != null)
+				Destroy(state.Texture);
+			state.Texture = null;
 		}
 
 		private void EnsureLayer(State state, VisualElement panelRoot)

@@ -80,6 +80,14 @@ namespace WitchMendokusai
 			HideMasteryHud();
 		}
 
+		// 던전 도중 로비 이동으로 씬이 내려가면 OnClose 없이 파괴됨
+		private void OnDestroy()
+		{
+			StopLoop();
+			runEquipmentBinder?.Hide();
+			HideMasteryHud();
+		}
+
 		private void Update()
 		{
 			EnsureCardManager();

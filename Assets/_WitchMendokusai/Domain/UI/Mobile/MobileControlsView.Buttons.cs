@@ -97,6 +97,7 @@ namespace WitchMendokusai
 			overheadHint.style.color = Color.white;
 			overheadHint.style.display = DisplayStyle.None;
 			uiRoot.HudLayer.Add(overheadHint);
+			uiRoot.MarkPersistent(overheadHint);
 		}
 
 		/// <summary>
@@ -117,6 +118,7 @@ namespace WitchMendokusai
 			arenaExitButton.style.top = edgeMargin;
 			arenaExitButton.style.display = DisplayStyle.None;
 			uiRoot.HudLayer.Add(arenaExitButton);
+			uiRoot.MarkPersistent(arenaExitButton);
 		}
 
 		private void UpdateArenaExitButton(InputManager inputManager)

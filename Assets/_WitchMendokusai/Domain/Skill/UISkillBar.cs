@@ -67,7 +67,11 @@ namespace WitchMendokusai
 			villageHudBinder?.Hud.RemoveFromHierarchy();
 		}
 
-		// 열린 채 월드가 내려가면 (로비로) 닫힘 없이 파괴됨. 남은 콜백이 시간 루프를 예외로 멈추게 함
-		private void OnDestroy() => timeManager.RemoveCallback(UpdateUI);
+		// 열린 채 월드가 내려가면 (로비로) 닫힘 없이 파괴됨. 시간 콜백과 HUD 요소 함께 제거
+		private void OnDestroy()
+		{
+			timeManager?.RemoveCallback(UpdateUI);
+			villageHudBinder?.Hide();
+		}
 	}
 }

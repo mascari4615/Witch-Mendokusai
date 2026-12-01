@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using VContainer;
 using WitchMendokusai.Presentation;
@@ -58,7 +59,15 @@ namespace WitchMendokusai
 		private void OnEnable()
 		{
 			Mount();
+			SceneManager.sceneUnloaded += OnSceneUnloaded;
 		}
+
+		private void OnDisable()
+		{
+			SceneManager.sceneUnloaded -= OnSceneUnloaded;
+		}
+
+		private void OnSceneUnloaded(Scene scene) => Hide();
 
 		private void Mount()
 		{
@@ -70,6 +79,7 @@ namespace WitchMendokusai
 			view = new TooltipView();
 			// 툴팁은 최상단 층 — 무엇 위에 얹히든 가려지면 안 된다(핫바 뒤로 가던 사고).
 			uiRoot.TooltipLayer.Add(view);
+			uiRoot.MarkPersistent(view);
 			view.SetVisible(false);
 		}
 
@@ -129,6 +139,7 @@ namespace WitchMendokusai
 		public void Hide()
 		{
 			isShowing = false;
+			isAnchored = false;
 			hoverOwner = null;
 			if (view != null)
 				view.SetVisible(false);

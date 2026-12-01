@@ -100,6 +100,7 @@ namespace WitchMendokusai
 			row.Add(costLabel);
 			row.RegisterCallback<ClickEvent>(_ => OnRowClicked());
 			layer.Add(row);
+			UIRoot.Instance.MarkPersistent(row);
 			shownTarget = null;
 			isShown = false;
 			return true;

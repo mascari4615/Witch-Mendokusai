@@ -153,6 +153,17 @@ namespace WitchMendokusai
 		// 월드보다 먼저 치우는 화면 묶음이 부름. 틀이 화면 층에 남지 않게
 		public void Detach() => Root?.RemoveFromHierarchy();
 
+		// 씬 전환으로 컴포넌트가 파괴될 때 배경 캡처와 화면 층 틀 함께 해제
+		protected virtual void OnDestroy()
+		{
+			if (Root != null)
+			{
+				UIFxProfile current = profile != null ? profile : (UIFxSettings.Instance != null ? UIFxSettings.Instance.panelProfile : null);
+				current?.backdrop?.Release(Root);
+			}
+			Detach();
+		}
+
 		protected virtual void OnOpen() { }
 		protected virtual void OnClose() { }
 

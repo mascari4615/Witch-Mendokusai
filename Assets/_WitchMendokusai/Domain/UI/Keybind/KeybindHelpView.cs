@@ -55,6 +55,7 @@ namespace WitchMendokusai
 			window.style.width = 360;
 			window.style.height = 520;
 			uiRoot.WindowsLayer.Add(window);
+			uiRoot.MarkPersistent(window);
 
 			BuildContent();
 			KeybindRegistry.OnChanged += RebuildContent;
@@ -111,10 +112,13 @@ namespace WitchMendokusai
 		}
 
 		// 저절로 연 안내는 처음 스테이지를 떠나면 닫음. 판 안까지 남아 카드 고르기와 결과창을 덮던 것
-		private void OnStageLeft(Stage stage, StageObject stageObject)
+		private void OnStageLeft(Stage stage, StageObject stageObject) => CloseIfAutoOpened();
+
+		// 스테이지 전환이나 로비 복귀 시 첫 자동 오픈 안내 닫기
+		internal void CloseIfAutoOpened()
 		{
 			StageManager.OnStageChanged -= OnStageLeft;
-			if (isOpenedForFirstTime && window.IsOpen)
+			if (isOpenedForFirstTime && window != null && window.IsOpen)
 				window.Close();
 			isOpenedForFirstTime = false;
 		}

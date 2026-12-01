@@ -45,6 +45,7 @@ namespace WitchMendokusai
             container.Add(dateLabel);
 
             uiRoot.HudLayer.Add(container);
+            uiRoot.MarkPersistent(container);
 
             timeSub = viewModel.TimeText.Subscribe(text => timeLabel.text = text);
             dateSub = viewModel.DateText.Subscribe(text => dateLabel.text = text);
