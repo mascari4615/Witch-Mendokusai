@@ -72,7 +72,6 @@ namespace WitchMendokusai
 				WorldStage data = Load<WorldStage>(WorldForestData);
 				data.Description = "연구소 바깥 숲길. 나무 그늘을 지나 강과 산 능선이 보이는 전망대에 닿는다.";
 				SerializedObject serialized = new SerializedObject(data);
-				serialized.FindProperty("<DevOnly>k__BackingField").boolValue = false;
 				serialized.FindProperty("<Prefab>k__BackingField").objectReferenceValue = Load<GameObject>(WorldForestPrefab).GetComponent<StageObject>();
 				serialized.ApplyModifiedPropertiesWithoutUndo();
 				EditorUtility.SetDirty(data);
