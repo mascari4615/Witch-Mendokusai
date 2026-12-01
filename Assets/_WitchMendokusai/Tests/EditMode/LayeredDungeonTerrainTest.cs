@@ -34,42 +34,53 @@ namespace WitchMendokusai.Tests
 		public void SameXZResolvesToTwoSolidFloorsAndRavineHasNoBottom()
 		{
 			Physics.SyncTransforms();
+			Vector3 belowSurface = Surface(-3.5f, 17.5f, 2.6f);
+			Vector3 aboveSurface = Surface(-3.5f, 17.5f);
 			var source = new RaycastSpawnSiteSource(new RaycastSpawnSiteSettings());
 			var query = new SpawnSiteQuery
 			{
-				Candidate = Origin + new Vector3(-3f, 0f, 17f),
-				ReferenceHeight = Origin.y,
+				Candidate = Origin + belowSurface,
+				ReferenceHeight = Origin.y + belowSurface.y,
 				Band = SpawnSiteBand.NearReference,
 				Layer = SpawnLayer.Ground,
 			};
 			Assert.That(source.TryProject(query, out SpawnSite below), Is.True);
-			query.ReferenceHeight += 7f;
+			query.ReferenceHeight = Origin.y + aboveSurface.y;
 			Assert.That(source.TryProject(query, out SpawnSite above), Is.True);
-			Assert.That(above.Ground.y - below.Ground.y, Is.EqualTo(7f).Within(0.05f));
-			Assert.That(Physics.Raycast(Origin + new Vector3(24f, 10f, 10f), Vector3.down, 60f), Is.False);
+			Assert.That(above.Ground.y - below.Ground.y, Is.GreaterThan(6f));
+			Assert.That(Physics.Raycast(Origin + new Vector3(30.2f, 10f, 16f), Vector3.down, 60f), Is.False);
+			MeshCollider[] solidMeshes = stageRoot.GetComponentsInChildren<MeshCollider>();
+			Assert.That(solidMeshes.Length, Is.GreaterThanOrEqualTo(7));
+			foreach (MeshCollider collider in solidMeshes.Where(item => item.enabled))
+				Assert.That(collider.GetComponent<MeshFilter>().sharedMesh, Is.SameAs(collider.sharedMesh));
 		}
 
 		[Test]
-		public void NavigationConnectsTwoRoofApproachesAndSteersAroundThePier()
+		public void NavigationConnectsTheRidgeApproachesAndCrossings()
 		{
 			Activate();
-			AssertPath(new Vector3(-6f, 0f, -10f), new Vector3(-6f, 7f, 14f));
-			AssertPath(new Vector3(13f, 0f, 42f), new Vector3(13f, 7f, 20f));
-			NavMeshPath detour = AssertPath(new Vector3(3f, 0f, 11f), new Vector3(3f, 0f, 23f));
-			Assert.That(detour.corners.Length, Is.GreaterThan(2));
-			AssertPath(new Vector3(12f, 0f, -9f), new Vector3(36f, 0f, 20f));
+			AssertPath(Surface(-25f, -34f), Surface(-12f, 1f));
+			AssertPath(Surface(13f, 58f), Surface(5f, 34f));
+			AssertPath(Surface(-3.9f, 14f, 2.6f), Surface(-3.9f, 24f, 2.6f));
+			Vector3 channel = Surface(-3.5f, 17.5f, 2.6f);
+			AssertPath(Vector3.zero, channel);
+			AssertPath(channel, Surface(-3.5f, 17.5f));
+			NavMeshPath detour = AssertPath(Surface(8.5f, 13f, 2.6f), Surface(8.5f, 21f, 2.6f));
+			Assert.That(detour.corners, Has.Length.GreaterThan(2));
+			AssertPath(Surface(13f, -15f), Surface(31.5f, -12.4f));
+			AssertPath(Surface(16f, 37f), Surface(35f, 32.4f));
 		}
 
 		[Test]
-		public void RoofAndCentralPierBlockCombatUntilStageIsDisabled()
+		public void VaultAndBanksideRockBlockCombatUntilStageIsDisabled()
 		{
 			Activate();
-			Assert.That(LayeredDungeonTerrain.BlocksBodies(Origin + new Vector3(-3f, 0f, 17f),
-				Origin + new Vector3(-3f, 7f, 17f)), Is.True);
-			Assert.That(LayeredDungeonTerrain.BlocksBodies(Origin + new Vector3(3f, 0f, 11f),
-				Origin + new Vector3(3f, 0f, 23f)), Is.True);
-			Assert.That(LayeredDungeonTerrain.BlocksBodies(Origin + new Vector3(-3f, 0f, 11f),
-				Origin + new Vector3(-3f, 0f, 23f)), Is.False);
+			Assert.That(LayeredDungeonTerrain.BlocksBodies(Origin + Surface(-3.5f, 17.5f, 2.6f),
+				Origin + Surface(-3.5f, 17.5f)), Is.True);
+			Assert.That(LayeredDungeonTerrain.BlocksBodies(Origin + Surface(8.5f, 13f, 2.6f),
+				Origin + Surface(8.5f, 21f, 2.6f)), Is.True);
+			Assert.That(LayeredDungeonTerrain.BlocksBodies(Origin + Surface(-3.5f, 12f, 2.6f),
+				Origin + Surface(-3.5f, 23f, 2.6f)), Is.False);
 			Deactivate();
 			Assert.That(LayeredDungeonTerrain.Active, Is.Null);
 			Assert.That(NavMesh.SamplePosition(Origin, out _, 0.85f, NavMesh.AllAreas), Is.False);
@@ -120,6 +131,13 @@ namespace WitchMendokusai.Tests
 		private static void InvokeLifecycle(LayeredDungeonTerrain terrain, string method, params object[] arguments) =>
 			typeof(LayeredDungeonTerrain).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
 				.Invoke(terrain, arguments);
+
+		private static Vector3 Surface(float x, float z, float startHeight = 22f)
+		{
+			Assert.That(Physics.Raycast(Origin + new Vector3(x, startHeight, z), Vector3.down, out RaycastHit hit, 30f),
+				Is.True, $"Ground at ({x}, {z}) below {startHeight}m");
+			return hit.point - Origin;
+		}
 
 		private static NavMeshPath AssertPath(Vector3 from, Vector3 to)
 		{

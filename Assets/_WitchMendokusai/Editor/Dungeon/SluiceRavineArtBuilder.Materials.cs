@@ -7,18 +7,20 @@ namespace WitchMendokusai.EditorTools
 	{
 		private static readonly Vector2[] CourtLane =
 		{
-			new(-22, -17), new(-12, -14), new(-6, -11), new(-1.5f, -6),
-			new(0.2f, 2), new(-3.1f, 10), new(-4.8f, 19), new(-0.4f, 27),
-			new(6, 32), new(14, 37.5f), new(20, 39.5f),
+			new(-22, -21), new(-11, -13), new(2, -8), new(5, 1), new(-3.5f, 10),
+			new(-3.8f, 19), new(-2.9f, 27), new(-0.9f, 32), new(7, 36), new(17, 37)
 		};
+
 		private static readonly Vector2[] EastLane =
 		{
-			new(29, -9.5f), new(37, -8), new(39, 2), new(32.5f, 10),
-			new(33, 22), new(35.5f, 29), new(38, 35), new(35, 39.5f), new(29, 39.5f),
+			new(30, -12.4f), new(36, -7), new(34.4f, 4), new(33.8f, 15),
+			new(38, 25), new(37, 30), new(32, 32.4f)
 		};
-		private static readonly Vector2[] ApproachLane =
+
+		private static readonly Vector2[] RidgeLane =
 		{
-			new(20, -9.5f), new(15, -14), new(7, -15), new(-6, -11),
+			new(-25, -34), new(-22.6f, -22), new(-21.7f, -14), new(-16, -5),
+			new(-8.4f, 5), new(-3.2f, 16), new(-2, 27), new(1, 34), new(9, 41), new(13.4f, 53)
 		};
 
 		private static Material MakeTerrainMaterial()
@@ -29,12 +31,13 @@ namespace WitchMendokusai.EditorTools
 				Vector2 p = new(-75 + u * 157, -81 + v * 174);
 				float mottling = Mathf.PerlinNoise(p.x * 0.27f + 14, p.y * 0.23f + 71);
 				float warp = Mathf.PerlinNoise(p.x * 0.11f + 41, p.y * 0.13f + 22);
-				float distance = Mathf.Min(DistanceTo(CourtLane, p), DistanceTo(EastLane, p), DistanceTo(ApproachLane, p));
-				float soil = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.34f, 5.4f, distance + (warp - 0.5f) * 2.7f));
-				float bank = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 2.8f, Mathf.Min(Mathf.Abs(p.x - 20), Mathf.Abs(p.x - 29))));
-				float shelf = bank * (0.35f + mottling * 0.65f) * (1 - soil * 0.71f);
+				float distance = Mathf.Min(DistanceTo(CourtLane, p), DistanceTo(EastLane, p), DistanceTo(RidgeLane, p));
+				float soil = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 3.35f, distance + (warp - 0.5f) * 2.7f));
+				float bank = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 2.8f, Mathf.Min(Mathf.Abs(p.x - WestLip(p.y)), Mathf.Abs(p.x - EastLip(p.y)))));
+				float wetBank = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 3.3f, DistanceTo(Watercourse, p)));
+				float shelf = Mathf.Max(bank * (0.40f + mottling * 0.60f), wetBank * (0.38f + warp * 0.32f)) * (1 - soil * 0.62f);
 				return new Color(Mathf.Lerp(0.66f, 0.33f, mottling) * (1 - soil), 0.24f + mottling * 0.22f,
-					soil * 0.92f + (1 - soil) * mottling * 0.12f, shelf * 0.83f);
+					soil * 0.64f + (1 - soil) * mottling * 0.12f, shelf * 0.83f);
 			});
 			map.wrapMode = TextureWrapMode.Clamp;
 			mat.SetTexture("_Control", Save(map, "BankMoistureAndPaths.asset"));
