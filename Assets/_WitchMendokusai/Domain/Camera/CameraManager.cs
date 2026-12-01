@@ -82,12 +82,35 @@ namespace WitchMendokusai
 		private float pitch; // 누적 pitch 목표 (deg, MouseLook 한정). + = 아래.
 		private bool suppressLookFrame;
 		public OrbitCameraProfile OrbitProfile { get; private set; }
+		public OrbitCameraProfile ActiveOrbitProfile => curCamera != null ? curCamera.OrbitProfile : null;
 		public Vector2 OrbitAngles => new(yaw, pitch);
+		private object explorationViewOwner;
+		private OrbitCameraProfile explorationView;
 
 		public void SetOrbitProfile(OrbitCameraProfile profile)
 		{
 			OrbitProfile = profile;
-			curCamera.SetOrbitProfile(profile);
+			ApplyOrbitProfile();
+		}
+
+		public void SetExplorationView(object owner, OrbitCameraProfile profile)
+		{
+			if (profile == null && explorationViewOwner != owner)
+				return;
+			explorationViewOwner = profile == null ? null : owner;
+			explorationView = profile;
+			ApplyOrbitProfile();
+		}
+
+		private void ApplyOrbitProfile()
+		{
+			if (curCamera == null)
+				return;
+			OrbitCameraProfile effective = OrbitProfile;
+			if (effective == null && CurrentContentMode == ContentCameraMode.Normal && Perspective == CameraPerspective.ThirdPerson)
+				effective = explorationView;
+			if (curCamera.OrbitProfile != effective)
+				curCamera.SetOrbitProfile(effective);
 		}
 
 		public void SetOrbitAngles(Vector2 angles)
@@ -326,7 +349,7 @@ namespace WitchMendokusai
 			// 상태 전환 때 손으로 바꾼 기울기 폐기, 각 카메라 기본 기울기로
 			if (previousCamera != curCamera)
 				SetOrbitAngles(new Vector2(yaw, 0f));
-			curCamera.SetOrbitProfile(OrbitProfile);
+			ApplyOrbitProfile();
 			UpdateDungeonDeoccluder(mode);
 
 			// 카메라 블렌딩 설정 (던전일 경우 Cut, 그 외 EaseInOut)

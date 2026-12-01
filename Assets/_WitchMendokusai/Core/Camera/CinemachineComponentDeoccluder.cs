@@ -113,6 +113,8 @@ namespace WitchMendokusai
 			Vector3 direction = delta / desiredDistance;
 
 			float occludedDistance = SafeDistance(target, direction, probeRadius, desiredDistance, true);
+			if (vcam.TryGetComponent(out MCamera camera) && camera.OrbitProfile?.LimitDistance != null)
+				occludedDistance = Mathf.Min(occludedDistance, camera.OrbitProfile.LimitDistance(target, direction, desiredDistance));
 
 			if (hasState == false)
 			{

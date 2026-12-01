@@ -37,18 +37,29 @@ namespace WitchMendokusai
 		private Vector3 originalDamping;
 		private bool initialized;
 		private float originalFieldOfView;
+		private float profileZoom;
 		public OrbitCameraProfile OrbitProfile { get; private set; }
 
 		public void SetOrbitProfile(OrbitCameraProfile profile)
 		{
 			Init();
+			bool hadProfileZoom = OrbitProfile?.AllowZoom == true;
+			float zoomRatio = hadProfileZoom ? profileZoom / OrbitProfile.Distance : 1f;
 			OrbitProfile = profile;
+			if (profile?.AllowZoom == true)
+				profileZoom = profile.Distance * zoomRatio;
 			if (profile == null && positionComposer != null)
 			{
 				positionComposer.Damping = originalDamping;
 				positionComposer.TargetOffset = targetOffsetBase;
 				CinemachineCamera.Lens.FieldOfView = originalFieldOfView;
-				ResetCameraDistance();
+				if (hadProfileZoom)
+				{
+					currentZoom = positionComposer.CameraDistance;
+					zoomSmoothVelocity = 0f;
+				}
+				else
+					ResetCameraDistance();
 			}
 		}
 
@@ -65,7 +76,8 @@ namespace WitchMendokusai
 			if (OrbitProfile != null)
 			{
 				float blend = OrbitProfile.BlendTime <= 0f ? 1f : 1f - Mathf.Exp(-Time.deltaTime / OrbitProfile.BlendTime);
-				positionComposer.CameraDistance = Mathf.Lerp(positionComposer.CameraDistance, OrbitProfile.Distance, blend);
+				float distance = OrbitProfile.AllowZoom ? profileZoom : OrbitProfile.Distance;
+				positionComposer.CameraDistance = Mathf.Lerp(positionComposer.CameraDistance, distance, blend);
 				positionComposer.TargetOffset = Vector3.Lerp(positionComposer.TargetOffset, OrbitProfile.TargetOffset, blend);
 				positionComposer.Damping = OrbitProfile.FollowDamping;
 				CinemachineCamera.Lens.FieldOfView = Mathf.Lerp(CinemachineCamera.Lens.FieldOfView, OrbitProfile.FieldOfView, blend);
@@ -122,6 +134,12 @@ namespace WitchMendokusai
 				return;
 
 			float step = -inputManager.ScrollWheelDelta * zoomWheelSensitivity;
+			if (OrbitProfile?.AllowZoom == true)
+			{
+				float center = OrbitProfile.Distance;
+				profileZoom = Mathf.Clamp(profileZoom + step * .35f, center * .73f, center * 1.22f);
+				return;
+			}
 			targetZoom = Mathf.Clamp(targetZoom + step, minZoom, maxZoom);
 		}
 

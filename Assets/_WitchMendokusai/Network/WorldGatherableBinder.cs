@@ -151,6 +151,8 @@ namespace WitchMendokusai
 			if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, groundRayHeight * 2f, mask, QueryTriggerInteraction.Ignore) == false)
 				return false;
 
+			if (hit.collider.GetComponentInParent<WorldGatherableSurfaceExclusion>() != null)
+				return false;
 			height = hit.point.y;
 			return true;
 		}
