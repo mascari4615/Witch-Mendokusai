@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -18,6 +19,17 @@ namespace WitchMendokusai
 		public float DungeonPitch => DungeonCamera.BasePitch;
 		public void SetDungeonPitch(float pitch) => DungeonCamera.SetBasePitch(pitch);
 		private MCamera DungeonCamera => cameras.First(mCamera => mCamera.ContentCameraMode == ContentCameraMode.Dungeon);
+
+		private CinemachineComponentDeoccluder dungeonDeoccluder;
+
+		private void UpdateDungeonDeoccluder(ContentCameraMode mode)
+		{
+			bool useDungeonDeoccluder = mode == ContentCameraMode.Dungeon && LayeredDungeonTerrain.Active != null;
+			if (useDungeonDeoccluder && dungeonDeoccluder == null)
+				dungeonDeoccluder = curCamera.gameObject.AddComponent<CinemachineComponentDeoccluder>();
+			if (dungeonDeoccluder != null)
+				dungeonDeoccluder.enabled = useDungeonDeoccluder;
+		}
 
 		private void UpdateCombatView()
 		{

@@ -327,6 +327,7 @@ namespace WitchMendokusai
 			if (previousCamera != curCamera)
 				SetOrbitAngles(new Vector2(yaw, 0f));
 			curCamera.SetOrbitProfile(OrbitProfile);
+			UpdateDungeonDeoccluder(mode);
 
 			// 카메라 블렌딩 설정 (던전일 경우 Cut, 그 외 EaseInOut)
 			cinemachineBrain.DefaultBlend.Style = curCamera.BlendStyle;

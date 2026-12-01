@@ -10,6 +10,7 @@ namespace WitchMendokusai
 	public class BT_WindupAttack : BTRunner, IAttackCycle
 	{
 		private readonly WindupMonsterAttack attack;
+		private readonly BT_MoveToPlayer chase;
 		private readonly List<Vector3> targets = new();
 		// 때리지 않고 밝게 표시만 하는 자리 (안전 섬, 빈칸)
 		private readonly List<Vector3> safeSpots = new();
@@ -41,6 +42,7 @@ namespace WitchMendokusai
 		{
 			this.playerProvider = playerProvider;
 			this.attack = attack;
+			chase = new BT_MoveToPlayer(unitObject, playerProvider);
 		}
 
 		protected override Node MakeNode()
@@ -69,6 +71,8 @@ namespace WitchMendokusai
 		{
 			if (MonsterTemperamentDriver.TryMove(unitObject, playerProvider))
 				return BTState.Success;
+			if (LayeredDungeonTerrain.Active != null)
+				return chase.UpdateBT();
 			Vector3 toPlayer = playerProvider.Current.transform.position - unitObject.transform.position;
 			toPlayer.y = 0f;
 			unitObject.UnitMovement.SetMoveDirection(toPlayer.normalized);
@@ -87,8 +91,13 @@ namespace WitchMendokusai
 			if (MonsterTemperamentDriver.HoldsAttack(unitObject))
 				return false;
 			float range = attack.TriggerRange;
-			Vector3 offset = playerProvider.Current.transform.position - unitObject.transform.position;
-			offset.y = 0f;
+			Vector3 origin = unitObject.transform.position;
+			Vector3 target = playerProvider.Current.transform.position;
+			Vector3 offset = target - origin;
+			if (LayeredDungeonTerrain.Active == null)
+				offset.y = 0f;
+			else if (LayeredDungeonTerrain.BlocksBodies(origin, target))
+				return false;
 			return offset.sqrMagnitude <= range * range;
 		}
 

@@ -16,7 +16,7 @@ namespace WitchMendokusai
 				if (MonsterObject.IsHiddenMonster(monster) || (excluded != null && excluded.Contains(monster)))
 					continue;
 				float distance = (monster.transform.position - origin).sqrMagnitude;
-				if (distance > best)
+				if (distance > best || LayeredDungeonTerrain.BlocksBodies(origin, monster.transform.position))
 					continue;
 				best = distance;
 				nearest = monster.transform;
@@ -33,7 +33,8 @@ namespace WitchMendokusai
 			for (int i = 0; i < monsters.Count; i++)
 			{
 				GameObject monster = monsters[i];
-				if (MonsterObject.IsHiddenMonster(monster) || (monster.transform.position - origin).sqrMagnitude > rangeSquared)
+				if (MonsterObject.IsHiddenMonster(monster) || (monster.transform.position - origin).sqrMagnitude > rangeSquared ||
+					LayeredDungeonTerrain.BlocksBodies(origin, monster.transform.position))
 					continue;
 				seen++;
 				if (Random.Range(0, seen) == 0)
