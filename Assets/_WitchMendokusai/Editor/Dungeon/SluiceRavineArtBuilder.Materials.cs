@@ -147,4 +147,3 @@ namespace WitchMendokusai.EditorTools
 		}
 	}
 }
-
