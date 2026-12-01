@@ -36,6 +36,11 @@ Shader "WM/Preview/Lab Forest Sky"
             {
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(position.xyz);
+#if UNITY_REVERSED_Z
+                output.positionCS.z = 0;
+#else
+                output.positionCS.z = output.positionCS.w * UNITY_RAW_FAR_CLIP_VALUE;
+#endif
                 output.direction = position.xyz;
                 return output;
             }

@@ -63,7 +63,7 @@ namespace WitchMendokusai
 			collider.sharedMesh = ground.GetComponent<MeshFilter>().sharedMesh;
 			MeshRenderer path = SceneMesh(terrain, "Worn forest path", Trail(), oldDirt, dirt);
 			path.shadowCastingMode = ShadowCastingMode.Off;
-			for (int i = 0; i < 3; ++i)
+			for (int i = 0; i < 4; ++i)
 				SceneMesh(terrain, $"Ridge {i + 1}", Ridge(i), oldMeadow, meadow).shadowCastingMode = ShadowCastingMode.Off;
 			SceneMesh(terrain, "River", River(), oldWater, water).shadowCastingMode = ShadowCastingMode.Off;
 
@@ -73,7 +73,7 @@ namespace WitchMendokusai
 			ScatterTrees(vegetation, crown, bark);
 			BuildUnderstory(vegetation, crown);
 			ScatterGrass(vegetation, land, oldBlades, blades, turf);
-			BuildFarBankCanopy(vegetation, crown, bark);
+			BuildFarBankCanopy(vegetation, land, crown, bark);
 			Geometry contacts = new Geometry();
 			Transform masonry = Group("Slate retaining wall and outcrops");
 			BuildStonework(masonry, contacts, oldStone, stone);

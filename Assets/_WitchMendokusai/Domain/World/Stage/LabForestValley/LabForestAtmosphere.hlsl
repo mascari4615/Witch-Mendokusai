@@ -29,11 +29,15 @@ half3 ForestSky(float3 ray, float3 toSun, half3 horizon, half3 zenith, float sho
     float towardsSun = saturate(dot(ray, toSun));
     half3 sky = lerp(horizon, zenith, pow(saturate(height), .45));
     sky += half3(.24, .16, .08) * pow(towardsSun, 12) * (1 - height * .48);
-    float2 p = ray.xz / (.19 + height) * 3.8 + float2(17.1, 21.5);
+    float2 p = ray.xz / (.24 + height) * 2.7 + float2(17.1, 21.5);
     float cloud = ForestCloudDensity(p);
     float sunFacingEdge = saturate((cloud - ForestCloudDensity(p + toSun.xz * .13)) * 5 + .43);
-    float shape = smoothstep(.49, .65, cloud) * smoothstep(.02, .22, height);
+    float envelope = ForestNoise(p * .43 + 8.4);
+    float shape = smoothstep(.43, .61, cloud + (envelope - .5) * .16) * smoothstep(.02, .17, height);
     half3 cloudColor = lerp(half3(.26, .40, .57), half3(1.22, 1.17, 1.08), sunFacingEdge);
+    float2 wisp = float2(p.x * 1.07 + p.y * .54, p.y * 3.1 - p.x * .35);
+    float highCloud = smoothstep(.57, .72, ForestCloudDensity(wisp + 52.0)) * smoothstep(.06, .30, height);
+    sky = lerp(sky, half3(.84, .91, 1.0), highCloud * .39);
     sky = lerp(sky, cloudColor, shape * .93);
     float halo = pow(towardsSun, 112) * .32;
     float disk = smoothstep(.99978, .99993, towardsSun) * 3.1 * showSun;

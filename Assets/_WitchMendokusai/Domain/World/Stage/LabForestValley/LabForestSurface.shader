@@ -257,7 +257,7 @@ Shader "WM/Preview/Lab Forest Surface"
 			    else if (_SurfaceType == FOREST_SOIL) // Packed earth
 			    {
 			        detail = ForestNoise(positionWS.xz * 4.3) * .66 + detail * .34;
-			        pigment *= lerp(half3(.68, .77, .78), half3(1.00, 1.08, 1.10), detail);
+			        pigment *= lerp(half3(.82, .76, .70), half3(1.14, 1.07, 1.00), detail);
 			        roughness = .91;
 			        relief = .046;
 			    }
@@ -306,6 +306,12 @@ Shader "WM/Preview/Lab Forest Surface"
 			    half skyWeight = foliage ? .47 + .44 * abs(n.y) : saturate(n.y * .58 + .42);
 			    half3 skyAmbient = lerp(half3(.18, .15, .105), half3(.24, .37, .52), skyWeight);
 			    half3 bounce = lerp(half3(.12, .20, .115), half3(.07, .115, .067), skyWeight);
+			    if (_SurfaceType == FOREST_SOIL)
+			    {
+			        half warmSoil = smoothstep(.01, .14, pigment.r - pigment.g);
+			        skyAmbient = lerp(skyAmbient, half3(.38, .35, .29), warmSoil * .68);
+			        bounce += half3(.08, .035, .012) * warmSoil;
+			    }
 			    AmbientOcclusionFactor ao = GetScreenSpaceAmbientOcclusion(screen, false);
 			    half microOcclusion = foliage ? lerp(.75, 1, saturate(input.uv.y * 1.6)) : lerp(.78, 1, saturate(mineral * 1.7));
 			    half3 indirect = pigment * (skyAmbient + bounce) * ao.indirectAmbientOcclusion * microOcclusion;

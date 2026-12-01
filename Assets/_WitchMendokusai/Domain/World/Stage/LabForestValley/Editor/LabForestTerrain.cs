@@ -98,7 +98,7 @@ namespace WitchMendokusai
 					float h = Height(x, z) + .032f;
 					float grain = Noise(x * .91f, z * .64f);
 					float damp = Noise(x * 1.63f, z * .52f);
-					Color32 dirt = Color32.Lerp(RGB(116, 114, 98), RGB(164, 155, 130), grain * .65f + damp * .35f);
+					Color32 dirt = Color32.Lerp(RGB(153, 113, 77), RGB(201, 159, 113), grain * .65f + damp * .35f);
 					Color32 fringe = Color32.Lerp(RGB(61, 98, 54), RGB(100, 127, 69), Noise(x * .31f, z * .44f));
 					float brokenEdge = Mathf.Abs(side) + (Noise(x * 1.6f, z * 1.8f) - .5f) * .46f;
 					float verge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.48f, .99f, brokenEdge));
@@ -110,19 +110,25 @@ namespace WitchMendokusai
 			return geometry;
 		}
 
+		private const float FirstRidgeStart = 141f;
+
 		private static Geometry Ridge(int layer)
 		{
-			float start = 119f + layer * 47f;
-			return Grid(173, 37, -194f - layer * 15f, 194f + layer * 15f, start, start + 64f,
+			float start = FirstRidgeStart + layer * 56f;
+			float width = 205f + layer * 25f;
+			return Grid(153, 35, -width, width, start, start + 80f,
 				(x, z) =>
 				{
 					float phases = layer * 1.97f;
-					float envelope = Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.InverseLerp(start, start + 64f, z)));
-					float profile = 24f + 21f * Mathf.Sin(x * .027f + phases) + 11f * Mathf.Cos(x * .061f + phases * 1.37f);
-					float folded = Noise(x * .036f + layer * 7f, z * .053f) * 12f + Noise(x * .12f, z * .19f) * 5f;
-					float foothill = Mathf.Lerp(-6f, 11f + layer * 8f + profile * (.44f + layer * .12f) + folded * .59f, Mathf.Pow(envelope, .81f));
-					Color32 front = layer switch {0 => RGB(65, 119, 111), 1 => RGB(77, 125, 142), _ => RGB(95, 144, 173)};
-					Color32 accent = layer switch {0 => RGB(108, 129, 103), 1 => RGB(104, 137, 146), _ => RGB(120, 151, 169)};
+					float envelope = Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.InverseLerp(start, start + 80f, z)));
+					float profile = 19f + 12f * Mathf.Sin(x * .019f + phases) + 6f * Mathf.Cos(x * .052f + phases);
+					float summit = Mathf.Abs(x + 40f - layer * 31f);
+				profile += Mathf.Max(0f, 1f - summit / (54f + layer * 8f)) * (16f + layer * 5f);
+					float folded = Noise(x * .036f + layer * 7f, z * .053f) * 15f + Noise(x * .12f, z * .19f) * 7f;
+				float crest = (9f + layer * 11f + profile + folded * .59f) * .60f;
+				float foothill = Mathf.Lerp(-8f, crest, Mathf.Pow(envelope, .69f));
+					Color32 front = layer switch {0 => RGB(48, 102, 90), 1 => RGB(60, 111, 130), 2 => RGB(74, 119, 155), _ => RGB(108, 143, 173)};
+					Color32 accent = layer switch {0 => RGB(94, 123, 98), 1 => RGB(93, 128, 144), 2 => RGB(112, 145, 172), _ => RGB(145, 168, 185)};
 					return (foothill, Color32.Lerp(front, accent, Noise(x * .072f, z * .063f)));
 				}, 9f);
 		}

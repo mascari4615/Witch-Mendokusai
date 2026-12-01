@@ -81,7 +81,7 @@ namespace WitchMendokusai
 			}
 			SceneMesh(parent, "Low shrubs by the trail", brush, leaves, leaves).shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 		}
-		private void BuildFarBankCanopy(Transform parent, Material leaves, Material bark)
+		private void BuildFarBankCanopy(Transform parent, Geometry land, Material leaves, Material bark)
 		{
 			Geometry crown = new Geometry();
 			Geometry wood = new Geometry();
@@ -93,14 +93,21 @@ namespace WitchMendokusai
 				{
 					float x = centerX + Range(-12f, 12f) * (.71f + .44f * Noise(centerX * .07f, 12f));
 					float z = RiverCenter(x) + Mathf.Max(29f, groveDepth + Range(-7f, 11f));
+					float safeBank = x >= -108f && x <= 65f ? CliffPoint(x, CliffProfile.Length - 1).z + 3.2f : z;
+					z = Mathf.Clamp(z, Mathf.Min(safeBank, FirstRidgeStart - 5f), FirstRidgeStart - 4f);
 					float height = Range(4.4f, 10.2f) * (.9f + .22f * Noise(x * .14f, z * .17f));
-					Vector3 root = new(x, Height(x, z) - .24f, z);
+					Vector3 root = new(x, LandHeight(land, x, z) - .22f, z);
 					Vector3 lean = new(Range(-.8f, .8f), 0f, Range(-.7f, .7f));
-					WoodSegment(wood, root, root + lean + Vector3.up * height * .72f, height * .041f, height * .01f);
+					Vector3 fork = root + lean * .68f + Vector3.up * height * .53f;
+					WoodSegment(wood, root, root + lean + Vector3.up * height * .84f, height * .066f, height * .014f);
 					bool amber = grove == 4 && tree < 3;
 					Color32 dark = amber ? RGB(132, 91, 39) : RGB(22, 63, 43);
 					Color32 light = amber ? RGB(210, 146, 62) : RGB(93, 145, 63);
 					float heading = Range(0f, Mathf.PI * 2f);
+					Vector3 core = root + lean + Vector3.up * height * .74f;
+					CrownLobe(crown, core, new Vector3(height * .30f, height * .32f, height * .29f), dark, light, heading);
+					CrownLobe(crown, core + new Vector3(height * .14f, height * .15f, height * .05f),
+						new Vector3(height * .21f, height * .22f, height * .19f), dark, light, heading + 2.4f);
 					for (int spray = 0; spray < 17; spray++)
 					{
 						float angle = heading + spray * 2.39996f;
@@ -109,15 +116,17 @@ namespace WitchMendokusai
 						Vector3 center = root + lean + Vector3.up * height * (.47f + level * .53f)
 							+ radial * (height * Mathf.Lerp(.32f, .06f, level));
 						float silhouette = height * Mathf.Lerp(.20f, .105f, level) * (.75f + Noise(x * .71f + spray, z) * .48f);
-						CrownLobe(crown, center, new Vector3(silhouette * .82f, silhouette * .62f, silhouette * .79f),
-							dark, light, angle);
-						CanopyEdges(crown, center, silhouette, angle, 21);
-						for (int leaf = 0; leaf < 15; leaf++)
+						if (spray % 2 == 0)
 						{
-							Vector3 jitter = new(Range(-.55f, .55f), Range(-.32f, .32f), Range(-.55f, .55f));
-							Color32 tint = Color32.Lerp(dark, light, Mathf.Clamp01(level * .66f + Range(0f, .39f)));
-							Leaf(crown, center + jitter * height * .23f, angle + leaf * 2.39996f, height * Range(.078f, .15f), tint);
+							CrownLobe(crown, center, new Vector3(silhouette * 1.12f, silhouette * .86f, silhouette * 1.05f),
+								dark, light, angle);
+							CanopyEdges(crown, center, silhouette, angle, 7);
+							if (spray <= 8)
+								WoodSegment(wood, fork, center, height * .022f, height * .006f);
 						}
+						// Preserve the random stream used by the downstream rock and ledge meshes.
+						for (int sample = 0; sample < 75; sample++)
+							random.NextDouble();
 					}
 				}
 			}

@@ -45,8 +45,9 @@ namespace WitchMendokusai
 					}
 					if (stage.TryGetComponent(out ForestScatter oldScatter))
 						UnityEngine.Object.DestroyImmediate(oldScatter);
-					if (stage.TryGetComponent<LabForestWorldView>(out _) == false)
-						stage.AddComponent<LabForestWorldView>();
+					if (stage.TryGetComponent(out LabForestWorldView view) == false)
+						view = stage.AddComponent<LabForestWorldView>();
+					view.ConfigureSky(Load<Material>(Generated + "/Clear late morning.mat"));
 					foreach (GameObject source in scenery)
 					{
 						GameObject copy = UnityEngine.Object.Instantiate(source, stage.transform, false);
