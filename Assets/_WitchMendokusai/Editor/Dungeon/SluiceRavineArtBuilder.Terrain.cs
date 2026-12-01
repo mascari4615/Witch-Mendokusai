@@ -117,8 +117,8 @@ namespace WitchMendokusai.EditorTools
 
 		private static void BuildLand(Transform geometry, Transform art, Material terrain)
 		{
-			var banks = new SurfaceMesh();
-			var cliffs = new SurfaceMesh();
+			SurfaceMesh banks = new();
+			SurfaceMesh cliffs = new();
 			foreach (bool east in new[] { false, true })
 			{
 				AddGrid(banks, (u, v) => BankPoint(east, u, v), east ? 30 : 60, 92, Vector3.up);
@@ -130,8 +130,8 @@ namespace WitchMendokusai.EditorTools
 			BakeMesh(geometry, "Two weathered banks", "Banks", banks, terrain, solid: true, cameraLift: true);
 			BakeMesh(geometry, "Fractured ravine walls", "Cliffs", cliffs, terrain, solid: true);
 
-			var ridge = new SurfaceMesh();
-			var vault = new SurfaceMesh();
+			SurfaceMesh ridge = new();
+			SurfaceMesh vault = new();
 			float Z(float t) => Mathf.Lerp(RIDGE_START, RIDGE_END, t);
 			AddGrid(ridge, (u, v) => RidgePoint(Z(v), u), 20, 70, Vector3.up);
 			AddGrid(vault, (u, v) => RidgeCeiling(Z(v), u), 20, 70, Vector3.down);
@@ -150,7 +150,7 @@ namespace WitchMendokusai.EditorTools
 			BakeMesh(geometry, "Traversable rock crown", "RidgeTop", ridge, terrain, solid: true);
 			BakeMesh(geometry, "Natural vault and ridge faces", "GateMasonry", vault, terrain, solid: true);
 
-			var country = new SurfaceMesh();
+			SurfaceMesh country = new();
 			AddGrid(country, (u, v) =>
 			{
 				float x = Mathf.Lerp(-150, 160, u);

@@ -36,8 +36,8 @@ namespace WitchMendokusai.Tests
 			Physics.SyncTransforms();
 			Vector3 belowSurface = Surface(-3.5f, 17.5f, 2.6f);
 			Vector3 aboveSurface = Surface(-3.5f, 17.5f);
-			var source = new RaycastSpawnSiteSource(new RaycastSpawnSiteSettings());
-			var query = new SpawnSiteQuery
+			RaycastSpawnSiteSource source = new(new RaycastSpawnSiteSettings());
+			SpawnSiteQuery query = new()
 			{
 				Candidate = Origin + belowSurface,
 				ReferenceHeight = Origin.y + belowSurface.y,
@@ -118,7 +118,7 @@ namespace WitchMendokusai.Tests
 
 		private void Activate()
 		{
-			var terrain = stageRoot.GetComponent<LayeredDungeonTerrain>();
+			LayeredDungeonTerrain terrain = stageRoot.GetComponent<LayeredDungeonTerrain>();
 			Assert.That(terrain, Is.Not.Null);
 			InvokeLifecycle(terrain, "Activate", Origin);
 		}

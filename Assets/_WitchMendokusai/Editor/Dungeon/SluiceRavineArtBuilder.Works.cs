@@ -8,11 +8,11 @@ namespace WitchMendokusai.EditorTools
 		private static void BuildSluice(Transform geometry, Transform art, Material stone, Material wood,
 			Material copper, Material paving, Material water)
 		{
-			var masonry = new SurfaceMesh();
-			var carpentry = new SurfaceMesh();
-			var hardware = new SurfaceMesh();
-			var bed = new SurfaceMesh();
-			var stream = new SurfaceMesh();
+			SurfaceMesh masonry = new();
+			SurfaceMesh carpentry = new();
+			SurfaceMesh hardware = new();
+			SurfaceMesh bed = new();
+			SurfaceMesh stream = new();
 
 			AddEmbeddedArch(masonry, -4.9f, 7.4f, 5.1f, 1.27f, 2.80f, 0.86f);
 			AddEmbeddedArch(masonry, -4.2f, 25.8f, 4.55f, 1.43f, 2.84f, 0.72f);
@@ -103,8 +103,8 @@ namespace WitchMendokusai.EditorTools
 		private static void BuildCrossing(Transform geometry, Transform art, Material stone, Material wood,
 			float nearZ, float diagonal, bool ancient)
 		{
-			var deck = new SurfaceMesh();
-			var supports = new SurfaceMesh();
+			SurfaceMesh deck = new();
+			SurfaceMesh supports = new();
 			float farZ = nearZ + diagonal;
 			Vector3 start = Ground(WestLip(nearZ) - 1.55f, nearZ);
 			Vector3 end = Ground(EastLip(farZ) + 1.55f, farZ);
@@ -136,7 +136,7 @@ namespace WitchMendokusai.EditorTools
 					if (i != 0 && i != segments - 1)
 					{
 						deck.Beam(rp, rq, ancient ? 0.64f : 0.15f, ancient ? 0.46f : 0.21f);
-						if (!ancient && (i == 1 || i % 3 == 0 || i == segments - 2))
+						if (ancient == false && (i == 1 || i % 3 == 0 || i == segments - 2))
 							deck.Beam(rp + Vector3.up * 0.12f, rp - Vector3.up * 0.88f, 0.24f, 0.24f);
 					}
 				}
@@ -181,9 +181,9 @@ namespace WitchMendokusai.EditorTools
 
 		private static void BuildWoodland(Transform geometry, Transform art, Material terrain)
 		{
-			var boulders = new SurfaceMesh();
-			var grasses = new SurfaceMesh();
-			var loose = new SurfaceMesh();
+			SurfaceMesh boulders = new();
+			SurfaceMesh grasses = new();
+			SurfaceMesh loose = new();
 			(Vector2 Point, Vector3 Size)[] rockyKnolls =
 			{
 				(new(-12, -11), new(6.8f, 3.0f, 5.8f)), (new(8.5f, 17), new(4.4f, 3.1f, 5.4f)),
@@ -195,7 +195,7 @@ namespace WitchMendokusai.EditorTools
 			};
 			for (int i = 0; i < rockyKnolls.Length; i++)
 			{
-				var item = rockyKnolls[i];
+				(Vector2 Point, Vector3 Size) item = rockyKnolls[i];
 				Vector3 p = Ground(item.Point.x, item.Point.y);
 				AddNaturalRock(boulders, p, item.Size, i * 3.76f + 3);
 				for (int j = 0; j < 6; j++)
@@ -254,7 +254,7 @@ namespace WitchMendokusai.EditorTools
 
 		private static void PlantTree(Transform forest, GameObject prefab, Vector3 position, int seed)
 		{
-			var tree = (GameObject)PrefabUtility.InstantiatePrefab(prefab, forest);
+			GameObject tree = (GameObject)PrefabUtility.InstantiatePrefab(prefab, forest);
 			tree.transform.SetLocalPositionAndRotation(position, Quaternion.Euler(0f, seed * 84f, 0f));
 			tree.transform.localScale = Vector3.one * (0.69f + 0.67f * Mathf.PerlinNoise(seed * 0.49f, 61f));
 			foreach (Collider collider in tree.GetComponentsInChildren<Collider>(true))
@@ -265,7 +265,7 @@ namespace WitchMendokusai.EditorTools
 		{
 			const int sides = 9;
 			const int layers = 4;
-			var contour = new Vector3[layers, sides];
+			Vector3[,] contour = new Vector3[layers, sides];
 			for (int layer = 0; layer < layers; layer++)
 			{
 				float t = layer / (float)(layers - 1);

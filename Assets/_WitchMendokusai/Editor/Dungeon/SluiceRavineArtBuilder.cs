@@ -20,7 +20,7 @@ namespace WitchMendokusai.EditorTools
 		{
 			if (EditorApplication.isPlayingOrWillChangePlaymode)
 				throw new InvalidOperationException("Exit Play Mode before baking the Sluice Ravine environment.");
-			if (!AssetDatabase.IsValidFolder(ART))
+			if (AssetDatabase.IsValidFolder(ART) == false)
 				AssetDatabase.CreateFolder(STAGE, "Art");
 
 			Material terrain = MakeTerrainMaterial();
@@ -34,7 +34,7 @@ namespace WitchMendokusai.EditorTools
 			try
 			{
 				Transform geometry = stage.transform.Find("Sluice ravine geometry");
-				if (!geometry)
+				if (geometry == null)
 					throw new InvalidOperationException("Missing Stage 1098 geometry.");
 				while (geometry.childCount > 0)
 					Object.DestroyImmediate(geometry.GetChild(geometry.childCount - 1).gameObject);
@@ -105,7 +105,7 @@ namespace WitchMendokusai.EditorTools
 			renderer.sharedMaterial = material;
 			renderer.shadowCastingMode = ShadowCastingMode.On;
 			renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
-			if (!solid)
+			if (solid == false)
 				return;
 
 			part.AddComponent<MeshCollider>().sharedMesh = mesh;
@@ -118,7 +118,7 @@ namespace WitchMendokusai.EditorTools
 		{
 			string path = ART + "/" + file;
 			T existing = AssetDatabase.LoadAssetAtPath<T>(path);
-			if (!existing)
+			if (existing == null)
 			{
 				AssetDatabase.CreateAsset(value, path);
 				return value;

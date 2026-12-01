@@ -44,7 +44,7 @@ namespace WitchMendokusai
 			entryPosition = entry;
 			spawnPath ??= new NavMeshPath();
 			Physics.SyncTransforms();
-			var sources = new List<NavMeshBuildSource>();
+			List<NavMeshBuildSource> sources = new();
 			NavMeshBuilder.CollectSources(geometry, Physics.AllLayers, NavMeshCollectGeometry.PhysicsColliders,
 				0, new List<NavMeshBuildMarkup>(), sources);
 
