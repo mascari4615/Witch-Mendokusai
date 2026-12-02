@@ -61,14 +61,40 @@ namespace WitchMendokusai
 			Init(GetDoll(dollID));
 		}
 
-		// TASK-WM-163 — 1인칭 시 자기 스프라이트 숨김 (머리·몸통 빌보드).
+		// 1인칭이면 자기 스프라이트 (머리와 몸통 빌보드) 를 숨김. 3D 표현이면 모델도 숨김
 		public void SetSelfVisible(bool visible)
 		{
+			isSelfVisible = visible;
 			if (headRenderer != null)
 				headRenderer.enabled = visible;
 
 			if (bodyRenderer != null)
 				bodyRenderer.enabled = visible;
+
+			// 표현을 정하기 전에 1인칭 알림이 먼저 올 수 있음. 그때는 ApplyAvatarOnce 가 이 값을 이어 받음
+			avatar?.SetSelfVisible(visible);
+		}
+
+		// 표현 (3D 모델 또는 2D 그림) 은 이 플레이어가 처음 Init 될 때 한 번만 고름. 설정을 바꿔도 다음 플레이어 생성부터 적용
+		private bool isAvatarApplied;
+		private bool isSelfVisible = true;
+		private PlayerAvatar avatar;
+
+		private void ApplyAvatarOnce()
+		{
+			if (isAvatarApplied)
+				return;
+			isAvatarApplied = true;
+			// 투기장 인형도 이 껍데기를 쓰지만 PlayerRotation 이 없고 표현이 프리팹에 고정
+			if (TryGetComponent(out PlayerRotation rotation) == false)
+				return;
+
+			bool use3D = PlayerAvatarSettings.Use3D;
+			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsShown, PlayerAvatarSettings.ModelId);
+			avatar = rotation.Avatar;
+			avatar.Apply(use3D, model);
+			avatar.SetSelfVisible(isSelfVisible);
+			GetComponentInChildren<DollAnimator>(true).ShowRepresentation(use3D, avatar.ModelAnimator);
 		}
 
 		/// <summary> 머리 그림을 바꾸고 바꾸기 전 그림을 돌려줌 (등 뒤 시점의 뒷모습) </summary>
@@ -83,6 +109,8 @@ namespace WitchMendokusai
 		{
 			base.Init(unitData);
 
+			// 갈아 끼운 모델도 아래 몸 물들임에 들어가도록 먼저
+			ApplyAvatarOnce();
 			headRenderer.sprite = UnitData.Sprites[0];
 			bodyRenderer.sprite = UnitData.Sprites[1];
 			ApplyBodyTint();

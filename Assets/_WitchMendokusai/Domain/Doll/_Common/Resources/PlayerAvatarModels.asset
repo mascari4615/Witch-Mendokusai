@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fe7066edf954c079ecb7e243c658ee2, type: 3}
+  m_Name: PlayerAvatarModels
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.PlayerAvatarModels
+  entries:
+  - <Id>k__BackingField: yawn
+    <DisplayName>k__BackingField: "욘"
+    <IsBuiltIn>k__BackingField: 1
+    <Prefab>k__BackingField: {fileID: 0}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+  - <Id>k__BackingField: alisa_tripo
+    <DisplayName>k__BackingField: "알리사 임시"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 100100000, guid: ebc5070ac15db174ab1603b3c69f2b59, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+  - <Id>k__BackingField: mannequin
+    <DisplayName>k__BackingField: "마네킹"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 100100000, guid: ad2bf0cf065d0014a8632da63275a260, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}

@@ -6,10 +6,9 @@ namespace WitchMendokusai
 	public class PlayerRotation : MonoBehaviour
 	{
 		[SerializeField] private bool useRotate = true;
+		[Tooltip("Player 프리팹에 든 3D 모델 (욘) 의 뿌리. 다른 모델은 이 부모 아래에 끼움. 3D 인지 2D 인지는 PlayerAvatarSettings 가 정함 (사용자 2026-12-02. 옛 show3DModel 대체)")]
 		[SerializeField] private Transform meshPivotOf3DModel;
 		[SerializeField] private float rotateSmoothTime = 0.1f;
-		// 캐릭터 3D 모델 표시. 데모에서는 숨기고 2D 그림만 (사용자 2026-11-14). 모델과 회전은 그대로 두고 그리기만 끔
-		[SerializeField] private bool show3DModel = false;
 		[Tooltip("2D 그림 묶음. 카메라 기울기만큼 눕혀 화면을 보게 함. 몬스터의 빌보드 셰이더와 같은 결")]
 		[SerializeField] private Transform spriteRoot;
 
@@ -23,15 +22,11 @@ namespace WitchMendokusai
 		private void Awake()
 		{
 			unitRigidbody = GetComponent<Rigidbody>();
-			SetShow3DModel(show3DModel);
+			Avatar = new PlayerAvatar(meshPivotOf3DModel);
 		}
 
-		public void SetShow3DModel(bool show)
-		{
-			show3DModel = show;
-			foreach (Renderer modelRenderer in meshPivotOf3DModel.GetComponentsInChildren<Renderer>(true))
-				modelRenderer.enabled = show;
-		}
+		/// <summary> 3D 모델 또는 2D 그림 중 어느 표현인지와 모델 자리. PlayerObject 가 처음 Init 될 때 Apply </summary>
+		public PlayerAvatar Avatar { get; private set; }
 
 		[Inject]
 		public void Construct(PlayerProvider playerProvider)
@@ -50,7 +45,7 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
-			if (show3DModel)
+			if (Avatar.Is3D)
 				return;
 			FaceSpritesToCamera();
 		}
@@ -76,6 +71,11 @@ namespace WitchMendokusai
 
 		private void RotateMesh()
 		{
+			// 2D 표현이면 돌릴 3D 모델이 없음
+			Transform modelPivot = Avatar.ModelPivot;
+			if (modelPivot == null)
+				return;
+
 			Vector3 moveDirectionLocal = playerProvider.CurrentObject.UnitMovement.MoveDirectionLocal;
 			float h = moveDirectionLocal.x;
 			float v = moveDirectionLocal.z;
@@ -95,7 +95,7 @@ namespace WitchMendokusai
 			if (lastMoveDir.sqrMagnitude > 0.0001f)
 			{
 				Quaternion targetRot = Quaternion.LookRotation(lastMoveDir, Vector3.up);
-				meshPivotOf3DModel.rotation = Quaternion.Slerp(meshPivotOf3DModel.rotation, targetRot, 1 - Mathf.Exp(-Time.deltaTime / rotateSmoothTime));
+				modelPivot.rotation = Quaternion.Slerp(modelPivot.rotation, targetRot, 1 - Mathf.Exp(-Time.deltaTime / rotateSmoothTime));
 			}
 		}
 	}
