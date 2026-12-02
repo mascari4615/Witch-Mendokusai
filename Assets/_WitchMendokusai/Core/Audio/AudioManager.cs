@@ -109,6 +109,8 @@ namespace WitchMendokusai
 		// 장면 표에 있는 장면이 열리면 그 장면의 음악으로. 로딩처럼 표에 없는 장면은 그대로 둠
 		private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 		{
+			// 새 장면의 카메라에 귀를 먼저 붙임. Update 까지 기다리면 FMOD 가 귀 없음 경고를 먼저 냄
+			EnsureStudioListener();
 			if (musicTable != null && musicTable.TryGetSceneState(scene.name, out MusicState state))
 				PlayMusic(state);
 		}
