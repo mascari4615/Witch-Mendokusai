@@ -84,7 +84,7 @@ namespace WitchMendokusai
 		{
 			BuildWindow();
 			RegisterBuiltins();
-			// 릴리스 빌드는 배지와 단축키를 걸지 않는다. 창은 만들어 두되 열 길이 없음
+			// 개발 모드 꺼짐은 배지와 단축키를 걸지 않는다. 창은 만들어 두되 열 길이 없음
 			if (DevContent.IsShown == false)
 				return;
 			BuildBadge();

@@ -27,6 +27,8 @@ namespace WitchMendokusai.EditorTools
 		{
 			if (EditorApplication.isPlaying == false || PlayerProvider.Instance == null || StageManager.Instance == null)
 				throw new InvalidOperationException("World Play에서 실행");
+			if (DevContent.IsShown == false)
+				throw new InvalidOperationException("개발 모드가 꺼져 있음. WM/Dev/Dev Mode - Toggle 로 켜고 Play 를 다시 시작");
 			Stop();
 			previousStage = StageManager.Instance.CurStage;
 			previousPosition = PlayerProvider.Instance.CurrentObject.UnitMovement.Position;

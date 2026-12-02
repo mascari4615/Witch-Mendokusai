@@ -31,7 +31,7 @@ namespace WitchMendokusai
 			return attributes.TryGetValue(eventType, out attribute);
 		}
 
-		// 이 빌드에서 받는 입력인지. 입력 거름과 안내 (F1 창, 폰 창 메뉴) 가 같은 값을 읽음. 개발 빌드는 전부, 릴리스는 EnabledInRelease 만
+		// 이 빌드에서 받는 입력인지. 입력 거름과 안내 (F1 창, 폰 창 메뉴) 가 같은 값을 읽음. 개발 모드가 켜지면 전부, 꺼지면 EnabledInRelease 만
 		public static bool IsEnabledInThisBuild(InputEventType eventType)
 			=> DevContent.IsShown || IsEnabledInRelease(eventType);
 
