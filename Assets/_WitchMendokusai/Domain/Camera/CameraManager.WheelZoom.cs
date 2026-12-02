@@ -3,7 +3,8 @@ using UnityEngine;
 namespace WitchMendokusai
 {
 	// 자유 시점 (MouseLook) 에서 휠만으로 하는 줌. 거리 값과 감쇠의 주인은 MCamera (ZoomTarget, zoomSmoothTime), 여기는 입력 판정과 한도만
-	// - 마우스가 잠겨 시점을 쥔 동안만 (UpdateCursorState 가 UI, 일시정지, 타이핑, Tab 해방, 포커스 상실을 이미 걸러냄)
+	// - 어깨 시점 (전투 시야) 중에는 어깨 거리 배율을 바꿈 (shoulderZoomTarget)
+// - 마우스가 잠겨 시점을 쥔 동안만 (UpdateCursorState 가 UI, 일시정지, 타이핑, Tab 해방, 포커스 상실을 이미 걸러냄)
 	// - 훑기, 궤도 설정 (이동, 탐험, 실내), 대화 샷, 외부 임대, 자유 위치 카메라, 1인칭 중에는 안 함
 	// - Ctrl + 휠은 기존 경로 (InputEventType.Scroll 에서 Zoom) 가 그대로 담당. 고정 시점은 그쪽만
 	public partial class CameraManager
@@ -27,6 +28,21 @@ namespace WitchMendokusai
 		[Tooltip("던전에서 가장 먼 비율. 1 이면 확대만. 전투 시야 경계 (combatViewMaxDepth) 가 기본 거리의 화면 윗끝에 맞춰져 있어 더 멀면 적이 화면 안에서 튀어나옴")]
 		[SerializeField, Min(1f)] private float dungeonWheelZoomMaxRatio = 1f;
 
+		[Header("휠 줌 (어깨 시점)")]
+		[Tooltip("어깨 시점 거리의 가장 가까운 비율. 0.5 면 기본 거리의 절반까지 확대")]
+		[SerializeField, Range(0.1f, 1f)] private float shoulderWheelZoomMinRatio = 0.5f;
+
+		[Tooltip("어깨 시점 거리의 가장 먼 비율")]
+		[SerializeField, Min(1f)] private float shoulderWheelZoomMaxRatio = 1.8f;
+
+		[Tooltip("어깨 시점 휠 줌이 목표 거리를 따라가는 시간 (초)")]
+		[SerializeField, Min(0.01f)] private float shoulderWheelZoomSmoothTime = 0.12f;
+
+		// 어깨 시점 거리의 배율. 목표는 휠이 쓰고 현재는 SmoothDamp 로 따라감. 전투가 끝나도 유지 (플레이어가 고른 거리)
+		private float shoulderZoomTarget = 1f;
+		private float shoulderZoomCurrent = 1f;
+		private float shoulderZoomVelocity;
+
 		private void UpdateWheelZoom()
 		{
 			if (CanWheelZoom() == false)
@@ -35,6 +51,12 @@ namespace WitchMendokusai
 			float notches = OverheadCameraRig.ToNotches(inputManager.ScrollWheelDelta);
 			if (Mathf.Approximately(notches, 0f))
 				return;
+
+			if (IsShoulderViewActive)
+			{
+				shoulderZoomTarget = WheelZoom.NextDistance(shoulderZoomTarget, notches, wheelZoomRatioPerNotch, 1f, shoulderWheelZoomMinRatio, shoulderWheelZoomMaxRatio);
+				return;
+			}
 
 			bool isDungeon = CurrentContentMode == ContentCameraMode.Dungeon;
 			float minRatio = isDungeon ? dungeonWheelZoomMinRatio : wheelZoomMinRatio;
@@ -51,7 +73,6 @@ namespace WitchMendokusai
 				&& curCamera != null
 				&& isCursorLockedForLook
 				&& IsSweepView == false
-				&& shoulderProgress <= 0f
 				&& IsFreePositionMode == false
 				&& Perspective == CameraPerspective.ThirdPerson
 				&& curCamera.OrbitProfile == null

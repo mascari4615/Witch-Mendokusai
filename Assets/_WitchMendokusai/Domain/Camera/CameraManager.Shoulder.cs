@@ -6,7 +6,7 @@ namespace WitchMendokusai
 	// - 평소 시점과의 차이는 MCamera 외부 구동 (BeginDriven, ApplyDriven) 으로 씀. 궤도 설정 (OrbitCameraProfile) 은 다른 주인의 것이라 안 씀
 	// - 훑기, 이동, 탐험, 실내 (궤도 설정), 자유 위치 카메라가 쥔 동안은 즉시 양보. 대화 샷과 외부 임대는 부드럽게 나옴
 	// - 터치 모드, 고정 시점 (PointAndClick), 1인칭, 쿼터뷰 스타일 (설정) 은 평소 시점 그대로
-	// - 전투 시점 동안 휠 줌 끔
+	// - 전투 시점 동안 휠은 어깨 거리 배율을 바꿈 (CameraManager.WheelZoom)
 	public partial class CameraManager
 	{
 		[Header("전투 시야 (어깨 너머)")]
@@ -167,6 +167,7 @@ namespace WitchMendokusai
 				return;
 
 			float blend = Mathf.SmoothStep(0f, 1f, shoulderProgress);
+			shoulderZoomCurrent = Mathf.SmoothDamp(shoulderZoomCurrent, shoulderZoomTarget, ref shoulderZoomVelocity, shoulderWheelZoomSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 			bool isSprinting = combatPlayer.UnitStat[UnitStatType.IS_SPRINTING] > 0;
 			float sprintTarget = isSprinting ? shoulderProfile.SprintFovMultiplier : 1f;
 			sprintFovFactor = Mathf.SmoothDamp(sprintFovFactor, sprintTarget, ref sprintFovVelocity, shoulderProfile.SprintFovSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
@@ -183,7 +184,7 @@ namespace WitchMendokusai
 
 			float fieldOfView = Mathf.Lerp(shoulderCamera.BaseFieldOfView, shoulder.FieldOfView, blend);
 			shoulderCamera.ApplyDriven(
-				Mathf.Lerp(shoulderCamera.BaseDistance, shoulder.Distance, blend),
+				Mathf.Lerp(shoulderCamera.BaseDistance, shoulder.Distance * shoulderZoomCurrent, blend),
 				fieldOfView,
 				Vector3.Lerp(shoulderCamera.BaseTargetOffset, shoulderOffset, blend),
 				Vector3.Lerp(shoulderCamera.BaseDamping, shoulderProfile.FollowDamping, blend),
