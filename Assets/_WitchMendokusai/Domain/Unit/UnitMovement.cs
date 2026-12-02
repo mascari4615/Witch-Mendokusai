@@ -229,6 +229,9 @@ namespace WitchMendokusai
 		/// <summary> 입력 이동의 최소 속도 (초당 월드 단위). 스탯은 그대로 두고 이동만 올림. 0 이면 해제 </summary>
 		public void SetMinimumInputSpeed(float speed) => inputContributor.MinimumHorizontalSpeed = speed;
 
+		/// <summary> 입력 이동 배율 (자유 시점 보정). 스탯은 그대로 두고 이동과 걷기 속도만 곱함. 1 이면 해제 </summary>
+		public void SetInputSpeedScale(float scale) => inputContributor.InputSpeedScale = scale;
+
 		/// <summary> 입력 위에 더하는 외부 수평 속도 (끌어당김). duration 안에 다시 안 부르면 풀림 </summary>
 		public void SetExternalPull(Vector3 worldHorizontalVelocity, float duration) => externalPull.Set(worldHorizontalVelocity, duration);
 

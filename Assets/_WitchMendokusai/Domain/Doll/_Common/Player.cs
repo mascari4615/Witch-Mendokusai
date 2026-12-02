@@ -19,6 +19,10 @@ namespace WitchMendokusai
 		[SerializeField, Range(0.01f, 1f), Tooltip("이동 입력이 이 세기 이상이면 누른 것으로 봄")]
 		private float doubleTapPressThreshold = 0.5f;
 
+		[Header("View Speed")]
+		[SerializeField, Min(0.1f), Tooltip("자유 시점 (마우스로 시선을 돌림) 일 때만 이동 속도에 곱하는 배율. 고정 시점은 1배. 시선과 겹치는 앞뒤 이동은 화면에서 덜 움직여 보여 보정. 기본값은 던전 고정 시점 40도와 자유 시점 25도의 sin 비 (약 1.5)")]
+		private float freeLookSpeedMultiplier = 1.5f;
+
 		public PlayerObject Object { get; private set; }
 		public PlayerRotation Rotation { get; private set; }
 		[field: SerializeField] public GameObject ExpCollider { get; private set; }
@@ -149,6 +153,7 @@ namespace WitchMendokusai
 			NearestTarget = nearestTarget != null ? nearestTarget.transform : null;
 
 			CalcMoveDirection();
+			Object.UnitMovement.SetInputSpeedScale(ResolveViewSpeedScale());
 			// 손가락 조작은 뛰기 버튼이 따로 있고, 스틱을 놓았다 다시 미는 일이 잦아서 두 번 누름 판정 끔
 			bool stageAllowsSprint = LayeredDungeonTerrain.Active?.AllowSprint == true;
 			bool canSprint = (DungeonManagerBridge.IsDungeon == false || stageAllowsSprint) &&
@@ -199,6 +204,14 @@ namespace WitchMendokusai
 		{
 			Debug.Log($"SetAutoAim: {isAutoAim}");
 			IsAutoAim = isAutoAim;
+		}
+
+		private float ResolveViewSpeedScale()
+		{
+			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false)
+				return ViewSpeedScale.NEUTRAL;
+
+			return ViewSpeedScale.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, freeLookSpeedMultiplier);
 		}
 
 		private void CalcMoveDirection()

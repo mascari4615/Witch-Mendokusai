@@ -30,7 +30,7 @@ namespace WitchMendokusai
 		ChangeMode,
 		[InputEvent("월드", "스크롤", "<Mouse>/scroll")]
 		Scroll,
-		[InputEvent("이동", "달리기", "<Keyboard>/ctrl", EnabledInRelease = false)]
+		[InputEvent("이동", "달리기", "<Keyboard>/ctrl")]
 		Sprint,
 		[InputEvent("이동", "앉기", "<Keyboard>/c", EnabledInRelease = false)]
 		Crouch,

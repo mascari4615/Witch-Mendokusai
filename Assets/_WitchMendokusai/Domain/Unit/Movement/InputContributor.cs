@@ -14,6 +14,8 @@ namespace WitchMendokusai
 		private readonly GroundMovementTuning tuning;
 		// 공격 상태가 잠깐 거는 최소 이동 속도 (초당 월드 단위). 스탯은 안 바꿈. 0 이면 없음
 		public float MinimumHorizontalSpeed { get; set; }
+		// 시점이 정하는 입력 이동 배율 (자유 시점 보정). 스탯은 안 바꾸고 이동만 곱함. 1 이면 없음
+		public float InputSpeedScale { get; set; } = 1f;
 
 		public InputContributor(UnitObject unitObject, float sprintSpeedMultiplier, GroundMovementTuning tuning = null)
 		{
@@ -65,7 +67,7 @@ namespace WitchMendokusai
 		/// <summary> 걷기 속도. 웅크리기 반영, 달리기와 최소 속도 제외 </summary>
 		public float GetWalkSpeed()
 		{
-			float moveSpeed = GetBaseSpeed(unitObject);
+			float moveSpeed = GetBaseSpeed(unitObject) * InputSpeedScale;
 			if (tuning != null && tuning.Enabled && unitObject.UnitStat[UnitStatType.IS_CROUCHING] > 0)
 				return moveSpeed * tuning.CrouchSpeedMultiplier;
 			return moveSpeed;
@@ -73,7 +75,7 @@ namespace WitchMendokusai
 
 		private float GetHorizontalSpeed()
 		{
-			float moveSpeed = GetBaseSpeed(unitObject);
+			float moveSpeed = GetBaseSpeed(unitObject) * InputSpeedScale;
 			if (MinimumHorizontalSpeed > 0f)
 				moveSpeed = Mathf.Max(moveSpeed, MinimumHorizontalSpeed);
 			if (tuning != null && tuning.Enabled && unitObject.UnitStat[UnitStatType.IS_CROUCHING] > 0)
