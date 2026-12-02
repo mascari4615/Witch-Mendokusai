@@ -135,7 +135,7 @@ if ($bad)
 #   2026-08-16 실측: 방치형 exe 가 본편 텔레메트리를 스스로 띄워 `[DeviceLog] 전송 실패 (401)`.
 #   `#if !WM_IDLE` 로 막았지만, 그 한 줄이 지워지거나 표식이 안 붙으면 조용히 되돌아온다 —
 #   예외가 아니라서 위 검사는 초록으로 통과한다. 그래서 <b>여기서 따로 본다</b>.
-$phone = Select-String -Path $log -Pattern '\[DeviceLog\]|\[BuildStamp\]|X-Yawnbot-Secret|yawnbot\.mascari4615\.com|UnityWebRequest|Curl error' -ErrorAction SilentlyContinue
+$phone = Select-String -Path $log -Pattern '\[LocalDiagnosticLog\]|\[DeviceLog\]|\[BuildStamp\]|X-Yawnbot-Secret|yawnbot\.mascari4615\.com|UnityWebRequest|Curl error' -ErrorAction SilentlyContinue
 
 if ($phone)
 {

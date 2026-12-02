@@ -1,18 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace WitchMendokusai
 {
     /// <summary>
-    /// TASK-WM-201 — 기기 로그 줄 버퍼 + 전송 페이로드 직렬화. Unity 의존 0 (EditMode 검증).
-    ///
-    /// 로그 콜백은 *아무 스레드*에서 온다(logMessageReceivedThreaded) → Add 는 lock.
-    /// 소비(TryTakeBatch)는 메인 스레드 코루틴 하나뿐.
-    ///
-    /// 넘칠 때 버리는 정책 = **에러급을 마지막까지 지킨다.** 상한에 닿으면 가장 오래된
-    /// *비에러* 줄부터 버리고, 전부 에러면 그때 가장 오래된 것을 버린다. 그냥 링버퍼면
-    /// 폰이 초당 수백 줄을 뱉는 순간 정작 원인인 예외가 밀려 나간다.
+    /// 진단 로그 메모리 버퍼 및 로컬 텍스트 파일 포맷터 (Unity 의존 없음)
+    /// 멀티스레드 로그 콜백(`logMessageReceivedThreaded`)은 lock 안에서 적재만 수행함
+    /// 버퍼 초과 시 비에러 줄을 먼저 퇴거해 원인 예외 보존
     /// </summary>
     public sealed class DeviceLogBuffer
     {
@@ -37,7 +33,7 @@ namespace WitchMendokusai
             }
         }
 
-        /// <summary>상한 때문에 버려진 누적 줄 수 — 서버로 함께 보고해서 침묵과 구분한다.</summary>
+        /// <summary>버퍼 상한으로 퇴거된 누적 줄 수</summary>
         public int DroppedTotal
         {
             get
@@ -61,7 +57,7 @@ namespace WitchMendokusai
             }
         }
 
-        /// <summary>가장 오래된 비에러 줄 → 없으면 가장 오래된 줄. 호출부가 이미 lock 안.</summary>
+        /// <summary>가장 오래된 비에러 줄 우선 퇴거, 전부 에러면 가장 오래된 줄 퇴거 (lock 내부 호출)</summary>
         private void EvictOne()
         {
             LinkedListNode<DeviceLogEntry> node = _entries.First;
@@ -83,10 +79,7 @@ namespace WitchMendokusai
             }
         }
 
-        /// <summary>
-        /// 앞에서부터 최대 maxLines 줄을 꺼내 into 에 담는다(FIFO). 꺼낸 줄은 버퍼에서 사라지므로
-        /// 전송 실패 시 되돌릴 책임은 호출부 — 스풀 파일이 그 역할(크래시 유실 방지)을 겸한다.
-        /// </summary>
+        /// <summary>앞에서부터 최대 maxLines 줄을 FIFO 순서로 인출</summary>
         public bool TryTakeBatch(int maxLines, List<DeviceLogEntry> into)
         {
             if (into == null)
@@ -105,7 +98,7 @@ namespace WitchMendokusai
             return into.Count > 0;
         }
 
-        /// <summary>전송 실패한 배치를 앞쪽(더 오래된 자리)으로 되돌린다.</summary>
+        /// <summary>디스크 기록에 실패한 배치를 버퍼 앞자리로 복원</summary>
         public void PushFront(List<DeviceLogEntry> batch)
         {
             if (batch == null || batch.Count == 0)
@@ -125,149 +118,107 @@ namespace WitchMendokusai
             }
         }
 
-        /// <summary>서버 `POST /device-log` 본문. JsonUtility 는 중첩 배열·이스케이프가 약해 직접 만든다.</summary>
-        public static string BuildPayloadJson(
+        /// <summary>사용자가 첨부해 전달할 세션 로그 파일 상단 진단 요약 헤더</summary>
+        public static string FormatSessionHeader(
             string session,
-            string device,
-            string platform,
-            string appVersion,
             string build,
-            IReadOnlyList<DeviceLogEntry> lines)
-        {
-            StringBuilder builder = new StringBuilder(1024);
-            builder.Append('{');
-            AppendField(builder, "session", session, true);
-            AppendField(builder, "device", device, true);
-            AppendField(builder, "platform", platform, true);
-            AppendField(builder, "appVersion", appVersion, true);
-            AppendField(builder, "build", build, true);
-            builder.Append("\"lines\":[");
-            if (lines != null)
-            {
-                for (int i = 0; i < lines.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        builder.Append(',');
-                    }
-                    AppendEntryJson(builder, lines[i]);
-                }
-            }
-            builder.Append("]}");
-            return builder.ToString();
-        }
-
-        /// <summary>
-        /// 스풀에서 읽어온 *이미 JSON 인* 줄들로 페이로드를 만든다 (지난 실행 유실분 재전송).
-        /// 다시 파싱했다가 다시 직렬화하면 그 과정에서 깨질 여지만 생긴다 — 원문을 그대로 싣는다.
-        /// </summary>
-        public static string BuildPayloadJsonFromRawLines(
-            string session,
-            string device,
-            string platform,
             string appVersion,
-            string build,
-            IReadOnlyList<string> rawLines)
-        {
-            StringBuilder builder = new StringBuilder(1024);
-            builder.Append('{');
-            AppendField(builder, "session", session, true);
-            AppendField(builder, "device", device, true);
-            AppendField(builder, "platform", platform, true);
-            AppendField(builder, "appVersion", appVersion, true);
-            AppendField(builder, "build", build, true);
-            builder.Append("\"lines\":[");
-            if (rawLines != null)
-            {
-                for (int i = 0; i < rawLines.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        builder.Append(',');
-                    }
-                    builder.Append(rawLines[i]);
-                }
-            }
-            builder.Append("]}");
-            return builder.ToString();
-        }
-
-        /// <summary>스풀 파일 한 줄(NDJSON) — 페이로드 안 줄과 같은 모양이라 파일→전송이 무변환.</summary>
-        public static string BuildEntryJson(DeviceLogEntry entry)
+            string platform,
+            string device,
+            DateTime startedUtc)
         {
             StringBuilder builder = new StringBuilder(256);
-            AppendEntryJson(builder, entry);
+            builder.Append("# WitchMendokusai Local Diagnostic Log\n");
+            builder.Append("# session: ").Append(SanitizeHeaderValue(session)).Append('\n');
+            builder.Append("# build: ").Append(SanitizeHeaderValue(build)).Append('\n');
+            builder.Append("# version: ").Append(SanitizeHeaderValue(appVersion)).Append('\n');
+            builder.Append("# platform: ").Append(SanitizeHeaderValue(platform)).Append('\n');
+            builder.Append("# device: ").Append(SanitizeHeaderValue(device)).Append('\n');
+            builder.Append("# startedUtc: ")
+                .Append(startedUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture))
+                .Append("\n\n");
             return builder.ToString();
         }
 
-        private static void AppendEntryJson(StringBuilder builder, DeviceLogEntry entry)
+        /// <summary>로그 한 항목을 사람이 바로 읽을 수 있는 UTF-8 텍스트 줄로 변환</summary>
+        public static string FormatEntryLine(DeviceLogEntry entry)
         {
-            builder.Append("{\"t\":");
-            builder.Append(entry.TimestampMs.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            builder.Append(",\"level\":\"");
-            AppendEscaped(builder, entry.Level);
-            builder.Append("\",\"msg\":\"");
-            AppendEscaped(builder, entry.Message);
+            StringBuilder builder = new StringBuilder(256);
+            AppendEntryText(builder, entry);
+            return builder.ToString();
+        }
+
+        /// <summary>로그 묶음을 연속 텍스트 블록으로 변환</summary>
+        public static string FormatBatch(IReadOnlyList<DeviceLogEntry> entries)
+        {
+            if (entries == null || entries.Count == 0)
+            {
+                return string.Empty;
+            }
+            StringBuilder builder = new StringBuilder(entries.Count * 128);
+            for (int i = 0; i < entries.Count; i++)
+            {
+                AppendEntryText(builder, entries[i]);
+            }
+            return builder.ToString();
+        }
+
+        private static void AppendEntryText(StringBuilder builder, DeviceLogEntry entry)
+        {
+            string timestamp = DateTimeOffset.FromUnixTimeMilliseconds(entry.TimestampMs)
+                .ToUniversalTime()
+                .ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+            string levelTag = (entry.Level ?? DeviceLogEntry.LEVEL_LOG).ToUpperInvariant();
+
+            builder.Append(timestamp);
+            builder.Append(" [");
+            builder.Append(levelTag);
+            builder.Append("] ");
+            AppendNormalizedLines(builder, entry.Message, "  ");
+            builder.Append('\n');
+
             if (string.IsNullOrEmpty(entry.StackTrace) == false)
             {
-                builder.Append("\",\"stack\":\"");
-                AppendEscaped(builder, entry.StackTrace);
-            }
-            builder.Append("\"}");
-        }
-
-        private static void AppendField(StringBuilder builder, string name, string value, bool trailingComma)
-        {
-            builder.Append('"');
-            builder.Append(name);
-            builder.Append("\":\"");
-            AppendEscaped(builder, value ?? string.Empty);
-            builder.Append('"');
-            if (trailingComma)
-            {
-                builder.Append(',');
+                string trimmedStack = entry.StackTrace.Trim('\r', '\n');
+                if (trimmedStack.Length > 0)
+                {
+                    builder.Append("    ");
+                    AppendNormalizedLines(builder, trimmedStack, "    ");
+                    builder.Append('\n');
+                }
             }
         }
 
-        private static void AppendEscaped(StringBuilder builder, string value)
+        private static void AppendNormalizedLines(StringBuilder builder, string text, string continuationIndent)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(text))
             {
                 return;
             }
-            for (int i = 0; i < value.Length; i++)
+            for (int i = 0; i < text.Length; i++)
             {
-                char c = value[i];
-                switch (c)
+                char character = text[i];
+                if (character == '\r')
                 {
-                    case '"':
-                        builder.Append("\\\"");
-                        break;
-                    case '\\':
-                        builder.Append("\\\\");
-                        break;
-                    case '\n':
-                        builder.Append("\\n");
-                        break;
-                    case '\r':
-                        builder.Append("\\r");
-                        break;
-                    case '\t':
-                        builder.Append("\\t");
-                        break;
-                    default:
-                        if (c < 0x20)
-                        {
-                            builder.Append("\\u");
-                            builder.Append(((int)c).ToString("x4", System.Globalization.CultureInfo.InvariantCulture));
-                        }
-                        else
-                        {
-                            builder.Append(c);
-                        }
-                        break;
+                    continue;
                 }
+                if (character == '\n')
+                {
+                    builder.Append('\n');
+                    builder.Append(continuationIndent);
+                    continue;
+                }
+                builder.Append(character);
             }
+        }
+
+        private static string SanitizeHeaderValue(string rawValue)
+        {
+            if (string.IsNullOrEmpty(rawValue))
+            {
+                return "-";
+            }
+            return rawValue.Replace("\r", " ").Replace("\n", " ").Trim();
         }
     }
 }

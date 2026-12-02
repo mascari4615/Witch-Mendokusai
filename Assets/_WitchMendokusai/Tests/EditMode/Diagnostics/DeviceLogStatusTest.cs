@@ -4,55 +4,42 @@ using WitchMendokusai;
 namespace WitchMendokusai.Tests
 {
     /// <summary>
-    /// TASK-WM-201 — 「로그가 나가고 있나」 한 줄. 이 문장이 애매하면 무음 실패가 그대로 남는다:
-    /// 로그가 안 오는 게 조용한 실행인지 막힌 전송인지 구분되어야 한다.
+    /// 로컬 진단 로그 기록 상태 한 줄 문구 검증
     /// </summary>
     public class DeviceLogStatusTest
     {
         [Test]
-        public void 잘_나가면_보낸_줄_수를_말한다()
+        public void 정상_기록_중이면_로컬_저장_줄_수와_수동_전달을_표시한다()
         {
-            Assert.AreEqual("보냄 128줄", DeviceLogStatus.Line(128, 0, 0, 0));
+            Assert.AreEqual("로컬 저장 128줄 (수동 전달)", DeviceLogStatus.Line(128, 0, false, false));
         }
 
         [Test]
-        public void 아직_못_보낸_줄이_있으면_대기로_따로_말한다()
+        public void 버퍼에_남은_줄이_있으면_대기_줄_수를_함께_표시한다()
         {
-            StringAssert.Contains("대기 7줄", DeviceLogStatus.Line(10, 7, 0, 0));
+            StringAssert.Contains("대기 7줄", DeviceLogStatus.Line(10, 7, false, false));
         }
 
         [Test]
-        public void 인증에_막히면_이유를_찍어_말한다()
+        public void 용량_상한에_닿으면_상한_도달을_표시한다()
         {
-            string line = DeviceLogStatus.Line(0, 12, 3, 401);
-            StringAssert.Contains("막힘", line);
-            StringAssert.Contains("401", line);
-            StringAssert.Contains(DeviceLogStatus.HTTP_UNAUTHORIZED_HINT, line);
-            StringAssert.Contains("실패 3회", line);
+            string line = DeviceLogStatus.Line(500, 0, false, true);
+            StringAssert.Contains("용량 상한 도달", line);
+            StringAssert.Contains("500줄", line);
         }
 
         [Test]
-        public void 응답_자체가_없으면_그렇게_말한다()
+        public void 디스크_기록에_실패하면_기록_실패를_표시한다()
         {
-            StringAssert.Contains("응답 없음", DeviceLogStatus.Line(0, 5, 2, 0));
+            string line = DeviceLogStatus.Line(42, 3, true, false);
+            StringAssert.Contains("기록 실패", line);
+            StringAssert.Contains("42줄", line);
         }
 
         [Test]
-        public void 다른_실패_코드는_숫자_그대로()
-        {
-            StringAssert.Contains("500", DeviceLogStatus.Line(3, 1, 1, 500));
-        }
-
-        [Test]
-        public void 릴레이가_안_켜졌으면_꺼졌다고_말한다()
+        public void 기록기가_안_켜졌으면_꺼짐을_표시한다()
         {
             StringAssert.Contains("꺼짐", DeviceLogStatus.OffLine());
-        }
-
-        [Test]
-        public void 막힌_상태에서도_지금까지_보낸_양은_계속_보인다()
-        {
-            StringAssert.Contains("보냄 42줄", DeviceLogStatus.Line(42, 0, 1, 401));
         }
     }
 }

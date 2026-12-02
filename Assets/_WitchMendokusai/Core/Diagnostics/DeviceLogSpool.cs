@@ -6,19 +6,15 @@ using System.Text;
 namespace WitchMendokusai
 {
     /// <summary>
-    /// TASK-WM-201 — 아직 서버가 받았다고 확인해주지 않은 줄을 기기 디스크에 남겨두는 스풀.
-    /// Unity 의존 0 (경로만 주입 — EditMode 에서 임시 폴더로 검증).
-    ///
-    /// 근본: 폰에서 제일 알고 싶은 줄은 *앱이 죽기 직전 줄*인데, 그 줄은 네트워크로 나가기
-    /// 전에 프로세스가 사라진다. 그래서 **디스크에 먼저 적고 → 보내고 → 확인된 지점(offset)만
-    /// 기록**한다. 다음 실행 때 offset 뒤쪽이 남아 있으면 그게 지난번에 못 보낸 유언이다.
-    ///
-    /// 파일: <dir>/<session>.ndjson (줄) + <dir>/<session>.offset (확인된 바이트 수).
+    /// 로컬 진단 로그 회전 저장소 및 수동 전달 스냅샷 도우미 (Unity 의존 없음)
+    /// 세션별 `.log` 파일을 크기 상한과 보관 개수 상한 안에서 관리하며 원격 전송 상태는 두지 않음
     /// </summary>
     public sealed class DeviceLogSpool
     {
-        private const string LOG_EXTENSION = ".ndjson";
-        private const string OFFSET_EXTENSION = ".offset";
+        public const string LOG_EXTENSION = ".log";
+        public const string PLAYER_SNAPSHOT_FILE_NAME = "Player-latest.log";
+
+        private static readonly UTF8Encoding UTF8_NO_BOM = new UTF8Encoding(false);
 
         private readonly string _directory;
         private readonly string _session;
@@ -34,14 +30,21 @@ namespace WitchMendokusai
 
         public string LogPath => Path.Combine(_directory, _session + LOG_EXTENSION);
 
-        public string OffsetPath => Path.Combine(_directory, _session + OFFSET_EXTENSION);
-
-        /// <summary>현재 스풀 파일 길이(byte). 전송 성공 시 이 값을 확인 지점으로 기록한다.</summary>
         public long CurrentLength => File.Exists(LogPath) ? new FileInfo(LogPath).Length : 0L;
 
+        /// <summary>새 세션 로그 파일이 비어 있을 때 상단 진단 요약 헤더 기록</summary>
+        public void WriteHeaderIfNew(string header)
+        {
+            if (string.IsNullOrEmpty(header) || CurrentLength > 0L)
+            {
+                return;
+            }
+            File.AppendAllText(LogPath, header, UTF8_NO_BOM);
+        }
+
         /// <summary>
-        /// 줄을 스풀에 적는다. 상한을 넘으면 *적지 않고* false — 디스크를 채워
-        /// 게임 저장까지 망가뜨리는 쪽이 로그를 잃는 쪽보다 나쁘다.
+        /// 로그 묶음을 세션 파일에 추가 기록
+        /// 파일 상한 도달 시 세이브 디스크 공간 보호를 위해 기록하지 않고 false 반환
         /// </summary>
         public bool Append(IReadOnlyList<DeviceLogEntry> entries)
         {
@@ -54,123 +57,121 @@ namespace WitchMendokusai
                 return false;
             }
 
-            StringBuilder builder = new StringBuilder(entries.Count * 128);
-            for (int i = 0; i < entries.Count; i++)
-            {
-                builder.Append(DeviceLogBuffer.BuildEntryJson(entries[i]));
-                builder.Append('\n');
-            }
-            File.AppendAllText(LogPath, builder.ToString(), Encoding.UTF8);
+            string formatted = DeviceLogBuffer.FormatBatch(entries);
+            File.AppendAllText(LogPath, formatted, UTF8_NO_BOM);
             return true;
         }
 
-        /// <summary>서버가 받았음이 확인된 바이트 지점 기록. 여기까지는 다시 안 보낸다.</summary>
-        public void MarkSentThrough(long byteOffset)
-        {
-            File.WriteAllText(OffsetPath, byteOffset.ToString(System.Globalization.CultureInfo.InvariantCulture), Encoding.UTF8);
-        }
-
-        public long ReadSentOffset()
-        {
-            return ReadSentOffset(_directory, _session);
-        }
-
-        private static long ReadSentOffset(string directory, string session)
-        {
-            string path = Path.Combine(directory, session + OFFSET_EXTENSION);
-            if (File.Exists(path) == false)
-            {
-                return 0L;
-            }
-            string raw = File.ReadAllText(path, Encoding.UTF8).Trim();
-            return long.TryParse(raw, System.Globalization.NumberStyles.Integer,
-                System.Globalization.CultureInfo.InvariantCulture, out long value) && value >= 0
-                ? value
-                : 0L;
-        }
-
-        /// <summary>확인 지점 뒤의 줄들 = 아직 못 보낸 것. 원본 JSON 문자열 그대로(무변환 재전송).</summary>
-        public static List<string> ReadPendingLines(string directory, string session)
-        {
-            List<string> pending = new List<string>();
-            string path = Path.Combine(directory, session + LOG_EXTENSION);
-            if (File.Exists(path) == false)
-            {
-                return pending;
-            }
-            long offset = ReadSentOffset(directory, session);
-
-            using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-            {
-                if (offset > 0 && offset < stream.Length)
-                {
-                    stream.Seek(offset, SeekOrigin.Begin);
-                }
-                else if (offset >= stream.Length)
-                {
-                    return pending;
-                }
-
-                using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
-                {
-                    string line;
-                    while ((line = reader.ReadLine()) != null)
-                    {
-                        string trimmed = line.Trim();
-                        // 크래시로 잘린 마지막 줄이 있을 수 있다 — 닫히지 않은 줄은 버린다.
-                        if (trimmed.Length > 0 && trimmed[0] == '{' && trimmed[trimmed.Length - 1] == '}')
-                        {
-                            pending.Add(trimmed);
-                        }
-                    }
-                }
-            }
-            return pending;
-        }
-
-        /// <summary>지난 실행이 남긴 세션들 (현재 세션 제외) — 최근 것부터.</summary>
-        public static List<string> FindOrphanSessions(string directory, string currentSession)
+        /// <summary>폴더 안 지난 세션 이름 목록을 최신 수정 시각 순으로 조회 (현재 세션 및 Player 사본 제외)</summary>
+        public static List<string> FindPreviousSessions(string directory, string currentSession)
         {
             List<string> sessions = new List<string>();
             if (Directory.Exists(directory) == false)
             {
                 return sessions;
             }
+
+            string snapshotName = Path.GetFileNameWithoutExtension(PLAYER_SNAPSHOT_FILE_NAME);
             string[] files = Directory.GetFiles(directory, "*" + LOG_EXTENSION);
-            Array.Sort(files, (a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a)));
+            Array.Sort(files, (left, right) => File.GetLastWriteTimeUtc(right).CompareTo(File.GetLastWriteTimeUtc(left)));
             foreach (string file in files)
             {
-                string session = Path.GetFileNameWithoutExtension(file);
-                if (string.Equals(session, currentSession, StringComparison.Ordinal) == false)
+                string sessionName = Path.GetFileNameWithoutExtension(file);
+                if (string.Equals(sessionName, currentSession, StringComparison.Ordinal))
                 {
-                    sessions.Add(session);
+                    continue;
                 }
+                if (string.Equals(sessionName, snapshotName, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                sessions.Add(sessionName);
             }
             return sessions;
         }
 
+        /// <summary>폴더 안 가장 최근 세션 로그 파일 경로 조회 (없으면 빈 문자열)</summary>
+        public static string FindLatestSessionLogPath(string directory)
+        {
+            List<string> sessions = FindPreviousSessions(directory, string.Empty);
+            if (sessions.Count == 0)
+            {
+                return string.Empty;
+            }
+            return Path.Combine(directory, sessions[0] + LOG_EXTENSION);
+        }
+
         public static void DeleteSession(string directory, string session)
         {
-            string log = Path.Combine(directory, session + LOG_EXTENSION);
-            string offset = Path.Combine(directory, session + OFFSET_EXTENSION);
-            if (File.Exists(log))
+            string logPath = Path.Combine(directory, session + LOG_EXTENSION);
+            if (File.Exists(logPath))
             {
-                File.Delete(log);
-            }
-            if (File.Exists(offset))
-            {
-                File.Delete(offset);
+                File.Delete(logPath);
             }
         }
 
-        /// <summary>보관 세션 수 상한 — 기기에 무한히 쌓이지 않게(최근 것부터 남긴다).</summary>
+        /// <summary>지난 세션 보관 수 상한 유지 (최신 keepCount개만 보존하고 초과분 삭제)</summary>
         public static void TrimOldSessions(string directory, string currentSession, int keepCount)
         {
-            List<string> orphans = FindOrphanSessions(directory, currentSession);
-            for (int i = keepCount; i < orphans.Count; i++)
+            int safeKeepCount = keepCount < 0 ? 0 : keepCount;
+            List<string> previous = FindPreviousSessions(directory, currentSession);
+            for (int i = safeKeepCount; i < previous.Count; i++)
             {
-                DeleteSession(directory, orphans[i]);
+                DeleteSession(directory, previous[i]);
             }
+        }
+
+        /// <summary>
+        /// 엔진이 열어 둔 Player.log 를 공유 읽기(`FileShare.ReadWrite`)로 복사해 제보 폴더에 함께 배치
+        /// 원본이 maxBytes 보다 크면 최근 꼬리 구간만 잘라 저장
+        /// </summary>
+        public static string CopyPlayerLogSnapshot(string consoleLogPath, string destinationDirectory, long maxBytes)
+        {
+            if (string.IsNullOrEmpty(consoleLogPath)
+                || string.IsNullOrEmpty(destinationDirectory)
+                || File.Exists(consoleLogPath) == false)
+            {
+                return string.Empty;
+            }
+
+            Directory.CreateDirectory(destinationDirectory);
+            string destinationPath = Path.Combine(destinationDirectory, PLAYER_SNAPSHOT_FILE_NAME);
+            if (PathsReferToSameFile(consoleLogPath, destinationPath))
+            {
+                return destinationPath;
+            }
+
+            long byteLimit = maxBytes > 0 ? maxBytes : long.MaxValue;
+            using (FileStream sourceStream = new FileStream(
+                consoleLogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (FileStream destinationStream = new FileStream(
+                destinationPath, FileMode.Create, FileAccess.Write, FileShare.Read))
+            {
+                if (sourceStream.Length > byteLimit)
+                {
+                    long skippedBytes = sourceStream.Length - byteLimit;
+                    byte[] noticeBytes = UTF8_NO_BOM.GetBytes(
+                        $"# [Truncated head: {skippedBytes} bytes omitted]\n");
+                    destinationStream.Write(noticeBytes, 0, noticeBytes.Length);
+                    sourceStream.Seek(-byteLimit, SeekOrigin.End);
+                }
+
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = sourceStream.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    destinationStream.Write(buffer, 0, bytesRead);
+                }
+            }
+
+            return destinationPath;
+        }
+
+        private static bool PathsReferToSameFile(string firstPath, string secondPath)
+        {
+            string normalizedFirst = Path.GetFullPath(firstPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string normalizedSecond = Path.GetFullPath(secondPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return string.Equals(normalizedFirst, normalizedSecond, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

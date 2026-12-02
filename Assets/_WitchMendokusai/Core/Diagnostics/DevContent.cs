@@ -12,7 +12,7 @@ namespace WitchMendokusai
 	// 판정: 실행 옵션으로 지정됨, 또는 마스터가 켜져 있고 저장값이 켜짐. 마스터가 꺼져 있으면 저장값은 무시
 	// 값은 첫 읽기에서 고정. 설정을 바꿔도 다음 실행부터 적용 (켜진 채로 살아 있는 개발 창과 포털이 반쯤만 바뀌지 않게)
 	// 이 판정을 안 쓰는 곳
-	//   빌드 종류를 설명하거나 빌드 종류로 설정을 고르는 진단 도구 (BuildInfo.channel, 성능 기록, BuildStampOverlay, DeviceLogRelay) 는 Debug.isDebugBuild 그대로
+	//   빌드 종류를 설명하거나 빌드 종류로 설정을 고르는 진단 도구 (BuildInfo.channel, 성능 기록, BuildStampOverlay, LocalDiagnosticLog) 는 Debug.isDebugBuild 그대로
 	//   WM.Idle 은 WM.Core 를 참조하지 않아 설정 팝업의 세이브 지우기 버튼이 Debug.isDebugBuild 를 직접 읽음
 	public static class DevContent
 	{

@@ -265,8 +265,8 @@ namespace WitchMendokusai
         {
             if (expanded && _relayStatus != null)
             {
-                // 펼치는 순간의 값을 읽는다 — 카드를 만들 때 한 번 박아두면 영영 옛 숫자를 보여준다.
-                _relayStatus.text = $"로그  {DeviceLogRelay.StatusLine()}";
+                // 펼치는 순간의 값을 읽음
+                _relayStatus.text = $"로그  {LocalDiagnosticLog.StatusLine()}";
             }
             _collapsed.style.display = expanded ? DisplayStyle.None : DisplayStyle.Flex;
             _expanded.style.display = expanded ? DisplayStyle.Flex : DisplayStyle.None;

@@ -10,7 +10,7 @@
 -->
 <linker>
   <assembly fullname="WM.Core" ignoreIfMissing="1">
-    <type fullname="WitchMendokusai.DeviceLogRelay" preserve="all" />
+    <type fullname="WitchMendokusai.LocalDiagnosticLog" preserve="all" />
     <type fullname="WitchMendokusai.DeviceLogSettings" preserve="all" />
     <type fullname="WitchMendokusai.DeviceLogBuffer" preserve="all" />
     <type fullname="WitchMendokusai.DeviceLogSpool" preserve="all" />

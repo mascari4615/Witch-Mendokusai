@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using WitchMendokusai;
@@ -5,8 +6,7 @@ using WitchMendokusai;
 namespace WitchMendokusai.Tests
 {
     /// <summary>
-    /// TASK-WM-201 — 기기 로그 버퍼·직렬화. 「넘칠 때 무엇을 지키는가」가 본체다.
-    /// 여기가 틀리면 정작 원인인 예외가 잡음에 밀려 사라지고, 우리는 그걸 알 방법이 없다.
+    /// 진단 로그 메모리 버퍼 퇴거 규칙 및 로컬 텍스트 포맷 검증
     /// </summary>
     public class DeviceLogBufferTest
     {
@@ -79,7 +79,7 @@ namespace WitchMendokusai.Tests
         }
 
         [Test]
-        public void 전송_실패한_배치는_앞자리로_돌아간다()
+        public void 기록_실패한_배치는_앞자리로_돌아간다()
         {
             DeviceLogBuffer buffer = new DeviceLogBuffer(10);
             buffer.Add(Info("나중"));
@@ -99,59 +99,42 @@ namespace WitchMendokusai.Tests
         }
 
         [Test]
-        public void 줄바꿈_따옴표_역슬래시가_JSON_을_안_깬다()
+        public void 세션_헤더에_빌드와_기기_요약이_포함된다()
+        {
+            DateTime startedUtc = new DateTime(2026, 12, 1, 14, 5, 0, DateTimeKind.Utc);
+            string header = DeviceLogBuffer.FormatSessionHeader(
+                "windowsplayer-b412-20261201-230500",
+                "release #412",
+                "0.0.10",
+                "WindowsPlayer",
+                "PC / Windows 11",
+                startedUtc);
+
+            StringAssert.Contains("# session: windowsplayer-b412-20261201-230500", header);
+            StringAssert.Contains("# build: release #412", header);
+            StringAssert.Contains("# version: 0.0.10", header);
+            StringAssert.Contains("# platform: WindowsPlayer", header);
+            StringAssert.Contains("# startedUtc: 2026-12-01T14:05:00.000Z", header);
+        }
+
+        [Test]
+        public void 엔트리_줄에_시각_등급_메시지_스택이_들여쓰기로_나간다()
         {
             DeviceLogEntry entry = new DeviceLogEntry(
-                7, DeviceLogEntry.LEVEL_ERROR, "그는 \"안녕\"\n이라 했다\\끝", "at A()\nat B()");
-            string json = DeviceLogBuffer.BuildEntryJson(entry);
+                0, DeviceLogEntry.LEVEL_ERROR, "첫줄\r\n둘째줄", "at Alpha()\r\nat Beta()");
+            string formatted = DeviceLogBuffer.FormatEntryLine(entry);
 
-            StringAssert.Contains("\\\"안녕\\\"", json);
-            StringAssert.Contains("\\n", json);
-            StringAssert.Contains("\\\\끝", json);
-            Assert.IsFalse(json.Contains("\n"), "실제 줄바꿈이 JSON 안에 남으면 NDJSON 한 줄 규약이 깨진다");
+            StringAssert.Contains("1970-01-01T00:00:00.000Z [ERROR] 첫줄\n  둘째줄", formatted);
+            StringAssert.Contains("    at Alpha()\n    at Beta()", formatted);
+            Assert.IsFalse(formatted.Contains("\r"));
         }
 
         [Test]
-        public void 제어문자는_유니코드_이스케이프로_나간다()
+        public void 스택이_없으면_본문_한_줄만_나간다()
         {
-            string withControlChar = "A" + (char)0x01 + "B";
-            DeviceLogEntry entry = new DeviceLogEntry(1, DeviceLogEntry.LEVEL_LOG, withControlChar, string.Empty);
-            StringAssert.Contains("\\u0001", DeviceLogBuffer.BuildEntryJson(entry));
-        }
-
-        [Test]
-        public void 스택이_없으면_stack_필드를_안_넣는다()
-        {
-            string json = DeviceLogBuffer.BuildEntryJson(Info("깨끗"));
-            Assert.IsFalse(json.Contains("stack"));
-        }
-
-        [Test]
-        public void 페이로드에_세션과_기기와_줄이_담긴다()
-        {
-            List<DeviceLogEntry> lines = new List<DeviceLogEntry> { Info("하나"), Error("둘") };
-            string json = DeviceLogBuffer.BuildPayloadJson(
-                "android-20260805-120000", "Pixel 7", "Android", "0.1.0", "WM 0.1.0", lines);
-
-            StringAssert.Contains("\"session\":\"android-20260805-120000\"", json);
-            StringAssert.Contains("\"device\":\"Pixel 7\"", json);
-            StringAssert.Contains("\"platform\":\"Android\"", json);
-            StringAssert.Contains("\"하나\"", json);
-            StringAssert.Contains("\"exception\"", json);
-            Assert.IsTrue(json.StartsWith("{") && json.EndsWith("}"));
-        }
-
-        [Test]
-        public void 스풀에서_읽은_원문_줄은_다시_직렬화하지_않고_그대로_실린다()
-        {
-            List<string> raw = new List<string>
-            {
-                "{\"t\":1,\"level\":\"error\",\"msg\":\"보존\"}",
-                "{\"t\":2,\"level\":\"log\",\"msg\":\"둘\"}",
-            };
-            string json = DeviceLogBuffer.BuildPayloadJsonFromRawLines("s1", "d", "Android", "v", "b", raw);
-
-            StringAssert.Contains("\"lines\":[{\"t\":1,\"level\":\"error\",\"msg\":\"보존\"},{\"t\":2", json);
+            string formatted = DeviceLogBuffer.FormatEntryLine(Info("깨끗"));
+            StringAssert.Contains("[LOG] 깨끗\n", formatted);
+            Assert.IsFalse(formatted.Contains("    "));
         }
 
         [Test]

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: WM.Core::WitchMendokusai.DeviceLogSettings
   <Enabled>k__BackingField: 1
   <EnabledInEditor>k__BackingField: 0
-  <Endpoint>k__BackingField: https://bot.mascari4615.com/device-log
+  <EnabledInReleaseBuild>k__BackingField: 1
   <FlushIntervalSeconds>k__BackingField: 3
   <MaxLinesPerBatch>k__BackingField: 200
   <BufferCapacity>k__BackingField: 2000
@@ -22,9 +22,5 @@ MonoBehaviour:
   <FlushImmediatelyOnError>k__BackingField: 1
   <IncludeInfoLogs>k__BackingField: 1
   <IncludeStackForWarnings>k__BackingField: 0
-  <SpoolToDisk>k__BackingField: 1
   <SpoolMaxBytes>k__BackingField: 16777216
   <SpoolKeepSessions>k__BackingField: 5
-  <RequestTimeoutSeconds>k__BackingField: 10
-  <BackoffAfterFailures>k__BackingField: 3
-  <MaxBackoffSeconds>k__BackingField: 60
