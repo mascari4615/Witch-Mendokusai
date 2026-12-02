@@ -57,7 +57,8 @@ function Invoke-Probe([string]$name) { unity command script eval --file (Join-Pa
 function Wait-Idle {
   for ($i = 0; $i -lt 60; $i++) {
     $r = unity command eval "return UnityEditor.EditorApplication.isCompiling || UnityEditor.EditorApplication.isUpdating ? 0 : 1;" --project-path $ProjectPath 2>&1 | Out-String
-    if ($r -match '"?result"?:\s*1\b') { return $true }
+    # CLI 판에 따라 JSON ("result": 1) 이거나 맨 숫자 한 줄 (2026-12-03 판은 후자라 늘 "editor not ready")
+    if ($r -match '"?result"?:\s*1\b' -or $r -match '(?m)^\s*1\s*$') { return $true }
     Start-Sleep 5
   }
   return $false
