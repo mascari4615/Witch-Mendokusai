@@ -36,8 +36,8 @@ namespace WitchMendokusai
 		/// <summary> 고른 적 없을 때의 스타일. 어깨 너머 </summary>
 		public const CombatViewStyle DEFAULT_STYLE = CombatViewStyle.Shoulder;
 
-		/// <summary> 고른 적 없을 때의 어깨 방향. 중앙 </summary>
-		public const ShoulderSide DEFAULT_SIDE = ShoulderSide.Center;
+		/// <summary> 고른 적 없을 때의 어깨 방향. 오른쪽 (캐릭터가 화면 왼쪽에 서고 조준점은 정중앙) </summary>
+		public const ShoulderSide DEFAULT_SIDE = ShoulderSide.Right;
 
 		/// <summary> 어깨 오프셋 단계 수. 실제 미터 값은 ShoulderViewProfile.OffsetChoices </summary>
 		public const int OFFSET_STEP_COUNT = 3;

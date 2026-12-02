@@ -95,7 +95,7 @@ namespace WitchMendokusai
 				return;
 
 			bool hasPlayer = target != null && combatPlayer != null;
-			combatState.Tick(Time.time, hasPlayer && inputManager.IsTouchMode == false, hasPlayer ? target.position : Vector3.zero, ObjectBufferManager.GetObjects(ObjectType.Monster));
+			combatState.Tick(Time.time, hasPlayer && inputManager.IsTouchMode == false, hasPlayer ? target.position : Vector3.zero, ObjectBufferManager.GetObjects(ObjectType.Monster), CountsAsCombatThreat);
 
 			// 다른 주인이 카메라 값을 쥐면 그 주인이 현재 값에서 이어받음
 			if (curCamera.OrbitProfile != null || IsSweepView || IsFreePositionMode)
@@ -125,6 +125,10 @@ namespace WitchMendokusai
 			else if (previousProgress > 0f && shoulderProgress <= 0f)
 				ReleaseShoulderView(true);
 		}
+
+		// 몬스터 자료의 CountsAsThreat 가 꺼진 고정 표적은 전투 판정에서 뺌
+		private static bool CountsAsCombatThreat(GameObject monster)
+			=> monster.TryGetComponent(out MonsterObject monsterObject) == false || monsterObject.UnitData.CountsAsThreat;
 
 		private void BeginShoulderView()
 		{

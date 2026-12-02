@@ -69,7 +69,7 @@ namespace WitchMendokusai
 		/// allowed 가 거짓이면 (터치 모드, 플레이어 없음) 끄고 피격 기억도 지움.
 		/// monsters 는 살아 있는 몬스터 목록 (ObjectBufferManager 의 Monster)
 		/// </summary>
-		public void Tick(float time, bool allowed, Vector3 origin, List<GameObject> monsters)
+		public void Tick(float time, bool allowed, Vector3 origin, List<GameObject> monsters, Func<GameObject, bool> countsAsThreat = null)
 		{
 			if (allowed == false)
 			{
@@ -83,7 +83,7 @@ namespace WitchMendokusai
 				return;
 			nextPollTime = time + rules.PollSeconds;
 
-			float nearestSqrDistance = NearestSqrDistance(origin, monsters);
+			float nearestSqrDistance = NearestSqrDistance(origin, monsters, countsAsThreat);
 			Set(Evaluate(IsActive, nearestSqrDistance, time - lastHitTime, rules.EngageRadius, rules.EffectiveExitRadius, rules.HoldSeconds));
 		}
 
@@ -99,13 +99,14 @@ namespace WitchMendokusai
 			return monsterNear || recentlyHit;
 		}
 
-		public static float NearestSqrDistance(Vector3 origin, List<GameObject> monsters)
+		// countsAsThreat 는 가장 가까운 후보를 갈아치울 때만 물음. 없으면 전부 셈
+		public static float NearestSqrDistance(Vector3 origin, List<GameObject> monsters, Func<GameObject, bool> countsAsThreat = null)
 		{
 			float nearest = float.PositiveInfinity;
 			for (int i = 0; i < monsters.Count; i++)
 			{
 				float sqrDistance = (monsters[i].transform.position - origin).sqrMagnitude;
-				if (sqrDistance < nearest)
+				if (sqrDistance < nearest && (countsAsThreat == null || countsAsThreat(monsters[i])))
 					nearest = sqrDistance;
 			}
 			return nearest;
