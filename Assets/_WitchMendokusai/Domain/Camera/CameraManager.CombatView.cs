@@ -47,6 +47,7 @@ namespace WitchMendokusai
 		{
 			CombatView.SetMaxDepth(0f);
 			ThreatReach.SetRadius(0f);
+			AimScreen.IsCenterAim = false;
 		}
 	}
 }

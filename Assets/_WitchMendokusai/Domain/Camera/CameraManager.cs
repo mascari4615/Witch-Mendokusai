@@ -399,6 +399,7 @@ namespace WitchMendokusai
 		{
 			UpdateCombatView();
 			UpdateShoulderView();
+			AimScreen.IsCenterAim = IsCenterAimActive;
 			UpdateCameraOrientation();
 			UpdateWheelZoom();
 			suppressLookFrame = false;

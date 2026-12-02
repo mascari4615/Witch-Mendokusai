@@ -36,6 +36,5 @@ namespace WitchMendokusai
 		[PropertyOrder(27)][field: SerializeField, Tooltip("특정 인형에게 더 사나움")] public MonsterGrudge Grudge { get; private set; } = new();
 		[PropertyOrder(29)][field: SerializeField, Tooltip("걷는 성격 (앞질러 막기, 수줍음, 깡충 등). 비우면 곧장 쫓음. 공격이 없을 때, 예고형 공격 (WindupMonsterAttack) 과 돌진, 순서 공격을 기다리는 동안의 걸음. 무리, 숨기 같은 다른 공격의 추적은 아직 안 따름")] public MonsterTemperament Temperament { get; private set; }
 		[PropertyOrder(30)][field: SerializeField, Tooltip("얹는 특징 (자국 남김, 죽으면 터짐, 분열, 치유 파동, 분노, 끌어당김). 여럿 가능, 비우면 없음")] public List<MonsterAffix> Affixes { get; private set; } = new();
-		[PropertyOrder(31)][field: SerializeField, Tooltip("전투 시야 판정에 셈. 끄면 가까이 있어도 전투로 안 봄 (마을의 허수아비 같은 고정 표적)")] public bool CountsAsThreat { get; private set; } = true;
 	}
 }

@@ -10,7 +10,7 @@ namespace WitchMendokusai
 	public partial class CameraManager
 	{
 		[Header("전투 시야 (어깨 너머)")]
-		[Tooltip("전투 중 판정 수치. 진입 반경, 이탈 반경, 피격 유지 시간")]
+		[Tooltip("전투 중 판정 수치. 전투 행동 뒤 유지 시간")]
 		[SerializeField] private CombatViewRules combatRules = new();
 
 		[Tooltip("어깨 너머 시점 수치. 거리, 피벗 높이, FOV, 피치 한계, 전환 시간, 어깨 오프셋 단계")]
@@ -31,7 +31,10 @@ namespace WitchMendokusai
 		private float sprintFovVelocity;
 		private float shoulderLookScale = 1f;
 
-		/// <summary> 전투 중 판정. 던전 여부와 무관, 터치 모드에서는 꺼짐 </summary>
+		/// <summary> 전투 중 판정. 전투 행동 (공격, 스킬, 피격, 처치) 이 있을 때만 켜짐. 던전 여부와 무관, 터치 모드에서는 꺼짐 </summary>
+		public void NotifyCombatAction() => combatState?.NotifyAction(Time.time);
+
+		/// <summary> 전투 중 판정 상태 </summary>
 		public CombatViewState CombatState => combatState;
 
 		/// <summary> 어깨 시점이 켜져 있거나 들어가는 중. 몸 방향 (PlayerRotation) 이 물음 </summary>
@@ -83,10 +86,10 @@ namespace WitchMendokusai
 			combatPlayerHealth = null;
 		}
 
-		// 가격 이벤트는 따로 없어 처치를 가격으로 셈. 반경 밖에서 맞히는 원거리 교전의 유지는 처치와 몬스터 거리가 맡음
-		private void OnMonsterKilledForCombat(MonsterKilledEvent evt) => combatState.NotifyHit(Time.time);
+		// 가격 이벤트는 따로 없어 처치를 가격으로 셈. 공격과 스킬 사용은 PlayerRotation.NotifyAimActivity 가 NotifyCombatAction 으로 알림
+		private void OnMonsterKilledForCombat(MonsterKilledEvent evt) => combatState.NotifyAction(Time.time);
 
-		private void OnPlayerDamagedForCombat(DamageInfo damageInfo) => combatState.NotifyHit(Time.time);
+		private void OnPlayerDamagedForCombat(DamageInfo damageInfo) => combatState.NotifyAction(Time.time);
 
 		// 입력 처리 전. 전투 상태 갱신, 어깨 시점 진행 갱신, 구동 시작과 끝
 		private void UpdateShoulderView()
@@ -95,7 +98,7 @@ namespace WitchMendokusai
 				return;
 
 			bool hasPlayer = target != null && combatPlayer != null;
-			combatState.Tick(Time.time, hasPlayer && inputManager.IsTouchMode == false, hasPlayer ? target.position : Vector3.zero, ObjectBufferManager.GetObjects(ObjectType.Monster), CountsAsCombatThreat);
+			combatState.Tick(Time.time, hasPlayer && inputManager.IsTouchMode == false);
 
 			// 다른 주인이 카메라 값을 쥐면 그 주인이 현재 값에서 이어받음
 			if (curCamera.OrbitProfile != null || IsSweepView || IsFreePositionMode)
@@ -125,10 +128,6 @@ namespace WitchMendokusai
 			else if (previousProgress > 0f && shoulderProgress <= 0f)
 				ReleaseShoulderView(true);
 		}
-
-		// 몬스터 자료의 CountsAsThreat 가 꺼진 고정 표적은 전투 판정에서 뺌
-		private static bool CountsAsCombatThreat(GameObject monster)
-			=> monster.TryGetComponent(out MonsterObject monsterObject) == false || monsterObject.UnitData.CountsAsThreat;
 
 		private void BeginShoulderView()
 		{

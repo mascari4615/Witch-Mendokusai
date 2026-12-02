@@ -40,10 +40,13 @@ namespace WitchMendokusai
 
 		private void OnSkillUseRequested(PlayerSkillUseRequestedEvent evt) => NotifyAimActivity();
 
-		/// <summary> 공격이나 스킬을 썼음. 조준 시간 (aimHoldSeconds) 을 새로 시작. 자동 발사 무기도 부를 수 있음 </summary>
+		/// <summary> 공격이나 스킬을 썼음. 조준 시간 (aimHoldSeconds) 을 새로 시작하고 전투 행동으로 알림. 자동 발사 무기도 부를 수 있음 </summary>
 		public void NotifyAimActivity()
 		{
 			aimUntilTime = Time.time + aimHoldSeconds;
+			// 공격과 스킬 사용은 전투 행동. 전투 시야 (어깨 시점) 가 이 알림으로 켜짐
+			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager))
+				cameraManager.NotifyCombatAction();
 		}
 
 		/// <summary> 3D 모델 또는 2D 그림 중 어느 표현인지와 모델 자리. PlayerObject 가 처음 Init 될 때 Apply </summary>
