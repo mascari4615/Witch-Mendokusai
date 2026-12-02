@@ -73,7 +73,7 @@ namespace WitchMendokusai
 		// TASK-WM-163 — 카메라 모드 상태 (단일 권위자).
 		private InputManager inputManager;
 		private GameModeManager gameModeManager;
-		public CameraControlMode ControlMode { get; private set; } = CameraControlMode.PointAndClick;
+		public CameraControlMode ControlMode { get; private set; } = CameraViewSettings.DEFAULT_MODE;
 		public CameraPerspective Perspective { get; private set; } = CameraPerspective.ThirdPerson;
 		public event Action<CameraControlMode> OnControlModeChanged = delegate { };
 		public event Action<CameraPerspective> OnPerspectiveChanged = delegate { };
@@ -135,6 +135,7 @@ namespace WitchMendokusai
 			// TASK-WM-163 — yaw 누적 baseline = 현재 루트 yaw (prefab 0). pitch = 0 (PointAndClick baked).
 			yaw = transform.eulerAngles.y;
 			pitch = 0f;
+			ApplySavedControlMode();
 
 			SetContentCameraMode(ContentCameraMode.Normal); // 내부에서 ApplyPerspective 호출
 		}
@@ -161,7 +162,11 @@ namespace WitchMendokusai
 			playerDespawnedSub?.Dispose();
 
 			if (Instance == this)
+			{
+				// 카메라 없는 씬 (인트로, 로딩) 으로 넘어갈 때 잠금이 남지 않게
+				ReleaseCursor();
 				Instance = null;
+			}
 		}
 
 		private void OnPlayerSpawned(PlayerSpawnedEvent evt)
@@ -227,28 +232,6 @@ namespace WitchMendokusai
 					headAnchor.position + Vector3.up * firstPersonEyeHeight,
 					Quaternion.Euler(pitch, yaw, 0f));
 			}
-		}
-
-		private void UpdateCursorState()
-		{
-			bool lockCursor = ControlMode == CameraControlMode.MouseLook
-				&& GameConditionBridge.Get(GameConditionType.IsViewingUI) == false
-				&& GameConditionBridge.Get(GameConditionType.IsPaused) == false
-				&& GameConditionBridge.Get(GameConditionType.IsTyping) == false;
-
-			lockCursor &= Application.isFocused && inputManager != null && inputManager.IsTouchMode == false;
-			CursorLockMode nextLock = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;
-			if (Cursor.lockState != nextLock)
-				suppressLookFrame = true;
-			Cursor.lockState = nextLock;
-			Cursor.visible = lockCursor == false;
-		}
-
-		public void ToggleControlMode()
-		{
-			SetControlMode(ControlMode == CameraControlMode.PointAndClick
-				? CameraControlMode.MouseLook
-				: CameraControlMode.PointAndClick);
 		}
 
 		public void SetControlMode(CameraControlMode mode)

@@ -39,12 +39,6 @@ namespace WitchMendokusai
 							() => CanExecute(InputEventType.Scroll)
 						),
 						new(
-							InputEventType.CameraControlModeToggle,
-							InputEventResponseType.Performed,
-							() => cameraManager?.ToggleControlMode(),
-							() => CanExecute(InputEventType.CameraControlModeToggle)
-						),
-						new(
 							InputEventType.CameraPerspectiveToggle,
 							InputEventResponseType.Performed,
 							() => cameraManager?.TogglePerspective(),
@@ -74,7 +68,6 @@ namespace WitchMendokusai
 		protected override Dictionary<InputEventType, GameConditionType[]> EventReturnConditions => new()
 		{
 			{ InputEventType.Scroll, new[] { GameConditionType.IsTyping } },
-			{ InputEventType.CameraControlModeToggle, new[] { GameConditionType.IsPaused, GameConditionType.IsTyping } },
 			{ InputEventType.CameraPerspectiveToggle, new[] { GameConditionType.IsPaused, GameConditionType.IsTyping } },
 			{ InputEventType.Cancel, new[] { GameConditionType.IsTyping } },
 		};

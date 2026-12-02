@@ -108,13 +108,8 @@ namespace WitchMendokusai
 							() => CanExecute(InputEventType.Scroll)
 						),
 
-						// TASK-WM-163 — 카메라 2축 매트릭스 토글 (Scroll→Zoom 패턴 동일).
-						new(
-							InputEventType.CameraControlModeToggle,
-							InputEventResponseType.Performed,
-							() => cameraManager.ToggleControlMode(),
-							() => CanExecute(InputEventType.CameraControlModeToggle) && cameraManager.IsSweepView == false && uiManager.IsTabInputOwnedByPanel == false
-						),
+						// 시점 조작 방식은 설정창에서 고른다 (CameraViewSettings). Tab 은 누르는 동안 마우스를 푸는 키라 여기 등록이 없다 (InputManager.IsFreeCursorHeld).
+						// 같은 Tab 사건을 상점, 집 패널이 탭 넘기기로 따로 등록해 사용
 						new(
 							InputEventType.CameraPerspectiveToggle,
 							InputEventResponseType.Performed,
@@ -212,7 +207,6 @@ namespace WitchMendokusai
 				}
 			},
 			{ InputEventType.Scroll, new[] { GameConditionType.IsTyping } },
-			{ InputEventType.CameraControlModeToggle, new[] { GameConditionType.IsPaused, GameConditionType.IsTyping } },
 			{ InputEventType.CameraPerspectiveToggle, new[] { GameConditionType.IsPaused, GameConditionType.IsTyping } },
 			{ InputEventType.CameraViewCycle, new[] { GameConditionType.IsPaused, GameConditionType.IsTyping } },
 

@@ -29,6 +29,17 @@ namespace WitchMendokusai
 		// 게임 컴포넌트가 Keyboard.current 를 직접 읽지 않도록 여기(캡슐화 경계)서만 만진다.
 		public bool IsZoomModifierHeld => Keyboard.current != null && Keyboard.current.ctrlKey.isPressed;
 
+		// 자유 커서 (Tab 꾹): 누르는 동안 시점이 안 돌고 마우스가 풀려 UI 를 누를 수 있음. 다른 서브컬처 게임의 커서 해제 키와 같은 쓰임.
+		// 사건 (Started, Canceled) 이 아니라 누름 상태를 직접 읽음. Alt+Tab 으로 포커스를 잃으면 뗌 사건이 안 올 수 있어서.
+		// 읽는 대상은 키가 아니라 CameraControlModeToggle 액션이라 키 재설정을 따라감. 같은 액션을 상점, 집 패널이 탭 넘기기로 빌려 쓰므로 액션과 사건은 그대로 둠
+		// 폰 조작에는 없음 (잠글 커서가 없음)
+		public bool IsFreeCursorHeld => IsTouchMode == false && GetFreeCursorAction().IsPressed();
+
+		private InputAction freeCursorAction;
+
+		private InputAction GetFreeCursorAction()
+			=> freeCursorAction ??= inputActionAsset[$"{InputMapType.UI}/{InputEventType.CameraControlModeToggle}"];
+
 		private void UpdateMoveInput()
 		{
 			if (CurrentInputStrategy != null &&
@@ -78,6 +89,13 @@ namespace WitchMendokusai
 			if (CurrentInputStrategy != null &&
 				CurrentInputStrategy.TryGetAxisReturnConditions(InputAxisType.Look, out GameConditionType[] conditions) &&
 				GameConditionBridge.IsGameConditionAny(conditions))
+			{
+				LookDelta = Vector2.zero;
+				return;
+			}
+
+			// 자유 커서를 누르는 동안은 마우스가 UI 를 가리키는 데 쓰임. 시점을 쓰는 쪽 (CameraManager, 자유비행) 이 각자 막지 않게 여기서 0
+			if (IsFreeCursorHeld)
 			{
 				LookDelta = Vector2.zero;
 				return;
