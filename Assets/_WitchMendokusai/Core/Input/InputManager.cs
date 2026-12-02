@@ -26,34 +26,34 @@ namespace WitchMendokusai
 		Click0,
 		[InputEvent("전투", "보조 공격", "<Mouse>/rightButton")]
 		Click1,
-		[InputEvent("전투", "조준 모드 전환", "<Keyboard>/y", EnabledInRelease = false)]
+		[InputEvent("전투", "조준 모드 전환", "<Keyboard>/y", DevFeature = DevFeature.CrouchAimKeys)]
 		ChangeMode,
 		[InputEvent("월드", "스크롤", "<Mouse>/scroll")]
 		Scroll,
 		[InputEvent("이동", "달리기", "<Keyboard>/ctrl")]
 		Sprint,
-		[InputEvent("이동", "앉기", "<Keyboard>/c", EnabledInRelease = false)]
+		[InputEvent("이동", "앉기", "<Keyboard>/c", DevFeature = DevFeature.CrouchAimKeys)]
 		Crouch,
-		[InputEvent("월드", "건축 모드", "<Keyboard>/g", EnabledInRelease = false)]
+		[InputEvent("월드", "건축 모드", "<Keyboard>/g", DevFeature = DevFeature.BuildKeys)]
 		BuildModeToggle,
 		// HotbarSlot1~9는 연속 정의 유지 — UIHotbar이 (HotbarSlot1 + i) 산수에 의존
-		[InputEvent("핫바", "핫바 슬롯 1", "<Keyboard>/1", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 1", "<Keyboard>/1", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot1 = 10,
-		[InputEvent("핫바", "핫바 슬롯 2", "<Keyboard>/2", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 2", "<Keyboard>/2", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot2,
-		[InputEvent("핫바", "핫바 슬롯 3", "<Keyboard>/3", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 3", "<Keyboard>/3", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot3,
-		[InputEvent("핫바", "핫바 슬롯 4", "<Keyboard>/4", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 4", "<Keyboard>/4", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot4,
-		[InputEvent("핫바", "핫바 슬롯 5", "<Keyboard>/5", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 5", "<Keyboard>/5", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot5,
-		[InputEvent("핫바", "핫바 슬롯 6", "<Keyboard>/6", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 6", "<Keyboard>/6", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot6,
-		[InputEvent("핫바", "핫바 슬롯 7", "<Keyboard>/7", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 7", "<Keyboard>/7", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot7,
-		[InputEvent("핫바", "핫바 슬롯 8", "<Keyboard>/8", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 8", "<Keyboard>/8", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot8,
-		[InputEvent("핫바", "핫바 슬롯 9", "<Keyboard>/9", EnabledInRelease = false)]
+		[InputEvent("핫바", "핫바 슬롯 9", "<Keyboard>/9", DevFeature = DevFeature.HotbarKeys)]
 		HotbarSlot9,
 
 		// UI
@@ -63,15 +63,15 @@ namespace WitchMendokusai
 		Cancel,
 		[InputEvent("카메라", "마우스 풀기 (누르는 동안)", "<Keyboard>/tab")]
 		CameraControlModeToggle,
-		[InputEvent("카메라", "1인칭/3인칭", "<Keyboard>/f5", EnabledInRelease = false)]
+		[InputEvent("카메라", "1인칭/3인칭", "<Keyboard>/f5", DevFeature = DevFeature.ViewKeys)]
 		CameraPerspectiveToggle,
-		[InputEvent("카메라", "시점 순환", "<Keyboard>/f6", EnabledInRelease = false)]
+		[InputEvent("카메라", "시점 순환", "<Keyboard>/f6", DevFeature = DevFeature.ViewKeys)]
 		CameraViewCycle,
 		[InputEvent("창", "스탯", "<Keyboard>/v")]
 		Status,
 		[InputEvent("창", "인벤토리", "<Keyboard>/i")]
 		Inventory,
-		[InputEvent("창", "개발자 창", "<Keyboard>/slash", EnabledInRelease = false)]
+		[InputEvent("창", "개발자 창", "<Keyboard>/slash", DevFeature = DevFeature.DevWindow)]
 		DevWindowToggle,
 		[InputEvent("창", "도감", "<Keyboard>/b")]
 		DiscoveryToggle,
@@ -83,7 +83,7 @@ namespace WitchMendokusai
 		KeybindHelpToggle,
 		[InputEvent("창", "마도서", "<Keyboard>/m")]
 		MagicBookToggle,
-		[InputEvent("창", "솥 지도", "<Keyboard>/n", EnabledInRelease = false)]
+		[InputEvent("창", "솥 지도", "<Keyboard>/n", DevFeature = DevFeature.ViewKeys)]
 		CauldronMapToggle,
 		[InputEvent("대화", "건너뛰기", "<Keyboard>/p")]
 		DialogueSkip,
@@ -91,18 +91,18 @@ namespace WitchMendokusai
 		DialogueAuto,
 		[InputEvent("대화", "대화 기록", "<Keyboard>/l")]
 		DialogueLog,
-		[InputEvent("월드", "큰 지도 (누르는 동안)", "<Keyboard>/t", EnabledInRelease = false)]
+		[InputEvent("월드", "큰 지도 (누르는 동안)", "<Keyboard>/t", DevFeature = DevFeature.ViewKeys)]
 		MinimapLargeView,
 		// 맨 끝에 붙임. 중간에 넣으면 숫자로 저장된 자산 (MobileControlIcons 등) 이 밀림
 		[InputEvent("창", "업적", "<Keyboard>/h")]
 		AchievementToggle,
 		[InputEvent("전투", "큰 포화", "<Keyboard>/r")]
 		Barrage,
-		[InputEvent("건설", "돌리기", "<Keyboard>/z", EnabledInRelease = false)]
+		[InputEvent("건설", "돌리기", "<Keyboard>/z", DevFeature = DevFeature.BuildKeys)]
 		VillageTurn,
-		[InputEvent("건설", "거두기", "<Keyboard>/delete", EnabledInRelease = false)]
+		[InputEvent("건설", "거두기", "<Keyboard>/delete", DevFeature = DevFeature.BuildKeys)]
 		VillageRemove,
-		[InputEvent("건설", "되돌리기", "<Keyboard>/u", EnabledInRelease = false)]
+		[InputEvent("건설", "되돌리기", "<Keyboard>/u", DevFeature = DevFeature.BuildKeys)]
 		VillageUndo,
 	}
 

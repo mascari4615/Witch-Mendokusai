@@ -26,7 +26,7 @@ namespace WitchMendokusai
 
 		private void BuildSpellButton(VisualElement top)
 		{
-			if (DevContent.IsShown == false)
+			if (DevContent.IsEnabled(DevFeature.MagicBookSpells) == false)
 			{
 				return;
 			}
@@ -40,7 +40,7 @@ namespace WitchMendokusai
 		// 하늘 위에 뜨는 판. 위 줄 아래에 놓여 위 줄 버튼은 그대로 눌림
 		private void BuildSpellPanel()
 		{
-			if (DevContent.IsShown == false)
+			if (DevContent.IsEnabled(DevFeature.MagicBookSpells) == false)
 			{
 				return;
 			}

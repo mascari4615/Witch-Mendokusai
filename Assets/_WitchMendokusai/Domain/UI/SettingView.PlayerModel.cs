@@ -22,7 +22,7 @@ namespace WitchMendokusai
 				index => PlayerAvatarSettings.Use3D = index == AVATAR_FORM_INDEX_3D, out Slider _, out Label _));
 
 			// 모델 고르기는 개발자 설정. 개발 모드는 첫 읽기에서 고정되니 창을 짓는 때 한 번 보면 됨
-			if (DevContent.IsShown)
+			if (DevContent.IsEnabled(DevFeature.PlayerModels))
 			{
 				PlayerAvatarModels avatarModels = PlayerAvatarModels.Load();
 				IReadOnlyList<PlayerAvatarModels.Entry> models = avatarModels.Entries;

@@ -90,7 +90,7 @@ namespace WitchMendokusai
 				return;
 
 			bool use3D = PlayerAvatarSettings.Use3D;
-			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsShown, PlayerAvatarSettings.ModelId);
+			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsEnabled(DevFeature.PlayerModels), PlayerAvatarSettings.ModelId);
 			avatar = rotation.Avatar;
 			avatar.Apply(use3D, model);
 			avatar.SetSelfVisible(isSelfVisible);

@@ -26,7 +26,7 @@ namespace WitchMendokusai
 		private static void Register()
 		{
 #if !UNITY_EDITOR
-			if (DevContent.IsShown == false)
+			if (DevContent.IsEnabled(DevFeature.DevWindow) == false)
 				return;
 #endif
 			if (isRegistered)

@@ -137,11 +137,11 @@ namespace WitchMendokusai
 
 			NPC curNPCData = curNPC.UnitData as NPC;
 			List<NPCPanelType> panelTypes = curNPCData.GetPanelTypeList();
-			bool isReleaseBuild = DevContent.IsShown == false;
+			bool isDevPanelHidden = DevContent.IsEnabled(DevFeature.DevStages) == false;
 			for (int i = 0; i < options.Count; i++)
 			{
 				NPCPanelType panelType = (NPCPanelType)options[i].Index; // Index는 PanelType의 인덱스와 동일
-				bool isHidden = isReleaseBuild && devBuildOnlyPanels.Contains(panelType);
+				bool isHidden = isDevPanelHidden && devBuildOnlyPanels.Contains(panelType);
 				options[i].gameObject.SetActive(panelTypes.Contains(panelType) && isHidden == false);
 			}
 

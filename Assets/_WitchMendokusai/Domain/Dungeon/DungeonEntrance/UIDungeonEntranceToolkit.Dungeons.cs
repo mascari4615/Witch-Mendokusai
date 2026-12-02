@@ -17,7 +17,7 @@ namespace WitchMendokusai
 		{
 			dungeons = NPCUtil.GetDungeons(source);
 			// 데모 릴리스 빌드는 개발용 던전 미노출 (사용자 2026-11-12)
-			if (DevContent.IsShown == false)
+			if (DevContent.IsEnabled(DevFeature.DevStages) == false)
 				dungeons = dungeons.FindAll(dungeon => dungeon.DevBuildOnly == false);
 
 			if (dungeons == null || dungeons.Count == 0)

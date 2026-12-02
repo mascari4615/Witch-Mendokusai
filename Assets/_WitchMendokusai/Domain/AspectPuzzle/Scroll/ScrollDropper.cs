@@ -7,7 +7,7 @@ namespace WitchMendokusai
 {
 	/// <summary>
 	/// 정예와 보스 처치에서 봉인된 두루마리를 떨굼. 처치 드롭 표와 따로 굴림 (ScrollDropRules).
-	/// 두루마리를 푸는 창이 개발 빌드 전용인 동안은 떨구기도 개발 빌드에서만 (DevContent.IsShown). 출시판에 쓸 수 없는 아이템이 쌓이지 않게
+	/// 두루마리를 푸는 창이 개발 전용인 동안은 떨구기도 개발 기능 ScrollDrop 을 켰을 때만. 출시판에 쓸 수 없는 아이템이 쌓이지 않게
 	/// </summary>
 	public sealed class ScrollDropper : IStartable, IDisposable
 	{
@@ -24,7 +24,7 @@ namespace WitchMendokusai
 
 		public void Start()
 		{
-			if (DevContent.IsShown == false)
+			if (DevContent.IsEnabled(DevFeature.ScrollDrop) == false)
 			{
 				return;
 			}

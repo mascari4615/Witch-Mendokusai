@@ -24,7 +24,7 @@ namespace WitchMendokusai
 
 		private void OnEnable()
 		{
-			if (TargetStage != null && TargetStage.DevOnly && DevContent.IsShown == false)
+			if (TargetStage != null && TargetStage.DevOnly && DevContent.IsEnabled(DevFeature.DevStages) == false)
 				gameObject.SetActive(false);
 		}
 
