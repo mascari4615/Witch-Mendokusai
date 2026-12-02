@@ -236,7 +236,10 @@ namespace WitchMendokusai
 			DecorationDrawCalls = 0;
 			DecorationVisibleInstances = 0;
 			Array.Clear(decorationChunkVisible, 0, decorationChunkVisible.Length);
-			CombatView.CalculatePlanes(camera, decorationPlanes);
+			// 어깨 시점 (반경 판정): 카메라가 빨리 돌아 뒤가 금방 보이므로 플레이어 둘레 청크 창 전부 그림. 절두체 (쿼터뷰, 마을) 는 걸러 그림
+			bool drawAll = ThreatReach.IsRadial;
+			if (drawAll == false)
+				CombatView.CalculatePlanes(camera, decorationPlanes);
 			foreach (DecorationTemplate template in decorationTemplates)
 			{
 				int count = 0;
@@ -247,11 +250,11 @@ namespace WitchMendokusai
 					if (chunk == null || chunk.Ready == false) continue;
 					foreach (DecorationBatch batch in chunk.Batches)
 					{
-						if (batch.Template != template || batch.Count == 0 || GeometryUtility.TestPlanesAABB(decorationPlanes, batch.Bounds) == false) continue;
+						if (batch.Template != template || batch.Count == 0 || (drawAll == false && GeometryUtility.TestPlanesAABB(decorationPlanes, batch.Bounds) == false)) continue;
 						for (int index = 0; index < batch.Count; index++)
 						{
 							Bounds bounds = batch.InstanceBounds[index];
-							if (GeometryUtility.TestPlanesAABB(decorationPlanes, bounds) == false) continue;
+							if (drawAll == false && GeometryUtility.TestPlanesAABB(decorationPlanes, bounds) == false) continue;
 							decorationChunkVisible[chunkIndex] = true;
 							if (count == 0) submissionBounds = bounds;
 							else submissionBounds.Encapsulate(bounds);

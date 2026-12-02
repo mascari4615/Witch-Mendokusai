@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	// È­¸é Ã»¼Ò ¹Ù´Ú ¾ÆÀÌÅÛ. È­¸é ¾È ÀÏ¹İ Àû Ã³Ä¡, º¸½º¿Í Á¤¿¹ Á¦¿Ü. ÀÓ½Ã ÀÌ¸§
+	// í™”ë©´ ì²­ì†Œ ë°”ë‹¥ ì•„ì´í…œ. ìœ„í˜‘ ë²”ìœ„ ì•ˆ (ThreatReach: ì–´ê¹¨ ì‹œì ì€ í”Œë ˆì´ì–´ ë‘˜ë ˆ ë°˜ê²½, ì•„ë‹ˆë©´ í™”ë©´) ì¼ë°˜ ì  ì²˜ì¹˜, ì •ì˜ˆì™€ ë³´ìŠ¤ ì œì™¸. ì„ì‹œ ì´ë¦„
 	public class ClearScreenObject : GameItemObject
 	{
 		private static readonly Plane[] viewPlanes = new Plane[6];
@@ -13,11 +13,10 @@ namespace WitchMendokusai
 		protected override void OnEffect()
 		{
 			CombatSfx.Play(CombatSfxEvent.ClearBlast);
-			Camera camera = Camera.main;
-			if (camera == null)
+			if (ThreatReach.Prepare(Camera.main, viewPlanes) == false)
 				return;
 
-			CombatView.CalculatePlanes(camera, viewPlanes);
+			Vector3 origin = playerProvider.CurrentObject.transform.position;
 			targets.Clear();
 			targets.AddRange(ObjectBufferManager.GetObjects(ObjectType.Monster));
 			foreach (GameObject target in targets)
@@ -26,7 +25,7 @@ namespace WitchMendokusai
 					continue;
 				if (FloorItemRules.ClearsTarget(monster.UnitData.Type == MonsterType.Boss, monster.IsElite) == false)
 					continue;
-				if (GeometryUtility.TestPlanesAABB(viewPlanes, monster.SpriteRenderer.bounds) == false)
+				if (ThreatReach.Contains(origin, monster.SpriteRenderer.bounds, viewPlanes, 0f) == false)
 					continue;
 
 				monster.ReceiveDamage(new DamageInfo

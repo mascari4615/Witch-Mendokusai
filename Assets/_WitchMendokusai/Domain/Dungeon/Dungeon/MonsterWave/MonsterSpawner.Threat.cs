@@ -197,31 +197,25 @@ namespace WitchMendokusai
 				return distance;
 			while (distance < threatPolicy.OffscreenMaxDistance)
 			{
-				if (IsOnScreen(PaddedBounds(origin + direction * distance)) == false)
+				if (IsOnScreen(origin, PaddedBounds(origin + direction * distance)) == false)
 					return distance;
 				distance += threatPolicy.OffscreenStep;
 			}
 			return threatPolicy.OffscreenMaxDistance;
 		}
 
-		// 화면 밖 판정 한 벌. 반납 (RetireDistantMonsters) 과 생성 자리가 같은 평면과 여유 (visibilityPadding) 를 씀. 한 프레임에 한 번 계산
+		// 범위 밖 판정 한 벌. 반납 (RetireDistantMonsters) 과 생성 자리가 같은 판정 (ThreatReach: 어깨 시점은 반경, 아니면 절두체) 과 여유 (visibilityPadding) 를 씀. 한 프레임에 한 번 계산
 		private bool RefreshVisibilityPlanes()
 		{
 			if (visibilityPlanesFrame == Time.frameCount)
 				return visibilityPlanesValid;
 			visibilityPlanesFrame = Time.frameCount;
-			Camera camera = Camera.main;
-			visibilityPlanesValid = camera != null;
-			if (visibilityPlanesValid)
-				CombatView.CalculatePlanes(camera, visibilityPlanes);
+			visibilityPlanesValid = ThreatReach.Prepare(Camera.main, visibilityPlanes);
 			return visibilityPlanesValid;
 		}
 
-		private bool IsOnScreen(Bounds bounds)
-		{
-			bounds.Expand(visibilityPadding * 2f);
-			return GeometryUtility.TestPlanesAABB(visibilityPlanes, bounds);
-		}
+		// 범위 안 (이름은 옛 화면 안). origin 은 플레이어 위치, 반경 판정의 중심
+		private bool IsOnScreen(Vector3 origin, Bounds bounds) => ThreatReach.Contains(origin, bounds, visibilityPlanes, visibilityPadding);
 
 		// 그림 크기를 모르는 빈 자리. 발밑에서 몸 높이 정도
 		private Bounds PaddedBounds(Vector3 position) => new(position + Vector3.up * visibilityPadding, Vector3.zero);
