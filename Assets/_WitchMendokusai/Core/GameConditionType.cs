@@ -26,5 +26,11 @@ namespace WitchMendokusai
 		// 플레이어가 이 모드엔 존재하지 않으므로 이동/시점 축 게이트(플레이싱은 별도 전략이 처리).
 		IsTowerDefenseMode = 1 << 10,
 		IsInDungeon = 1 << 11,
+
+		// Tab 을 누르는 동안 (자유 커서). 마우스가 UI 를 가리키는 데 쓰이므로 월드 클릭은 공격이나 스킬이 아님
+		IsFreeCursorHeld = 1 << 12,
+
+		// 포인터로 조작하는 UI 가 열려 있음 (UIManager.IsPointerUIOpen). 커서 잠금과 시선 입력을 푸는 단일 조건
+		IsPointerUIOpen = 1 << 13,
 	}
 }

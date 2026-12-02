@@ -18,7 +18,7 @@ namespace WitchMendokusai
 			DevFeature.HotbarKeys => "핫바 키",
 			DevFeature.BuildKeys => "건축 키",
 			DevFeature.ViewKeys => "지도와 카메라 키",
-			DevFeature.CrouchAimKeys => "앉기와 조준 키",
+			DevFeature.AimToggleKeys => "조준 전환 키",
 			_ => throw new ArgumentOutOfRangeException(nameof(feature), feature, "표시 이름이 없는 개발 기능")
 		};
 
@@ -35,7 +35,7 @@ namespace WitchMendokusai
 			DevFeature.HotbarKeys => "핫바 슬롯 1~9 키",
 			DevFeature.BuildKeys => "건축 모드 G, 돌리기 Z, 거두기 Delete, 되돌리기 U",
 			DevFeature.ViewKeys => "솥 지도 N, 큰 지도 T, 1인칭 3인칭 F5, 시점 순환 F6",
-			DevFeature.CrouchAimKeys => "앉기 C, 조준 모드 전환 Y",
+			DevFeature.AimToggleKeys => "조준 모드 전환 Y",
 			_ => throw new ArgumentOutOfRangeException(nameof(feature), feature, "설명이 없는 개발 기능")
 		};
 	}

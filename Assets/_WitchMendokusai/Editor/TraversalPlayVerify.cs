@@ -27,8 +27,6 @@ namespace WitchMendokusai.EditorTools
 		{
 			if (EditorApplication.isPlaying == false || PlayerProvider.Instance == null || StageManager.Instance == null)
 				throw new InvalidOperationException("World Play에서 실행");
-			// 가상 키보드가 앉기 (C) 를 누름. 코스 진입은 개발자 창의 Instance 를 쓰지만 창은 기능이 꺼져도 지어져 있어 요구하지 않음
-			DevFeatureGuard.Require(nameof(TraversalPlayVerify), DevFeature.CrouchAimKeys);
 			Stop();
 			previousStage = StageManager.Instance.CurStage;
 			previousPosition = PlayerProvider.Instance.CurrentObject.UnitMovement.Position;

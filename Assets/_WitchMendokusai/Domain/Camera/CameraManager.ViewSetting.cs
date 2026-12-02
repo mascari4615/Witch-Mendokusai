@@ -3,7 +3,7 @@ using UnityEngine;
 namespace WitchMendokusai
 {
 	// CameraManager 의 시점 설정 (자유 시점, 고정 시점) 적용과 마우스 커서 잠금.
-	// 커서 잠금의 소유자는 이 한 곳. 자유 시점일 때만 잠금, 자유 커서 (Tab 꾹) 누르는 동안은 해제
+	// 커서 잠금의 소유자는 이 한 곳. 자유 시점일 때만 잠금, 자유 커서 (Tab 꾹) 를 누르는 동안과 포인터 UI 가 열린 동안은 해제 (판정 규칙 CursorLockRule)
 	public partial class CameraManager
 	{
 		/// <summary> 부팅 때 저장된 시점을 읽어 적용. 이벤트는 내지 않음 (아직 아무도 안 들음) </summary>
@@ -32,14 +32,17 @@ namespace WitchMendokusai
 		private void UpdateCursorState()
 		{
 			bool lockCursor = inputManager != null
-				&& ControlMode == CameraControlMode.MouseLook
-				&& IsMouseLookView
-				&& inputManager.IsFreeCursorHeld == false
-				&& inputManager.IsTouchMode == false
-				&& Application.isFocused
-				&& GameConditionBridge.Get(GameConditionType.IsViewingUI) == false
-				&& GameConditionBridge.Get(GameConditionType.IsPaused) == false
-				&& GameConditionBridge.Get(GameConditionType.IsTyping) == false;
+				&& CursorLockRule.ShouldLock(new CursorLockRule.Inputs
+				{
+					IsMouseLookControl = ControlMode == CameraControlMode.MouseLook,
+					IsMouseLookView = IsMouseLookView,
+					IsFreeCursorHeld = inputManager.IsFreeCursorHeld,
+					IsTouchMode = inputManager.IsTouchMode,
+					IsFocused = Application.isFocused,
+					IsPointerUIOpen = GameConditionBridge.Get(GameConditionType.IsPointerUIOpen),
+					IsPaused = GameConditionBridge.Get(GameConditionType.IsPaused),
+					IsTyping = GameConditionBridge.Get(GameConditionType.IsTyping)
+				});
 
 			// 잠김은 마우스가 시선을 쥔 상태. 휠 줌의 허용 여부를 이 한 값으로 판정
 			isCursorLockedForLook = lockCursor;

@@ -263,6 +263,9 @@ namespace WitchMendokusai
 				{ GameConditionType.IsBuilding, () => false },
 				{ GameConditionType.IsInTransition, () => TransitionView.IsInTransition },
 				{ GameConditionType.IsViewingUI, () => false },
+				// 씬 의존. BindSceneDependencies 에서 uiManager 파생으로 교체 (IsViewingUI 와 대칭)
+				{ GameConditionType.IsPointerUIOpen, () => false },
+				{ GameConditionType.IsFreeCursorHeld, () => inputManager.IsFreeCursorHeld },
 				{ GameConditionType.IsInDungeon, () => DungeonManagerBridge.IsDungeon },
 				// 씬 의존 — BindSceneDependencies 에서 gameModeManager 파생으로 교체 (IsBuilding 대칭, TASK-WM-165 item9).
 				{ GameConditionType.IsSpectating, () => false },
@@ -281,6 +284,7 @@ namespace WitchMendokusai
 			// 카메라는 씬에 없기도 함 (ResolveIfPresent). 없으면 자유 카메라 모드도 없음
 			gameConditionActions[GameConditionType.IsFreeCameraMode] = () => cameraManager != null && cameraManager.IsFreePositionMode;
 			gameConditionActions[GameConditionType.IsViewingUI] = () => uiManager.IsAnyPanelFullscreenOpen;
+			gameConditionActions[GameConditionType.IsPointerUIOpen] = () => uiManager.IsPointerUIOpen;
 			// TASK-WM-165 item9 — 관전 = 투기장 모드 파생 (IsBuilding↔IsBuildMode 동형). 명령형 setter 0.
 			gameConditionActions[GameConditionType.IsSpectating] = () => gameModeManager.IsArenaMode;
 			// TASK-WM-194 — TD 모드 파생 (IsSpectating 동형). 명령형 setter 0.

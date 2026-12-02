@@ -92,9 +92,28 @@ namespace WitchMendokusai
 			get
 			{
 				PanelGroups.RemoveAll(ui => ui == null || ui.Equals(null));
-				return PanelGroups.Any(ui => ui.IsPanelOpen && ui.TryGetCurPanel(out IUIPanel panel) && panel != null && panel.Equals(null) == false && panel.IsFullscreen);
+				return PanelGroups.Any(ui => ui.IsPanelOpen && ui.TryGetCurPanel(out IUIPanel panel) && IsLivePanelFullscreen(panel));
 			}
 		}
+
+		/// <summary>
+		/// 포인터로 조작하는 UI 가 하나라도 열려 있는지. 커서 잠금과 시선 입력을 풀지의 단일 판정 지점 (GameConditionType.IsPointerUIOpen)
+		/// 새 창이나 패널은 아래 세 갈래 중 하나에 들어가면 따로 등록할 것이 없음
+		///   전체화면 패널 묶음 (상점, 제작, 던전 입구 등)
+		///   현재 패널 기록이 없는 열린 패널 묶음 (솥 지도)
+		///   창 관리자의 열린 창 (인벤토리, 스탯, 퀘스트, 인형, 단축키 안내, 보관 상자, 개발 창)
+		/// 이 판정 밖에서 이미 풀리는 UI: 전체 메뉴, 설정, 업적, 도감, 마도서는 열리면 시간이 멈춰 (IsPaused), 대화 화면과 선택지는 입력을 쥐어 (IsTyping)
+		/// </summary>
+		public bool IsPointerUIOpen => HasPointerPanel(PanelGroups) || windowManager.GetTopmostOpen() != null;
+
+		/// <summary> 열린 전체화면 패널이나, 현재 패널 기록이 없는 채 열린 패널 묶음이 있는지. 창 관리자의 창은 따로 봄 </summary>
+		public static bool HasPointerPanel(List<IUIPanelGroup> panelGroups)
+		{
+			panelGroups.RemoveAll(ui => ui == null || ui.Equals(null));
+			return panelGroups.Any(ui => ui.IsPanelOpen && (ui.TryGetCurPanel(out IUIPanel panel) == false || IsLivePanelFullscreen(panel)));
+		}
+
+		private static bool IsLivePanelFullscreen(IUIPanel panel) => panel != null && panel.Equals(null) == false && panel.IsFullscreen;
 
 		private void Awake()
 		{

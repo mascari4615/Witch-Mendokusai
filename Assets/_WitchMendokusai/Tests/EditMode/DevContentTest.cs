@@ -135,15 +135,25 @@ namespace WitchMendokusai.Tests
 		public void DevKeysFollowTheirFeature()
 		{
 			DevContent.OverrideForTest(true, Array.Empty<DevFeature>());
-			Assert.IsFalse(KeybindRegistry.IsEnabledInThisBuild(InputEventType.Crouch));
+			Assert.IsFalse(KeybindRegistry.IsEnabledInThisBuild(InputEventType.ChangeMode));
 			Assert.IsFalse(KeybindRegistry.IsEnabledInThisBuild(InputEventType.HotbarSlot1));
 			Assert.IsTrue(KeybindRegistry.IsEnabledInThisBuild(InputEventType.Jump));
 			Assert.IsTrue(KeybindRegistry.IsEnabledInThisBuild(InputEventType.Sprint));
 
-			DevContent.OverrideForTest(true, new[] { DevFeature.CrouchAimKeys });
-			Assert.IsTrue(KeybindRegistry.IsEnabledInThisBuild(InputEventType.Crouch));
+			DevContent.OverrideForTest(true, new[] { DevFeature.AimToggleKeys });
 			Assert.IsTrue(KeybindRegistry.IsEnabledInThisBuild(InputEventType.ChangeMode));
 			Assert.IsFalse(KeybindRegistry.IsEnabledInThisBuild(InputEventType.HotbarSlot1));
+		}
+
+		// 앉기 C 는 개발 기능 없이 릴리스에서도 켜짐 (사용자 2026-12-02 "앉기만 풀고 나머지는 토글 유지")
+		[Test]
+		public void CrouchIsAReleaseKey()
+		{
+			Assert.IsTrue(KeybindRegistry.IsEnabledInRelease(InputEventType.Crouch));
+			Assert.IsFalse(KeybindRegistry.IsEnabledInRelease(InputEventType.ChangeMode));
+
+			DevContent.OverrideForTest(false, Array.Empty<DevFeature>());
+			Assert.IsTrue(KeybindRegistry.IsEnabledInThisBuild(InputEventType.Crouch));
 		}
 
 		// 키를 가리키는 기능 (이름이 Keys 로 끝나는 것) 마다 키가 하나 이상 있어야 함

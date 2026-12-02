@@ -166,6 +166,9 @@ namespace WitchMendokusai
 				new[]
 				{
 					GameConditionType.IsMouseOnUI,
+					// Tab 을 누르는 동안과 포인터 UI 가 열린 동안은 커서가 풀려 UI 를 누르는 데 쓰임. 월드 빈 곳 클릭은 공격 아님. 무기 자동 공격과는 무관
+					GameConditionType.IsFreeCursorHeld,
+					GameConditionType.IsPointerUIOpen,
 					GameConditionType.IsTyping,
 					GameConditionType.IsPaused,
 					GameConditionType.IsDied,
@@ -182,6 +185,8 @@ namespace WitchMendokusai
 				new[]
 				{
 					GameConditionType.IsMouseOnUI,
+					GameConditionType.IsFreeCursorHeld,
+					GameConditionType.IsPointerUIOpen,
 					GameConditionType.IsTyping,
 					GameConditionType.IsPaused,
 					GameConditionType.IsDied,
@@ -274,7 +279,9 @@ namespace WitchMendokusai
 					GameConditionType.IsTyping,
 					GameConditionType.IsDied,
 					GameConditionType.IsInTransition,
-					GameConditionType.IsViewingUI
+					GameConditionType.IsViewingUI,
+					// 커서가 풀린 동안 마우스는 UI 를 가리킴. 시점이 같이 돌지 않게 (Tab 은 InputManager.UpdateLookInput 이 따로 막음)
+					GameConditionType.IsPointerUIOpen
 				}
 			}
 		};
