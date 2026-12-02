@@ -32,11 +32,12 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Engage_defaults_to_always_and_unknown_numbers_fall_back()
+		public void Engage_defaults_to_in_combat_and_unknown_numbers_fall_back()
 		{
-			Assert.AreEqual(ShoulderEngage.Always, CombatViewSettings.DEFAULT_ENGAGE);
+			Assert.AreEqual(ShoulderEngage.InCombat, CombatViewSettings.DEFAULT_ENGAGE);
 			Assert.AreEqual(ShoulderEngage.HoldAttack, CombatViewSettings.DecodeEngage((int)ShoulderEngage.HoldAttack));
-			Assert.AreEqual(ShoulderEngage.Always, CombatViewSettings.DecodeEngage(-7));
+			Assert.AreEqual(ShoulderEngage.Always, CombatViewSettings.DecodeEngage((int)ShoulderEngage.Always));
+			Assert.AreEqual(ShoulderEngage.InCombat, CombatViewSettings.DecodeEngage(-7));
 		}
 
 		[Test]

@@ -15,8 +15,8 @@ namespace WitchMendokusai
 			"원래 시점 (위에서 내려다봄) 그대로입니다.",
 		};
 
-		private static readonly ShoulderEngage[] SHOULDER_ENGAGE_CHOICES = { ShoulderEngage.Always, ShoulderEngage.HoldAttack };
-		private static readonly string[] SHOULDER_ENGAGE_NAMES = { "늘", "전투 중 좌클릭 누름" };
+		private static readonly ShoulderEngage[] SHOULDER_ENGAGE_CHOICES = { ShoulderEngage.InCombat, ShoulderEngage.HoldAttack, ShoulderEngage.Always };
+		private static readonly string[] SHOULDER_ENGAGE_NAMES = { "전투 중", "전투 중 좌클릭 누름", "늘" };
 
 		private static readonly ShoulderSide[] SHOULDER_SIDE_CHOICES = { ShoulderSide.Center, ShoulderSide.Right, ShoulderSide.Left };
 		private static readonly string[] SHOULDER_SIDE_NAMES = { "중앙", "오른쪽", "왼쪽" };

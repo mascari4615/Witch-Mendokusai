@@ -11,6 +11,19 @@ namespace WitchMendokusai
 		[SerializeField] private float moveSpeed;
 		[SerializeField] private bool useAutoAim;
 
+		[Header("Center aim")]
+		[SerializeField, Tooltip("플레이어가 쓸 때 화면 중앙 조준점 (크로스헤어) 으로 날아감. 위아래 포함. 끄면 몸이 바라보는 쪽 수평. 조준점이 중앙 조준 (마우스 잠금 자유 시점) 이 아니면 켜 둬도 수평")]
+		private bool aimAtCenterPoint;
+
+		[SerializeField, Min(0f), Tooltip("중앙 조준 탄이 나가는 높이 (발 기준, 탄 중심 기준, 월드 단위). 어깨 높이")]
+		private float centerMuzzleHeight = 1.5f;
+
+		[SerializeField, Min(0f), Tooltip("중앙 조준 탄이 몸에서 조준점 쪽 수평으로 떨어진 거리 (월드 단위)")]
+		private float centerMuzzleForward = 0.4f;
+
+		[SerializeField, Tooltip("탄 원점에서 탄 중심 (충돌체와 그림) 까지 위로 떨어진 높이. 프리팹이 중심을 원점 위로 띄웠으면 그 값. 탄 중심이 어깨 높이에 오게 원점을 내리는 데 씀")]
+		private float bodyCenterOffsetY = 1f;
+
 		private PlayerProvider playerProvider;
 
 		public float MoveSpeed => moveSpeed;
@@ -50,11 +63,29 @@ namespace WitchMendokusai
 			transform.position = next;
 		}
 
+		// 중앙 조준점이 정해진 상태 (AimSource.Center) 면 어깨 높이 발사 위치에서 조준점으로 (위아래 포함). 아니면 거짓이고 기존 수평 조준
+		// 발사 위치는 이 시점 transform.position (SummonSkill 이 시전자 자리에 놓음) 기준. 탄 중심이 어깨 높이에 오게 원점을 bodyCenterOffsetY 만큼 내림
+		private bool TryAimAtCenterPoint()
+		{
+			Player player = playerProvider.Current;
+			if (player.AimSource != AimSource.Center)
+				return false;
+
+			Vector3 feet = transform.position;
+			Vector3 muzzle = CenterAim.MuzzlePosition(feet, player.AimPos, centerMuzzleHeight, centerMuzzleForward, player.transform.forward);
+			moveDirection = CenterAim.ShotDirection(muzzle, player.AimPos, player.AimDirection);
+			transform.position = muzzle - Vector3.up * bodyCenterOffsetY;
+			return true;
+		}
+
 		public override void InitContext(SkillObject skillObject)
 		{
 			ownerSkill = skillObject;
 			if (skillObject.UsedByPlayer)
 			{
+				if (useAutoAim == false && aimAtCenterPoint && TryAimAtCenterPoint())
+					return;
+
 				if (useAutoAim == false)
 				{
 					moveDirection = playerProvider.Current.AimDirection;

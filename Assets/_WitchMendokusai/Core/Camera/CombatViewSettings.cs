@@ -25,11 +25,13 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 어깨 시점을 언제 쓰는지. 저장값은 정수라 번호 변경 금지
 	/// Always: 마우스 시선 자유 시점이면 늘 기준 시점 (전투 상태와 무관). HoldAttack: 전투 중 좌클릭 누름 동안만
+	/// InCombat: 전투 중 (스킬 사용, 피격, 처치 뒤 유지 시간) 에만. 평소엔 원래 시점
 	/// </summary>
 	public enum ShoulderEngage
 	{
 		Always = 0,
 		HoldAttack = 1,
+		InCombat = 2,
 	}
 
 	/// <summary>
@@ -50,8 +52,8 @@ namespace WitchMendokusai
 		/// <summary> 고른 적 없을 때의 어깨 방향. 중앙 (기준 시점의 어깨 x 는 0) </summary>
 		public const ShoulderSide DEFAULT_SIDE = ShoulderSide.Center;
 
-		/// <summary> 고른 적 없을 때의 어깨 시점 사용 때. 늘 (기준 시점은 전투와 무관하게 늘 같은 화면) </summary>
-		public const ShoulderEngage DEFAULT_ENGAGE = ShoulderEngage.Always;
+		/// <summary> 고른 적 없을 때의 어깨 시점 사용 때. 전투 중만 (평소는 원래 시점. 사용자 2026-12-03) </summary>
+		public const ShoulderEngage DEFAULT_ENGAGE = ShoulderEngage.InCombat;
 
 		/// <summary> 어깨 오프셋 단계 수. 실제 미터 값은 ShoulderViewProfile.OffsetChoices </summary>
 		public const int OFFSET_STEP_COUNT = 3;
@@ -155,6 +157,7 @@ namespace WitchMendokusai
 		public static ShoulderEngage DecodeEngage(int stored)
 			=> stored == (int)ShoulderEngage.HoldAttack ? ShoulderEngage.HoldAttack
 			: stored == (int)ShoulderEngage.Always ? ShoulderEngage.Always
+			: stored == (int)ShoulderEngage.InCombat ? ShoulderEngage.InCombat
 			: DEFAULT_ENGAGE;
 
 		/// <summary> 범위 밖 단계 (옛 빌드, 손으로 고친 값) 는 기본 단계 </summary>
