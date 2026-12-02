@@ -132,7 +132,8 @@ namespace WitchMendokusai
 			cinemachineBrain.UpdateMethod = CinemachineBrain.UpdateMethods.ManualUpdate;
 			chatPositionTransposer = cameras.First(cam => cam.UICameraMode == UICameraMode.NPC).CinemachineCamera.GetCinemachineComponent(CinemachineCore.Stage.Body) as CinemachinePositionComposer;
 
-			// TASK-WM-163 — yaw 누적 baseline = 현재 루트 yaw (prefab 0). pitch = 0 (PointAndClick baked).
+			// TASK-WM-163, yaw 누적 baseline 은 현재 루트 yaw (prefab 0). pitch 0 은 카메라 프리팹에 구운 기본 각도
+			// (던전 40도, 어드벤처 25도). 시점 설정 (자유, 고정) 과 무관하게 같은 기본각이고, 자유 시점은 마우스 Y 누적분을 그 위에 더함
 			yaw = transform.eulerAngles.y;
 			pitch = 0f;
 			ApplySavedControlMode();

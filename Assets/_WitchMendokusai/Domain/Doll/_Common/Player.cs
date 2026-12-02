@@ -20,7 +20,7 @@ namespace WitchMendokusai
 		private float doubleTapPressThreshold = 0.5f;
 
 		[Header("View Speed")]
-		[SerializeField, Min(0.1f), Tooltip("자유 시점 (마우스로 시선을 돌림) 일 때만 이동 속도에 곱하는 배율. 고정 시점은 1배. 시선과 겹치는 앞뒤 이동은 화면에서 덜 움직여 보여 보정. 기본값은 던전 고정 시점 40도와 자유 시점 25도의 sin 비 (약 1.5)")]
+		[SerializeField, Min(0.1f), Tooltip("자유 시점 (마우스로 시선을 돌림) 일 때만 이동에 곱하는 배율. 고정 시점과 터치 모드는 1배, 끌어당김 세기 기준에도 안 곱함. 카메라 기본 각도는 던전 40도, 어드벤처 25도이고 시점 설정과 무관하게 같음. 배율은 자유 시점의 pitch 가 기본각 근처일 때의 체감 보정이라 pitch 를 많이 바꾸면 어긋남")]
 		private float freeLookSpeedMultiplier = 1.5f;
 
 		public PlayerObject Object { get; private set; }
@@ -211,7 +211,7 @@ namespace WitchMendokusai
 			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false)
 				return ViewSpeedScale.NEUTRAL;
 
-			return ViewSpeedScale.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, freeLookSpeedMultiplier);
+			return ViewSpeedScale.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, inputManager.IsTouchMode, freeLookSpeedMultiplier);
 		}
 
 		private void CalcMoveDirection()

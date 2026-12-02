@@ -45,8 +45,9 @@ namespace WitchMendokusai
 
 		private bool CanWheelZoom()
 		{
+			// isCursorLockedForLook 은 inputManager 가 주입된 뒤에만 참이라 inputManager null 판정은 따로 안 둠
+			// curCamera 는 Awake 에서 정해지지만, 중복 인스턴스는 Awake 에서 Destroy 되며 정하지 않고 끝나 그 프레임 LateUpdate 에서 null 일 수 있음
 			return wheelZoomEnabled
-				&& inputManager != null
 				&& curCamera != null
 				&& isCursorLockedForLook
 				&& IsSweepView == false

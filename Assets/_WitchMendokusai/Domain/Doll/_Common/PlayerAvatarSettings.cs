@@ -13,14 +13,22 @@ namespace WitchMendokusai
 		public static bool Use3D
 		{
 			get => PlayerPrefs.GetInt(USE_3D_KEY, 1) == 1;
-			set => PlayerPrefs.SetInt(USE_3D_KEY, value ? 1 : 0);
+			set
+			{
+				PlayerPrefs.SetInt(USE_3D_KEY, value ? 1 : 0);
+				PlayerPrefs.Save();
+			}
 		}
 
 		// 고른 3D 모델의 Id. 빈 글자는 고른 적 없음 (기본 모델). 저장값이 목록에 없거나 개발 모드가 꺼져 있으면 PlayerAvatarModels.Resolve 가 기본으로 돌림
 		public static string ModelId
 		{
 			get => PlayerPrefs.GetString(MODEL_ID_KEY, string.Empty);
-			set => PlayerPrefs.SetString(MODEL_ID_KEY, value);
+			set
+			{
+				PlayerPrefs.SetString(MODEL_ID_KEY, value);
+				PlayerPrefs.Save();
+			}
 		}
 	}
 }

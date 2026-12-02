@@ -47,8 +47,6 @@ namespace WitchMendokusai
 
 		public void SetSettings(ShopUISettings newSettings) => settings = newSettings;
 
-		public bool OwnsTabInput => true;
-
 		private ShopTab CurrentTab => shopTabs[Mathf.Clamp(tabIndex, 0, shopTabs.Count - 1)];
 		private ItemData SelectedItem =>
 			selectedIndex >= 0 && selectedIndex < CurrentTab.Items.Count ? CurrentTab.Items[selectedIndex] : null;

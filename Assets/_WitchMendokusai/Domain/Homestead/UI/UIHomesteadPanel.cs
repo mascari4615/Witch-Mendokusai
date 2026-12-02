@@ -27,7 +27,6 @@ namespace WitchMendokusai
 
 		public override string Name => page.Title;
 		public override bool IsFullscreen => true;
-		public bool OwnsTabInput => page != null && page.Tabs.Count > 1;
 
 		private HomesteadSim Sim => HomesteadManager.Instance.Sim;
 

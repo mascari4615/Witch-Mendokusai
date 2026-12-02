@@ -59,18 +59,17 @@ namespace WitchMendokusai.Tests
 			Assert.That(Next(DEFAULT_DISTANCE, 1f, 1f), Is.LessThan(DEFAULT_DISTANCE));
 		}
 
-		[Test]
-		public void Oversized_ratio_per_notch_stays_finite()
+		[TestCase(0f)]
+		[TestCase(-1f)]
+		public void Non_positive_default_distance_throws(float defaultDistance)
 		{
-			float result = WheelZoom.NextDistance(DEFAULT_DISTANCE, 1f, 5f, DEFAULT_DISTANCE, MIN_RATIO, MAX_RATIO);
-			Assert.That(float.IsFinite(result), Is.True);
-			Assert.That(result, Is.EqualTo(DEFAULT_DISTANCE * MIN_RATIO).Within(TOLERANCE));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => WheelZoom.NextDistance(9f, 1f, RATIO_PER_NOTCH, defaultDistance, MIN_RATIO, MAX_RATIO));
 		}
 
 		[Test]
-		public void Missing_default_distance_keeps_current()
+		public void Min_ratio_above_max_ratio_throws()
 		{
-			Assert.That(WheelZoom.NextDistance(9f, 1f, RATIO_PER_NOTCH, 0f, MIN_RATIO, MAX_RATIO), Is.EqualTo(9f));
+			Assert.Throws<System.ArgumentException>(() => WheelZoom.NextDistance(DEFAULT_DISTANCE, 1f, RATIO_PER_NOTCH, DEFAULT_DISTANCE, MAX_RATIO, MIN_RATIO));
 		}
 
 		[TestCase(120f, 1f)]

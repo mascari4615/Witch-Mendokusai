@@ -26,7 +26,6 @@ namespace WitchMendokusai
 		[Inject] internal InputManager inputManager;
 
 		public override string Name => "꾸미기";
-		public bool OwnsTabInput => true;
 
 		private HomesteadSim Sim => HomesteadManager.Instance.Sim;
 		private HomesteadArt Art => HomesteadArt.Instance;

@@ -155,9 +155,6 @@ namespace WitchMendokusai
 			// 닫기는 왼쪽 위 뒤로가기와 취소 입력 하나. 오른쪽 위 X 없음, 그 자리는 정보 창 (사용자 2026-11-18)
 		}
 
-		// 설정 창은 Tab 을 칸 이동에 씀
-		public bool OwnsTabInput => constraintPopup != null && constraintPopup.IsOpen;
-
 		// 설정 창이 열려 있으면 취소 키는 설정 창 몫 (바꾼 게 있으면 확인창)
 		public bool HandleCancelInput()
 		{
