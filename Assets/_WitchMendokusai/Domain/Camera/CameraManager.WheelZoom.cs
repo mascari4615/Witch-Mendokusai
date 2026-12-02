@@ -51,6 +51,7 @@ namespace WitchMendokusai
 				&& curCamera != null
 				&& isCursorLockedForLook
 				&& IsSweepView == false
+				&& shoulderProgress <= 0f
 				&& IsFreePositionMode == false
 				&& Perspective == CameraPerspective.ThirdPerson
 				&& curCamera.OrbitProfile == null

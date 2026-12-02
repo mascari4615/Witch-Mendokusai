@@ -63,6 +63,69 @@ namespace WitchMendokusai
 			}
 		}
 
+		// 외부 구동 (전투 시야). 구동 중에는 부르는 쪽이 매 프레임 값을 정하고, 시작 때 잡아 둔 평소 값이 블렌드의 출발점
+		private bool isDriven;
+		private Vector3 drivenBaseTargetOffset;
+		private Vector3 drivenBaseDamping;
+		private float drivenBaseFieldOfView;
+		private float drivenBaseLocalPitch;
+
+		public bool IsDriven => isDriven;
+
+		/// <summary> 평소 거리 (휠 줌 반영). 구동 중에도 줌 감쇠는 계속 돌아 값이 유효함 </summary>
+		public float BaseDistance => currentZoom;
+
+		/// <summary> 구동 시작 때의 평소 값. 구동 중에만 유효 </summary>
+		public Vector3 BaseTargetOffset => drivenBaseTargetOffset;
+		public Vector3 BaseDamping => drivenBaseDamping;
+		public float BaseFieldOfView => drivenBaseFieldOfView;
+		public float BaseLocalPitch => drivenBaseLocalPitch;
+
+		/// <summary> 위 아래로 기울어진 각 (도, 아래가 양수). 부모 (피치 피벗) 회전은 안 포함 </summary>
+		public float LocalPitch => Mathf.DeltaAngle(0f, transform.localEulerAngles.x);
+
+		public void BeginDriven()
+		{
+			Init();
+			if (positionComposer == null || isDriven)
+				return;
+			isDriven = true;
+			drivenBaseTargetOffset = positionComposer.TargetOffset;
+			drivenBaseDamping = positionComposer.Damping;
+			drivenBaseFieldOfView = CinemachineCamera.Lens.FieldOfView;
+			drivenBaseLocalPitch = LocalPitch;
+		}
+
+		public void ApplyDriven(float distance, float fieldOfView, Vector3 targetOffset, Vector3 damping, float localPitch)
+		{
+			positionComposer.CameraDistance = distance;
+			positionComposer.TargetOffset = targetOffset;
+			positionComposer.Damping = damping;
+			CinemachineCamera.Lens.FieldOfView = fieldOfView;
+			SetLocalPitch(localPitch);
+		}
+
+		/// <summary> 구동 끝. restoreBase 가 참이면 평소 값으로 되돌림, 거짓이면 지금 값에서 다른 주인 (궤도 설정) 이 이어받음 </summary>
+		public void EndDriven(bool restoreBase)
+		{
+			if (isDriven == false)
+				return;
+			isDriven = false;
+			if (restoreBase == false)
+				return;
+			positionComposer.CameraDistance = currentZoom;
+			positionComposer.TargetOffset = drivenBaseTargetOffset;
+			positionComposer.Damping = drivenBaseDamping;
+			CinemachineCamera.Lens.FieldOfView = drivenBaseFieldOfView;
+			SetLocalPitch(drivenBaseLocalPitch);
+		}
+
+		private void SetLocalPitch(float pitch)
+		{
+			Vector3 angles = transform.localEulerAngles;
+			transform.localEulerAngles = new Vector3(pitch, angles.y, angles.z);
+		}
+
 		private void Awake()
 		{
 			Init();

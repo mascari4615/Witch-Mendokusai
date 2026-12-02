@@ -126,6 +126,7 @@ namespace WitchMendokusai
 		{
 			if (Instance != null && Instance != this) { Destroy(gameObject); return; }
 			Instance = this;
+			InitCombatView();
 
 			// Init
 			cameras = GetComponentsInChildren<MCamera>(false); // 활성화된 것만
@@ -161,6 +162,7 @@ namespace WitchMendokusai
 				gameModeManager.OnModeChanged -= ApplyGameModeCamera;
 			playerSpawnedSub?.Dispose();
 			playerDespawnedSub?.Dispose();
+			DisposeCombatView();
 
 			if (Instance == this)
 			{
@@ -174,6 +176,7 @@ namespace WitchMendokusai
 		{
 			target = evt.Transform;
 			headAnchor = evt.HeadAnchor;
+			BindCombatPlayer(evt.Transform);
 			posDelegates[0].SetSource(0, new ConstraintSource { sourceTransform = evt.CameraPosition, weight = 1 });
 			posDelegates[1].SetSource(0, new ConstraintSource { sourceTransform = evt.HeadAnchor, weight = 1 });
 		}
@@ -182,6 +185,7 @@ namespace WitchMendokusai
 		{
 			target = null;
 			headAnchor = null;
+			UnbindCombatPlayer();
 		}
 
 		// === TASK-WM-163 — 카메라 모드 매트릭스 ===
@@ -202,9 +206,8 @@ namespace WitchMendokusai
 			if (ControlMode == CameraControlMode.MouseLook || inputManager.IsTouchMode)
 			{
 				Vector2 look = suppressLookFrame || IsTouchLookLocked ? Vector2.zero : inputManager.LookDelta;
-				yaw += look.x * mouseYawSensitivity;
-				pitch += IsSweepView ? 0f : -look.y * mousePitchSensitivity;
-				pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+				yaw += look.x * mouseYawSensitivity * shoulderLookScale;
+				ApplyPitchDelta(IsSweepView ? 0f : -look.y * mousePitchSensitivity * shoulderLookScale);
 
 				// MouseLook = 마우스 델타 1:1 즉시 반영 (Lerp 지연 X — "딱딱 안 움직임" fix WM-163).
 				// 추적 기준점은 회전 금지. Constraint 평가 뒤 부모 회전에 의한 원점 공전 방지
@@ -296,6 +299,7 @@ namespace WitchMendokusai
 			// cameras[] = GetComponentsInChildren<MCamera> 라 content(Adventure/Dungeon) + UI(NPC/Tab) 혼합 배열 →
 			// 위치 ≠ enum (CityView=2→Camera_NPC, Arena=3→Camera_Tab 오선택 잠복버그). 필드 기반은 계층 순서 무관 +
 			// content 카메라 추가/재배치에 견고. Normal/Dungeon 은 필드로도 동일 카메라(동작 무변경). TASK-WM-165 item9.
+			ReleaseShoulderView(true);
 			if (curCamera != null)
 				curCamera.SetOrbitProfile(null);
 			MCamera previousCamera = curCamera;
@@ -394,10 +398,12 @@ namespace WitchMendokusai
 		private void LateUpdate()
 		{
 			UpdateCombatView();
+			UpdateShoulderView();
 			UpdateCameraOrientation();
 			UpdateWheelZoom();
 			suppressLookFrame = false;
 			TickDialogueFocus(Time.unscaledDeltaTime);
+			ApplyShoulderPose();
 			// 입력, 리그 회전, 보간된 대상 위치 뒤에 최종 카메라 계산 한 번. 외부 임대 중에는 그쪽이 카메라 주인
 			if (IsExternallyControlled == false) cinemachineBrain.ManualUpdate();
 
@@ -445,6 +451,8 @@ namespace WitchMendokusai
 
 		public void Zoom()
 		{
+			if (shoulderProgress > 0f)
+				return;
 			curCamera.Zoom();
 		}
 

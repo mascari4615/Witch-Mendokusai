@@ -12,10 +12,17 @@ namespace WitchMendokusai
 		[Tooltip("2D 그림 묶음. 카메라 기울기만큼 눕혀 화면을 보게 함. 몬스터의 빌보드 셰이더와 같은 결")]
 		[SerializeField] private Transform spriteRoot;
 
+		[Header("전투 시야 몸 방향")]
+		[Tooltip("공격 입력이나 스킬 사용 뒤 이 시간 (초) 동안 3D 모델이 카메라 방향을 바라봄. 어깨 너머 전투 시야일 때만, 달리는 중에는 이동 방향")]
+		[SerializeField, Min(0f)] private float aimHoldSeconds = 2.5f;
+		[Tooltip("조준 중 카메라 방향으로 도는 시정수 (초). 평소 이동 방향으로 도는 시정수는 위 rotateSmoothTime")]
+		[SerializeField, Min(0.01f)] private float aimTurnSmoothTime = 0.25f;
+
 		// TASK-WM-163 — 카메라 yaw/pitch 회전 = CameraManager 단일 권위자로 이관.
 		// PlayerRotation 은 body 를 camera yaw 에 맞추고, mesh 를 이동 방향으로만 회전.
 		private Vector3 lastMoveDir = Vector3.forward;
 		private Rigidbody unitRigidbody;
+		private float aimUntilTime = float.NegativeInfinity;
 
 		private PlayerProvider playerProvider;
 
@@ -23,6 +30,20 @@ namespace WitchMendokusai
 		{
 			unitRigidbody = GetComponent<Rigidbody>();
 			Avatar = new PlayerAvatar(meshPivotOf3DModel);
+			EventBusBridge.Subscribe<PlayerSkillUseRequestedEvent>(OnSkillUseRequested);
+		}
+
+		private void OnDestroy()
+		{
+			EventBusBridge.Unsubscribe<PlayerSkillUseRequestedEvent>(OnSkillUseRequested);
+		}
+
+		private void OnSkillUseRequested(PlayerSkillUseRequestedEvent evt) => NotifyAimActivity();
+
+		/// <summary> 공격이나 스킬을 썼음. 조준 시간 (aimHoldSeconds) 을 새로 시작. 자동 발사 무기도 부를 수 있음 </summary>
+		public void NotifyAimActivity()
+		{
+			aimUntilTime = Time.time + aimHoldSeconds;
 		}
 
 		/// <summary> 3D 모델 또는 2D 그림 중 어느 표현인지와 모델 자리. PlayerObject 가 처음 Init 될 때 Apply </summary>
@@ -92,11 +113,34 @@ namespace WitchMendokusai
 				lastMoveDir = moveDir;
 			}
 
-			if (lastMoveDir.sqrMagnitude > 0.0001f)
+			// 전투 시야에서 조준 중이면 카메라 방향, 아니면 이동 방향
+			Vector3 faceDirection = lastMoveDir;
+			float turnSmoothTime = rotateSmoothTime;
+			if (IsAimingAtCamera(out Vector3 cameraDirection))
 			{
-				Quaternion targetRot = Quaternion.LookRotation(lastMoveDir, Vector3.up);
-				modelPivot.rotation = Quaternion.Slerp(modelPivot.rotation, targetRot, 1 - Mathf.Exp(-Time.deltaTime / rotateSmoothTime));
+				faceDirection = cameraDirection;
+				turnSmoothTime = aimTurnSmoothTime;
 			}
+
+			if (faceDirection.sqrMagnitude > 0.0001f)
+			{
+				Quaternion targetRot = Quaternion.LookRotation(faceDirection, Vector3.up);
+				modelPivot.rotation = Quaternion.Slerp(modelPivot.rotation, targetRot, 1 - Mathf.Exp(-Time.deltaTime / turnSmoothTime));
+			}
+		}
+
+		// 어깨 너머 전투 시야가 켜져 있고, 조준 시간 안이고, 달리는 중이 아닐 때
+		private bool IsAimingAtCamera(out Vector3 cameraDirection)
+		{
+			cameraDirection = Vector3.zero;
+			if (Time.time > aimUntilTime)
+				return false;
+			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false || cameraManager.IsShoulderViewActive == false)
+				return false;
+			if (playerProvider.CurrentObject.UnitStat[UnitStatType.IS_SPRINTING] > 0)
+				return false;
+			cameraDirection = cameraManager.FlatYawRotation * Vector3.forward;
+			return true;
 		}
 	}
 }

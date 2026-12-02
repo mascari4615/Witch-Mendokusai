@@ -63,9 +63,9 @@ namespace WitchMendokusai
 		private Quaternion LookRotation()
 		{
 			if (IsSweepView == false || sweepBlendSeconds <= 0f)
-				return Quaternion.Euler(pitch, yaw, 0f);
+				return Quaternion.Euler(EffectivePitch, yaw, 0f);
 			float progress = Mathf.SmoothStep(0f, 1f, (Time.time - sweepStartTime) / sweepBlendSeconds);
-			return Quaternion.Euler(pitch, Mathf.LerpAngle(sweepFromYaw, yaw, progress), 0f);
+			return Quaternion.Euler(EffectivePitch, Mathf.LerpAngle(sweepFromYaw, yaw, progress), 0f);
 		}
 	}
 }
