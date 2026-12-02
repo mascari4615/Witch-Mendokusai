@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	// 전투 시야 (어깨 너머 자유 시점). 전투 상태 (CombatViewState) 가 켜지면 어깨 시점으로 전환하고 꺼지면 평소 시점으로 복귀
+	// 전투 시야 (어깨 너머 자유 시점). 전투 상태 (CombatViewState) 중 좌클릭 누름 동안만 어깨 시점으로 전환, 떼거나 전투가 끝나면 평소 시점으로 복귀
 	// - 평소 시점과의 차이는 MCamera 외부 구동 (BeginDriven, ApplyDriven) 으로 씀. 궤도 설정 (OrbitCameraProfile) 은 다른 주인의 것이라 안 씀
 	// - 훑기, 이동, 탐험, 실내 (궤도 설정), 자유 위치 카메라가 쥔 동안은 즉시 양보. 대화 샷과 외부 임대는 부드럽게 나옴
 	// - 터치 모드, 고정 시점 (PointAndClick), 1인칭, 쿼터뷰 스타일 (설정) 은 평소 시점 그대로
@@ -115,7 +115,14 @@ namespace WitchMendokusai
 				return;
 			}
 
+			// 전투 중 좌클릭 누름은 전투 행동의 연속. 누른 시간만큼 전투 유지
+			bool isHoldingAim = isCursorLockedForLook && inputManager.IsMouseLeftButtonPressed;
+			if (combatState.IsActive && isHoldingAim)
+				combatState.NotifyAction(Time.time);
+
+			// 견착: 전투 중 좌클릭 누름 동안만 어깨 시점. 전투 상태 자체는 카메라를 안 바꿈 (사용자 2026-12-02 23:33)
 			shoulderWanted = combatState.IsActive
+				&& isHoldingAim
 				&& combatStyle == CombatViewStyle.Shoulder
 				&& IsDialogueFocused == false
 				&& IsExternallyControlled == false;
