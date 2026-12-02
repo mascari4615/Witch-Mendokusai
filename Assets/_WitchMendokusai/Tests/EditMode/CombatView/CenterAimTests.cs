@@ -121,11 +121,11 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Rules_defaults_follow_the_teardown_values()
+		public void Rules_defaults_use_the_scaled_min_hit_distance_and_teardown_max()
 		{
 			CenterAimRules rules = new();
 
-			Assert.AreEqual(3f, rules.MinHitDistance, TOLERANCE);
+			Assert.AreEqual(1f, rules.MinHitDistance, TOLERANCE);
 			Assert.AreEqual(1000f, rules.MaxAimDistance, TOLERANCE);
 		}
 

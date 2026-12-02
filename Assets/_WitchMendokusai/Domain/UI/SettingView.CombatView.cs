@@ -11,9 +11,12 @@ namespace WitchMendokusai
 		private static readonly string[] COMBAT_VIEW_STYLE_NAMES = { "어깨 너머", "쿼터뷰 (40도)" };
 		private static readonly string[] COMBAT_VIEW_STYLE_NOTES =
 		{
-			"싸울 때 캐릭터 어깨 너머로 자유롭게 둘러봅니다. 싸움이 끝나면 원래 시점으로 돌아옵니다. 자유 시점일 때만 적용됩니다.",
-			"싸울 때도 원래 시점 (위에서 내려다봄) 그대로입니다.",
+			"캐릭터 어깨 너머로 자유롭게 둘러보고 화면 중앙을 겨눕니다. 자유 시점일 때만 적용됩니다.",
+			"원래 시점 (위에서 내려다봄) 그대로입니다.",
 		};
+
+		private static readonly ShoulderEngage[] SHOULDER_ENGAGE_CHOICES = { ShoulderEngage.Always, ShoulderEngage.HoldAttack };
+		private static readonly string[] SHOULDER_ENGAGE_NAMES = { "늘", "전투 중 좌클릭 누름" };
 
 		private static readonly ShoulderSide[] SHOULDER_SIDE_CHOICES = { ShoulderSide.Center, ShoulderSide.Right, ShoulderSide.Left };
 		private static readonly string[] SHOULDER_SIDE_NAMES = { "중앙", "오른쪽", "왼쪽" };
@@ -38,6 +41,9 @@ namespace WitchMendokusai
 			combatViewNote = new Label(COMBAT_VIEW_STYLE_NOTES[styleIndex]);
 			combatViewNote.AddToClassList("wm-setting-note");
 			parent.Add(combatViewNote);
+
+			int engageIndex = System.Array.IndexOf(SHOULDER_ENGAGE_CHOICES, CombatViewSettings.Engage);
+			parent.Add(CreateStepSlider("어깨 시점을 쓰는 때", SHOULDER_ENGAGE_CHOICES.Length, engageIndex, index => SHOULDER_ENGAGE_NAMES[index], index => CombatViewSettings.Engage = SHOULDER_ENGAGE_CHOICES[index], out Slider _, out Label _));
 
 			int sideIndex = System.Array.IndexOf(SHOULDER_SIDE_CHOICES, CombatViewSettings.Side);
 			parent.Add(CreateStepSlider("어깨 방향", SHOULDER_SIDE_CHOICES.Length, sideIndex, index => SHOULDER_SIDE_NAMES[index], ChooseShoulderSide, out Slider _, out Label _));

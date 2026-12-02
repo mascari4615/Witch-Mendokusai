@@ -18,6 +18,7 @@ namespace WitchMendokusai
 
 		private CombatViewState combatState;
 		private CombatViewStyle combatStyle;
+		private ShoulderEngage shoulderEngage;
 		private ShoulderSide shoulderSide;
 		private int shoulderOffsetStep;
 		private PlayerObject combatPlayer;
@@ -66,6 +67,7 @@ namespace WitchMendokusai
 		private void LoadCombatViewSettings()
 		{
 			combatStyle = CombatViewSettings.Style;
+			shoulderEngage = CombatViewSettings.Engage;
 			shoulderSide = CombatViewSettings.Side;
 			shoulderOffsetStep = CombatViewSettings.OffsetStep;
 		}
@@ -121,8 +123,9 @@ namespace WitchMendokusai
 				combatState.NotifyAction(Time.time);
 
 			// 견착: 전투 중 좌클릭 누름 동안만 어깨 시점. 전투 상태 자체는 카메라를 안 바꿈 (사용자 2026-12-02 23:33)
-			shoulderWanted = combatState.IsActive
-				&& isHoldingAim
+			// 늘 모드는 전투와 좌클릭 없이 기준 시점. 좌클릭 모드는 전투 중 누름 동안만
+			bool engaged = shoulderEngage == ShoulderEngage.Always || (combatState.IsActive && isHoldingAim);
+			shoulderWanted = engaged
 				&& combatStyle == CombatViewStyle.Shoulder
 				&& IsDialogueFocused == false
 				&& IsExternallyControlled == false;

@@ -9,7 +9,7 @@ namespace WitchMendokusai
 	public sealed class CenterAimRules
 	{
 		[field: SerializeField, Min(0f), Tooltip("피벗 평면에서 이 거리 (m) 이하에서 맞은 것은 무시. 카메라 앞 가까운 나무나 벽이 조준을 막지 않게")]
-		public float MinHitDistance { get; private set; } = 3f;
+		public float MinHitDistance { get; private set; } = 1f;
 
 		[field: SerializeField, Min(1f), Tooltip("허공을 볼 때 조준점을 놓는 거리 (m). 레이 시작에서 이만큼 앞")]
 		public float MaxAimDistance { get; private set; } = 1000f;
