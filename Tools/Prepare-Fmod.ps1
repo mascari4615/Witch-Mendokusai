@@ -12,11 +12,13 @@ $patch = Join-Path $PSScriptRoot 'fmod-unity7-serialized-guid.patch'
 $metaPatch = Join-Path $PSScriptRoot 'fmod-unity7-plugin-importer-v2.patch'
 $eventPatch = Join-Path $PSScriptRoot 'fmod-unity7-package-event-bounds.patch'
 $developmentPatch = Join-Path $PSScriptRoot 'fmod-unity7-development-build.patch'
+$obsoletePatch = Join-Path $PSScriptRoot 'fmod-unity7-obsolete-warning.patch'
 $patchHash = (Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash
 $metaPatchHash = (Get-FileHash -LiteralPath $metaPatch -Algorithm SHA256).Hash
 $eventPatchHash = (Get-FileHash -LiteralPath $eventPatch -Algorithm SHA256).Hash
 $developmentPatchHash = (Get-FileHash -LiteralPath $developmentPatch -Algorithm SHA256).Hash
-$markerText = "$archiveHash $patchHash $metaPatchHash $eventPatchHash $developmentPatchHash"
+$obsoletePatchHash = (Get-FileHash -LiteralPath $obsoletePatch -Algorithm SHA256).Hash
+$markerText = "$archiveHash $patchHash $metaPatchHash $eventPatchHash $developmentPatchHash $obsoletePatchHash"
 $marker = Join-Path $package '.wm-fmod-package'
 $upgradeExisting = $false
 
@@ -82,11 +84,19 @@ try {
     } else {
         $developmentExit = 0
     }
+    # Unity 7 에서 obsolete 된 IProcessSceneWithReport 의 CS0618 경고를 pragma 로 억제 (동작 불변)
+    if ($patchExit -eq 0 -and $metaExit -eq 0 -and $eventExit -eq 0 -and $developmentExit -eq 0) {
+        & git -C $temp apply --unidiff-zero -p1 $obsoletePatch
+        $obsoleteExit = $LASTEXITCODE
+    } else {
+        $obsoleteExit = 0
+    }
     $ErrorActionPreference = 'Stop'
     if ($patchExit -ne 0) { throw 'WM FMOD serialization patch failed.' }
     if ($metaExit -ne 0) { throw 'WM FMOD Unity 7 plugin importer v2 patch failed.' }
     if ($eventExit -ne 0) { throw 'WM FMOD package event bounds patch failed.' }
     if ($developmentExit -ne 0) { throw 'WM FMOD development build symbol patch failed.' }
+    if ($obsoleteExit -ne 0) { throw 'WM FMOD obsolete warning suppression patch failed.' }
 
     if ($upgradeExisting) {
         # 기존 폴더 유지 - 내용이 다른 파일만 교체해 에디터 DLL 잠금 회피

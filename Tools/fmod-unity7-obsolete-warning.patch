@@ -1,0 +1,8 @@
+diff --git a/src/Editor/EventManager.cs b/src/Editor/EventManager.cs
+--- a/src/Editor/EventManager.cs
++++ b/src/Editor/EventManager.cs
+@@ -1251,0 +1252,2 @@ namespace FMODUnity
++        // Unity 7 의 IProcessSceneWithReport obsolete 경고 (CS0618) 억제. AssetPostprocessor.OnProcessScene 이전은 동작 변경 위험으로 보류
++        #pragma warning disable CS0618
+@@ -1262,0 +1265 @@ namespace FMODUnity
++        #pragma warning restore CS0618
