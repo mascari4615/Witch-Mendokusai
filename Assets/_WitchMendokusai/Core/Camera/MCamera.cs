@@ -72,8 +72,19 @@ namespace WitchMendokusai
 
 		public bool IsDriven => isDriven;
 
-		/// <summary> 평소 거리 (휠 줌 반영). 구동 중에도 줌 감쇠는 계속 돌아 값이 유효함 </summary>
-		public float BaseDistance => currentZoom;
+		/// <summary> 평소 거리 (휠 줌 반영). 궤도 설정 (탐험 시점) 이 있으면 그 거리. 구동 중에도 줌 감쇠는 계속 돌아 값이 유효함 </summary>
+		public float BaseDistance => OrbitProfile == null ? currentZoom : ProfileDistance;
+
+		/// <summary> 궤도 설정의 현재 거리. 줌을 허용하는 설정이면 줌이 반영된 값 </summary>
+		public float ProfileDistance => OrbitProfile.AllowZoom ? profileZoom : OrbitProfile.Distance;
+
+		/// <summary> 줌을 허용하는 궤도 설정의 줌 거리를 바꿈. 한도는 부르는 쪽이 정함. 줌 불허 설정이면 예외 </summary>
+		public void SetProfileZoom(float distance)
+		{
+			if (OrbitProfile == null || OrbitProfile.AllowZoom == false)
+				throw new System.InvalidOperationException("줌을 허용하는 궤도 설정이 없음");
+			profileZoom = distance;
+		}
 
 		/// <summary> 구동 시작 때의 평소 값. 구동 중에만 유효 </summary>
 		public Vector3 BaseTargetOffset => drivenBaseTargetOffset;
@@ -113,7 +124,7 @@ namespace WitchMendokusai
 			isDriven = false;
 			if (restoreBase == false)
 				return;
-			positionComposer.CameraDistance = currentZoom;
+			positionComposer.CameraDistance = BaseDistance;
 			positionComposer.TargetOffset = drivenBaseTargetOffset;
 			positionComposer.Damping = drivenBaseDamping;
 			CinemachineCamera.Lens.FieldOfView = drivenBaseFieldOfView;
@@ -136,7 +147,8 @@ namespace WitchMendokusai
 			if (positionComposer == null)
 				return;
 
-			if (OrbitProfile != null)
+			// 구동 중 (전투 시야) 에는 궤도 설정을 쓰지 않고 구동 값이 이김. 끝나면 설정으로 다시 섞여 들어감
+			if (OrbitProfile != null && isDriven == false)
 			{
 				float blend = OrbitProfile.BlendTime <= 0f ? 1f : 1f - Mathf.Exp(-Time.deltaTime / OrbitProfile.BlendTime);
 				float distance = OrbitProfile.AllowZoom ? profileZoom : OrbitProfile.Distance;

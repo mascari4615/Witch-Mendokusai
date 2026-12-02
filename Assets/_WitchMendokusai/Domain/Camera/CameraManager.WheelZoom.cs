@@ -5,7 +5,7 @@ namespace WitchMendokusai
 	// 자유 시점 (MouseLook) 에서 휠만으로 하는 줌. 거리 값과 감쇠의 주인은 MCamera (ZoomTarget, zoomSmoothTime), 여기는 입력 판정과 한도만
 	// - 어깨 시점 (전투 시야) 중에는 어깨 거리 배율을 바꿈 (shoulderZoomTarget)
 // - 마우스가 잠겨 시점을 쥔 동안만 (UpdateCursorState 가 UI, 일시정지, 타이핑, Tab 해방, 포커스 상실을 이미 걸러냄)
-	// - 훑기, 궤도 설정 (이동, 탐험, 실내), 대화 샷, 외부 임대, 자유 위치 카메라, 1인칭 중에는 안 함
+	// - 훑기, 줌 불허 궤도 설정 (이동, 실내), 대화 샷, 외부 임대, 자유 위치 카메라, 1인칭 중에는 안 함
 	// - Ctrl + 휠은 기존 경로 (InputEventType.Scroll 에서 Zoom) 가 그대로 담당. 고정 시점은 그쪽만
 	public partial class CameraManager
 	{
@@ -58,6 +58,13 @@ namespace WitchMendokusai
 				return;
 			}
 
+			// 줌을 허용하는 궤도 설정 (연구소 안 탐험 시점) 은 그 설정의 거리를 바꿈
+			if (curCamera.OrbitProfile != null)
+			{
+				curCamera.SetProfileZoom(WheelZoom.NextDistance(curCamera.ProfileDistance, notches, wheelZoomRatioPerNotch, curCamera.OrbitProfile.Distance, wheelZoomMinRatio, wheelZoomMaxRatio));
+				return;
+			}
+
 			bool isDungeon = CurrentContentMode == ContentCameraMode.Dungeon;
 			float minRatio = isDungeon ? dungeonWheelZoomMinRatio : wheelZoomMinRatio;
 			float maxRatio = isDungeon ? dungeonWheelZoomMaxRatio : wheelZoomMaxRatio;
@@ -75,7 +82,7 @@ namespace WitchMendokusai
 				&& IsSweepView == false
 				&& IsFreePositionMode == false
 				&& Perspective == CameraPerspective.ThirdPerson
-				&& curCamera.OrbitProfile == null
+				&& (curCamera.OrbitProfile == null || curCamera.OrbitProfile.AllowZoom)
 				&& IsDialogueFocused == false
 				&& IsExternallyControlled == false
 				&& inputManager.IsZoomModifierHeld == false;
