@@ -117,6 +117,7 @@ namespace WitchMendokusai
 
 			// 전투 중 좌클릭 누름은 전투 행동의 연속. 누른 시간만큼 전투 유지
 			bool isHoldingAim = isCursorLockedForLook && inputManager.IsMouseLeftButtonPressed;
+			LogAimBlockedForDiagnosis(isHoldingAim);
 			if (combatState.IsActive && isHoldingAim)
 				combatState.NotifyAction(Time.time);
 
@@ -135,6 +136,18 @@ namespace WitchMendokusai
 				BeginShoulderView();
 			else if (previousProgress > 0f && shoulderProgress <= 0f)
 				ReleaseShoulderView(true);
+		}
+
+		// 임시 진단 (2026-12-03): 좌클릭을 눌렀는데 견착이 안 켜질 때 이유를 콘솔에 남김. 원인 확인 뒤 지움
+		private float nextAimBlockedLogTime;
+
+		private void LogAimBlockedForDiagnosis(bool isHoldingAim)
+		{
+			bool isPressed = inputManager.IsMouseLeftButtonPressed;
+			if (isPressed == false || (isHoldingAim && combatState.IsActive) || Time.unscaledTime < nextAimBlockedLogTime)
+				return;
+			nextAimBlockedLogTime = Time.unscaledTime + 1f;
+			Debug.Log($"[ShoulderDiag] 좌클릭 누름, 견착 안 됨. combat={combatState.IsActive} lockedForLook={isCursorLockedForLook} focused={Application.isFocused} pointerUI={GameConditionBridge.Get(GameConditionType.IsPointerUIOpen)} paused={GameConditionBridge.Get(GameConditionType.IsPaused)} style={combatStyle} dialogue={IsDialogueFocused} external={IsExternallyControlled}");
 		}
 
 		private void BeginShoulderView()
