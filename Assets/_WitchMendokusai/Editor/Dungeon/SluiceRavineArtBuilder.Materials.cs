@@ -25,7 +25,7 @@ namespace WitchMendokusai.EditorTools
 
 		private static Material MakeTerrainMaterial()
 		{
-			Material mat = new(Load<Material>(FOREST + "/Forest_Terrain.mat")) { name = "Sluice Banks" };
+			Material mat = new(Load<Material>(FOREST + "/Forest_Terrain.mat")) { name = "SluiceBanks" };
 			Texture2D map = Texture("BankMoistureAndPaths", 320, true, (u, v) =>
 			{
 				Vector2 p = new(-75 + u * 157, -81 + v * 174);

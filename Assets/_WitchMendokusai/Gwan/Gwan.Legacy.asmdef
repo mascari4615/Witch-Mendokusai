@@ -4,6 +4,7 @@
     "references": [
         "WM.Core",
         "WM.Domain",
+        "WM.Foundation",
         "Unity.InputSystem",
         "Unity.TextMeshPro"
     ],

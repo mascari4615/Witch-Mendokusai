@@ -4481,7 +4481,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: LabHallMeshes
+  m_Name: Mesh_4_LabHall
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2

@@ -8,6 +8,11 @@ namespace WitchMendokusai.Tests
 		[TearDown]
 		public void ClearOverrides() => KeybindRegistry.ClearOverrides();
 
+		// 큰 포화 (R) 와 건설 돌리기 (R) 가 겹친 채 콘솔 경고로만 남았던 것의 회귀 막이. 기본 키는 동작마다 하나
+		[Test]
+		public void Default_keys_have_no_conflict()
+			=> Assert.IsEmpty(KeybindRegistry.FindConflicts());
+
 		[Test]
 		public void Reserved_key_is_rejected()
 			=> Assert.AreEqual(KeybindRegistry.RebindCheck.Reserved, KeybindRegistry.Check(InputEventType.Status, "<Keyboard>/escape", out _));

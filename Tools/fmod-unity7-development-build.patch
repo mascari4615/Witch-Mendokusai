@@ -1,0 +1,24 @@
+diff --git a/src/Platform.cs b/src/Platform.cs
+index a110569..39ebc5b 100644
+--- a/src/Platform.cs
++++ b/src/Platform.cs
+@@ -492 +492 @@ namespace FMODUnity
+-#if DEVELOPMENT_BUILD || UNITY_EDITOR
++#if FMOD_LOGGING || UNITY_EDITOR
+@@ -504 +504 @@ namespace FMODUnity
+-#if DEVELOPMENT_BUILD || UNITY_EDITOR
++#if FMOD_LOGGING || UNITY_EDITOR
+diff --git a/src/RuntimeManager.cs b/src/RuntimeManager.cs
+index 6aa8395..89d9691 100644
+--- a/src/RuntimeManager.cs
++++ b/src/RuntimeManager.cs
+@@ -313 +313 @@ namespace FMODUnity
+-            #if UNITY_EDITOR || DEVELOPMENT_BUILD
++            #if UNITY_EDITOR || FMOD_LOGGING
+diff --git a/src/fmod.cs b/src/fmod.cs
+index 448364d..f561cb7 100644
+--- a/src/fmod.cs
++++ b/src/fmod.cs
+@@ -29 +29 @@ namespace FMOD
+-#elif FMOD_LOGGING || DEVELOPMENT_BUILD
++#elif FMOD_LOGGING

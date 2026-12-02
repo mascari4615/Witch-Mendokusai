@@ -61,7 +61,7 @@ namespace WitchMendokusai
 		Submit,
 		[InputEvent("UI 탐색", "취소", "<Keyboard>/x")]
 		Cancel,
-		[InputEvent("카메라", "시점 조작 모드", "<Keyboard>/tab")]
+		[InputEvent("카메라", "마우스 풀기 (누르는 동안)", "<Keyboard>/tab")]
 		CameraControlModeToggle,
 		[InputEvent("카메라", "1인칭/3인칭", "<Keyboard>/f5", EnabledInRelease = false)]
 		CameraPerspectiveToggle,
@@ -98,7 +98,7 @@ namespace WitchMendokusai
 		AchievementToggle,
 		[InputEvent("전투", "큰 포화", "<Keyboard>/r")]
 		Barrage,
-		[InputEvent("건설", "돌리기", "<Keyboard>/r", EnabledInRelease = false)]
+		[InputEvent("건설", "돌리기", "<Keyboard>/z", EnabledInRelease = false)]
 		VillageTurn,
 		[InputEvent("건설", "거두기", "<Keyboard>/delete", EnabledInRelease = false)]
 		VillageRemove,

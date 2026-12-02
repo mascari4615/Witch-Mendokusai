@@ -11,10 +11,12 @@ $package = Join-Path $root "Packages/$packageName"
 $patch = Join-Path $PSScriptRoot 'fmod-unity7-serialized-guid.patch'
 $metaPatch = Join-Path $PSScriptRoot 'fmod-unity7-plugin-importer-v2.patch'
 $eventPatch = Join-Path $PSScriptRoot 'fmod-unity7-package-event-bounds.patch'
+$developmentPatch = Join-Path $PSScriptRoot 'fmod-unity7-development-build.patch'
 $patchHash = (Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash
 $metaPatchHash = (Get-FileHash -LiteralPath $metaPatch -Algorithm SHA256).Hash
 $eventPatchHash = (Get-FileHash -LiteralPath $eventPatch -Algorithm SHA256).Hash
-$markerText = "$archiveHash $patchHash $metaPatchHash $eventPatchHash"
+$developmentPatchHash = (Get-FileHash -LiteralPath $developmentPatch -Algorithm SHA256).Hash
+$markerText = "$archiveHash $patchHash $metaPatchHash $eventPatchHash $developmentPatchHash"
 $marker = Join-Path $package '.wm-fmod-package'
 $upgradeExisting = $false
 
@@ -73,10 +75,18 @@ try {
     } else {
         $eventExit = 0
     }
+    # Unity 7 에서 사라진 DEVELOPMENT_BUILD 를 WMBuilder 가 개발 빌드에 넣는 FMOD_LOGGING 으로 교체 (UAC0009 경고 제거)
+    if ($patchExit -eq 0 -and $metaExit -eq 0 -and $eventExit -eq 0) {
+        & git -C $temp apply --unidiff-zero -p1 $developmentPatch
+        $developmentExit = $LASTEXITCODE
+    } else {
+        $developmentExit = 0
+    }
     $ErrorActionPreference = 'Stop'
     if ($patchExit -ne 0) { throw 'WM FMOD serialization patch failed.' }
     if ($metaExit -ne 0) { throw 'WM FMOD Unity 7 plugin importer v2 patch failed.' }
     if ($eventExit -ne 0) { throw 'WM FMOD package event bounds patch failed.' }
+    if ($developmentExit -ne 0) { throw 'WM FMOD development build symbol patch failed.' }
 
     if ($upgradeExisting) {
         # 기존 폴더 유지 - 내용이 다른 파일만 교체해 에디터 DLL 잠금 회피
