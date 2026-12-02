@@ -197,17 +197,6 @@ namespace WitchMendokusai
 			}
 		}
 
-		// USS의 기준 화면을 가로와 세로에 함께 맞추고 남은 공간 중앙에 배치
-		private void FitStage()
-		{
-			float width = stage.resolvedStyle.width;
-			float height = stage.resolvedStyle.height;
-			float scale = Mathf.Min(safeContent.resolvedStyle.width / width, safeContent.resolvedStyle.height / height);
-			stage.style.scale = new Scale(new Vector3(scale, scale, 1f));
-			stage.style.left = (safeContent.resolvedStyle.width - width * scale) * .5f;
-			stage.style.top = (safeContent.resolvedStyle.height - height * scale) * .5f;
-		}
-
 		// 탭은 아이콘 (USS 의 wm-setting-tab--키), 이름은 툴팁. hasSections: 머리글마다 묶음을 가르고 왼쪽 목록에 올림
 		protected void RegisterTab(string tabKey, string title, Func<VisualElement> contentBuilder, bool hasSections = false)
 		{
