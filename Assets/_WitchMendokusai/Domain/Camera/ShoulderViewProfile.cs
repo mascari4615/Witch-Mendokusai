@@ -23,20 +23,21 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 어깨 너머 자유 시점의 수치 묶음과 값 선택 규칙. 값의 주인은 CameraManager 인스펙터
 	/// 단위는 WM 스케일 (캐릭터 키 0.9 m). 기준 시점의 해체 값은 피벗이 몸 위 머리 위쪽 (캐릭터 키의 1.4 배 높이), 카메라 거리 8.18 m (캐릭터 키 4.2 배),
-	/// 세로 FOV 60. 키로 환산하면 거리가 3.77 m 이나, 사용자가 "너무 가깝다" 고 해서 거리 6 m (피치 0 에서 4.24 m) 로 두고 피벗은 환산값 (1.3 m) 을 씀
+	/// 세로 FOV 60. 키로 환산하면 거리 3.77 m 이나 WM 은 캐릭터에 비해 월드 (나무, 적) 가 커서 환산하면 가까움. 사용자가 "너무 가깝다" 를 두 번 말해 (2026-12-03) 거리는 해체 값 그대로 8.2 m (피치 0 에서 5.8 m),
+	/// 피벗은 캐릭터가 화면 아래 3분의 1 에 서도록 1.6 m. 휠로 0.5 ~ 1.8 배 조절
 	/// 벽 처리는 여기 없음. CinemachineComponentDeoccluder 가 맡음 (당길 땐 즉시, 풀 땐 SmoothDamp)
 	/// </summary>
 	[Serializable]
 	public sealed class ShoulderViewProfile
 	{
 		[field: SerializeField, Min(0.5f), Tooltip("카메라까지 로컬 거리 (m). 피치 배율 전의 값. 피치 0 에서는 0.707 배")]
-		public float BaseDistance { get; private set; } = 6f;
+		public float BaseDistance { get; private set; } = 8.2f;
 
 		[field: SerializeField, Min(0.1f), Tooltip("거리 최솟값 (m). 피치 배율로 줄어들어도 이보다 가깝지 않음")]
 		public float MinDistance { get; private set; } = 0.25f;
 
 		[field: SerializeField, Min(0f), Tooltip("발 위치에서 피벗까지 높이 (m). 머리 위쪽에 두면 캐릭터가 화면 아래쪽에 서고 시선이 멀리 감")]
-		public float PivotHeight { get; private set; } = 1.3f;
+		public float PivotHeight { get; private set; } = 1.6f;
 
 		[field: SerializeField, Range(20f, 100f), Tooltip("세로 FOV (도)")]
 		public float FieldOfView { get; private set; } = 60f;
