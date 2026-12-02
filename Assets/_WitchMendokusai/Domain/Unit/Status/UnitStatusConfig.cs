@@ -146,6 +146,15 @@ namespace WitchMendokusai
 		[Min(0f), Tooltip("틱 피해 숫자 옆 아이콘 크기, 글자 크기 비율. 1080p 에서 약 18px")] public float TickTextIconSize = 0.95f;
 		[Min(0f), Tooltip("숫자와 아이콘 사이 간격, 글자 크기 비율")] public float TickTextIconGap = 0.15f;
 
+		[Header("Body 3D (플레이어 3D 모델. 2D 그림 값과 짝)")]
+		[Range(0f, 0.02f), Tooltip("상태이상 테두리 두께. 테두리 속성이 있는 재질 (WM/Toon Surface) 의 _OutlineWidth 단위. 2D 의 RimWidth 에 해당")] public float RimOutlineWidth3D = 0.006f;
+		[Min(0f), Tooltip("테두리 색 밝기 배율. 테두리 면이 (몸 색 x 테두리 색) 으로 칠해져서 1 보다 크게 하면 몸보다 도드라짐")] public float RimOutlineBrightness3D = 2f;
+		[Range(0f, 1f), Tooltip("테두리 속성이 없는 재질 (URP Unlit) 은 몸 색을 테두리 색 쪽으로 이만큼 섞음. 0 이면 테두리만 있는 상태이상이 안 보임")] public float RimTintBlend3D = 0.35f;
+		[Range(0.1f, 1f), Tooltip("3D 몸 경계 가로 길이 중 몸통 비율. 별 고리 반지름과 작은 효과 퍼짐의 몸 폭 기준. 팔을 벌린 경계에 곱함")] public float BodyWidthRatio3D = 0.6f;
+		[Min(1), Tooltip("둔화 잔상: 지연 시간마다 남기는 3D 몸 복사본 수. 2D 잔상 (한 장이 늦게 따라옴) 을 복사본 줄로 대신함")] public int TrailSnapshotsPerLag3D = 2;
+		[Min(0.1f), Tooltip("둔화 잔상: 복사본이 사라질 때까지, 지연 시간의 몇 배")] public float TrailLifeInLags3D = 1.5f;
+		[Min(1), Tooltip("둔화 잔상 복사본 조각 수 상한. 몸 하나에 메시 조각이 여럿")] public int TrailMaxParts3D = 64;
+
 		[Header("Hit shake")]
 		[Min(0f), Tooltip("피격 때 그림이 좌우로 흔들리는 폭")] public float HitShakeAmplitude = 0.08f;
 		[Min(0f), Tooltip("연속 피격 때 쌓이는 폭 상한")] public float HitShakeMaxAmplitude = 0.14f;

@@ -118,8 +118,11 @@ namespace WitchMendokusai
 			barragePlayer = null;
 		}
 
+		// 2D 는 머리 그림을 뒷모습으로 교체. 3D 모델은 그림이 아니라 모델 자체가 훑기 시점을 등지게 돎 (PlayerObject.SetBackFacing)
+		// 3D 모델은 이동 방향으로 도는 모델이라 가만히 두면 마지막 이동 방향 (얼굴이 시점 쪽일 수 있음) 을 보기 때문
 		private void SetBackHead(bool back)
 		{
+			barragePlayer.Object.SetBackFacing(back);
 			if (barrageBackHead == null)
 				return;
 			if (back)

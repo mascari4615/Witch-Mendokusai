@@ -69,9 +69,9 @@ namespace WitchMendokusai
                 x = position.x;
                 y = position.y;
                 z = position.z;
-                // 인형 3D 모델(Mesh/Yawn2)이 이동방향으로 facing(PlayerRotation.meshPivotOf3DModel) — 그 yaw 동기.
-                // 없으면 루트 yaw 폴백. 프록시 root 에 적용 → NetworkTransform 동기(스프라이트는 빌보드라 무관).
-                Transform meshFacing = playerObject.transform.Find("Mesh/Yawn2");
+                // 지금 보이는 3D 모델 뿌리 (욘 내장, 갈아 끼운 모델 모두) 가 이동방향으로 facing (PlayerRotation). 그 yaw 동기
+                // 2D 표현이면 모델이 없어 루트 yaw 폴백. 프록시 root 에 적용 → NetworkTransform 동기 (스프라이트는 빌보드라 무관)
+                Transform meshFacing = playerObject.ModelPivot;
                 yaw = meshFacing != null ? meshFacing.eulerAngles.y : playerObject.transform.eulerAngles.y;
                 return true;
             }

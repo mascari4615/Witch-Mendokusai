@@ -151,6 +151,9 @@ namespace WitchMendokusai
 		private SpriteRenderer[] statusBodies;
 		public virtual SpriteRenderer[] StatusBodies => statusBodies ??= new[] { SpriteRenderer };
 
+		// 2D 그림 대신 3D 모델이 보이는 유닛 (플레이어 3D 표현) 의 연결 구멍. 있으면 상태이상 표시와 대시 잔상이 StatusBodies 대신 이쪽 렌더러를 씀
+		public virtual IUnitBody3D Body3D => null;
+
 		public virtual void ReceiveHeal(int healAmount)
 		{
 			Health.ReceiveHeal(healAmount);

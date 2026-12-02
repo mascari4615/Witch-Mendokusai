@@ -29,6 +29,8 @@ namespace WitchMendokusai
 		private readonly SpriteRenderer ghost;
 		private Vector3 ghostPosition;
 		private bool ghostPlaced;
+		// 3D 모델의 둔화 잔상. 복사본을 남기는 시계
+		private float trailClock;
 
 		// 칸 하나의 그림 넷. 아래부터 칸, 테두리, 실루엣, 숫자
 		private readonly struct Slot
@@ -103,6 +105,7 @@ namespace WitchMendokusai
 		{
 			root.SetActive(true);
 			ghostPlaced = false;
+			trailClock = 0f;
 			for (int i = 0; i < iconShown.Length; i++)
 				iconShown[i] = -1f;
 		}
@@ -120,17 +123,29 @@ namespace WitchMendokusai
 			root.SetActive(false);
 		}
 
-		public void Draw(UnitStatus status, SpriteRenderer body, Camera camera, UnitStatusConfig config, float time, float deltaTime)
+		/// <summary> 2D 몸 그림의 기준 자리. 3D 모델은 IUnitBody3D.TryGetFrame </summary>
+		public static StatusBodyFrame FrameOf(SpriteRenderer body, Camera camera)
+		{
+			Transform cameraTransform = camera.transform;
+			Bounds bodyBounds = body.bounds;
+			// 눈에 보이는 그림의 위 끝과 아래 끝. 경계 상자의 max.y 는 기운 그림에서 위 끝이 아님
+			BodyEdges(body, cameraTransform.right, cameraTransform.up, out Vector3 top, out Vector3 bottom, out float width);
+			return new StatusBodyFrame(bodyBounds, BodySortPoint(body, bodyBounds), top, bottom, width, body.sortingLayerID, body.sortingOrder);
+		}
+
+		// body3D 가 있으면 3D 모델 (몸 그림은 꺼져 있음). 정렬값과 위 끝은 frame 에서, 둔화 잔상은 모델 복사본으로
+		public void Draw(UnitStatus status, SpriteRenderer body, IUnitBody3D body3D, in StatusBodyFrame frame, Camera camera, UnitStatusConfig config, float time, float deltaTime)
 		{
 			UnitObject unit = status.Unit;
-			Bounds bodyBounds = body.bounds;
+			Bounds bodyBounds = frame.Bounds;
 			Transform cameraTransform = camera.transform;
 			Vector3 right = cameraTransform.right;
 			Vector3 up = cameraTransform.up;
-			Vector3 sortPoint = BodySortPoint(body, bodyBounds);
+			Vector3 sortPoint = frame.SortPoint;
 			Vector3 toCamera = (cameraTransform.position - sortPoint).normalized;
-			// 눈에 보이는 그림의 위 끝과 아래 끝. 경계 상자의 max.y 는 기운 그림에서 위 끝이 아님
-			BodyEdges(body, right, up, out Vector3 top, out Vector3 bottom, out float bodyWidth);
+			Vector3 top = frame.Top;
+			Vector3 bottom = frame.Bottom;
+			float bodyWidth = frame.Width;
 			float bodyHeight = Vector3.Distance(top, bottom);
 
 			// 정렬과 화면 밖 판정에 쓰는 경계. 중심은 정렬점, 크기는 몸과 머리 위 아이콘을 다 덮게. 화면 밖 판정이 표시를 자르지 않게 넉넉히
@@ -183,40 +198,46 @@ namespace WitchMendokusai
 				if (order < slots.Length)
 				{
 					Vector3 center = iconCenter + right * (offset + order * step);
-					DrawSlot(slots[order], status, style, config, body, center, right, up, config.IconSize * (1f + pop), sortPoint, toCamera, cover);
+					DrawSlot(slots[order], status, style, config, frame, center, right, up, config.IconSize * (1f + pop), sortPoint, toCamera, cover);
 					order++;
 				}
 
-				DrawEffects(index, style, config, status, body, top, bottom, right, up, bodyHeight, bodyWidth, time, frontBounds);
+				DrawEffects(index, style, config, status, frame, top, bottom, right, up, bodyHeight, bodyWidth, time, frontBounds);
 				orbits[index].Draw(style, config, top, bodyWidth, toCamera, time, status.PhaseSeed);
 			}
 
 			for (int i = order; i < slots.Length; i++)
 				slots[i].Hide();
 
-			DrawGhost(unit, body, config, deltaTime, backBounds);
+			if (body3D != null)
+			{
+				ghost.enabled = false;
+				DrawTrail(unit, body3D, config, deltaTime);
+			}
+			else
+				DrawGhost(unit, body, config, deltaTime, backBounds);
 		}
 
-		private void DrawSlot(Slot slot, UnitStatus status, UnitStatusStyle style, UnitStatusConfig config, SpriteRenderer body, Vector3 center, Vector3 right, Vector3 up, float size,
+		private void DrawSlot(Slot slot, UnitStatus status, UnitStatusStyle style, UnitStatusConfig config, in StatusBodyFrame frame, Vector3 center, Vector3 right, Vector3 up, float size,
 			Vector3 sortPoint, Vector3 toCamera, float cover)
 		{
 			int index = (int)style.Type;
 			UnitObject unit = status.Unit;
-			Place(slot.Back, body, config.CellBack, config.CellColor, center, size, LayerBounds(sortPoint, toCamera, config, cover, 0));
+			Place(slot.Back, frame, config.CellBack, config.CellColor, center, size, LayerBounds(sortPoint, toCamera, config, cover, 0));
 
 			Sprite ring = null;
 			if (ringFrames.Length > 0)
 				ring = ringFrames[UnitStatusRules.RingFrame(unit.UnitStat[UnitStatusRules.StatType(style.Type)], status.TotalMilliseconds[index], ringFrames.Length)];
-			Place(slot.Ring, body, ring, style.IconColor, center, size, LayerBounds(sortPoint, toCamera, config, cover, 1));
+			Place(slot.Ring, frame, ring, style.IconColor, center, size, LayerBounds(sortPoint, toCamera, config, cover, 1));
 
-			Place(slot.Glyph, body, style.Icon, style.IconColor, center, size * config.SilhouetteScale, LayerBounds(sortPoint, toCamera, config, cover, 2));
+			Place(slot.Glyph, frame, style.Icon, style.IconColor, center, size * config.SilhouetteScale, LayerBounds(sortPoint, toCamera, config, cover, 2));
 
 			int stacks = style.MaxStacks > 1 ? status.Stacks[index] : 0;
 			if (stacks >= 2 && digitSprites.Length > 0)
 			{
 				float digitSize = size * config.StackDigitScale;
 				Vector3 digitCenter = center + right * (size * 0.5f - digitSize * 0.5f) - up * (size * 0.5f - digitSize * 0.5f);
-				Place(slot.Digit, body, digitSprites[Mathf.Min(stacks, 9)], Color.white, digitCenter, digitSize, LayerBounds(sortPoint, toCamera, config, cover, 3));
+				Place(slot.Digit, frame, digitSprites[Mathf.Min(stacks, 9)], Color.white, digitCenter, digitSize, LayerBounds(sortPoint, toCamera, config, cover, 3));
 			}
 			else
 				slot.Digit.enabled = false;
@@ -226,7 +247,7 @@ namespace WitchMendokusai
 		private static Bounds LayerBounds(Vector3 sortPoint, Vector3 toCamera, UnitStatusConfig config, float cover, int layer) =>
 			new(sortPoint + toCamera * (config.SortBias + layer * config.LayerBias), Vector3.one * cover);
 
-		private void DrawEffects(int index, UnitStatusStyle style, UnitStatusConfig config, UnitStatus status, SpriteRenderer body, Vector3 top, Vector3 bottom, Vector3 right, Vector3 up,
+		private void DrawEffects(int index, UnitStatusStyle style, UnitStatusConfig config, UnitStatus status, in StatusBodyFrame frame, Vector3 top, Vector3 bottom, Vector3 right, Vector3 up,
 			float bodyHeight, float bodyWidth, float time, Bounds frontBounds)
 		{
 			SpriteRenderer[] list = effects[index];
@@ -258,7 +279,7 @@ namespace WitchMendokusai
 					color.a *= Mathf.Sin(phase * Mathf.PI);
 					size *= 1f - config.RiseShrink * phase;
 				}
-				Place(list[j], body, style.EffectSprite, color, position, size, frontBounds);
+				Place(list[j], frame, style.EffectSprite, color, position, size, frontBounds);
 			}
 		}
 
@@ -312,6 +333,34 @@ namespace WitchMendokusai
 			ghost.bounds = backBounds;
 		}
 
+		// 3D 모델의 둔화 잔상. 2D 는 몸 그림 한 장이 늦게 따라오지만 3D 는 지연 시간마다 복사본을 남겨 줄로 보임
+		private void DrawTrail(UnitObject unit, IUnitBody3D body3D, UnitStatusConfig config, float deltaTime)
+		{
+			UnitStatusStyle ghostStyle = null;
+			foreach (UnitStatusType type in UnitStatusRules.ALL)
+			{
+				if (UnitStatus.Has(unit, type) == false)
+					continue;
+				UnitStatusStyle style = config.Style(type);
+				if (style.GhostAlpha > 0f)
+				{
+					ghostStyle = style;
+					break;
+				}
+			}
+			if (ghostStyle == null)
+			{
+				trailClock = 0f;
+				return;
+			}
+			trailClock += deltaTime;
+			float interval = ghostStyle.GhostLagSeconds / config.TrailSnapshotsPerLag3D;
+			if (trailClock < interval)
+				return;
+			trailClock = 0f;
+			body3D.EmitTrail(ghostStyle, config);
+		}
+
 		// 그림 재질이 카메라를 보면 (_BillboardMode 1, 2) 카메라 위 방향, 아니면 그림 자체 회전
 		private static void BodyEdges(SpriteRenderer body, Vector3 cameraRight, Vector3 cameraUp, out Vector3 top, out Vector3 bottom, out float width)
 		{
@@ -354,7 +403,7 @@ namespace WitchMendokusai
 		// 몸 그림이 발밑 정렬이면 몸 위치, 아니면 경계 중심
 		private static Vector3 BodySortPoint(SpriteRenderer body, Bounds bodyBounds) => body.spriteSortPoint == SpriteSortPoint.Pivot ? body.transform.position : bodyBounds.center;
 
-		private static void Place(SpriteRenderer spriteRenderer, SpriteRenderer body, Sprite sprite, Color color, Vector3 position, float size, Bounds sortBounds)
+		private static void Place(SpriteRenderer spriteRenderer, in StatusBodyFrame frame, Sprite sprite, Color color, Vector3 position, float size, Bounds sortBounds)
 		{
 			if (sprite == null)
 			{
@@ -363,8 +412,8 @@ namespace WitchMendokusai
 			}
 			spriteRenderer.sprite = sprite;
 			spriteRenderer.color = color;
-			spriteRenderer.sortingLayerID = body.sortingLayerID;
-			spriteRenderer.sortingOrder = body.sortingOrder;
+			spriteRenderer.sortingLayerID = frame.SortingLayerId;
+			spriteRenderer.sortingOrder = frame.SortingOrder;
 			Transform rendererTransform = spriteRenderer.transform;
 			rendererTransform.position = position;
 			// 그림 한 변을 size 로. 회전은 재질이 카메라를 봄

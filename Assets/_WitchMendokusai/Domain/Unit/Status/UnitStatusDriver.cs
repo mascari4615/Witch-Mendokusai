@@ -205,45 +205,43 @@ namespace WitchMendokusai
 			for (int i = 0; i < tracked.Count; i++)
 			{
 				UnitStatus status = tracked[i];
+				IUnitBody3D body3D = status.Unit.Body3D;
 				SpriteRenderer body = status.Unit.StatusBodies[0];
-				ApplyBody(status, config, time);
-				// 화면 밖 유닛은 표시 묶음을 돌려줘 상한을 화면 안 유닛에 씀
-				if (body.isVisible == false)
+				ApplyBody(status, config, time, body3D);
+				// 화면 밖 유닛 (3D 는 1인칭으로 몸을 숨긴 경우도) 은 표시 묶음을 돌려줘 상한을 화면 안 유닛에 씀
+				StatusBodyFrame frame;
+				if (body3D != null)
 				{
-					ReleaseView(status);
-					continue;
+					if (body3D.TryGetFrame(config, out frame) == false)
+					{
+						ReleaseView(status);
+						continue;
+					}
+				}
+				else
+				{
+					if (body.isVisible == false)
+					{
+						ReleaseView(status);
+						continue;
+					}
+					frame = UnitStatusView.FrameOf(body, camera);
 				}
 				if (status.View == null)
 					status.View = RentView(config);
 				if (status.View != null)
-					status.View.Draw(status, body, camera, config, time, deltaTime);
+					status.View.Draw(status, body, body3D, frame, camera, config, time, deltaTime);
 			}
 		}
 
-		// 몸 물들임은 위 줄 우선 하나, 테두리는 걸린 것 중 첫 테두리
-		private void ApplyBody(UnitStatus status, UnitStatusConfig config, float time)
+		// 몸 물들임과 테두리 색은 UnitStatusBodyLook 의 표 하나. 2D 몸 그림은 속성 블록으로, 3D 모델은 몸 색 합성기 (IUnitBody3D) 로 입힘
+		private void ApplyBody(UnitStatus status, UnitStatusConfig config, float time, IUnitBody3D body3D)
 		{
-			Color tint = Color.clear;
-			Color rim = Color.clear;
-			bool hasTint = false;
-			bool hasRim = false;
-			for (int i = 0; i < config.Styles.Count; i++)
+			UnitStatusBodyLook.Resolve(config.Styles, UnitStatus.ActiveMask(status.Unit), time, out Color tint, out Color rim);
+			if (body3D != null)
 			{
-				UnitStatusStyle style = config.Styles[i];
-				if (UnitStatus.Has(status.Unit, style.Type) == false)
-					continue;
-				if (hasTint == false && style.Tint.a > 0f)
-				{
-					tint = style.Tint;
-					if (style.TintPulseRate > 0f)
-						tint.a *= 1f - style.TintPulseDepth * (0.5f + 0.5f * Mathf.Sin(time * style.TintPulseRate * Mathf.PI * 2f));
-					hasTint = true;
-				}
-				if (hasRim == false && style.Rim.a > 0f)
-				{
-					rim = style.Rim;
-					hasRim = true;
-				}
+				body3D.ApplyStatusLook(tint, rim, config);
+				return;
 			}
 			foreach (SpriteRenderer body in status.Unit.StatusBodies)
 			{
@@ -259,6 +257,12 @@ namespace WitchMendokusai
 		{
 			if (status.Unit == null)
 				return;
+			IUnitBody3D body3D = status.Unit.Body3D;
+			if (body3D != null)
+			{
+				body3D.ClearStatusLook();
+				return;
+			}
 			foreach (SpriteRenderer body in status.Unit.StatusBodies)
 			{
 				if (body == null)

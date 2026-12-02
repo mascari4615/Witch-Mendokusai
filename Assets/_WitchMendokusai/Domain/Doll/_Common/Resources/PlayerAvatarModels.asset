@@ -19,15 +19,24 @@ MonoBehaviour:
     <Prefab>k__BackingField: {fileID: 0}
     <Scale>k__BackingField: 1
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: 
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03
   - <Id>k__BackingField: alisa_tripo
     <DisplayName>k__BackingField: "\uC54C\uB9AC\uC0AC \uC784\uC2DC"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 3324281040207185917, guid: ebc5070ac15db174ab1603b3c69f2b59, type: 3}
     <Scale>k__BackingField: 1
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: 
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03
   - <Id>k__BackingField: mannequin
     <DisplayName>k__BackingField: "\uB9C8\uB124\uD0B9"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 8561096270621674736, guid: ad2bf0cf065d0014a8632da63275a260, type: 3}
     <Scale>k__BackingField: 1
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: 
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03

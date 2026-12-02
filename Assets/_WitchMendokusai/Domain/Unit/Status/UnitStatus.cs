@@ -24,9 +24,12 @@ namespace WitchMendokusai
 		internal UnitStatusView View;
 
 		private Animator animator;
+		// 3D 모델 (플레이어 3D 표현) 의 Animator. 위 animator 는 2D 그림 쪽이라 따로 멈춤
+		private Animator modelAnimator;
 		private bool animatorSearched;
 		private bool animatorStopped;
 		private float animatorSpeed;
+		private float modelAnimatorSpeed;
 
 		private static UnitStatusConfig Config => ResourceManager.Instance.UnitStatus;
 
@@ -196,19 +199,32 @@ namespace WitchMendokusai
 			if (animatorSearched == false)
 			{
 				animator = GetComponentInChildren<Animator>(true);
+				modelAnimator = Unit != null && Unit.Body3D != null ? Unit.Body3D.ModelAnimator : null;
+				if (modelAnimator == animator)
+					modelAnimator = null;
 				animatorSearched = true;
 			}
 			// 그림 움직임이 없는 유닛
-			if (animator == null)
+			if (animator == null && modelAnimator == null)
 				return;
 			animatorStopped = stopped;
+			if (animator != null)
+				animatorSpeed = SetSpeed(animator, stopped, animatorSpeed);
+			if (modelAnimator != null)
+				modelAnimatorSpeed = SetSpeed(modelAnimator, stopped, modelAnimatorSpeed);
+		}
+
+		// 멈출 때 지금 속도를 기억하고 0 으로, 풀 때 기억한 속도로. 반환값은 다음에 기억할 속도
+		private static float SetSpeed(Animator target, bool stopped, float rememberedSpeed)
+		{
 			if (stopped)
 			{
-				animatorSpeed = animator.speed;
-				animator.speed = 0f;
+				float current = target.speed;
+				target.speed = 0f;
+				return current;
 			}
-			else
-				animator.speed = animatorSpeed;
+			target.speed = rememberedSpeed;
+			return rememberedSpeed;
 		}
 
 		internal void ClearAll()

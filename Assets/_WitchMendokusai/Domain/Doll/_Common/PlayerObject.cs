@@ -22,7 +22,7 @@ namespace WitchMendokusai
 	//   진짜 플레이어(`Player.prefab`)엔 부품이 **직렬화되어 박혀 있다** — attribute 를 떼도 안 사라진다.
 	//   「플레이어엔 있고 투기장 인형엔 없다」는 의도는 이제 `ArenaDollPrefabTests` 가 양쪽으로 잠근다
 	//   (attribute 가 뭉뚱그려 표현하던 걸 기계 검사로 정확히 옮긴 것).
-	public class PlayerObject : UnitObject
+	public partial class PlayerObject : UnitObject
 	{
 		private Coroutine invincibleRoutine = null;
 		[SerializeField] private GameObject diedX;
@@ -41,8 +41,6 @@ namespace WitchMendokusai
 		private SOManager soManager;
 		private ResourceManager resourceManager;
 
-		private static readonly int BASE_COLOR_PROPERTY = Shader.PropertyToID("_BaseColor");
-		private MaterialPropertyBlock bodyTintBlock;
 		private readonly PlayerBodyFlash bodyFlash = new();
 		private SpriteRenderer[] flashSprites;
 
@@ -85,9 +83,12 @@ namespace WitchMendokusai
 			if (isAvatarApplied)
 				return;
 			isAvatarApplied = true;
-			// 투기장 인형도 이 껍데기를 쓰지만 PlayerRotation 이 없고 표현이 프리팹에 고정
+			// 투기장 인형도 이 껍데기를 쓰지만 PlayerRotation 이 없고 표현이 프리팹에 고정. 몸 색 합성만 프리팹의 메시로 묶음
 			if (TryGetComponent(out PlayerRotation rotation) == false)
+			{
+				BindBodyColors();
 				return;
+			}
 
 			bool use3D = PlayerAvatarSettings.Use3D;
 			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsEnabled(DevFeature.PlayerModels), PlayerAvatarSettings.ModelId);
@@ -95,6 +96,7 @@ namespace WitchMendokusai
 			avatar.Apply(use3D, model);
 			avatar.SetSelfVisible(isSelfVisible);
 			GetComponentInChildren<DollAnimator>(true).ShowRepresentation(use3D, avatar.ModelAnimator);
+			BindBodyColors();
 		}
 
 		/// <summary> 머리 그림을 바꾸고 바꾸기 전 그림을 돌려줌 (등 뒤 시점의 뒷모습) </summary>
@@ -132,31 +134,18 @@ namespace WitchMendokusai
 		// 머리 그림. 모자 (HomesteadCostumeDresser) 가 붙는 자리
 		public SpriteRenderer HeadSprite => headRenderer;
 
-		// 옷 물들임. 보이는 몸 그림에만, 흰색이면 원색
-		public void SetOutfitTint(Color tint) => bodyRenderer.color = new Color(tint.r, tint.g, tint.b, bodyRenderer.color.a);
+		// 옷 물들임. 2D 는 보이는 몸 그림, 3D 는 모델 재질 색. 흰색이면 원색
+		public void SetOutfitTint(Color tint)
+		{
+			bodyRenderer.color = new Color(tint.r, tint.g, tint.b, bodyRenderer.color.a);
+			bodyColors.SetOutfitTint(tint);
+		}
 
 		// 판 중 형태 (변신) 의 몸 색. 다음 판 Init 이 인형 기본 색으로 되돌림
 		public void ApplyFormTint(Color tint) => ApplyTint(tint);
 
-		private void ApplyTint(Color tint)
-		{
-			bodyTintBlock ??= new MaterialPropertyBlock();
-			foreach (Renderer meshRenderer in MeshParent.GetComponentsInChildren<Renderer>(true))
-			{
-				if (meshRenderer is SpriteRenderer)
-					continue;
-				Material[] materials = meshRenderer.sharedMaterials;
-				for (int index = 0; index < materials.Length; index++)
-				{
-					Material material = materials[index];
-					if (material.HasProperty(BASE_COLOR_PROPERTY) == false)
-						continue;
-					meshRenderer.GetPropertyBlock(bodyTintBlock, index);
-					bodyTintBlock.SetColor(BASE_COLOR_PROPERTY, material.GetColor(BASE_COLOR_PROPERTY) * tint);
-					meshRenderer.SetPropertyBlock(bodyTintBlock, index);
-				}
-			}
-		}
+		// 모델 재질 색은 몸 색 합성기 (PlayerBodyColors) 가 상태이상, 번쩍임과 같이 합쳐 씀
+		private void ApplyTint(Color tint) => bodyColors.SetFormTint(tint);
 
 		// SpriteRenderer 칸은 꺼진 그림 (HeadAnchor). 실제로 보이는 머리와 몸에 상태이상을 표시
 		private SpriteRenderer[] visibleBodies;
@@ -257,7 +246,7 @@ namespace WitchMendokusai
 			Health.OnTakeDamage -= HandleDamageEffects;
 			Health.OnDied -= HandleDeathEffects;
 			// 꺼질 때 코루틴이 멈추므로 몸 색이 번쩍인 채 남지 않게
-			bodyFlash.Release();
+			ReleaseBodyFlash();
 			invincibleRoutine = null;
 		}
 
@@ -338,7 +327,7 @@ namespace WitchMendokusai
 
 			if (blink == false)
 			{
-				bodyFlash.Release();
+				ReleaseBodyFlash();
 				yield return new WaitForSeconds(duration);
 				invincibleRoutine = null;
 				yield break;
@@ -354,10 +343,23 @@ namespace WitchMendokusai
 				yield return new WaitForSeconds(invincibleBlinkInterval);
 			}
 
-			bodyFlash.Release();
+			ReleaseBodyFlash();
 			invincibleRoutine = null;
 		}
 
-		private void SetBodyFlash(PlayerHitFeelSettings settings, float weight) => bodyFlash.Set(MeshParent, flashSprites, settings.BodyFlashColor, weight);
+		// 3D 모델은 몸 색 합성기 (상태이상 물들임과 같은 속성이라 따로 쓰면 서로 지움), 2D 그림은 PlayerBodyFlash
+		private void SetBodyFlash(PlayerHitFeelSettings settings, float weight)
+		{
+			if (IsAvatar3D)
+				bodyColors.SetFlash(settings.BodyFlashColor, weight);
+			else
+				bodyFlash.Set(MeshParent, flashSprites, settings.BodyFlashColor, weight);
+		}
+
+		private void ReleaseBodyFlash()
+		{
+			bodyFlash.Release();
+			bodyColors.ClearFlash();
+		}
 	}
 }
