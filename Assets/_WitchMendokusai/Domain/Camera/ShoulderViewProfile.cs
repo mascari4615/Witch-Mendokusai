@@ -24,7 +24,7 @@ namespace WitchMendokusai
 	/// 어깨 너머 자유 시점의 수치 묶음과 값 선택 규칙. 값의 주인은 CameraManager 인스펙터
 	/// 단위는 WM 스케일 (캐릭터 키 0.9 m). 기준 시점의 해체 값은 피벗이 몸 위 머리 위쪽 (캐릭터 키의 1.4 배 높이), 카메라 거리 8.18 m (캐릭터 키 4.2 배),
 	/// 세로 FOV 60. 키로 환산하면 거리 3.77 m 이나 WM 은 캐릭터에 비해 월드 (나무, 적) 가 커서 환산하면 가까움. 사용자가 "너무 가깝다" 를 두 번 말해 (2026-12-03) 거리는 해체 값 그대로 8.2 m (피치 0 에서 5.8 m),
-	/// 피벗은 캐릭터가 화면 아래 3분의 1 에 서도록 1.6 m. 휠로 0.5 ~ 1.8 배 조절
+	/// 피벗은 해체 값처럼 머리 위 0.8 m (키 1.15 m 에서 2 m) 라 캐릭터 머리가 화면 세로 62% 쯤에 서서 중앙 조준점을 안 가림. 어깨 x 는 0 (중앙). 휠로 0.5 ~ 1.8 배 조절
 	/// 벽 처리는 여기 없음. CinemachineComponentDeoccluder 가 맡음 (당길 땐 즉시, 풀 땐 SmoothDamp)
 	/// </summary>
 	[Serializable]
@@ -37,7 +37,7 @@ namespace WitchMendokusai
 		public float MinDistance { get; private set; } = 0.25f;
 
 		[field: SerializeField, Min(0f), Tooltip("발 위치에서 피벗까지 높이 (m). 머리 위쪽에 두면 캐릭터가 화면 아래쪽에 서고 시선이 멀리 감")]
-		public float PivotHeight { get; private set; } = 1.6f;
+		public float PivotHeight { get; private set; } = 2f;
 
 		[field: SerializeField, Range(20f, 100f), Tooltip("세로 FOV (도)")]
 		public float FieldOfView { get; private set; } = 60f;
@@ -58,7 +58,7 @@ namespace WitchMendokusai
 		public float MaxPitch { get; private set; } = 70f;
 
 		[field: SerializeField, Range(-89f, 89f), Tooltip("전투 시야에 들어갈 때 시작하는 기울기 (도, 양수가 아래)")]
-		public float EntryPitch { get; private set; } = 15f;
+		public float EntryPitch { get; private set; } = 5f;
 
 		[field: SerializeField, Min(0f), Tooltip("전투 시야로 들어가고 나오는 전환 시간 (초). 0 이면 즉시")]
 		public float BlendSeconds { get; private set; } = 0.25f;

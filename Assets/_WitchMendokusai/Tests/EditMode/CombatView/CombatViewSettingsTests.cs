@@ -24,10 +24,10 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Defaults_are_shoulder_style_right_side_middle_offset()
+		public void Defaults_are_shoulder_style_center_side_middle_offset()
 		{
 			Assert.AreEqual(CombatViewStyle.Shoulder, CombatViewSettings.DEFAULT_STYLE);
-			Assert.AreEqual(ShoulderSide.Right, CombatViewSettings.DEFAULT_SIDE);
+			Assert.AreEqual(ShoulderSide.Center, CombatViewSettings.DEFAULT_SIDE);
 			Assert.AreEqual(1, CombatViewSettings.DEFAULT_OFFSET_STEP);
 		}
 
