@@ -14,20 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: WM.Domain::WitchMendokusai.PlayerAvatarModels
   entries:
   - <Id>k__BackingField: yawn
-    <DisplayName>k__BackingField: "욘"
+    <DisplayName>k__BackingField: "\uC698"
     <IsBuiltIn>k__BackingField: 1
     <Prefab>k__BackingField: {fileID: 0}
     <Scale>k__BackingField: 1
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
   - <Id>k__BackingField: alisa_tripo
-    <DisplayName>k__BackingField: "알리사 임시"
+    <DisplayName>k__BackingField: "\uC54C\uB9AC\uC0AC \uC784\uC2DC"
     <IsBuiltIn>k__BackingField: 0
-    <Prefab>k__BackingField: {fileID: 100100000, guid: ebc5070ac15db174ab1603b3c69f2b59, type: 3}
+    <Prefab>k__BackingField: {fileID: 3324281040207185917, guid: ebc5070ac15db174ab1603b3c69f2b59, type: 3}
     <Scale>k__BackingField: 1
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
   - <Id>k__BackingField: mannequin
-    <DisplayName>k__BackingField: "마네킹"
+    <DisplayName>k__BackingField: "\uB9C8\uB124\uD0B9"
     <IsBuiltIn>k__BackingField: 0
-    <Prefab>k__BackingField: {fileID: 100100000, guid: ad2bf0cf065d0014a8632da63275a260, type: 3}
+    <Prefab>k__BackingField: {fileID: 8561096270621674736, guid: ad2bf0cf065d0014a8632da63275a260, type: 3}
     <Scale>k__BackingField: 1
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
