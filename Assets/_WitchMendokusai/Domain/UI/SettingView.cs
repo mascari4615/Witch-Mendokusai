@@ -219,19 +219,6 @@ namespace WitchMendokusai
 				BuildSections(tabKey, built);
 		}
 
-		// 본문을 세로 스크롤로 감쌈. 넘칠 때만 스크롤바가 나오고, 키보드 이동과 휠 모두 선택 틀이 따라감
-		private VisualElement WrapInScroll(VisualElement body)
-		{
-			VisualElement wrapper = new VisualElement();
-			ScrollView scroll = new ScrollView(ScrollViewMode.Vertical);
-			scroll.AddToClassList("wm-setting-scroll");
-			scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-			scroll.Add(body);
-			wrapper.Add(scroll);
-			FollowFocus(scroll);
-			return wrapper;
-		}
-
 		private void SwitchTab(string tabKey)
 		{
 			// 키를 기다리는 중 탭을 옮기면 기다림을 끝냄
