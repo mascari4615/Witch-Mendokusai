@@ -20,7 +20,7 @@ namespace WitchMendokusai
 		// Player
 		[InputEvent("이동", "스킬", "<Keyboard>/leftShift")]
 		Space,
-		[InputEvent("이동", "점프", "<Keyboard>/space", EnabledInRelease = false)]
+		[InputEvent("이동", "점프", "<Keyboard>/space")]
 		Jump,
 		[InputEvent("전투", "기본 공격", "<Mouse>/leftButton")]
 		Click0,
