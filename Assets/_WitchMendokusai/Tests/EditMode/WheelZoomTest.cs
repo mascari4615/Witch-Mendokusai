@@ -6,7 +6,7 @@ namespace WitchMendokusai.Tests
 	public class WheelZoomTest
 	{
 		// 시험 고정값. 기본 거리는 Camera.prefab 의 Camera_Adventure, Camera_Dungeon 과 같은 14
-		private const float DEFAULT_DISTANCE = 14f;
+		private static readonly float DEFAULT_DISTANCE = 14f;
 		private const float RATIO_PER_NOTCH = 0.1f;
 		private const float MIN_RATIO = 0.5f;
 		private const float MAX_RATIO = 1.6f;
