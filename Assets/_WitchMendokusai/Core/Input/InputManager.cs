@@ -26,13 +26,13 @@ namespace WitchMendokusai
 		Click0,
 		[InputEvent("전투", "보조 공격", "<Mouse>/rightButton")]
 		Click1,
-		[InputEvent("전투", "조준 모드 전환", "<Keyboard>/y", DevFeature = DevFeature.CrouchAimKeys)]
+		[InputEvent("전투", "조준 모드 전환", "<Keyboard>/y", DevFeature = DevFeature.AimToggleKeys)]
 		ChangeMode,
 		[InputEvent("월드", "스크롤", "<Mouse>/scroll")]
 		Scroll,
 		[InputEvent("이동", "달리기", "<Keyboard>/ctrl")]
 		Sprint,
-		[InputEvent("이동", "앉기", "<Keyboard>/c", DevFeature = DevFeature.CrouchAimKeys)]
+		[InputEvent("이동", "앉기", "<Keyboard>/c")]
 		Crouch,
 		[InputEvent("월드", "건축 모드", "<Keyboard>/g", DevFeature = DevFeature.BuildKeys)]
 		BuildModeToggle,
