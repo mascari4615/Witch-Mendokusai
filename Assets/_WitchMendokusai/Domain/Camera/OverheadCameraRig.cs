@@ -120,7 +120,7 @@ namespace WitchMendokusai
 		/// 반대로 맞추면 다른 환경에서 한 칸에 화면이 날아간다. 그래서 수치는 "한 칸당 높이"로
 		/// 고정하고, 들어온 값이 어느 규약인지를 여기서 판별해 흡수한다.
 		/// </summary>
-		private static float ToNotches(float rawDelta)
+		public static float ToNotches(float rawDelta)
 		{
 			const float PLATFORM_NOTCH = 120f; // 윈도우 WHEEL_DELTA 관례.
 			const float RAW_UNIT_THRESHOLD = 1.5f; // 이보다 크면 raw 규약, 작으면 이미 칸 단위.

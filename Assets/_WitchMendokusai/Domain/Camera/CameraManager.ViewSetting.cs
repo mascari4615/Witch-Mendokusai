@@ -27,6 +27,8 @@ namespace WitchMendokusai
 		// 마우스가 시선인 화면인가. 자유 위치 카메라 (부감, 투기장, 개척) 는 시점 구동을 멈추고 마우스로 가리켜 고르는 판이라 잠그지 않음. 자유비행만 마우스가 시선
 		private bool IsMouseLookView => IsFreePositionMode == false || CurrentContentMode == ContentCameraMode.FreeFly;
 
+		private bool isCursorLockedForLook;
+
 		private void UpdateCursorState()
 		{
 			bool lockCursor = inputManager != null
@@ -39,6 +41,8 @@ namespace WitchMendokusai
 				&& GameConditionBridge.Get(GameConditionType.IsPaused) == false
 				&& GameConditionBridge.Get(GameConditionType.IsTyping) == false;
 
+			// 잠김은 마우스가 시선을 쥔 상태. 휠 줌의 허용 여부를 이 한 값으로 판정
+			isCursorLockedForLook = lockCursor;
 			CursorLockMode nextLock = lockCursor ? CursorLockMode.Locked : CursorLockMode.None;
 			// 잠금이 바뀌는 프레임은 커서가 중앙으로 옮겨지며 큰 델타가 생김. 그 한 프레임의 시점 입력을 버림
 			if (Cursor.lockState != nextLock)

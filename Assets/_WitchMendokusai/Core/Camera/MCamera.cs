@@ -154,6 +154,9 @@ namespace WitchMendokusai
 
 		public float BasePitch => originalLocalEuler.x;
 
+		/// <summary> 프리팹에 맞춰 둔 기본 거리. 휠 줌 한도의 기준 </summary>
+		public float DefaultZoom => originalZoom;
+
 		/// <summary> 손으로 맞춘 거리. 궤도 설정을 거둔 뒤 되돌릴 때 씀 </summary>
 		public float ZoomTarget
 		{
