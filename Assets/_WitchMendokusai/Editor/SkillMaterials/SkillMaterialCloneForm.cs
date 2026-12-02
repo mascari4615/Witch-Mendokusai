@@ -10,7 +10,7 @@ namespace WitchMendokusai
 		void BuildWeapon(SkillMaterialSpec spec);
 	}
 
-	// 이미 동작하는 시험 무기 (Resources/DevTrialWeapons 의 Trial*) 를 통째로 바탕 삼는 모양
+	// 이미 동작하는 시험 무기 (Domain/Dev/TrialWeapons/Weapons 의 Trial*) 를 통째로 바탕 삼는 모양
 	// 무기와 탄을 복사해 피해, 주기, 상태이상, 속성색만 바꿈. 돌진, 연쇄, 곡사, 베기, 회전, 자취, 밀집 타격처럼 동작이 복잡한 모양을 빠르게 얻는 길
 	// 탄 안의 판정 (DamagingObject) 전부에 피해와 상태이상. 색은 _Color 가 있는 렌더러만 (바탕 무기 고유 그림은 _Color 가 없을 수 있어 건너뜀)
 	internal sealed class CloneForm : ISkillMaterialWeaponForm

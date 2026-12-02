@@ -9,7 +9,7 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 스킬 재료 굽기. 장비를 조립할 재료 창고 (시전 모양 + 적중 효과 + 이펙트) 를 시험 무기로 굽기
 	/// - 재료 목록 정본 skill-materials.json (SkillMaterialCatalog 가 읽고 검증), 모양별 굽는 법 SkillMaterialForms
-	/// - 결과 무기는 Resources/DevTrialWeapons/SkillMaterials, 진열장에서 개발 창 weapon trial:&lt;재료 이름&gt;
+	/// - 결과 무기는 Domain/Dev/TrialWeapons/Weapons/SkillMaterials (Resources 밖), 진열장에서 개발 창 weapon trial:&lt;재료 이름&gt;
 	/// - 다시 구우면 같은 경로를 덮고, 목록에서 빠진 재료의 결과물은 지움. 값은 손으로 고치지 말고 목록에서
 	/// - 기획 정본 memo changes/wm-skill-materials.md
 	/// 메뉴: WM/SkillMaterials/Build

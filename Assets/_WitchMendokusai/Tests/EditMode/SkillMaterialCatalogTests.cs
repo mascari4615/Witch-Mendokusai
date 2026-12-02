@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
 
 namespace WitchMendokusai.Tests
 {
@@ -111,6 +114,48 @@ namespace WitchMendokusai.Tests
 		{
 			SkillMaterialSpec spec = Parse(@"{ ""Id"": ""Skill_A"", ""Form"": ""LineShot"", ""Element"": ""ice"" }")[0];
 			Assert.Throws<InvalidOperationException>(() => spec.Float("Range"));
+		}
+
+		[Test]
+		public void Trial_weapons_stay_outside_resources()
+		{
+			const string trialRoot = "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons";
+			StringAssert.DoesNotContain("/Resources", DevCombatTools.TRIAL_WEAPONS_FOLDER);
+			StringAssert.DoesNotContain("/Resources", SkillMaterialAssets.WEAPON_DIR);
+			Assert.IsFalse(AssetDatabase.IsValidFolder(trialRoot + "/Resources"), "TrialWeapons 아래 Resources 폴더 잔존");
+			string[] resourceDirs = Directory.GetDirectories(trialRoot, "Resources", SearchOption.AllDirectories);
+			Assert.AreEqual(0, resourceDirs.Length, "TrialWeapons 하위 Resources 폴더 수");
+			Assert.AreEqual(0, Resources.LoadAll<GameObject>("DevTrialWeapons").Length, "Resources.LoadAll 결과 수");
+
+			GameObject[] weapons = DevCombatTools.TrialWeapons();
+			Assert.GreaterOrEqual(weapons.Length, 7, "기본 시험 무기 7종 이상 적재");
+			foreach (GameObject weapon in weapons)
+			{
+				string assetPath = AssetDatabase.GetAssetPath(weapon);
+				StringAssert.StartsWith(DevCombatTools.TRIAL_WEAPONS_FOLDER + "/", assetPath);
+				StringAssert.DoesNotContain("/Resources/", assetPath);
+			}
+		}
+
+		[Test]
+		public void Catalog_templates_exist_outside_resources()
+		{
+			List<SkillMaterialSpec> specs = SkillMaterialCatalog.Load();
+			HashSet<string> checkedPaths = new();
+			foreach (SkillMaterialSpec spec in specs)
+			{
+				foreach (string key in new[] { "Template", "ShotTemplate" })
+				{
+					if (spec.Values.ContainsKey(key) == false)
+						continue;
+					string path = spec.Text(key);
+					if (checkedPaths.Add(path) == false)
+						continue;
+					StringAssert.DoesNotContain("/Resources/", path, $"{spec.Id} {key}");
+					Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>(path), $"{spec.Id} {key} 바탕 프리팹 없음: {path}");
+				}
+			}
+			Assert.Greater(checkedPaths.Count, 0);
 		}
 	}
 }

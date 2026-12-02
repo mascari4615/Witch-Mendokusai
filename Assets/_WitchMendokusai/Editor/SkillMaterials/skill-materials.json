@@ -105,19 +105,19 @@
 			"Knockback": 4
 		},
 		"Lob": {
-			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Resources/DevTrialWeapons/TrialFirePillar.prefab"
+			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Weapons/TrialFirePillar.prefab"
 		},
 		"Slash": {
-			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Resources/DevTrialWeapons/TrialMoveSlash.prefab"
+			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Weapons/TrialMoveSlash.prefab"
 		},
 		"Orbit": {
-			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Resources/DevTrialWeapons/TrialRotatingShots.prefab"
+			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Weapons/TrialRotatingShots.prefab"
 		},
 		"Trail": {
-			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Resources/DevTrialWeapons/TrialTrail.prefab"
+			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Weapons/TrialTrail.prefab"
 		},
 		"Strike": {
-			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Resources/DevTrialWeapons/TrialDenseStrike.prefab"
+			"Template": "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Weapons/TrialDenseStrike.prefab"
 		},
 		"Hook": {
 			"Template": "Assets/_WitchMendokusai/Domain/Crafting/Equipment/Weapon/Needle/NeedleBullet.prefab",

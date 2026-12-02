@@ -7,8 +7,8 @@ namespace WitchMendokusai
 	// 굽는 법들이 같이 쓰는 자산 조작. 바탕 프리팹 열기, 칸 채우기, 속성 색, 저장
 	internal static class SkillMaterialAssets
 	{
-		public const string WEAPON_DIR = "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Resources/DevTrialWeapons/SkillMaterials";
-		// 탄, 장판, 머티리얼은 시험 무기 목록에 안 뜨게 Resources 밖
+		public const string WEAPON_DIR = DevCombatTools.TRIAL_WEAPONS_FOLDER + "/SkillMaterials";
+		// 탄, 장판, 머티리얼은 무기 목록에 안 뜨게 별도 폴더
 		public const string SHOT_DIR = "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/SkillMaterialShots";
 
 		// 바탕 프리팹을 장면 밖 (프리팹 편집 장면) 에 열어 고침. 끝나면 CloseTemplate

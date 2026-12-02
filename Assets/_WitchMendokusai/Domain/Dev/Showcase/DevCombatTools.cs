@@ -86,14 +86,26 @@ namespace WitchMendokusai
 			weapon.SetActive(true);
 		}
 
-		// 새 동작 부품 시험용 무기 (장비 데이터 없음, 아이템 목록에 안 올림). Resources/DevTrialWeapons
-		public const string TRIAL_RESOURCE_PATH = "DevTrialWeapons";
+		// 새 동작 부품 시험용 무기 폴더 (장비 데이터 없음, Resources 밖이라 플레이어 빌드 제외)
+		public const string TRIAL_WEAPONS_FOLDER = "Assets/_WitchMendokusai/Domain/Dev/TrialWeapons/Weapons";
 
 		public static GameObject[] TrialWeapons()
 		{
-			GameObject[] weapons = Resources.LoadAll<GameObject>(TRIAL_RESOURCE_PATH);
-			System.Array.Sort(weapons, (left, right) => string.CompareOrdinal(left.name, right.name));
-			return weapons;
+#if UNITY_EDITOR
+			string[] guids = UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { TRIAL_WEAPONS_FOLDER });
+			List<GameObject> weapons = new(guids.Length);
+			for (int i = 0; i < guids.Length; i++)
+			{
+				string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]);
+				GameObject weapon = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
+				if (weapon != null)
+					weapons.Add(weapon);
+			}
+			weapons.Sort((left, right) => string.CompareOrdinal(left.name, right.name));
+			return weapons.ToArray();
+#else
+			return System.Array.Empty<GameObject>();
+#endif
 		}
 
 		// EquipOnly 와 같은 길로 시험 무기 하나만 듦
