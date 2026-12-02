@@ -40,20 +40,27 @@ namespace WitchMendokusai
 
 		public void Clear() => entries.Clear();
 
+		// 적중 가능한지만 조회. 기록은 바꾸지 않음. 비싼 검사 앞에서 싸게 거를 때 씀
+		public bool CanHit(long targetId, float time, int frame, HitRule rule)
+		{
+			if (entries.TryGetValue(targetId, out Entry entry) == false)
+				return true;
+			if (entry.LastFrame == frame)
+				return false;
+			if (rule.OncePerTarget)
+				return false;
+			if (rule.ReenterToRehit && entry.Left == false)
+				return false;
+			if (rule.RehitInterval > 0f && time < entry.NextTime)
+				return false;
+			return true;
+		}
+
 		// 적중 가능하면 기록하고 true. 안 되면 기록 안 함
 		public bool TryHit(long targetId, float time, int frame, HitRule rule)
 		{
-			if (entries.TryGetValue(targetId, out Entry entry))
-			{
-				if (entry.LastFrame == frame)
-					return false;
-				if (rule.OncePerTarget)
-					return false;
-				if (rule.ReenterToRehit && entry.Left == false)
-					return false;
-				if (rule.RehitInterval > 0f && time < entry.NextTime)
-					return false;
-			}
+			if (CanHit(targetId, time, frame, rule) == false)
+				return false;
 			entries[targetId] = new Entry
 			{
 				LastFrame = frame,

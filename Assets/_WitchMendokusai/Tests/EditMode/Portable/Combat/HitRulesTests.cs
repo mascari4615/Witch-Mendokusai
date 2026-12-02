@@ -39,6 +39,25 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void CanHitAgreesWithTryHitAndNeverRecords()
+		{
+			HitLedger ledger = new();
+			HitRule interval = new(false, false, 0.5f);
+			Assert.IsTrue(ledger.CanHit(1, 0f, 1, interval));
+			Assert.AreEqual(0, ledger.Count);
+			Assert.IsTrue(ledger.TryHit(1, 0f, 1, interval));
+			Assert.IsFalse(ledger.CanHit(1, 0f, 1, interval));
+			Assert.IsFalse(ledger.CanHit(1, 0.4f, 25, interval));
+			Assert.IsTrue(ledger.CanHit(1, 0.5f, 31, interval));
+			Assert.IsTrue(ledger.CanHit(2, 0f, 1, interval));
+			Assert.AreEqual(1, ledger.Count);
+			Assert.IsFalse(ledger.CanHit(1, 5f, 300, new HitRule(true, false, 0f)));
+			Assert.IsFalse(ledger.CanHit(1, 5f, 300, new HitRule(false, true, 0f)));
+			ledger.Leave(1);
+			Assert.IsTrue(ledger.CanHit(1, 5f, 300, new HitRule(false, true, 0f)));
+		}
+
+		[Test]
 		public void LeaveWithoutRecordIsIgnored()
 		{
 			HitLedger ledger = new();

@@ -57,11 +57,14 @@ namespace WitchMendokusai
 
 			string objectName = GetActualObjectName(targetObject);
 
-			if (poolDic.ContainsKey(objectName) == false)
-				poolDic[objectName] = new ObjectPool(targetObject, objectName, this, transform);
+			if (poolDic.TryGetValue(objectName, out ObjectPool pool) == false)
+			{
+				pool = new ObjectPool(targetObject, objectName, this, transform);
+				poolDic[objectName] = pool;
+			}
 
-			poolDic[objectName].ReplaceDeadTemplate(targetObject);
-			poolDic[objectName].Push(targetObject);
+			pool.ReplaceDeadTemplate(targetObject);
+			pool.Push(targetObject);
 		}
 
 		public GameObject Spawn(GameObject targetObject)
@@ -96,11 +99,22 @@ namespace WitchMendokusai
 			return spawnedObject;
 		}
 
+		// (Clone) 이름 -> 접미사를 뗀 이름. 같은 프리팹의 복제본마다 문자열을 새로 만들지 않게 이름 값으로 재사용
+		private static readonly Dictionary<string, string> ActualNameByCloneName = new();
+
 		private static string GetActualObjectName(GameObject targetObject)
 		{
-			return targetObject.name.Contains("(Clone)")
-				? targetObject.name.Remove(targetObject.name.IndexOf("(", StringComparison.Ordinal), 7)
-				: targetObject.name;
+			// name 은 읽을 때마다 문자열이 새로 생기므로 한 번만 읽음
+			string objectName = targetObject.name;
+			if (objectName.Contains("(Clone)") == false)
+				return objectName;
+
+			if (ActualNameByCloneName.TryGetValue(objectName, out string actualName) == false)
+			{
+				actualName = objectName.Remove(objectName.IndexOf("(", StringComparison.Ordinal), 7);
+				ActualNameByCloneName[objectName] = actualName;
+			}
+			return actualName;
 		}
 
 		// ObjectPool
@@ -112,6 +126,8 @@ namespace WitchMendokusai
 			private GameObject prefab;
 			private readonly string poolName;
 			private readonly Stack<GameObject> stack;
+			// stack 안 물체의 빠른 소속 조회 (Stack.Contains 는 선형). stack 과 같이 갱신
+			private readonly HashSet<GameObject> pooled = new();
 			// container 를 manager 참조로 — SetContainer 갱신 자동 반영. 생성 시점 캐시 = SceneLifetimeScope.Build 전 root container race.
 			private readonly ObjectPoolManager manager;
 			private IObjectResolver Container => manager.container;
@@ -155,7 +171,7 @@ namespace WitchMendokusai
 
 			public void Push(GameObject targetObject)
 			{
-				if (stack.Contains(targetObject))
+				if (pooled.Contains(targetObject))
 				{
 					return;
 				}
@@ -165,12 +181,13 @@ namespace WitchMendokusai
 					targetObject.SetActive(false);
 				}
 				stack.Push(targetObject);
+				pooled.Add(targetObject);
 
 				// 활성화/비활성화 이후, 부모 오브젝트를 변경하기 위해 1프레임 대기 - 2025.03.19 22:23
 				UniTask.DelayFrame(1).ContinueWith(() =>
 				{
 					// 그 사이에 stack에서 뽑힌 경우를 확인
-					if (stack.Contains(targetObject) == false)
+					if (pooled.Contains(targetObject) == false)
 					{
 						return;
 					}
@@ -199,7 +216,7 @@ namespace WitchMendokusai
 				// 씬과 함께 파괴된 물체는 버림 (Push 참고)
 				while (stack.Count > 0 && stack.Peek() == null)
 				{
-					stack.Pop();
+					pooled.Remove(stack.Pop());
 				}
 				if (stack.Count == 0)
 				{
@@ -207,6 +224,7 @@ namespace WitchMendokusai
 				}
 
 				GameObject o = stack.Pop();
+				pooled.Remove(o);
 				// o.SetActive(true);
 
 				return o;

@@ -102,6 +102,19 @@ namespace WitchMendokusai
 			return distance < OffscreenFarDistance ? OffscreenMidInterval : OffscreenFarInterval;
 		}
 
+		// 기존 자산에 키가 없으면 이 초기값이 그대로 쓰임 (자산 YAML 은 에디터에서 저장할 때 채워짐)
+		[Header("Onscreen far enemies (provisional values)")]
+		[Min(0f), Tooltip("화면 안 일반 적 중 플레이어와 이 거리 이상은 낮은 빈도로 이동 갱신. 0이면 끔")] public float OnscreenFarDistance = 15f;
+		[Min(0f), Tooltip("화면 안 먼 적 이동 갱신 간격 초. 물리 틱 (0.02) 의 배수가 맞음. 0이면 매 물리 틱")] public float OnscreenFarInterval = 0.04f;
+
+		// 화면 안 일반 적의 이동 갱신 간격. 가까우면 0 (매 물리 틱)
+		public float OnscreenUpdateInterval(float distance)
+		{
+			if (OnscreenFarDistance <= 0f || distance < OnscreenFarDistance)
+				return 0f;
+			return OnscreenFarInterval;
+		}
+
 		[Header("Floor items (provisional values)")]
 		[Tooltip("처치 바닥 아이템에 적 정지와 화면 청소를 남김. 회복과 자석은 부서지는 물건 전용 (mc10)")] public bool KillDropFreezeAndClear = true;
 		[Min(0f), Tooltip("적 처치마다 적 정지 아이템이 떨어질 확률, 퍼센트. 행운 배율 적용 (2026-11-18 0.25 에서 낮춤)")] public float FreezeDropPercent = 0.08f;

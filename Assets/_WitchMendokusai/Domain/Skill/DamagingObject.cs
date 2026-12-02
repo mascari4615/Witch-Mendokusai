@@ -93,10 +93,25 @@ namespace WitchMendokusai
 
 		private void TryDamage(GameObject other)
 		{
-			if (IsOwnerSuspended())
+			// 싼 거름 둘을 컴포넌트 조회보다 앞에. 둘 다 기록과 관통 횟수에 쓰임이 없는 반환이라 결과는 그대로
+			// 관통 횟수를 쓰는 판정은 무적 대상에서 횟수를 소모하는 순서가 걸려 있어 기존 순서 유지
+			HitRule rule = Rule;
+			long targetKey = EntityKey(other);
+			float now = Time.time;
+			int frame = Time.frameCount;
+			// 재적중 간격, 같은 프레임 중복, 대상당 1회, 나갔다 와야 재적중에 걸리는 접촉
+			if (useHitCount == false && hitLedger.CanHit(targetKey, now, frame, rule) == false)
 				return;
 
 			other.TryGetComponent(out IDamageable damageable);
+
+			// 몬스터끼리 접촉은 규칙상 항상 피해 없음 (적아판정 ShouldDamage 의 비매치 분기)
+			if (useHitCount == false && ownerCombatant == null && usedByPlayer == false
+				&& damageable is UnitHealth { Unit: MonsterObject })
+				return;
+
+			if (IsOwnerSuspended())
+				return;
 
 			if (LayeredDungeonTerrain.Active != null && damageable is UnitHealth victim && skillObject != null && skillObject.Context?.User != null)
 			{
@@ -117,7 +132,7 @@ namespace WitchMendokusai
 			}
 
 			// 같은 프레임 중복 제거, 대상당 1회, 나갔다 와야 재적중, 재적중 간격
-			if (hitLedger.TryHit(EntityKey(other), Time.time, Time.frameCount, Rule) == false)
+			if (hitLedger.TryHit(targetKey, now, frame, rule) == false)
 				return;
 
 			if (damageable != null)

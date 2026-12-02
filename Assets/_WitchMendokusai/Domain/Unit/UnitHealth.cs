@@ -9,6 +9,8 @@ namespace WitchMendokusai
 		public UnitObject Unit { get; private set; }
 		private Vector3 originScale;
 		private float scaleMultiplier = 1f;
+		// 피격 부풀림이 끝나면 줄이는 콜백. 피격마다 람다를 새로 만들지 않게 한 번만 만들어 재사용
+		private TweenCallback hitScaleDownCallback;
 
 		// 피격 연출 — 잠깐 부풀었다 돌아오는 타격감. 손으로 만져봐야 하는 수치라 인스펙터에 꺼내둔다.
 		[Header("Hit Feedback")]
@@ -82,11 +84,13 @@ namespace WitchMendokusai
 				StatusContagion.Spread(contagionOrigin);
 
 			// Pivot 스케일 잠깐 키웠다가 줄이기 (기존 UnitObject의 연출 이동)
-			Unit.MeshParent.DOScale(BaseScale * hitScaleMultiplier, hitScaleUpDuration).OnComplete(() =>
-				Unit.MeshParent.DOScale(BaseScale, hitScaleDownDuration));
+			hitScaleDownCallback ??= ScaleDownAfterHit;
+			Unit.MeshParent.DOScale(BaseScale * hitScaleMultiplier, hitScaleUpDuration).OnComplete(hitScaleDownCallback);
 
 			OnTakeDamage?.Invoke(damageInfo);
 		}
+
+		private void ScaleDownAfterHit() => Unit.MeshParent.DOScale(BaseScale, hitScaleDownDuration);
 
 		private Vector3 BaseScale => originScale * scaleMultiplier;
 

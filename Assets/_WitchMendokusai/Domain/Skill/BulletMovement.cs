@@ -22,6 +22,18 @@ namespace WitchMendokusai
 			this.playerProvider = playerProvider;
 		}
 
+		// 탄은 transform 으로 매 프레임 움직이는 trigger. Rigidbody 가 없으면 움직이는 정적 collider 라
+		// 움직일 때마다 PhysX 가 정적 구조를 갱신함. kinematic Rigidbody 가 붙으면 움직이는 물체로 다뤄짐
+		// 프리팹은 그대로 두고 런타임에 보장. 이미 Rigidbody 가 있으면 설정 포함 그대로 둠
+		private void Awake()
+		{
+			if (TryGetComponent(out Rigidbody _))
+				return;
+			Rigidbody body = gameObject.AddComponent<Rigidbody>();
+			body.isKinematic = true;
+			body.useGravity = false;
+		}
+
 		public void SetMoveDirection(Vector3 newDirection)
 		{
 			moveDirection = newDirection;

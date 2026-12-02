@@ -208,7 +208,7 @@ namespace WitchMendokusai
 				WaveMoveOverride.Apply(monsterObject, moveOrder);
 		}
 
-		// 화면 밖 일반 적은 거리 단계별로 이동 갱신을 낮추고, 오래 화면 밖이면 드롭 없이 반납 또는 앞으로 재배치 (mc36, th4). 보스와 정예는 매 틱, 반납 없음
+		// 일반 적 이동 갱신 간격. 화면 안이어도 먼 적은 낮추고 (OnscreenFar*), 화면 밖은 거리 단계별로 낮춤. 오래 화면 밖이면 드롭 없이 반납 또는 앞으로 재배치 (mc36, th4). 보스와 정예는 매 틱, 반납 없음
 		private void RetireDistantMonsters()
 		{
 			bool useVisibility = dungeonManager.CurDungeon.MapType == DungeonMapType.SurvivorsLike && RefreshVisibilityPlanes();
@@ -239,7 +239,9 @@ namespace WitchMendokusai
 				if (onScreen)
 				{
 					monster.OffscreenSinceTime = -1f;
-					monster.UnitMovement.SetSimulationInterval(0f);
+					// 화면 판정이 있는 맵만 먼 적 단계를 씀. 판정이 없으면 모두 화면 안으로 보여 매 틱 유지
+					float onscreenInterval = useVisibility ? rules.OnscreenUpdateInterval(Mathf.Sqrt(distanceSquared)) : 0f;
+					monster.UnitMovement.SetSimulationInterval(onscreenInterval);
 					continue;
 				}
 

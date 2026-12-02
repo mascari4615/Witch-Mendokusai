@@ -23,6 +23,13 @@ namespace WitchMendokusai
 		private const float WARMUP_SECONDS = 5f;
 		private const float MEASURE_SECONDS = 5f;
 		private const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
+		// 앞 다섯은 기존 보고 계약. 뒤는 Physics 모듈 카운터 (없는 이름은 Available false 로 남음)
+		private static readonly string[] COUNTER_NAMES =
+		{
+			"Main Thread", "Render Thread", "GPU Frame Time", "Physics.Simulate", "GC.Alloc",
+			"Physics Queries", "Active Kinematic Bodies", "Active Dynamic Bodies", "Trigger Overlaps",
+			"Colliders Synced", "Narrowphase Touches"
+		};
 
 		private sealed class Counter : IDisposable
 		{
@@ -241,10 +248,12 @@ namespace WitchMendokusai
 			report["warmupTimeScale"] = ScaleInfo(warmupScales);
 			Require(Screen.width == 1920 && Screen.height == 1080, "Actual render resolution is not FHD");
 			OpenCounters(counters);
+			report["physicsCounterNames"] = PhysicsCounterNames();
 			List<double> frames = new(16384);
 			ScaleSamples measureScales = new();
 			int[] collectionsBefore = Enumerable.Range(0, GC.MaxGeneration + 1).Select(GC.CollectionCount).ToArray();
 			long managedBytesBefore = GC.GetTotalMemory(false);
+			MotorQueryStats.Snapshot motorBefore = MotorQueryStats.Capture();
 			double startElapsed = dungeon.Context.ElapsedTime.TotalSeconds;
 			double measureStart = Time.realtimeSinceStartupAsDouble;
 			while (Time.realtimeSinceStartupAsDouble - measureStart < measureSeconds)
@@ -265,6 +274,7 @@ namespace WitchMendokusai
 			}
 			double measuredWallSeconds = Time.realtimeSinceStartupAsDouble - measureStart;
 			long managedBytesAfter = GC.GetTotalMemory(false);
+			report["motorQueries"] = MotorQueryReport(MotorQueryStats.Capture().Since(motorBefore));
 			int[] collectionsAfter = Enumerable.Range(0, GC.MaxGeneration + 1).Select(GC.CollectionCount).ToArray();
 			report["managedMemory"] = Map("beforeBytes", managedBytesBefore, "afterBytes", managedBytesAfter, "collectionsBefore", collectionsBefore, "collectionsAfter", collectionsAfter, "forcedCollection", false);
 			double endElapsed = dungeon.Context.ElapsedTime.TotalSeconds;
@@ -289,7 +299,7 @@ namespace WitchMendokusai
 		{
 			List<ProfilerRecorderHandle> handles = new();
 			ProfilerRecorderHandle.GetAvailable(handles);
-			foreach (string name in new[] { "Main Thread", "Render Thread", "GPU Frame Time", "Physics.Simulate", "GC.Alloc" })
+			foreach (string name in COUNTER_NAMES)
 			{
 				Counter counter = new() { Name = name };
 				counters.Add(counter);
@@ -304,6 +314,33 @@ namespace WitchMendokusai
 					break;
 				}
 			}
+		}
+
+		// 이 빌드가 제공하는 Physics 카테고리 카운터 이름. COUNTER_NAMES 추측이 틀렸을 때 고칠 근거
+		private static string[] PhysicsCounterNames()
+		{
+			List<ProfilerRecorderHandle> handles = new();
+			ProfilerRecorderHandle.GetAvailable(handles);
+			return handles.Select(ProfilerRecorderHandle.GetDescription)
+				.Where(description => description.Category.Name == ProfilerCategory.Physics.Name)
+				.Select(description => description.Name).Distinct().OrderBy(name => name, StringComparer.Ordinal).ToArray();
+		}
+
+		// Motor 질의 호출 수. 측정 구간 합계와 Motor.Tick 한 번당 평균. 릴리스 빌드는 enabled false 와 0
+		private static Dictionary<string, object> MotorQueryReport(MotorQueryStats.Snapshot window)
+		{
+			double ticks = Math.Max(1L, window.Ticks);
+			return Map(
+				"enabled", MotorQueryStats.IsEnabled, "ticks", window.Ticks,
+				"capsuleCasts", window.CapsuleCasts, "capsuleCastSaturations", window.CapsuleCastSaturations,
+				"overlapCapsules", window.OverlapCapsules, "overlapCapsuleSaturations", window.OverlapCapsuleSaturations,
+				"raycasts", window.Raycasts, "raycastAllFallbacks", window.RaycastAllFallbacks,
+				"raycastAllSaturations", window.RaycastAllSaturations, "computePenetrations", window.ComputePenetrations,
+				"totalQueries", window.TotalQueries,
+				"perTick", Map(
+					"capsuleCasts", window.CapsuleCasts / ticks, "overlapCapsules", window.OverlapCapsules / ticks,
+					"raycasts", window.Raycasts / ticks, "computePenetrations", window.ComputePenetrations / ticks,
+					"totalQueries", window.TotalQueries / ticks));
 		}
 
 		private static float ReadDuration(string name, float fallback, float minimum, float maximum)

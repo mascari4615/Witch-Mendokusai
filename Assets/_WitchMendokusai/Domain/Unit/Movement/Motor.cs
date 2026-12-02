@@ -77,6 +77,7 @@ namespace WitchMendokusai
 		public void Tick(float deltaTime)
 		{
 			// 한 tick의 모든 질의가 같은 충돌체 형상 사용. 다음 tick에서 자세와 배율 재반영.
+			MotorQueryStats.CountTick();
 			Vector3 scale = unitTransform.lossyScale;
 			float radius = unitCapsule.radius;
 			capsuleCenterOffset = unitTransform.TransformVector(unitCapsule.center);
@@ -203,6 +204,7 @@ namespace WitchMendokusai
 					overlapBuffer,
 					~0,
 					QueryTriggerInteraction.Ignore);
+				MotorQueryStats.CountOverlapCapsule(overlapCount, overlapBuffer.Length);
 
 				if (overlapCount == 0)
 					return;
@@ -220,6 +222,7 @@ namespace WitchMendokusai
 					if (otherTransform.IsChildOf(unitTransform))
 						continue;
 
+					MotorQueryStats.CountComputePenetration();
 					if (Physics.ComputePenetration(
 						unitCapsule,
 						position,
@@ -259,6 +262,7 @@ namespace WitchMendokusai
 		private bool RaycastOutsideBody(Vector3 origin, Vector3 direction, float distance, out RaycastHit closestHit)
 		{
 			// 보통의 지면/천장은 최근접 한 건으로 판정. 자기 몸이 먼저 잡힌 경우만 전체 조회
+			MotorQueryStats.CountRaycast();
 			if (Physics.Raycast(origin, direction, out closestHit, distance, ~0, QueryTriggerInteraction.Ignore) == false)
 				return false;
 			if (closestHit.collider.transform.IsChildOf(unitTransform) == false)
@@ -268,6 +272,7 @@ namespace WitchMendokusai
 			do
 			{
 				hitCount = Physics.RaycastNonAlloc(origin, direction, rayHitBuffer, distance, ~0, QueryTriggerInteraction.Ignore);
+				MotorQueryStats.CountRaycastAll(hitCount, rayHitBuffer.Length);
 				if (hitCount < rayHitBuffer.Length)
 					break;
 				// 포화 결과의 순서는 최근접 보장 없음. 자기 충돌체가 많아도 외부 지면 누락 방지

@@ -51,6 +51,23 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(expected, rules.OffscreenUpdateInterval(distance), 1e-5f);
 		}
 
+		[TestCase(0f, 0f)]
+		[TestCase(14.9f, 0f)]
+		[TestCase(15f, 0.04f)]
+		[TestCase(60f, 0.04f)]
+		public void Onscreen_interval_is_normal_until_far_distance(float distance, float expected)
+		{
+			Assert.AreEqual(expected, rules.OnscreenUpdateInterval(distance), 1e-5f);
+		}
+
+		[Test]
+		public void Onscreen_far_distance_zero_turns_the_tier_off()
+		{
+			rules.OnscreenFarDistance = 0f;
+
+			Assert.AreEqual(0f, rules.OnscreenUpdateInterval(100f), 1e-5f);
+		}
+
 		[Test]
 		public void Choice_count_does_not_consume_roll_when_chance_zero()
 		{

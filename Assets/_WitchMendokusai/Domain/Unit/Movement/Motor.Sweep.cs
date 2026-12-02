@@ -267,6 +267,7 @@ namespace WitchMendokusai
 				distance,
 				~0,
 				QueryTriggerInteraction.Ignore);
+			MotorQueryStats.CountCapsuleCast(hitCount, HIT_BUFFER.Length);
 
 			float closestDistance = float.PositiveInfinity;
 			int closestIndex = -1;
