@@ -164,14 +164,30 @@ namespace WitchMendokusai
 		}
 
 		// 키보드 이동: 목록 밖 항목으로 스크롤, 선택 틀은 스크롤 반영 뒤 갱신. 크레딧과 키 탭이 같이 씀
-		private void FollowFocus(ScrollView scroll) => scroll.RegisterCallback<FocusInEvent>(evt =>
+		private void FollowFocus(ScrollView scroll)
 		{
-			if (evt.target is VisualElement element && element.ClassListContains(NAV_CLASS))
+			scroll.RegisterCallback<FocusInEvent>(evt =>
 			{
-				scroll.ScrollTo(element);
-				element.schedule.Execute(() => MoveFrameTo(element));
-			}
-		});
+				if (evt.target is VisualElement element && element.ClassListContains(NAV_CLASS))
+				{
+					scroll.ScrollTo(element);
+					element.schedule.Execute(() => MoveFrameTo(element));
+				}
+			});
+			// 휠이나 스크롤바로 움직여도 선택 틀이 항목을 따라가고, 보이는 칸 밖으로 나가면 숨김
+			scroll.verticalScroller.valueChanged += _ =>
+			{
+				if (container.focusController?.focusedElement is not VisualElement focused || scroll.Contains(focused) == false)
+					return;
+				scroll.schedule.Execute(() =>
+				{
+					if (focused.worldBound.Overlaps(scroll.contentViewport.worldBound))
+						MoveFrameTo(focused);
+					else
+						selectFrame.AddToClassList(HIDDEN_FRAME_CLASS);
+				});
+			};
+		}
 
 		private void RefreshCreditFrame()
 		{

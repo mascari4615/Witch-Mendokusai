@@ -208,13 +208,28 @@ namespace WitchMendokusai
 			tabButtons[tabKey] = tabButton;
 			tabOrder.Add(tabKey);
 
-			VisualElement content = contentBuilder();
+			VisualElement built = contentBuilder();
+			// 묶음 탭은 본문이 늘어나도 화면 밖으로 잘리지 않게 세로 스크롤 안에 둠. 스크롤이 이미 있는 탭 (키, 크레딧) 과 쉐이더팩은 제외
+			VisualElement content = hasSections ? WrapInScroll(built) : built;
 			content.AddToClassList("wm-setting-content");
 			content.style.display = DisplayStyle.None;
 			contentArea.Add(content);
 			tabContents[tabKey] = content;
 			if (hasSections)
-				BuildSections(tabKey, content);
+				BuildSections(tabKey, built);
+		}
+
+		// 본문을 세로 스크롤로 감쌈. 넘칠 때만 스크롤바가 나오고, 키보드 이동과 휠 모두 선택 틀이 따라감
+		private VisualElement WrapInScroll(VisualElement body)
+		{
+			VisualElement wrapper = new VisualElement();
+			ScrollView scroll = new ScrollView(ScrollViewMode.Vertical);
+			scroll.AddToClassList("wm-setting-scroll");
+			scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+			scroll.Add(body);
+			wrapper.Add(scroll);
+			FollowFocus(scroll);
+			return wrapper;
 		}
 
 		private void SwitchTab(string tabKey)

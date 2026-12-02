@@ -846,6 +846,33 @@
     flex-direction: column;
 }
 
+/* 묶음 탭 본문 스크롤. 판 높이 안에서만 늘어나고 넘치면 세로 스크롤바 */
+.wm-setting-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+}
+
+.wm-setting-view .unity-scroll-view__vertical-scroller {
+    width: 8px;
+    min-width: 8px;
+}
+
+.wm-setting-view .unity-scroll-view__horizontal-scroller {
+    display: none;
+}
+
+.wm-setting-view .unity-scroller__low-button,
+.wm-setting-view .unity-scroller__high-button {
+    display: none;
+}
+
+.wm-setting-view .unity-scroller__slider {
+    margin: 0;
+    flex-grow: 1;
+}
+
 /* 머리글이 하나인 묶음. 왼쪽 목록이 이 묶음 하나만 보임 */
 .wm-setting-page {
     flex-grow: 1;
