@@ -28,6 +28,9 @@ namespace WitchMendokusai
 		// 입력 (외부에서 매 tick 주입)
 		public Vector3 MoveDirection;
 
+		// 이번 tick 입력이 원하는 수평 속도 (방향 곱하기 속도). 가속 전 목표값. InputContributor 가 채우고 JumpContributor 가 점프 순간 수평 속도로 씀. 차단이면 0
+		public Vector3 IntendedHorizontalVelocity;
+
 		// 게임 컨디션 (typing / paused / dead 등) 으로 입력이 차단된 상태. InputContributor가 horizontal=0 set.
 		public bool BlockedByExternal;
 		public bool SuppressGrounding;

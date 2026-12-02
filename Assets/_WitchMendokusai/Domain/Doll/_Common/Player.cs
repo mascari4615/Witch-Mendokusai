@@ -19,9 +19,9 @@ namespace WitchMendokusai
 		[SerializeField, Range(0.01f, 1f), Tooltip("이동 입력이 이 세기 이상이면 누른 것으로 봄")]
 		private float doubleTapPressThreshold = 0.5f;
 
-		[Header("View Speed")]
-		[SerializeField, Min(0.1f), Tooltip("자유 시점 (마우스로 시선을 돌림) 일 때만 이동에 곱하는 배율. 고정 시점, 터치 모드, 전투 시야 어깨 시점은 1배, 끌어당김 세기 기준에도 안 곱함. 카메라 기본 각도는 던전 40도, 어드벤처 25도이고 시점 설정과 무관하게 같음. 배율은 자유 시점의 pitch 가 기본각 근처일 때의 체감 보정이라 pitch 를 많이 바꾸면 어긋남")]
-		private float freeLookSpeedMultiplier = 1.5f;
+		[Header("Move Feel")]
+		[SerializeField, Tooltip("3D 자유 시점 (마우스로 시선을 돌림, 던전과 마을과 어깨 시점 공통) 일 때만 쓰는 이동 조작감. 걷기와 달리기 속도, 가속 시간, 공중 제어, 점프와 중력, 선입력, 달리기 조건. 고정 시점, 자유 위치 카메라, 터치 모드는 UnitMovement 의 기존 값. 끌어당김 세기 기준 걷기 속도에는 속도 배율을 안 곱함")]
+		private MoveFeelProfile freeLookMoveFeel = new();
 
 		public PlayerObject Object { get; private set; }
 		public PlayerRotation Rotation { get; private set; }
@@ -161,11 +161,14 @@ namespace WitchMendokusai
 			NearestTarget = nearestTarget != null ? nearestTarget.transform : null;
 
 			CalcMoveDirection();
-			Object.UnitMovement.SetInputSpeedScale(ResolveViewSpeedScale());
+			MoveFeel moveFeel = ResolveMoveFeel();
+			Object.UnitMovement.SetMoveFeel(moveFeel);
 			// 손가락 조작은 뛰기 버튼이 따로 있고, 스틱을 놓았다 다시 미는 일이 잦아서 두 번 누름 판정 끔
 			bool stageAllowsSprint = LayeredDungeonTerrain.Active?.AllowSprint == true;
+			// 3D 자유 시점은 입력이 작거나 카메라 전방에서 벗어나면 달리기 불가. 두 번 누름과 토글 모두 해제되어 다시 눌러야 함
 			bool canSprint = (DungeonManagerBridge.IsDungeon == false || stageAllowsSprint) &&
-				inputManager.CurrentInputMode != InputMode.Build;
+				inputManager.CurrentInputMode != InputMode.Build &&
+				moveFeel.AllowsSprint(inputManager.MoveInput);
 			doubleTapSprint.Tick(inputManager.MoveInput, Time.unscaledTime, canSprint && inputManager.IsTouchMode == false,
 				doubleTapWindowSeconds, doubleTapSameDirectionMinDot, doubleTapPressThreshold);
 			ApplySprint(canSprint);
@@ -214,12 +217,12 @@ namespace WitchMendokusai
 			IsAutoAim = isAutoAim;
 		}
 
-		private float ResolveViewSpeedScale()
+		private MoveFeel ResolveMoveFeel()
 		{
 			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false)
-				return ViewSpeedScale.NEUTRAL;
+				return MoveFeel.None;
 
-			return ViewSpeedScale.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, inputManager.IsTouchMode, cameraManager.IsShoulderViewActive, freeLookSpeedMultiplier);
+			return ViewMoveFeel.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, inputManager.IsTouchMode, freeLookMoveFeel);
 		}
 
 		private void CalcMoveDirection()

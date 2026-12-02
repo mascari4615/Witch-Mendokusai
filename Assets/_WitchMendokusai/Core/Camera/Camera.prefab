@@ -250,8 +250,10 @@ MonoBehaviour:
   firstPersonCamera: {fileID: 7100000000000000005}
   yawKeySpeed: 150
   pointClickYawSmooth: 15
-  mouseYawSensitivity: 0.15
-  mousePitchSensitivity: 0.12
+  mouseYawSensitivity: 0.2
+  mousePitchSensitivity: 0.2
+  touchYawSensitivity: 0.15
+  touchPitchSensitivity: 0.12
   pitchSmooth: 30
   minPitch: -60
   maxPitch: 70

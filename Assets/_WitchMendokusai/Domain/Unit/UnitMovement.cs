@@ -48,6 +48,7 @@ namespace WitchMendokusai
 		// Movement core
 		private Motor motor;
 		private JumpContributor jumpContributor;
+		private GravityContributor gravityContributor;
 		private ExternalImpulseContributor externalImpulse;
 		private CapsulePosture posture;
 		private bool crouchRequested;
@@ -138,7 +139,8 @@ namespace WitchMendokusai
 			inputContributor = new InputContributor(unitObject, sprintSpeedMultiplier, groundMovementTuning);
 			motor.AddContributor(inputContributor);
 			motor.AddContributor(externalPull.After);
-			motor.AddContributor(new GravityContributor());
+			gravityContributor = new GravityContributor();
+			motor.AddContributor(gravityContributor);
 
 			jumpContributor = new JumpContributor(
 				unitObject,
@@ -229,8 +231,20 @@ namespace WitchMendokusai
 		/// <summary> 입력 이동의 최소 속도 (초당 월드 단위). 스탯은 그대로 두고 이동만 올림. 0 이면 해제 </summary>
 		public void SetMinimumInputSpeed(float speed) => inputContributor.MinimumHorizontalSpeed = speed;
 
-		/// <summary> 입력 이동 배율 (자유 시점 보정). 스탯은 그대로 두고 이동과 걷기 속도만 곱함. 1 이면 해제 </summary>
-		public void SetInputSpeedScale(float scale) => inputContributor.InputSpeedScale = scale;
+		/// <summary>
+		/// 이동 조작감 (3D 자유 시점 전용). 속도 배율, 달리기 배율, 가속 시간, 공중 제어, 점프와 중력, 선입력을 한 번에 바꿈. MoveFeel.None 이면 기존 값으로 복귀
+		/// 속도 배율은 스탯은 그대로 두고 이동 계산에만 곱함 (끌어당김 기준 걷기 속도에는 안 곱함). 매 프레임 불러도 됨
+		/// </summary>
+		public void SetMoveFeel(MoveFeel feel)
+		{
+			MoveFeel = feel;
+			inputContributor.InputSpeedScale = feel.Active ? feel.WalkSpeedScale : 1f;
+			inputContributor.Feel = feel;
+			gravityContributor.Feel = feel;
+			jumpContributor.Feel = feel;
+		}
+
+		public MoveFeel MoveFeel { get; private set; }
 
 		/// <summary> 입력 위에 더하는 외부 수평 속도 (끌어당김). duration 안에 다시 안 부르면 풀림 </summary>
 		public void SetExternalPull(Vector3 worldHorizontalVelocity, float duration) => externalPull.Set(worldHorizontalVelocity, duration);

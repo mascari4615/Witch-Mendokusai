@@ -9,6 +9,9 @@ namespace WitchMendokusai
 	/// </summary>
 	public class GravityContributor : IVelocityContributor
 	{
+		// 3D 자유 시점의 이동 조작감. Active 면 프로젝트 중력 (Physics.gravity) 대신 Feel.Gravity 를 씀 (프로젝트 중력은 다른 물리와 공유라 안 건드림)
+		public MoveFeel Feel { get; set; }
+
 		public void Contribute(MotorContext context, float deltaTime)
 		{
 			if (context.GroundState == MotorGroundState.Grounded)
@@ -19,7 +22,8 @@ namespace WitchMendokusai
 				return;
 			}
 
-			context.Velocity.y += Physics.gravity.y * deltaTime;
+			float gravityY = Feel.Active ? -Feel.Gravity : Physics.gravity.y;
+			context.Velocity.y += gravityY * deltaTime;
 		}
 	}
 }

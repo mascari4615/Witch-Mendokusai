@@ -39,10 +39,14 @@ namespace WitchMendokusai
 		[SerializeField] private float yawKeySpeed = 150f;
 		[Tooltip("PointAndClick 카메라 yaw 추종 부드러움 (클수록 빠름).")]
 		[SerializeField] private float pointClickYawSmooth = 15f;
-		[Tooltip("MouseLook 마우스 X 1픽셀당 yaw 변화량 (deg).")]
-		[SerializeField] private float mouseYawSensitivity = 0.15f;
-		[Tooltip("MouseLook 마우스 Y 1픽셀당 pitch 변화량 (deg).")]
-		[SerializeField] private float mousePitchSensitivity = 0.12f;
+		[Tooltip("MouseLook 마우스 X 1픽셀당 yaw 변화량 (deg). 기준 시점의 기본 감도와 같은 0.2")]
+		[SerializeField] private float mouseYawSensitivity = 0.2f;
+		[Tooltip("MouseLook 마우스 Y 1픽셀당 pitch 변화량 (deg). 기준 시점은 가로와 세로가 같음")]
+		[SerializeField] private float mousePitchSensitivity = 0.2f;
+		[Tooltip("손가락 시점 훑기 X 1픽셀당 yaw 변화량 (deg). 마우스 감도를 기준 시점에 맞추기 전의 옛 값을 유지")]
+		[SerializeField] private float touchYawSensitivity = 0.15f;
+		[Tooltip("손가락 시점 훑기 Y 1픽셀당 pitch 변화량 (deg)")]
+		[SerializeField] private float touchPitchSensitivity = 0.12f;
 		[Tooltip("pitch 추종 부드러움 (클수록 즉각적).")]
 		[SerializeField] private float pitchSmooth = 30f;
 		[Tooltip("pitch 하한 (위로 본 한계, 음수 = 위).")]
@@ -206,8 +210,11 @@ namespace WitchMendokusai
 			if (ControlMode == CameraControlMode.MouseLook || inputManager.IsTouchMode)
 			{
 				Vector2 look = suppressLookFrame || IsTouchLookLocked ? Vector2.zero : inputManager.LookDelta;
-				yaw += look.x * mouseYawSensitivity * shoulderLookScale;
-				ApplyPitchDelta(IsSweepView ? 0f : -look.y * mousePitchSensitivity * shoulderLookScale);
+				bool isTouch = inputManager.IsTouchMode;
+				float yawSensitivity = isTouch ? touchYawSensitivity : mouseYawSensitivity;
+				float pitchSensitivity = isTouch ? touchPitchSensitivity : mousePitchSensitivity;
+				yaw += look.x * yawSensitivity * shoulderLookScale;
+				ApplyPitchDelta(IsSweepView ? 0f : -look.y * pitchSensitivity * shoulderLookScale);
 
 				// MouseLook = 마우스 델타 1:1 즉시 반영 (Lerp 지연 X — "딱딱 안 움직임" fix WM-163).
 				// 추적 기준점은 회전 금지. Constraint 평가 뒤 부모 회전에 의한 원점 공전 방지
