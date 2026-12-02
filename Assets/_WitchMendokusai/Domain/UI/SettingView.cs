@@ -280,7 +280,7 @@ namespace WitchMendokusai
 			touchHeader.AddToClassList("wm-setting-header");
 			content.Add(touchHeader);
 			CreateToggle("스틱 기울인 만큼 속도", MobileStickSettings.AnalogSpeed, DescribeStickSpeed, isOn => MobileStickSettings.AnalogSpeed = isOn, content);
-
+			BuildExtraSettings(content);
 			// 위험한 동작은 따로 묶음 (왼쪽 목록의 데이터 칸)
 			Label dataHeader = new Label("데이터");
 			dataHeader.AddToClassList("wm-setting-header");
