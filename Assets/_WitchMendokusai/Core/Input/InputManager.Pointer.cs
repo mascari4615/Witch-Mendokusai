@@ -42,7 +42,10 @@ namespace WitchMendokusai
 		/// </summary>
 		private readonly PointerDevice pointer = new();
 
+		// 마우스 ray 가 맞은 위치. 아무것도 안 맞으면 ray 끝 (카메라 앞 mouseWorldRayDistance) 의 먼 지점, 카메라가 없을 때 (로딩 씬) 만 Vector3.zero
 		public Vector3 MouseWorldPosition { get; private set; }
+		// MouseWorldPosition 이 실제로 맞은 곳인지. 거짓이면 허공 (먼 지점으로 대체) 이거나 카메라 없음
+		public bool HasMouseWorldHit { get; private set; }
 		// TASK-WM-181 INC-2 — 마우스 ray 가 맞은 표면의 법선. 마크식 면-인접 배치(빌더가 hit+normal 로 인접 셀 계산)용.
 		// 히트 없으면 Vector3.up (지면 위 폴백).
 		public Vector3 MouseWorldNormal { get; private set; } = Vector3.up;
@@ -120,6 +123,7 @@ namespace WitchMendokusai
 			if (Camera.main == null)
 			{
 				MouseWorldPosition = Vector3.zero;
+				HasMouseWorldHit = false;
 				return;
 			}
 
@@ -129,12 +133,15 @@ namespace WitchMendokusai
 
 			if (TryResolveMouseWorldHit(ray, out RaycastHit hit))
 			{
+				HasMouseWorldHit = true;
 				MouseWorldPosition = hit.point;
 				MouseWorldNormal = hit.normal; // 면-인접 배치용 (빌더가 hit+normal 로 인접 셀 결정)
 			}
 			else
 			{
-				MouseWorldPosition = Vector3.zero;
+				// 허공을 보면 월드 원점이 아니라 ray 끝의 먼 지점 (원점 조준은 무기가 엉뚱한 곳을 향하는 버그였음)
+				HasMouseWorldHit = false;
+				MouseWorldPosition = ray.origin + ray.direction * Mathf.Max(1f, mouseWorldRayDistance);
 				MouseWorldNormal = Vector3.up;
 			}
 		}

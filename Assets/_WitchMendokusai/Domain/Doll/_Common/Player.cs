@@ -20,7 +20,7 @@ namespace WitchMendokusai
 		private float doubleTapPressThreshold = 0.5f;
 
 		[Header("View Speed")]
-		[SerializeField, Min(0.1f), Tooltip("자유 시점 (마우스로 시선을 돌림) 일 때만 이동에 곱하는 배율. 고정 시점과 터치 모드는 1배, 끌어당김 세기 기준에도 안 곱함. 카메라 기본 각도는 던전 40도, 어드벤처 25도이고 시점 설정과 무관하게 같음. 배율은 자유 시점의 pitch 가 기본각 근처일 때의 체감 보정이라 pitch 를 많이 바꾸면 어긋남")]
+		[SerializeField, Min(0.1f), Tooltip("자유 시점 (마우스로 시선을 돌림) 일 때만 이동에 곱하는 배율. 고정 시점, 터치 모드, 전투 시야 어깨 시점은 1배, 끌어당김 세기 기준에도 안 곱함. 카메라 기본 각도는 던전 40도, 어드벤처 25도이고 시점 설정과 무관하게 같음. 배율은 자유 시점의 pitch 가 기본각 근처일 때의 체감 보정이라 pitch 를 많이 바꾸면 어긋남")]
 		private float freeLookSpeedMultiplier = 1.5f;
 
 		public PlayerObject Object { get; private set; }
@@ -33,7 +33,12 @@ namespace WitchMendokusai
 		private readonly MoveDoubleTapSprint doubleTapSprint = new();
 
 		public Vector3 AimDirection { get; private set; }
+		// 조준 위치. 카메라가 없을 때 (로딩 씬) 만 Vector3.zero 로 "조준 없음". 허공을 봐도 먼 지점이 들어옴
 		public Vector3 AimPos { get; private set; }
+		// AimPos 의 출처. 중앙 조준 (Center) 이면 크로스헤어가 조준 표시를 맡음
+		public AimSource AimSource { get; private set; }
+		// AimPos 가 실제로 맞은 곳이거나 대상 위치인지. 거짓이면 허공이라 먼 지점으로 대체한 값
+		public bool IsAimOnSurface { get; private set; }
 		public bool IsAutoAim { get; private set; }
 		public Transform NearestTarget { get; private set; }
 
@@ -146,9 +151,12 @@ namespace WitchMendokusai
 			GameObject nearestTarget = aim.GetNearestTarget();
 			// 마우스 조준, 조준 모드 (Y) 를 켜면 가장 가까운 적. 클릭 공격 복구와 함께 되살림 (사용자 2026-11-21)
 			// 손가락 모드는 마우스 자리가 마지막 터치 (공격 버튼 자리) 라서 가장 가까운 적, 없으면 바라보는 방향
-			AimPos = inputManager.IsTouchMode
-				? aim.CalcNearestOrLookAim(nearestTarget, Object.UnitMovement.LookDirection)
-				: aim.CalcAim(nearestTarget, IsAutoAim);
+			// 전투 시야 (어깨 시점, 마우스 잠금) 는 화면 중앙 조준점. 출처 선택 규칙은 PlayerAim.ChooseSource
+			Vector3 lookDirection = inputManager.IsTouchMode ? Object.UnitMovement.LookDirection : Vector3.zero;
+			AimResult aimResult = aim.Resolve(nearestTarget, IsAutoAim, inputManager.IsTouchMode, lookDirection);
+			AimPos = aimResult.Position;
+			AimSource = aimResult.Source;
+			IsAimOnSurface = aimResult.OnSurface;
 			AimDirection = aim.CalcAimDirection(AimPos);
 			NearestTarget = nearestTarget != null ? nearestTarget.transform : null;
 
@@ -211,7 +219,7 @@ namespace WitchMendokusai
 			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false)
 				return ViewSpeedScale.NEUTRAL;
 
-			return ViewSpeedScale.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, inputManager.IsTouchMode, freeLookSpeedMultiplier);
+			return ViewSpeedScale.Resolve(cameraManager.ControlMode, cameraManager.IsFreePositionMode, inputManager.IsTouchMode, cameraManager.IsShoulderViewActive, freeLookSpeedMultiplier);
 		}
 
 		private void CalcMoveDirection()

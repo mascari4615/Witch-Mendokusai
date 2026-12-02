@@ -31,6 +31,8 @@ namespace WitchMendokusai
 		LastMoveDirection = 6,
 		// 적이 가장 몰린 지점 쪽
 		DenseCluster = 7,
+		// 화면 중앙 조준점 쪽. 전투 시야 (어깨 시점, 마우스 잠금) 에서는 몸 앞 어깨 높이에서 중앙 레이가 맞은 곳으로 위아래도 조준, 그 밖에서는 조준 (Aim) 과 같이 땅 평면
+		CenterAim = 8,
 	}
 
 	public partial class Spawner : SkillComponent, IEquipmentCooldown
@@ -183,9 +185,12 @@ namespace WitchMendokusai
 			}
 			else if (TryGetSpawnPosition(index, count, angle, out position) == false)
 				return;
+			position = ApplyMuzzle(position);
 			if (TryGetSpawnDirection(position, angle, out Vector3 direction) == false)
 				return;
 
+			// 자동 발사 무기가 발사할 때마다 몸이 카메라 방향을 보게 함 (전투 시야 한정은 PlayerRotation 이 판정)
+			playerProvider.Current.Rotation.NotifyAimActivity();
 			SpawnOne(position, direction, index, count);
 			if (spawnOpposite && direction != Vector3.zero)
 				SpawnOne(position, -direction, index, count);
@@ -285,10 +290,14 @@ namespace WitchMendokusai
 		private bool TryGetSpawnDirection(Vector3 position, float angle, out Vector3 direction)
 		{
 			direction = Vector3.zero;
+			bool keepsPitch = false;
 			switch (spawnAimStrategy)
 			{
 				case SpawnAimStrategy.Aim:
 					direction = playerProvider.Current.AimDirection;
+					break;
+				case SpawnAimStrategy.CenterAim:
+					direction = ResolveCenterAimDirection(position, out keepsPitch);
 					break;
 				case SpawnAimStrategy.NearestEnemy:
 					Transform nearest = SurvivalTargeting.Nearest(position, targetRange, null);
@@ -321,10 +330,13 @@ namespace WitchMendokusai
 					return true;
 			}
 
-			direction.y = 0f;
+			// 중앙 조준만 위아래 성분을 지킴. 나머지는 땅 평면
+			if (keepsPitch == false)
+				direction.y = 0f;
 			if (direction.sqrMagnitude < 0.0001f)
 				direction = playerProvider.CurrentObject.transform.forward;
-			direction.y = 0f;
+			if (keepsPitch == false)
+				direction.y = 0f;
 			direction = direction.normalized;
 			if (spreadDegrees > 0f)
 				direction = Quaternion.Euler(0f, Random.Range(-spreadDegrees, spreadDegrees), 0f) * direction;

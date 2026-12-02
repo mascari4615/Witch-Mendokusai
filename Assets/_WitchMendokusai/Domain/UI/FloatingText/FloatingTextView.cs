@@ -204,7 +204,7 @@ namespace WitchMendokusai
 					Retire(i);
 					continue;
 				}
-				Vector3 screen = text.HasWorldPosition ? camera.WorldToScreenPoint(text.WorldPosition) : (Vector3)inputManager.MouseScreenPosition;
+				Vector3 screen = text.HasWorldPosition ? camera.WorldToScreenPoint(text.WorldPosition) : (Vector3)AimScreen.Position(inputManager);
 				text.Instance.Object.SetActive(text.HasWorldPosition == false || screen.z > 0f);
 				float progress = Mathf.Clamp01(text.Age / text.Skin.Lifetime);
 				float spacing = text.Skin.LaneSpacing;

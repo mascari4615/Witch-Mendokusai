@@ -1,0 +1,64 @@
+/* 전투 시야 크로스헤어. 화면 중앙 고정, 점 하나와 네 줄. 퍼짐 표시는 정적 (줄과 중심 사이 간격 8px) */
+.wm-crosshair {
+    --wm-crosshair-color: rgba(255, 255, 255, 0.92);
+    --wm-crosshair-outline: rgba(0, 0, 0, 0.55);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+
+.wm-crosshair--visible {
+    opacity: 1;
+}
+
+.wm-crosshair__dot {
+    position: absolute;
+    left: -2px;
+    top: -2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--wm-crosshair-color);
+    border-width: 1px;
+    border-color: var(--wm-crosshair-outline);
+}
+
+.wm-crosshair__bar {
+    position: absolute;
+    background-color: var(--wm-crosshair-color);
+    border-width: 1px;
+    border-color: var(--wm-crosshair-outline);
+}
+
+.wm-crosshair__bar--up {
+    left: -2px;
+    top: -18px;
+    width: 4px;
+    height: 10px;
+}
+
+.wm-crosshair__bar--down {
+    left: -2px;
+    top: 8px;
+    width: 4px;
+    height: 10px;
+}
+
+.wm-crosshair__bar--left {
+    left: -18px;
+    top: -2px;
+    width: 10px;
+    height: 4px;
+}
+
+.wm-crosshair__bar--right {
+    left: 8px;
+    top: -2px;
+    width: 10px;
+    height: 4px;
+}

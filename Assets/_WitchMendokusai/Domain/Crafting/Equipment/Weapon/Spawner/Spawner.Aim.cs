@@ -18,6 +18,10 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("발마다 누적으로 더해지는 각도. 조준 방향과 고리 위치가 같이 돎. 0 이면 끔")] private float shotStepDegrees = 0f;
 		[SerializeField, Tooltip("한 번 낼 때마다 시작각에 더하는 각도")] private float volleyStepDegrees = 0f;
 
+		[Header("Center aim")]
+		[SerializeField, Min(0f), Tooltip("중앙 조준 탄이 나가는 높이 (발 기준, 월드 단위). 어깨 높이. 위치 전략이 Player 일 때만")] private float muzzleHeight = 0.9f;
+		[SerializeField, Min(0f), Tooltip("중앙 조준 탄이 몸에서 조준점 쪽으로 떨어진 거리 (월드 단위). 몸 앞에서 나가게. 위치 전략이 Player 일 때만")] private float muzzleForwardDistance = 0.4f;
+
 		private readonly MoveAimTracker moveAim = new();
 		private readonly System.Collections.Generic.List<IShotReceiver> shotReceiverBuffer = new();
 		private float angleCursor;
@@ -35,6 +39,25 @@ namespace WitchMendokusai
 		{
 			if (UsesMoveAim && playerProvider.HasPlayer && playerProvider.HasObject)
 				TickMoveAim(Time.deltaTime);
+		}
+
+		// 중앙 조준 전략의 발사 위치. 몸 앞 어깨 높이. 위치 전략이 Player 가 아니면 (고리, 적 위치 등) 정한 자리 그대로
+		private Vector3 ApplyMuzzle(Vector3 position)
+		{
+			if (spawnAimStrategy != SpawnAimStrategy.CenterAim || spawnPositionStrategy != SpawnPositionStrategy.Player)
+				return position;
+			Player player = playerProvider.Current;
+			return CenterAim.MuzzlePosition(position, player.AimPos, muzzleHeight, muzzleForwardDistance, player.transform.forward);
+		}
+
+		// 중앙 조준점이 정해진 상태 (전투 시야) 면 (조준점 - 발사 위치) 로 위아래 포함. 아니면 조준 (Aim) 과 같은 방향이고 땅 평면
+		private Vector3 ResolveCenterAimDirection(Vector3 muzzle, out bool keepsPitch)
+		{
+			Player player = playerProvider.Current;
+			keepsPitch = player.AimSource == AimSource.Center;
+			return keepsPitch
+				? CenterAim.ShotDirection(muzzle, player.AimPos, player.AimDirection)
+				: player.AimDirection;
 		}
 
 		private void TickMoveAim(float deltaTime)

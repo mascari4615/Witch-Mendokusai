@@ -25,20 +25,22 @@ namespace WitchMendokusai
 
 		private void Update()
 		{
-			if (playerProvider.Current.AimPos == Vector3.zero)
+			// 조준 없음 (카메라 없음), 허공 (먼 지점으로 대체한 값), 중앙 조준 (크로스헤어가 표시를 맡음) 에서는 안 켬
+			Player player = playerProvider.Current;
+			if (player.AimPos == Vector3.zero || player.IsAimOnSurface == false || player.AimSource == AimSource.Center)
 			{
 				animator.SetBool(MarkerEnabled, false);
 				return;
 			}
 
-			if (lastNearestTarget != playerProvider.Current.NearestTarget)
+			if (lastNearestTarget != player.NearestTarget)
 			{
-				lastNearestTarget = playerProvider.Current.NearestTarget;
+				lastNearestTarget = player.NearestTarget;
 				animator.SetTrigger(MarkerResetTrigger);
 			}
 
 			animator.SetBool(MarkerEnabled, true);
-			transform.position = playerProvider.Current.AimPos;
+			transform.position = player.AimPos;
 		}
 	}
 }

@@ -93,7 +93,7 @@ namespace WitchMendokusai
 			Vector3 GetScreenPos()
 			{
 				if (worldPos == default)
-					return (Vector3)inputManager.MouseScreenPosition;
+					return (Vector3)AimScreen.Position(inputManager);
 				else
 					return Camera.main.WorldToScreenPoint(worldPos);
 			}

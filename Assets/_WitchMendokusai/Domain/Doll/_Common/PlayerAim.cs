@@ -6,6 +6,35 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
+	/// <summary> 조준 위치의 출처. 값은 저장하지 않음 </summary>
+	public enum AimSource
+	{
+		None = 0,
+		// 마우스 포인터가 가리킨 월드 위치
+		Pointer = 1,
+		// 가장 가까운 적 (조준 모드, 손가락 모드)
+		Target = 2,
+		// 손가락 모드에서 대상이 없을 때 바라보는 방향
+		Look = 3,
+		// 전투 시야 화면 중앙 조준점
+		Center = 4,
+	}
+
+	/// <summary> 조준 위치와 출처. OnSurface 가 거짓이면 아무것도 안 맞아 먼 지점으로 대체한 값 </summary>
+	public readonly struct AimResult
+	{
+		public readonly Vector3 Position;
+		public readonly AimSource Source;
+		public readonly bool OnSurface;
+
+		public AimResult(Vector3 position, AimSource source, bool onSurface)
+		{
+			Position = position;
+			Source = source;
+			OnSurface = onSurface;
+		}
+	}
+
 	public class PlayerAim
 	{
 		private GameObject lastAutoTarget;
@@ -85,19 +114,40 @@ namespace WitchMendokusai
 		}
 
 		// 한 프레임에 탐색한 최근접 대상을 받아 조준 위치 계산, 대상 재탐색 없음
-		public Vector3 CalcAim(GameObject nearestTarget, bool useAutoAim)
+		// 우선순위는 ChooseSource. lookDirection 은 손가락 모드에서 대상이 없을 때 쓰는 바라보는 방향
+		public AimResult Resolve(GameObject nearestTarget, bool useAutoAim, bool isTouchMode, Vector3 lookDirection)
 		{
-			return useAutoAim && (nearestTarget != null) ?
-				nearestTarget.transform.position :
-				inputManager.MouseWorldPosition;
+			CenterAimResult centerAim = default;
+			bool isCenterAimActive = isTouchMode == false
+				&& CameraManager.TryGetExistingInstance(out CameraManager cameraManager)
+				&& cameraManager.TryGetCenterAim(out centerAim);
+
+			switch (ChooseSource(isTouchMode, useAutoAim, nearestTarget != null, isCenterAimActive))
+			{
+				case AimSource.Target:
+					return new AimResult(nearestTarget.transform.position, AimSource.Target, true);
+				case AimSource.Look:
+					// 마우스 없는 조준 (손가락 모드). 대상이 없으면 바라보는 방향
+					return new AimResult(playerTr.position + lookDirection, AimSource.Look, true);
+				case AimSource.Center:
+					return new AimResult(centerAim.Point, AimSource.Center, centerAim.HitSurface);
+				default:
+					return new AimResult(inputManager.MouseWorldPosition, AimSource.Pointer, inputManager.HasMouseWorldHit);
+			}
 		}
 
-		// 마우스 없는 조준 (손가락 모드). 가장 가까운 적, 없으면 바라보는 방향
-		public Vector3 CalcNearestOrLookAim(GameObject nearestTarget, Vector3 lookDirection)
+		/// <summary>
+		/// 조준 위치의 출처 선택 (순수 함수, 시험용)
+		/// - 손가락 모드: 가장 가까운 적, 없으면 바라보는 방향
+		/// - 그 밖: 조준 모드 (Y) 의 가장 가까운 적 > 중앙 조준 (전투 시야, 마우스 잠금) > 포인터
+		/// </summary>
+		public static AimSource ChooseSource(bool isTouchMode, bool useAutoAim, bool hasNearestTarget, bool isCenterAimActive)
 		{
-			return nearestTarget != null ?
-				nearestTarget.transform.position :
-				playerTr.position + lookDirection;
+			if (isTouchMode)
+				return hasNearestTarget ? AimSource.Target : AimSource.Look;
+			if (useAutoAim && hasNearestTarget)
+				return AimSource.Target;
+			return isCenterAimActive ? AimSource.Center : AimSource.Pointer;
 		}
 
 		public Vector3 CalcAimDirection(Vector3 aimPosition)
