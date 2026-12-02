@@ -17,6 +17,9 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("레이가 맞는 층. 트리거 콜라이더는 늘 무시. 플레이어 자신의 콜라이더는 층과 무관하게 무시")]
 		public LayerMask HitLayers { get; private set; } = ~0;
 
+		[field: SerializeField, Min(0f), Tooltip("어깨 시점이 아닐 때 레이 시작 평면의 높이 (m, 발 위치 기준). 가슴 높이쯤")]
+		public float BaseRayHeight { get; private set; } = 1.2f;
+
 		public CenterAimRules()
 		{
 		}

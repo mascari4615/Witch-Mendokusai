@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 전투 시야 크로스헤어. 화면 중앙 고정, 중앙 조준 중 (CameraManager.IsCenterAimActive: 어깨 시점 + 마우스 잠금) 에만 보임
+	/// 전투 시야 크로스헤어. 화면 중앙 고정, 중앙 조준 중 (CameraManager.IsCenterAimActive: 마우스 잠긴 자유 시점) 에만 보임
 	/// 조준점을 따라 움직이지 않음. 퍼짐 표시는 정적 (탄 퍼짐 연동은 후속)
 	/// UIRoot 가 만들어 HUD 층의 전체 화면 프레임에 붙임. 모양은 CombatCrosshair.uss
 	/// </summary>

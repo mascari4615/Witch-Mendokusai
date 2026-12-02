@@ -16,8 +16,15 @@ namespace WitchMendokusai
 		private RaycastHit[] centerAimHits = new RaycastHit[16];
 		private readonly List<CenterAimCandidate> centerAimCandidates = new();
 
-		/// <summary> 중앙 조준 중. 어깨 시점 (전투 시야 + 어깨 스타일) 이 켜져 있고 마우스가 잠긴 동안. 크로스헤어 표시와 같은 조건 </summary>
-		public bool IsCenterAimActive => IsShoulderViewActive && isCursorLockedForLook;
+		/// <summary>
+		/// 중앙 조준 중. 마우스가 시선을 쥐고 잠긴 자유 시점 (3인칭, 손가락 조작 아님) 이면 늘 켜짐. 크로스헤어 표시와 같은 조건.
+		/// 잠긴 커서의 포인터 자리는 믿을 수 없어서 (마지막 자리에 멈춤) 조준은 늘 화면 중앙 레이
+		/// </summary>
+		public bool IsCenterAimActive => isCursorLockedForLook
+			&& ControlMode == CameraControlMode.MouseLook
+			&& Perspective == CameraPerspective.ThirdPerson
+			&& IsDialogueFocused == false
+			&& IsExternallyControlled == false;
 
 		/// <summary> 화면 중앙 조준점. 중앙 조준 중이 아니면 거짓. 직전 LateUpdate 가 낸 카메라 자세로 계산 (플레이어 Update 가 카메라보다 앞) </summary>
 		public bool TryGetCenterAim(out CenterAimResult result)
@@ -28,7 +35,8 @@ namespace WitchMendokusai
 
 			Transform cameraTransform = cinemachineBrain.OutputCamera.transform;
 			Vector3 forward = cameraTransform.forward;
-			Vector3 pivot = target.position + Vector3.up * shoulderProfile.PivotHeight;
+			// 어깨 시점은 그 피벗 높이, 평소 시점은 가슴 높이 (레이 시작 평면의 기준)
+			Vector3 pivot = target.position + Vector3.up * (IsShoulderViewActive ? shoulderProfile.PivotHeight : centerAimRules.BaseRayHeight);
 			Vector3 origin = CenterAim.PivotPlaneOrigin(cameraTransform.position, forward, pivot);
 			Ray ray = new(origin, forward);
 
