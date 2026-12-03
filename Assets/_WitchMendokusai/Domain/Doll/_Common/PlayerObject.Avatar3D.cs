@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -8,6 +9,11 @@ namespace WitchMendokusai
 		private readonly PlayerBodyColors bodyColors = new();
 		private PlayerAvatarBody3D body3D;
 		private bool isBackFacing;
+
+		/// <summary> 3D 아바타 몸 반응 알림 (승리 등). 아바타의 AvatarReactionDriver 가 받음. 2D 표현이면 받는 쪽이 없음 </summary>
+		public event Action<AvatarReaction> OnAvatarReaction = delegate { };
+
+		public void ReactAvatar(AvatarReaction reaction) => OnAvatarReaction(reaction);
 
 		/// <summary> 3D 모델이 보이는 표현인지. 투기장 인형 (표현이 프리팹에 고정) 은 false </summary>
 		public bool IsAvatar3D => body3D != null;

@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8369693614572310366
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5508974356468832505, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3349482607774559500, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -108567680565856288, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_Name
+      value: AlisaWhole
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: f3bca22443fccea45b80224b441f0f18, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2171029273565445582}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8706506386997475200}
+  m_SourcePrefab: {fileID: 100100000, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+--- !u!137 &745721472717732030 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -108567680565856288, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+  m_PrefabInstance: {fileID: 8369693614572310366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &2687956656942265039 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+  m_PrefabInstance: {fileID: 8369693614572310366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &2712047340647062954 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -3349482607774559500, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+  m_PrefabInstance: {fileID: 8369693614572310366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &4363809932766038786 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5235507117852935260, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+  m_PrefabInstance: {fileID: 8369693614572310366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &5164273065135204441 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -5508974356468832505, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+  m_PrefabInstance: {fileID: 8369693614572310366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8711780471609831951 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a85b4e6aece52e4d89df95268f49294, type: 3}
+  m_PrefabInstance: {fileID: 8369693614572310366}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2171029273565445582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8711780471609831951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68ef5d36f02af1348aa4fa48864ac967, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarFaceDriver
+  overlays:
+  - {fileID: 5164273065135204441}
+  - {fileID: 2712047340647062954}
+  - {fileID: 745721472717732030}
+  bodyRenderer: {fileID: 4363809932766038786}
+  presets:
+  - <Expression>k__BackingField: 0
+    <Weights>k__BackingField: []
+  - <Expression>k__BackingField: 1
+    <Weights>k__BackingField:
+    - <ShapeName>k__BackingField: Eye_Happy
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Brow_Smile
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Mouth_Smile
+      <Weight>k__BackingField: 1
+  - <Expression>k__BackingField: 2
+    <Weights>k__BackingField:
+    - <ShapeName>k__BackingField: Eye_Happy
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Brow_Up
+      <Weight>k__BackingField: 0.5
+    - <ShapeName>k__BackingField: Mouth_Laugh
+      <Weight>k__BackingField: 1
+  - <Expression>k__BackingField: 3
+    <Weights>k__BackingField:
+    - <ShapeName>k__BackingField: Eye_Angry
+      <Weight>k__BackingField: 0.7
+    - <ShapeName>k__BackingField: Brow_Angry
+      <Weight>k__BackingField: 0.8
+  - <Expression>k__BackingField: 4
+    <Weights>k__BackingField:
+    - <ShapeName>k__BackingField: Eye_Closed
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Brow_Sad
+      <Weight>k__BackingField: 0.8
+    - <ShapeName>k__BackingField: Mouth_Open
+      <Weight>k__BackingField: 0.5
+  - <Expression>k__BackingField: 5
+    <Weights>k__BackingField:
+    - <ShapeName>k__BackingField: Eye_Wide
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Brow_Up
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Mouth_O
+      <Weight>k__BackingField: 1
+  - <Expression>k__BackingField: 6
+    <Weights>k__BackingField:
+    - <ShapeName>k__BackingField: Eye_Sad
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Brow_Sad
+      <Weight>k__BackingField: 1
+    - <ShapeName>k__BackingField: Mouth_Frown
+      <Weight>k__BackingField: 1
+  blinkShapeName: Eye_Closed
+  blinkSuppressShapeNames:
+  - Eye_Happy
+  - Eye_Closed
+  blinkIntervalMinSeconds: 2.5
+  blinkIntervalMaxSeconds: 5
+  blinkDurationSeconds: 0.14
+  weightSpeed: 14
+  visibleThreshold: 0.02
+--- !u!114 &8706506386997475200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8711780471609831951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4b8447bf41adb41b9eef37d858b1eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarReactionDriver
+  animator: {fileID: 2687956656942265039}
+  face: {fileID: 2171029273565445582}
+  hitTrigger: HIT
+  deadBool: DEAD
+  winTrigger: WIN
+  hitExpression: 4
+  hitExpressionSeconds: 0.6
+  deadExpression: 6
+  winExpression: 2
+  winExpressionSeconds: 4

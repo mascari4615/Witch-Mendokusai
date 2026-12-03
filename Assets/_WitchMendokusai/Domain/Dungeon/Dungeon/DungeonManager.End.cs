@@ -44,6 +44,7 @@ namespace WitchMendokusai
 			CombatSfx.Play(CombatSfxEvent.Victory);
 			PlayFlowFx(feel.VictoryFx, feel.VictoryTitle, CurDungeon.Name);
 			playerProvider.CurrentObject.GrantInvincibility(delay);
+			playerProvider.CurrentObject.ReactAvatar(AvatarReaction.Win);
 			clearDelayRoutine = StartCoroutine(EndDungeonAfterDelay(delay, true));
 			if (feel.VacuumDropsOnClear)
 				StartCoroutine(VacuumDropsAfter(feel.ClearVacuumDelay));

@@ -40,3 +40,12 @@ MonoBehaviour:
     <HeadBoneName>k__BackingField: 
     <HatWidthRatio>k__BackingField: 0.36
     <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: alisa_whole
+    <DisplayName>k__BackingField: "\uC54C\uB9AC\uC0AC \uC804\uC2E0"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 8711780471609831951, guid: ee5d2229e65ea1845b584b2c723ce8f3, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03

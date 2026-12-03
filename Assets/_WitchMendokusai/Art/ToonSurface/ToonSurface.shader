@@ -1,6 +1,7 @@
 // Toon surface for native content: a lit side and a tinted shade side with an adjustable boundary, an optional rim light, a band highlight for hair, and an inverted-hull outline.
 // Property names for the base map, color, cull, blend and alpha clip match the standard surface factory, so it can replace the lit or unlit shader.
-// The outline, band highlight and shade richness stay off at their defaults, so existing materials look as before.
+// The outline, band highlight, shade richness and vertex color stay off at their defaults, so existing materials look as before.
+// Vertex color (keyword _VERTEXCOLOR) multiplies the base color by the mesh color, for flat-colored parts such as face strokes that carry no texture.
 Shader "WM/Toon Surface"
 {
     Properties
@@ -21,6 +22,7 @@ Shader "WM/Toon Surface"
         _OutlineWidth ("Outline width", Range(0, 0.02)) = 0
         _OutlineTint ("Outline tint", Color) = (0.35, 0.3, 0.32, 1)
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.5
+        [Toggle(_VERTEXCOLOR)] _VertexColor ("Multiply by vertex color", Float) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
         [HideInInspector] _Surface ("Surface", Float) = 0
         [HideInInspector] _AlphaClip ("Alpha clip", Float) = 0
@@ -64,6 +66,7 @@ Shader "WM/Toon Surface"
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
             float2 uv : TEXCOORD0;
+            half4 color : COLOR;
         };
 
         struct Varyings
@@ -72,6 +75,7 @@ Shader "WM/Toon Surface"
             float2 uv : TEXCOORD0;
             float3 normalWS : TEXCOORD1;
             float3 positionWS : TEXCOORD2;
+            half4 color : COLOR;
         };
         ENDHLSL
 
@@ -87,6 +91,7 @@ Shader "WM/Toon Surface"
             #pragma vertex vert
             #pragma fragment frag
             #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma shader_feature_local _VERTEXCOLOR
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 
             Varyings vert(Attributes input)
@@ -97,12 +102,16 @@ Shader "WM/Toon Surface"
                 output.positionWS = position.positionWS;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                output.color = input.color;
                 return output;
             }
 
             half4 frag(Varyings input, bool isFrontFace : SV_IsFrontFace) : SV_Target
             {
                 half4 base = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
+                #if defined(_VERTEXCOLOR)
+                    base *= input.color;
+                #endif
                 #if defined(_ALPHATEST_ON)
                     clip(base.a - _Cutoff);
                 #endif
@@ -158,6 +167,7 @@ Shader "WM/Toon Surface"
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.normalWS = normalWS;
                 output.positionWS = 0;
+                output.color = 1;
                 return output;
             }
 
