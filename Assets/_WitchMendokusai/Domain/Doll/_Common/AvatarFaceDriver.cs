@@ -7,13 +7,13 @@ namespace WitchMendokusai
 	/// <summary> 3D 아바타 얼굴이 짓는 표정. 모양은 AvatarFaceDriver 의 표정표 (프리팹에 든 값) 가 정함 </summary>
 	public enum AvatarExpression
 	{
-		Neutral,
-		Happy,
-		Joy,
-		Determined,
-		Hurt,
-		Surprised,
-		Sad,
+		Neutral = 0,
+		Happy = 1,
+		Joy = 2,
+		Determined = 3,
+		Hurt = 4,
+		Surprised = 5,
+		Sad = 6,
 	}
 
 	/// <summary>

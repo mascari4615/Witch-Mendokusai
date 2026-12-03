@@ -25,7 +25,6 @@ namespace WitchMendokusai.EditorTools
 		private const string ENTRY_NAME = "알리사 전신";
 		private const string CLIP_PREFIX = "Armature|";
 		private const string HEAD_BONE = "Head";
-		private const float MODEL_SCALE = 1f;
 		private const float FACE_OUTLINE_WIDTH = 0f;
 		// 덮개 피부색 보정. 정점 색은 텍스처 피부보다 붉고 밝게 보여 (게임 조명에서 잰 비율), 곱해서 몸 피부와 맞춤
 		private static readonly Color FACE_PATCH_TINT = new(0.77f, 0.86f, 1f, 1f);
@@ -356,6 +355,8 @@ namespace WitchMendokusai.EditorTools
 			{
 				entries.arraySize++;
 				entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+				// 크기는 처음 한 번만 정함. 그 뒤 보정은 PlayerAvatarModels 에서 직접 (다시 돌려도 덮지 않음)
+				Back(entry, "Scale").floatValue = 1f;
 				Back(entry, "HatWidthRatio").floatValue = 0.36f;
 				Back(entry, "HatSinkRatio").floatValue = 0.03f;
 			}
@@ -363,7 +364,6 @@ namespace WitchMendokusai.EditorTools
 			Back(entry, "DisplayName").stringValue = ENTRY_NAME;
 			Back(entry, "IsBuiltIn").boolValue = false;
 			Back(entry, "Prefab").objectReferenceValue = prefab;
-			Back(entry, "Scale").floatValue = MODEL_SCALE;
 			Back(entry, "HeadBoneName").stringValue = HEAD_BONE;
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 			log.Append("entry " + ENTRY_ID + " of " + entries.arraySize + "; ");

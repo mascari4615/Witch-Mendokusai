@@ -6,7 +6,7 @@ namespace WitchMendokusai
 	/// <summary> 플레이어 3D 아바타가 몸으로 보이는 반응. PlayerObject.ReactAvatar 로 밖에서 알림 </summary>
 	public enum AvatarReaction
 	{
-		Win,
+		Win = 0,
 	}
 
 	/// <summary>
