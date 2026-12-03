@@ -19,6 +19,7 @@ namespace WitchMendokusai
 		private const string WmRoot = "Assets/_WitchMendokusai/";
 		private const string ScenePath = Folder + "/LabForestValley.unity";
 		private const string Generated = Folder + "/Baked";
+		private const string JELLY_OUTLINE_PASS = "JellyOutline";
 		private enum SurfaceKind { Ground = 0, Grass = 1, Water = 2, Soil = 3, Slate = 4, Canopy = 5, Bark = 6, Turf = 7 }
 
 		private readonly List<LabForestLook.Surface> surfaces = new();
@@ -121,6 +122,30 @@ namespace WitchMendokusai
 			Debug.Log($"Lab forest preview saved at {ScenePath}. Material comparisons: {surfaces.Count}.");
 		}
 
+		// WM/Jelly Toon opaque parts (3D monster sprout and face) draw their outline only through a RenderObjects feature (LightMode JellyOutline).
+		// The stage renderer drops the world renderer's features, so it copies those from the world renderer (settings stay in that one asset).
+		private static List<RenderObjects> JellyOutlineFeatures(UniversalRendererData renderer, UniversalRendererData world)
+		{
+			List<RenderObjects> copies = new();
+			UnityEngine.Object[] existing = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(renderer));
+			foreach (ScriptableRendererFeature feature in world.rendererFeatures)
+			{
+				RenderObjects worldOutline = feature as RenderObjects;
+				if (worldOutline == null || worldOutline.settings.filterSettings.PassNames.Contains(JELLY_OUTLINE_PASS) == false)
+					continue;
+				RenderObjects copy = existing.OfType<RenderObjects>().FirstOrDefault(candidate => candidate.name == worldOutline.name);
+				if (copy == null)
+				{
+					copy = ScriptableObject.CreateInstance<RenderObjects>();
+					AssetDatabase.AddObjectToAsset(copy, renderer);
+				}
+				EditorUtility.CopySerialized(worldOutline, copy);
+				copy.name = worldOutline.name;
+				copies.Add(copy);
+			}
+			return copies;
+		}
+
 		private static UniversalRenderPipelineAsset CreateStagePipeline()
 		{
 			UniversalRenderPipelineAsset source = Load<UniversalRenderPipelineAsset>("Assets/Settings/URP_High.asset");
@@ -138,13 +163,17 @@ namespace WitchMendokusai
 				AssetDatabase.AddObjectToAsset(occlusion, renderer);
 			}
 			renderer.rendererFeatures.Add(occlusion);
-			if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(occlusion, out _, out long featureId) == false)
-				throw new InvalidOperationException("The forest ambient occlusion feature has no asset file ID.");
+			renderer.rendererFeatures.AddRange(JellyOutlineFeatures(renderer, (UniversalRendererData)source.rendererDataList[0]));
 
 			SerializedObject rendererSettings = new SerializedObject(renderer);
 			SerializedProperty featureMap = rendererSettings.FindProperty("m_RendererFeatureMap");
-			featureMap.arraySize = 1;
-			featureMap.GetArrayElementAtIndex(0).longValue = featureId;
+			featureMap.arraySize = renderer.rendererFeatures.Count;
+			for (int i = 0; i < renderer.rendererFeatures.Count; i++)
+			{
+				if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(renderer.rendererFeatures[i], out _, out long featureId) == false)
+					throw new InvalidOperationException($"The forest renderer feature {renderer.rendererFeatures[i].name} has no asset file ID.");
+				featureMap.GetArrayElementAtIndex(i).longValue = featureId;
+			}
 			rendererSettings.ApplyModifiedPropertiesWithoutUndo();
 			renderer.SetDirty();
 			EditorUtility.SetDirty(renderer);

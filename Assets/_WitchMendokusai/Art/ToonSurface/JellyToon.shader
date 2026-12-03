@@ -50,8 +50,8 @@ Shader "WM/Jelly Toon"
         _PaintedFaceCut ("Painted face darkness cut", Range(0, 1)) = 0.18
         _FaceColor ("Painted face color", Color) = (0.08, 0.1, 0.06, 1)
         [Header(Vertex colour details (merged sprout and face))]
-        [Toggle] _UseVertexColor ("Use vertex colour (rgb colour, alpha 1 = face)", Float) = 0
-        [Toggle] _ShowFace ("Show face (off drops the face vertices)", Float) = 1
+        [ToggleUI] _UseVertexColor ("Use vertex colour (rgb colour, alpha 1 = face)", Float) = 0
+        [ToggleUI] _ShowFace ("Show face (off drops the face vertices)", Float) = 1
         [Header(Monster body feedback)]
         _Emission ("Hit flash (set by the body)", Range(0, 1)) = 0
         _FlashResponse ("How much this material whitens on hit flash", Range(0, 1)) = 1
@@ -277,6 +277,7 @@ Shader "WM/Jelly Toon"
         }
 
         // Inverted hull outline, opaque, constant width on screen. Drawn after the body so it only shows around the silhouette.
+        // Per object (inline): runs right after this object's colour pass, so the translucent body keeps its back-to-front order with everything else.
         Pass
         {
             Name "JellyOutline"
@@ -288,37 +289,24 @@ Shader "WM/Jelly Toon"
             HLSLPROGRAM
             #pragma vertex vertOutline
             #pragma fragment fragOutline
+            #include "JellyToonOutline.hlsl"
+            ENDHLSL
+        }
 
-            struct OutlineVaryings
-            {
-                float4 positionCS : SV_POSITION;
-                half faceMask : TEXCOORD0;
-            };
+        // Same hull, drawn only by the renderer's RenderObjects feature (LightMode JellyOutline), all objects in one run so the SRP Batcher keeps them together.
+        // A material uses one of the two outline passes: turn the other off with its LightMode (Material.SetShaderPassEnabled).
+        Pass
+        {
+            Name "JellyOutlineBatched"
+            Tags { "LightMode" = "JellyOutline" }
+            Cull Front
+            ZWrite On
+            ZTest LEqual
 
-            OutlineVaryings vertOutline(Attributes input)
-            {
-                OutlineVaryings output;
-                half faceMask = DetailColor(input.color).a;
-                float4 clip = TransformObjectToHClip(input.positionOS.xyz);
-                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
-                float2 direction = mul((float3x3)UNITY_MATRIX_VP, normalWS).xy;
-                direction = normalize(direction + 1e-5);
-                float aspect = _ScreenParams.y / _ScreenParams.x;
-                // Face vertices get no hull: eyes and mouth are flat decals on the body, an outline would thicken them.
-                clip.xy += direction * float2(aspect, 1.0) * _OutlineWidth * (1.0 - faceMask) * clip.w;
-                output.positionCS = clip;
-                output.faceMask = faceMask;
-                return output;
-            }
-
-            half4 fragOutline(OutlineVaryings input) : SV_Target
-            {
-                clip(_OutlineWidth - 1e-5);
-                // No hull on the face at all (its zero-width back faces would only z-fight with the face itself).
-                clip(0.5h - input.faceMask);
-                half3 color = lerp(_OutlineColor.rgb * _BaseColor.rgb, half3(1, 1, 1), saturate(_Emission) * _FlashResponse);
-                return half4(color, 1);
-            }
+            HLSLPROGRAM
+            #pragma vertex vertOutline
+            #pragma fragment fragOutline
+            #include "JellyToonOutline.hlsl"
             ENDHLSL
         }
     }

@@ -18,7 +18,8 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
-  disabledShaderPasses: []
+  disabledShaderPasses:
+  - JellyOutline
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -55,6 +56,8 @@ Material:
     - _RimStrength: 0.7
     - _ShadeSoftness: 0.03
     - _ShadeThreshold: 0.5
+    - _ShowFace: 1
+    - _UseVertexColor: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _BottomColor: {r: 0.47, g: 0.75, b: 0.21, a: 1}
