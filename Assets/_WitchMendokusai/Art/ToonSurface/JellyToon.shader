@@ -2,6 +2,7 @@
 // Colour comes from the height gradient times _BaseColor.rgb, so the monster mesh body can keep pushing hit flash and status tint through _BaseColor. Opacity is its own properties and never reads _BaseColor.a.
 // Pass order inside the transparent queue follows the URP tag order: depth prepass (SRPDefaultUnlit) writes the front surface only, so back faces never show through; colour (UniversalForward) blends over it; outline (UniversalForwardOnly) draws last.
 // No shadow caster: a translucent body casting a full dark shadow reads wrong next to the 2D sprites.
+// Opaque parts (sprout, face) use the same shader with _ColorZWrite on and the prepass off; a merged detail mesh carries its colours and face mask in the vertex colour (_UseVertexColor).
 Shader "WM/Jelly Toon"
 {
     Properties
@@ -48,6 +49,9 @@ Shader "WM/Jelly Toon"
         _PaintedFaceStrength ("Painted face strength", Range(0, 1)) = 0
         _PaintedFaceCut ("Painted face darkness cut", Range(0, 1)) = 0.18
         _FaceColor ("Painted face color", Color) = (0.08, 0.1, 0.06, 1)
+        [Header(Vertex colour details (merged sprout and face))]
+        [Toggle] _UseVertexColor ("Use vertex colour (rgb colour, alpha 1 = face)", Float) = 0
+        [Toggle] _ShowFace ("Show face (off drops the face vertices)", Float) = 1
         [Header(Monster body feedback)]
         _Emission ("Hit flash (set by the body)", Range(0, 1)) = 0
         _FlashResponse ("How much this material whitens on hit flash", Range(0, 1)) = 1
@@ -99,6 +103,8 @@ Shader "WM/Jelly Toon"
             half _PaintedFaceStrength;
             half _PaintedFaceCut;
             half4 _FaceColor;
+            half _UseVertexColor;
+            half _ShowFace;
             half _Emission;
             half _FlashResponse;
         CBUFFER_END
@@ -108,6 +114,7 @@ Shader "WM/Jelly Toon"
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
             float2 uv : TEXCOORD0;
+            half4 color : COLOR;
         };
 
         struct Varyings
@@ -117,7 +124,25 @@ Shader "WM/Jelly Toon"
             float3 normalWS : TEXCOORD1;
             float3 positionWS : TEXCOORD2;
             float height : TEXCOORD3;
+            half4 color : TEXCOORD4;
         };
+
+        // Merged detail mesh: vertex rgb is the part colour, vertex alpha marks the face (1) against body and sprout (0).
+        // With _UseVertexColor off the mesh colours are ignored, so meshes without colours keep the old look.
+        // The FBX colours are authored like material colours (sRGB numbers), but mesh colours reach the shader unconverted, so they are linearised here to match.
+        half4 DetailColor(half4 vertexColor)
+        {
+            #if !defined(UNITY_COLORSPACE_GAMMA)
+            vertexColor.rgb = SRGBToLinear(vertexColor.rgb);
+            #endif
+            return _UseVertexColor > 0.5h ? vertexColor : half4(1, 1, 1, 0);
+        }
+
+        // The face is dropped (not hidden by alpha, so it costs no blending) when the material shows no face.
+        void ClipHiddenFace(half faceMask)
+        {
+            clip(_ShowFace > 0.5h || faceMask < 0.5h ? 1.0h : -1.0h);
+        }
 
         // Height along world up, measured in object units, so squash by transform scale or by bones keeps the gradient on the body.
         float ObjectHeight(float3 positionOS)
@@ -147,13 +172,23 @@ Shader "WM/Jelly Toon"
             #pragma vertex vertDepth
             #pragma fragment fragDepth
 
-            float4 vertDepth(Attributes input) : SV_POSITION
+            struct DepthVaryings
             {
-                return TransformObjectToHClip(input.positionOS.xyz);
+                float4 positionCS : SV_POSITION;
+                half faceMask : TEXCOORD0;
+            };
+
+            DepthVaryings vertDepth(Attributes input)
+            {
+                DepthVaryings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.faceMask = DetailColor(input.color).a;
+                return output;
             }
 
-            half4 fragDepth() : SV_Target
+            half4 fragDepth(DepthVaryings input) : SV_Target
             {
+                ClipHiddenFace(input.faceMask);
                 return 0;
             }
             ENDHLSL
@@ -182,20 +217,25 @@ Shader "WM/Jelly Toon"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.height = ObjectHeight(input.positionOS.xyz);
+                output.color = DetailColor(input.color);
                 return output;
             }
 
             half4 frag(Varyings input) : SV_Target
             {
+                half faceMask = input.color.a;
+                ClipHiddenFace(faceMask);
                 float3 normal = normalize(input.normalWS);
                 half3 view = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half height = pow(saturate(input.height), _GradientPower);
                 // Bands like the pixel-art slimes: the gradient snaps to a few flat steps.
                 height = _GradientSteps >= 1.0h ? saturate(floor(height * _GradientSteps + 0.5h) / _GradientSteps) : height;
-                half3 base = lerp(_BottomColor.rgb, _TopColor.rgb, height) * _BaseColor.rgb;
+                // Sprout: vertex colour times the height gradient (the gradient colours act as shade factors). Face: its flat vertex colour.
+                half3 gradient = lerp(_BottomColor.rgb, _TopColor.rgb, height);
+                half3 base = lerp(gradient * input.color.rgb, input.color.rgb, faceMask) * _BaseColor.rgb;
 
                 half edge = pow(1.0h - saturate(dot(normal, view)), _EdgePower);
-                half3 edgeColor = Saturate(base, _EdgeSaturation) * (1.0h - _EdgeDarken);
+                half3 edgeColor = Saturate(base, _EdgeSaturation) * (1.0h - _EdgeDarken * (1.0h - faceMask));
                 base = lerp(base, edgeColor, edge);
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
@@ -215,7 +255,7 @@ Shader "WM/Jelly Toon"
                 spot *= smoothstep(_HighlightMinHeight, _HighlightMinHeight + 0.1h, input.height);
                 color = lerp(color, _HighlightColor.rgb, spot * _HighlightStrength);
 
-                half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength * lit;
+                half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength * lit * (1.0h - faceMask);
                 color += rim * _RimColor.rgb;
 
                 half alpha = lerp(_OpacityCenter, _OpacityEdge, edge);
@@ -229,7 +269,8 @@ Shader "WM/Jelly Toon"
                 color = lerp(color, _FaceColor.rgb * _BaseColor.rgb, face);
                 alpha = lerp(alpha, 1.0h, face);
 
-                color = lerp(color, half3(1, 1, 1), saturate(_Emission) * _FlashResponse);
+                // The face stays dark on hit flash so the expression still reads.
+                color = lerp(color, half3(1, 1, 1), saturate(_Emission) * _FlashResponse * (1.0h - faceMask));
                 return half4(color, alpha);
             }
             ENDHLSL
@@ -248,20 +289,33 @@ Shader "WM/Jelly Toon"
             #pragma vertex vertOutline
             #pragma fragment fragOutline
 
-            float4 vertOutline(Attributes input) : SV_POSITION
+            struct OutlineVaryings
             {
+                float4 positionCS : SV_POSITION;
+                half faceMask : TEXCOORD0;
+            };
+
+            OutlineVaryings vertOutline(Attributes input)
+            {
+                OutlineVaryings output;
+                half faceMask = DetailColor(input.color).a;
                 float4 clip = TransformObjectToHClip(input.positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 float2 direction = mul((float3x3)UNITY_MATRIX_VP, normalWS).xy;
                 direction = normalize(direction + 1e-5);
                 float aspect = _ScreenParams.y / _ScreenParams.x;
-                clip.xy += direction * float2(aspect, 1.0) * _OutlineWidth * clip.w;
-                return clip;
+                // Face vertices get no hull: eyes and mouth are flat decals on the body, an outline would thicken them.
+                clip.xy += direction * float2(aspect, 1.0) * _OutlineWidth * (1.0 - faceMask) * clip.w;
+                output.positionCS = clip;
+                output.faceMask = faceMask;
+                return output;
             }
 
-            half4 fragOutline() : SV_Target
+            half4 fragOutline(OutlineVaryings input) : SV_Target
             {
                 clip(_OutlineWidth - 1e-5);
+                // No hull on the face at all (its zero-width back faces would only z-fight with the face itself).
+                clip(0.5h - input.faceMask);
                 half3 color = lerp(_OutlineColor.rgb * _BaseColor.rgb, half3(1, 1, 1), saturate(_Emission) * _FlashResponse);
                 return half4(color, 1);
             }

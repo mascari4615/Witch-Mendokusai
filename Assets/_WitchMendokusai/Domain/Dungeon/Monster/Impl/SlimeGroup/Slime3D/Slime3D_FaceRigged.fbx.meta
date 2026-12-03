@@ -12,18 +12,8 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: SlimeFace
-    second: {fileID: 2100000, guid: 7883df6c5de67fe4ebff23868be29960, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SlimeMat
-    second: {fileID: 2100000, guid: 2ac24e46359db7f4ebc977df04d4152a, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: SlimeSprout
-    second: {fileID: 2100000, guid: 895d1fc6307e42049a790b4826d2f8e6, type: 2}
+      name: SlimeDetail
+    second: {fileID: 2100000, guid: c5ad8726a1e33ef4bb138b1268072b4d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

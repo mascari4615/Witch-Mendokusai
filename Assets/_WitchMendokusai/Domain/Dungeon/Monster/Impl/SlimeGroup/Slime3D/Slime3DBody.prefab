@@ -139,23 +139,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -5719029358795474640, guid: 7cdfeaa43d1149546b1b2c4b10cbb97b, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7cdfeaa43d1149546b1b2c4b10cbb97b, type: 3}
       propertyPath: m_Name
       value: Slime3D_FaceRigged
       objectReference: {fileID: 0}
-    - target: {fileID: 2787386638630217771, guid: 7cdfeaa43d1149546b1b2c4b10cbb97b, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 2788943867344286557, guid: 7cdfeaa43d1149546b1b2c4b10cbb97b, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8496448625471386518, guid: 7cdfeaa43d1149546b1b2c4b10cbb97b, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
