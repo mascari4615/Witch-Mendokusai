@@ -41,8 +41,8 @@ Material:
     - _HeightMax: 0.85
     - _HeightMin: 0
     - _HighlightMinHeight: 0.45
-    - _HighlightSize: 0.005
-    - _HighlightSoftness: 0.006
+    - _HighlightSize: 0.003
+    - _HighlightSoftness: 0.002
     - _HighlightStrength: 1
     - _LightStrength: 1.1
     - _OpacityCenter: 0.45
@@ -59,7 +59,8 @@ Material:
     - _BottomColor: {r: 0.47, g: 0.75, b: 0.21, a: 1}
     - _DeepShadowColor: {r: 0.6, g: 0.7, b: 0.58, a: 1}
     - _FaceColor: {r: 0.079999976, g: 0.09999997, b: 0.059999965, a: 1}
-    - _HighlightColor: {r: 1, g: 1, b: 0.92, a: 1}
+    - _HighlightColor: {r: 0.86, g: 0.94, b: 0.66, a: 1}
+    - _HighlightDirection: {r: -0.45, g: 0.55, b: 0.7, a: 0}
     - _OutlineColor: {r: 0.14, g: 0.3, b: 0.1, a: 1}
     - _RimColor: {r: 0.92, g: 1, b: 0.62, a: 1}
     - _ShadowColor: {r: 0.76, g: 0.84, b: 0.7, a: 1}

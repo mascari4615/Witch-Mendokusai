@@ -29,10 +29,11 @@ Shader "WM/Jelly Toon"
         _LightStrength ("Light strength", Range(0, 2)) = 0.85
         _AmbientStrength ("Ambient strength", Range(0, 2)) = 0.35
         [Header(Highlight)]
-        _HighlightColor ("Highlight color", Color) = (1, 1, 0.92, 1)
-        _HighlightStrength ("Highlight strength", Range(0, 2)) = 0.8
-        _HighlightSize ("Highlight size", Range(0.001, 0.3)) = 0.05
-        _HighlightSoftness ("Highlight edge softness", Range(0.001, 0.2)) = 0.03
+        _HighlightColor ("Highlight color", Color) = (0.86, 0.94, 0.66, 1)
+        _HighlightStrength ("Highlight strength (0..1 blend toward the color)", Range(0, 1)) = 0.85
+        _HighlightDirection ("Highlight spot direction (view space, x right, y up, z toward camera)", Vector) = (-0.45, 0.55, 0.7, 0)
+        _HighlightSize ("Highlight size", Range(0.0001, 0.3)) = 0.002
+        _HighlightSoftness ("Highlight edge softness", Range(0.0001, 0.2)) = 0.002
         _HighlightMinHeight ("Highlight lowest height (0..1)", Range(0, 1)) = 0.55
         [Header(Rim)]
         _RimColor ("Rim color", Color) = (0.85, 1, 0.7, 1)
@@ -85,6 +86,7 @@ Shader "WM/Jelly Toon"
             half _AmbientStrength;
             half4 _HighlightColor;
             half _HighlightStrength;
+            float4 _HighlightDirection;
             half _HighlightSize;
             half _HighlightSoftness;
             half _HighlightMinHeight;
@@ -203,12 +205,14 @@ Shader "WM/Jelly Toon"
                 color = lerp(color, base, lit);
                 color *= light.color * _LightStrength + SampleSH(normal) * _AmbientStrength;
 
-                // One small soft highlight, kept to the upper part of the body like the dot on the 2D sprite.
-                half3 halfway = normalize(light.direction + view);
-                half specular = 1.0h - saturate(dot(normal, halfway));
-                half spot = 1.0h - smoothstep(_HighlightSize, _HighlightSize + _HighlightSoftness, specular);
+                // One small soft dot like the one painted on the 2D sprite: anchored in view space (upper left of the body on screen),
+                // so it stays put when the body turns or the light moves. fwidth widens the edge to at least about a pixel so it never stair-steps.
+                float3 normalVS = TransformWorldToViewDir(normal, true);
+                float spotDistance = 1.0 - saturate(dot(normalVS, normalize(_HighlightDirection.xyz)));
+                float spotAntialias = fwidth(spotDistance);
+                half spot = 1.0h - smoothstep(_HighlightSize - spotAntialias, _HighlightSize + _HighlightSoftness + spotAntialias, spotDistance);
                 spot *= smoothstep(_HighlightMinHeight, _HighlightMinHeight + 0.1h, input.height);
-                color += spot * _HighlightStrength * _HighlightColor.rgb;
+                color = lerp(color, _HighlightColor.rgb, spot * _HighlightStrength);
 
                 half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength * lit;
                 color += rim * _RimColor.rgb;
