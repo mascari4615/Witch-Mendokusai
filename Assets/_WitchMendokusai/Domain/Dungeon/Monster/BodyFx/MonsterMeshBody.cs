@@ -1,0 +1,266 @@
+using UnityEngine;
+
+namespace WitchMendokusai
+{
+	// 3D 몬스터 몸. 몸 그림 (UnitObject.SpriteRenderer) 은 안 보이는 더미로 남고, 이 몸이 더미의 켜짐, 색, 피격 점멸, 상태이상 물들임, 몸동작 크기를 한 방향으로 따라감
+	// - 더미가 정본. 피격 색, 숨기, 자세를 쓰는 코드는 그대로 더미에 씀. 이 몸은 읽기만 하고, 더미에 쓰는 것은 그리기 끄기 (forceRenderingOff) 하나
+	// - 눌림과 늘어남은 트랜스폼 크기 (피벗 바닥, 부피 보존). 애니메이터에 컨트롤러가 있으면 클립이 몸을 움직이고 여기선 매개변수만 넣음
+	// - MonsterObject 가 나올 때 Apply 로 붙이고 뗌. 자료 (Monster.BodyPrefab3D) 가 비면 2D 몸 그대로
+	public sealed class MonsterMeshBody : MonoBehaviour
+	{
+		private static readonly int BASE_COLOR_ID = Shader.PropertyToID("_BaseColor");
+		private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
+		// 0 나누기 막이. 조정값이 아님
+		private const float MIN_STRETCH = 0.01f;
+
+		[Header("Idle squash")]
+		[SerializeField, Min(0f), Tooltip("가만히 있을 때 출렁임 폭. 높이 배율의 위아래 폭")] private float idleSquashAmount = 0.05f;
+		[SerializeField, Min(0f), Tooltip("가만히 있을 때 초당 출렁임 횟수")] private float idleSquashFrequency = 1.4f;
+		[Header("Move squash")]
+		[SerializeField, Min(0f), Tooltip("움직일 때 출렁임 폭")] private float moveSquashAmount = 0.12f;
+		[SerializeField, Min(0f), Tooltip("움직일 때 초당 출렁임 횟수")] private float moveSquashFrequency = 3.2f;
+		[SerializeField, Min(0f), Tooltip("이 속도 (초당 미터) 를 넘으면 움직이는 것으로 봄")] private float moveSpeedThreshold = 0.2f;
+		[Header("Hit squash")]
+		[SerializeField, Min(0f), Tooltip("맞은 순간 눌리는 정도. 높이 배율에서 빼는 값")] private float hitSquashAmount = 0.25f;
+		[SerializeField, Min(0.01f), Tooltip("맞은 눌림이 풀리는 초")] private float hitRecoverSeconds = 0.25f;
+		[Header("Facing")]
+		[SerializeField, Min(0f), Tooltip("이동 방향으로 도는 초당 각도")] private float turnDegreesPerSecond = 540f;
+		[SerializeField, Tooltip("모델 앞쪽이 +Z 가 아닐 때 더하는 각도")] private float modelYawOffset;
+		[Header("Animator (optional)")]
+		[SerializeField, Tooltip("리깅 모델의 애니메이터. 비거나 컨트롤러가 없으면 코드 출렁임")] private Animator animator;
+		[SerializeField] private string speedParameter = "Speed";
+		[SerializeField, Tooltip("움직이는지 (bool). 기준 속도는 moveSpeedThreshold 하나")] private string movingParameter = "Moving";
+		[SerializeField] private string hitTrigger = "Hit";
+		[SerializeField] private string deadParameter = "Dead";
+
+		// 이 몸을 만든 프리팹. 풀 몸을 여러 종이 나눠 쓸 때 종이 바뀌었는지 가림
+		public GameObject Source { get; private set; }
+		public SpriteRenderer Dummy { get; private set; }
+
+		private Renderer[] renderers;
+		private MaterialPropertyBlock dummyProperties;
+		private MaterialPropertyBlock bodyProperties;
+		private UnitObject owner;
+		private UnitHealth health;
+		private Vector3 lastPosition;
+		private float yaw;
+		private float phase;
+		private float hitElapsed = float.MaxValue;
+		private int speedHash;
+		private int movingHash;
+		private int hitHash;
+		private int deadHash;
+
+		private bool ClipsDrive => animator != null && animator.runtimeAnimatorController != null;
+		// 몸이 서 있는 자리. 더미 자리는 몸동작 (예고 흔들림) 이 바꾸므로 그 부모로 잼
+		private Vector3 MovePosition => Dummy.transform.parent.position;
+		// 얼음, 기절이면 몸도 멈춤 (UnitStatus 는 2D 애니메이터만 멈춤)
+		private bool Suspended => owner != null && owner.IsActionSuspended;
+
+		// 붙이기, 바꾸기, 떼기를 한 곳에서. 부르는 쪽은 반환값을 보관해 다음 호출에 넘김
+		public static MonsterMeshBody Apply(MonsterMeshBody current, GameObject bodyPrefab, SpriteRenderer dummy)
+		{
+			if (bodyPrefab == null)
+			{
+				if (current != null)
+					current.Release();
+				return current;
+			}
+			if (current != null && current.Source != bodyPrefab)
+			{
+				current.Release();
+				DestroyBody(current.gameObject);
+				current = null;
+			}
+			if (current == null)
+			{
+				GameObject instance = Instantiate(bodyPrefab, dummy.transform.parent, false);
+				current = instance.GetComponent<MonsterMeshBody>();
+				current.Source = bodyPrefab;
+			}
+			current.Bind(dummy);
+			return current;
+		}
+
+		private static void DestroyBody(GameObject body)
+		{
+			if (Application.isPlaying)
+				Destroy(body);
+			else
+				DestroyImmediate(body);
+		}
+
+		public void Bind(SpriteRenderer dummy)
+		{
+			Dummy = dummy;
+			Dummy.forceRenderingOff = true;
+			gameObject.SetActive(true);
+			EnsureCache();
+			owner = dummy.GetComponentInParent<UnitObject>();
+			SubscribeHealth(owner != null ? owner.Health : null);
+			lastPosition = MovePosition;
+			yaw = transform.eulerAngles.y;
+			phase = Random.value;
+			hitElapsed = float.MaxValue;
+			if (ClipsDrive)
+			{
+				animator.SetBool(deadHash, false);
+				animator.SetFloat(speedHash, 0f);
+				animator.SetBool(movingHash, false);
+			}
+			SyncFromDummy();
+		}
+
+		// 2D 몸으로 돌아감. 더미를 다시 그리고 이 몸은 꺼서 둠 (같은 종이 다시 오면 재사용)
+		public void Release()
+		{
+			SubscribeHealth(null);
+			if (Dummy != null)
+				Dummy.forceRenderingOff = false;
+			Dummy = null;
+			gameObject.SetActive(false);
+		}
+
+		private void EnsureCache()
+		{
+			if (renderers != null)
+				return;
+			renderers = GetComponentsInChildren<Renderer>(true);
+			dummyProperties = new MaterialPropertyBlock();
+			bodyProperties = new MaterialPropertyBlock();
+			speedHash = Animator.StringToHash(speedParameter);
+			movingHash = Animator.StringToHash(movingParameter);
+			hitHash = Animator.StringToHash(hitTrigger);
+			deadHash = Animator.StringToHash(deadParameter);
+		}
+
+		private void SubscribeHealth(UnitHealth newHealth)
+		{
+			if (health != null)
+			{
+				health.OnTakeDamage -= HandleDamage;
+				health.OnDied -= HandleDied;
+			}
+			health = newHealth;
+			if (health != null)
+			{
+				health.OnTakeDamage += HandleDamage;
+				health.OnDied += HandleDied;
+			}
+		}
+
+		private void OnDestroy() => SubscribeHealth(null);
+
+		private void HandleDamage(DamageInfo damageInfo)
+		{
+			// 죽인 타격은 OnDied 가 몸을 끈 뒤에 옴
+			if (damageInfo.type == DamageType.StatusTick || isActiveAndEnabled == false)
+				return;
+			hitElapsed = 0f;
+			if (ClipsDrive)
+				animator.SetTrigger(hitHash);
+		}
+
+		private void HandleDied()
+		{
+			if (ClipsDrive)
+				animator.SetBool(deadHash, true);
+		}
+
+		private void LateUpdate()
+		{
+			if (Dummy == null)
+				return;
+			float deltaTime = Suspended ? 0f : Time.deltaTime;
+			float speed = UpdateFacing(deltaTime);
+			if (ClipsDrive)
+			{
+				animator.speed = Suspended ? 0f : 1f;
+				animator.SetFloat(speedHash, speed);
+				animator.SetBool(movingHash, speed > moveSpeedThreshold);
+			}
+			SyncFromDummy();
+			ApplyShape(speed, deltaTime);
+		}
+
+		// 더미의 켜짐과 색 (점멸, 물들임 포함) 을 몸 렌더러에 옮김
+		public void SyncFromDummy()
+		{
+			bool shown = Dummy.enabled && Dummy.gameObject.activeInHierarchy;
+			Color color = DummyColor();
+			for (int i = 0; i < renderers.Length; i++)
+			{
+				Renderer bodyRenderer = renderers[i];
+				bodyRenderer.enabled = shown;
+				bodyRenderer.GetPropertyBlock(bodyProperties);
+				bodyProperties.SetColor(BASE_COLOR_ID, color);
+				bodyProperties.SetColor(COLOR_ID, color);
+				bodyRenderer.SetPropertyBlock(bodyProperties);
+			}
+		}
+
+		// 더미 색 위에 상태이상 물들임 (알파가 세기) 과 피격 점멸 (흰색으로) 을 얹음. 불투명 몸이라 알파는 1
+		public Color DummyColor()
+		{
+			Color color = Dummy.color;
+			Dummy.GetPropertyBlock(dummyProperties);
+			Color statusTint = dummyProperties.GetColor(UnitBodyProperties.STATUS_TINT_ID);
+			color = Color.Lerp(color, new Color(statusTint.r, statusTint.g, statusTint.b, 1f), Mathf.Clamp01(statusTint.a));
+			color = Color.Lerp(color, Color.white, Mathf.Clamp01(dummyProperties.GetFloat(UnitBodyProperties.EMISSION_ID)));
+			color.a = 1f;
+			return color;
+		}
+
+		// 이동 방향을 보고 평면 속도를 돌려줌. 이동은 여러 길 (힘, 직접 옮김) 이라 자리 변화로 잼
+		private float UpdateFacing(float deltaTime)
+		{
+			Vector3 position = MovePosition;
+			Vector3 delta = position - lastPosition;
+			lastPosition = position;
+			delta.y = 0f;
+			if (deltaTime <= 0f)
+				return 0f;
+			float speed = delta.magnitude / deltaTime;
+			if (speed > moveSpeedThreshold)
+			{
+				float targetYaw = Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg;
+				yaw = Mathf.MoveTowardsAngle(yaw, targetYaw, turnDegreesPerSecond * deltaTime);
+			}
+			transform.rotation = Quaternion.Euler(0f, yaw + modelYawOffset, 0f);
+			return speed;
+		}
+
+		// 더미 몸동작 (MonsterPoseDriver 가 더미 크기와 자리를 바꿈) 을 바탕으로, 클립이 없으면 출렁임과 피격 눌림을 곱함
+		private void ApplyShape(float speed, float deltaTime)
+		{
+			Transform dummyTransform = Dummy.transform;
+			transform.localPosition = dummyTransform.localPosition;
+			Vector3 dummyScale = dummyTransform.localScale;
+			Vector3 baseScale = new Vector3(dummyScale.x, dummyScale.y, dummyScale.x);
+			if (ClipsDrive)
+			{
+				transform.localScale = baseScale;
+				return;
+			}
+			bool moving = speed > moveSpeedThreshold;
+			float frequency = moving ? moveSquashFrequency : idleSquashFrequency;
+			float amount = moving ? moveSquashAmount : idleSquashAmount;
+			phase += frequency * deltaTime;
+			float stretch = 1f + Mathf.Sin(phase * Mathf.PI * 2f) * amount;
+			if (hitElapsed < hitRecoverSeconds)
+			{
+				hitElapsed += deltaTime;
+				stretch -= hitSquashAmount * (1f - Mathf.Clamp01(hitElapsed / hitRecoverSeconds));
+			}
+			transform.localScale = Vector3.Scale(baseScale, SquashScale(stretch));
+		}
+
+		// 높이 배율 stretch 에 부피를 지키는 가로 배율. 피벗이 바닥이라 바닥은 그대로
+		public static Vector3 SquashScale(float stretch)
+		{
+			float safeStretch = Mathf.Max(stretch, MIN_STRETCH);
+			float side = 1f / Mathf.Sqrt(safeStretch);
+			return new Vector3(side, safeStretch, side);
+		}
+	}
+}

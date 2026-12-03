@@ -44,6 +44,7 @@ namespace WitchMendokusai
 		private HpBarView hpBarView;
 		private Animator spriteAnimator;
 		private MonsterBodyFx bodyFx;
+		private MonsterMeshBody meshBody;
 		// 숨기 전에 체력 바가 켜져 있었음
 		private bool hidHpBar;
 		private readonly List<SpriteRenderer> hidShadows = new();
@@ -82,6 +83,8 @@ namespace WitchMendokusai
 			SpriteRenderer.sharedMaterial = UnitData.Material;
 			SpriteRenderer.color = UnitData.Tint;
 			ApplySpriteVariant();
+			// 3D 몸. 자료가 비면 2D 몸 그대로 (붙어 있던 3D 몸은 끔)
+			meshBody = MonsterMeshBody.Apply(meshBody, UnitData.BodyPrefab3D, SpriteRenderer);
 			ApplyBodyFx();
 			MonsterAffixDriver.Attach(this);
 			ObjectBufferManager.AddObject(ObjectType.Monster, gameObject);
