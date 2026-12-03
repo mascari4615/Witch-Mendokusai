@@ -140,9 +140,13 @@ namespace WitchMendokusai
 			panel.AddToClassList("wm-setting-panel");
 			stage.Add(panel);
 
-			sideList = new VisualElement();
+			// 묶음이 많아져도 판 밖으로 잘리지 않게 세로 스크롤. 키보드 이동은 본문과 같은 FollowFocus
+			ScrollView sideScroll = new ScrollView(ScrollViewMode.Vertical);
+			sideScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+			sideList = sideScroll;
 			sideList.AddToClassList("wm-setting-side");
 			panel.Add(sideList);
+			FollowFocus(sideScroll);
 
 			contentArea = new VisualElement();
 			contentArea.AddToClassList("wm-setting-content-area");
