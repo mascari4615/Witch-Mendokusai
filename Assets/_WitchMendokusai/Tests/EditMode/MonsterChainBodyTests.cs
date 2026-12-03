@@ -66,6 +66,55 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Wiggle_moves_tail_segments_sideways_but_never_the_head_or_past_the_limit()
+		{
+			const float WIGGLE = 0.2f;
+			SerializedObject serialized = new SerializedObject(body);
+			serialized.FindProperty("wiggleMeters").floatValue = WIGGLE;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			body.Initialize();
+			Vector3 headBefore = segments[0].position;
+
+			// 한 줄로 편 사슬은 앞뒤 (z) 로 놓여 있어 굼실거림은 좌우 (x) 로만 나옴
+			for (float time = 0f; time < 2f; time += 0.1f)
+			{
+				body.Step(time);
+				Assert.That(segments[0].position, Is.EqualTo(headBefore));
+				for (int i = 1; i < SEGMENT_COUNT; i++)
+					Assert.That(Mathf.Abs(segments[i].position.x), Is.LessThanOrEqualTo(WIGGLE + DISTANCE_TOLERANCE), $"segment {i} time {time}");
+			}
+		}
+
+		[Test]
+		public void Layout_leaves_the_chain_straight_without_wiggle()
+		{
+			SerializedObject serialized = new SerializedObject(body);
+			serialized.FindProperty("wiggleMeters").floatValue = 0.2f;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+
+			body.Initialize();
+
+			for (int i = 1; i < SEGMENT_COUNT; i++)
+				Assert.That(segments[i].position.x, Is.EqualTo(0f).Within(DISTANCE_TOLERANCE), $"segment {i}");
+		}
+
+		[Test]
+		public void Initialize_with_fewer_than_two_segments_disables_the_body_and_throws()
+		{
+			GameObject lone = new GameObject("LoneChain");
+			MonsterChainBody loneBody = lone.AddComponent<MonsterChainBody>();
+			try
+			{
+				Assert.Throws<System.InvalidOperationException>(() => loneBody.Initialize());
+				Assert.That(loneBody.enabled, Is.False);
+			}
+			finally
+			{
+				Object.DestroyImmediate(lone);
+			}
+		}
+
+		[Test]
 		public void Layout_after_a_teleport_does_not_drag_the_tail_from_the_old_place()
 		{
 			body.Initialize();

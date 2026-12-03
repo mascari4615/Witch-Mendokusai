@@ -71,6 +71,42 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Follow_bends_exactly_the_limit_when_a_segment_sits_further_round_than_allowed()
+		{
+			Vector3[] positions = StraightChain(5);
+			// 둘째 마디가 앞 구간에서 직각으로 꺾인 자리에 있음. 한계 (30도) 로 줄어들어야 함
+			positions[2] = positions[1] + Vector3.right * SPACING;
+
+			ChainFollowMath.Follow(positions, SPACING, MAX_BEND);
+
+			Vector3 ahead = positions[1] - positions[0];
+			Vector3 current = positions[2] - positions[1];
+			Assert.That(Vector3.Angle(ahead, current), Is.EqualTo(MAX_BEND).Within(ANGLE_TOLERANCE));
+		}
+
+		[Test]
+		public void Follow_leaves_the_head_where_it_is()
+		{
+			Vector3[] positions = StraightChain(4);
+			Vector3 head = new Vector3(1f, 2f, 3f);
+			positions[0] = head;
+
+			ChainFollowMath.Follow(positions, SPACING, MAX_BEND);
+
+			Assert.That(positions[0], Is.EqualTo(head));
+		}
+
+		[Test]
+		public void Lay_follows_the_given_tailward_direction()
+		{
+			Vector3[] positions = new Vector3[3];
+
+			ChainFollowMath.Lay(positions, Vector3.up, Vector3.right, SPACING);
+
+			Assert.That(positions[2], Is.EqualTo(Vector3.up + Vector3.right * (SPACING * 2)).Using(Vector3EqualityComparer.Instance));
+		}
+
+		[Test]
 		public void Follow_survives_segments_stacked_on_one_point()
 		{
 			Vector3[] positions = new Vector3[6];
@@ -78,7 +114,7 @@ namespace WitchMendokusai.Tests
 			ChainFollowMath.Follow(positions, SPACING, MAX_BEND);
 
 			for (int i = 0; i < positions.Length; i++)
-				Assert.That(float.IsNaN(positions[i].x) || float.IsNaN(positions[i].y) || float.IsNaN(positions[i].z), Is.False, $"segment {i}");
+				Assert.That(float.IsFinite(positions[i].x + positions[i].y + positions[i].z), Is.True, $"segment {i}");
 			Assert.That(Vector3.Distance(positions[5], positions[4]), Is.EqualTo(SPACING).Within(DISTANCE_TOLERANCE));
 		}
 	}

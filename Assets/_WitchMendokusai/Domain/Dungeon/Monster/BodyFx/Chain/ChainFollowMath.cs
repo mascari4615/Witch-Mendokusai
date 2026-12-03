@@ -10,8 +10,8 @@ namespace WitchMendokusai
 	/// </summary>
 	public static class ChainFollowMath
 	{
-		// 0 나누기와 NaN 막이. 조정값이 아님
-		private const float MIN_LENGTH = 0.0001f;
+		// 0 나누기와 NaN 막이 (길이의 제곱 기준). 조정값이 아님
+		private const float MIN_SQUARE_LENGTH = 0.00000001f;
 
 		/// <summary> 머리 (0번) 는 그대로 두고 나머지 마디를 앞마디 거리 spacing 에 맞춰 끌어옴 </summary>
 		public static void Follow(Vector3[] positions, float spacing, float maxBendDegrees)
@@ -39,6 +39,6 @@ namespace WitchMendokusai
 		}
 
 		private static Vector3 Direction(Vector3 vector, Vector3 fallback)
-			=> vector.magnitude < MIN_LENGTH ? fallback : vector.normalized;
+			=> vector.sqrMagnitude < MIN_SQUARE_LENGTH ? fallback : vector.normalized;
 	}
 }
