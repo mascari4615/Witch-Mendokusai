@@ -17,6 +17,7 @@ Shader "WM/Jelly Toon"
         [Header(Opacity)]
         _OpacityCenter ("Opacity facing the camera", Range(0, 1)) = 0.7
         _OpacityEdge ("Opacity at the silhouette", Range(0, 1)) = 0.95
+        [Enum(Off, 0, On, 1)] _ColorZWrite ("Colour pass writes depth (opaque parts: turn on and switch the depth prepass off)", Float) = 0
         _EdgePower ("Edge falloff power", Range(0.5, 8)) = 2.5
         _EdgeDarken ("Edge darken", Range(0, 1)) = 0.35
         _EdgeSaturation ("Edge saturation boost", Range(0, 1)) = 0.3
@@ -163,7 +164,7 @@ Shader "WM/Jelly Toon"
             Name "JellyColor"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
+            ZWrite [_ColorZWrite]
             ZTest LEqual
             Cull Back
 
