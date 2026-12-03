@@ -62,6 +62,9 @@ namespace WitchMendokusai
 		/// <summary> 사망 때 공용 사망음 (MonsterPop) 을 이쪽이 내는지. 참이면 DamageAudioFeedback 의 옛 사망음은 생략 </summary>
 		public bool PlaysDeathSfx => deathStyle != null;
 
+		/// <summary> 사망 연출. 3D 몸 (MonsterMeshBody) 이 잔상 시간과 상한을 여기서 읽음. 비면 null </summary>
+		public MonsterDeathStyle DeathStyle => deathStyle;
+
 		public void OnDeath()
 		{
 			if (deathStyle == null)
@@ -74,7 +77,9 @@ namespace WitchMendokusai
 			if (hasDeathPose == false)
 				deathPose = MonsterDeathGhost.Capture(body);
 			hasDeathPose = false;
-			MonsterDeathGhost.Play(deathPose, deathStyle);
+			// 몸 그림이 그리기 꺼져 있으면 3D 몸이 대신 그리던 몬스터. 그 몸이 MonsterBodyGhost3D 로 잔상이 되므로 2D 잔상은 생략 (파편과 고리는 그대로)
+			if (body.forceRenderingOff == false)
+				MonsterDeathGhost.Play(deathPose, deathStyle);
 			deathStyle.PlayBurst(deathPose, transform.position, puffSizeMultiplier);
 		}
 	}

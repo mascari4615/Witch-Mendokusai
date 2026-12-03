@@ -6,6 +6,7 @@ namespace WitchMendokusai
 	// - 더미가 정본. 피격 색, 숨기, 자세를 쓰는 코드는 그대로 더미에 씀. 이 몸은 읽기만 하고, 더미에 쓰는 것은 그리기 끄기 (forceRenderingOff) 하나
 	// - 눌림과 늘어남은 트랜스폼 크기 (피벗 바닥, 부피 보존). 애니메이터에 컨트롤러가 있으면 클립이 몸을 움직이고 여기선 매개변수만 넣음
 	// - MonsterObject 가 나올 때 Apply 로 붙이고 뗌. 자료 (Monster.BodyPrefab3D) 가 비면 2D 몸 그대로
+	// - 죽으면 (사망 연출이 있는 몬스터) 몸을 MonsterBodyGhost3D 에 떼어 줌. 잔상이 끝난 몸은 그 풀에서 다음 Apply 가 다시 꺼내 씀
 	public sealed class MonsterMeshBody : MonoBehaviour
 	{
 		private static readonly int BASE_COLOR_ID = Shader.PropertyToID("_BaseColor");
@@ -32,6 +33,9 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("움직이는지 (bool). 기준 속도는 moveSpeedThreshold 하나")] private string movingParameter = "Moving";
 		[SerializeField] private string hitTrigger = "Hit";
 		[SerializeField] private string deadParameter = "Dead";
+		[Header("Death ghost")]
+		[SerializeField, Min(0f), Tooltip("죽은 뒤 몸이 사망 동작을 틀며 투명해지는 초. 0 이면 몬스터 사망 스타일의 Seconds")] private float deathSeconds;
+		[SerializeField, Tooltip("죽은 뒤 투명도 배율. 가로축 진행도 0 ~ 1, 1 이면 재질 값 그대로")] private AnimationCurve deathOpacityCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
 
 		// 이 몸을 만든 프리팹. 풀 몸을 여러 종이 나눠 쓸 때 종이 바뀌었는지 가림
 		public GameObject Source { get; private set; }
@@ -42,6 +46,9 @@ namespace WitchMendokusai
 		private MaterialPropertyBlock bodyProperties;
 		private UnitObject owner;
 		private UnitHealth health;
+		// 이 몸을 가진 몬스터의 더미. 꺼 둔 동안 (Release) 에도 남고, 사망 잔상으로 떼어 내면 비움. 몬스터가 쥔 옛 참조가 아직 제 몸인지 가림
+		private SpriteRenderer home;
+		private MonsterLifeFx deathFx;
 		private Vector3 lastPosition;
 		private float yaw;
 		private float phase;
@@ -60,6 +67,9 @@ namespace WitchMendokusai
 		// 붙이기, 바꾸기, 떼기를 한 곳에서. 부르는 쪽은 반환값을 보관해 다음 호출에 넘김
 		public static MonsterMeshBody Apply(MonsterMeshBody current, GameObject bodyPrefab, SpriteRenderer dummy)
 		{
+			// 사망 잔상으로 떼어 준 몸은 이제 남의 것 (잔상 중이거나 다른 몬스터가 다시 씀). 놓기만 하고 손대지 않음
+			if (current != null && current.home != dummy)
+				current = null;
 			if (bodyPrefab == null)
 			{
 				if (current != null)
@@ -72,6 +82,8 @@ namespace WitchMendokusai
 				DestroyBody(current.gameObject);
 				current = null;
 			}
+			if (current == null && MonsterBodyGhost3D.HasInstance)
+				current = MonsterBodyGhost3D.Instance.RentFree(bodyPrefab, dummy.transform.parent);
 			if (current == null)
 			{
 				GameObject instance = Instantiate(bodyPrefab, dummy.transform.parent, false);
@@ -93,10 +105,12 @@ namespace WitchMendokusai
 		public void Bind(SpriteRenderer dummy)
 		{
 			Dummy = dummy;
+			home = dummy;
 			Dummy.forceRenderingOff = true;
 			gameObject.SetActive(true);
 			EnsureCache();
 			owner = dummy.GetComponentInParent<UnitObject>();
+			deathFx = owner != null ? owner.GetComponent<MonsterLifeFx>() : null;
 			SubscribeHealth(owner != null ? owner.Health : null);
 			lastPosition = MovePosition;
 			yaw = transform.eulerAngles.y;
@@ -161,10 +175,41 @@ namespace WitchMendokusai
 				animator.SetTrigger(hitHash);
 		}
 
+		// 몬스터가 꺼지기 전에 옴 (구독이 MonsterObject 의 사망 처리보다 먼저). 사망 연출이 있으면 몸을 잔상으로 떼어 줌
 		private void HandleDied()
 		{
 			if (ClipsDrive)
 				animator.SetBool(deadHash, true);
+			if (Application.isPlaying == false || deathFx == null || deathFx.DeathStyle == null)
+				return;
+			MonsterBodyGhost3D.Instance.TryTake(this, deathFx.DeathStyle);
+		}
+
+		// 몬스터에서 떼어 holder 아래로. 더미는 그리기 꺼진 채로 둠 (몬스터는 곧 꺼지고, 다시 나올 때 Apply 가 새 몸을 붙임)
+		public void Detach(Transform holder)
+		{
+			SubscribeHealth(null);
+			Dummy = null;
+			home = null;
+			owner = null;
+			deathFx = null;
+			transform.SetParent(holder, true);
+			// 얼음, 기절로 멈춘 채 죽어도 사망 동작은 끝까지
+			if (ClipsDrive)
+				animator.speed = 1f;
+		}
+
+		public float DeathSeconds(MonsterDeathStyle style) => deathSeconds > 0f ? deathSeconds : style.Seconds;
+
+		public float DeathOpacity(float progress) => deathOpacityCurve.Evaluate(progress);
+
+		public Renderer[] BodyRenderers
+		{
+			get
+			{
+				EnsureCache();
+				return renderers;
+			}
 		}
 
 		private void LateUpdate()

@@ -167,7 +167,8 @@ namespace WitchMendokusai
 		/// <summary> 사망 잔상 하나 추가. seconds 가 0 이하면 스타일의 시간. 상한을 넘었거나 그림이 없으면 NONE </summary>
 		public int AddGhost(in MonsterDeathGhostPose pose, MonsterDeathStyle style, float seconds)
 		{
-			if (pose.Sprite == null || ghosts.Count >= style.MaxGhosts)
+			// 상한은 3D 몸 잔상 (MonsterBodyGhost3D) 과 나눠 씀. 3D 잔상이 없으면 예전과 같음
+			if (pose.Sprite == null || ghosts.Count + MonsterBodyGhost3D.ActiveCount >= style.MaxGhosts)
 				return NONE;
 
 			GameObject rented = runner.Rent(GHOST_KEY, createGhostObject);
