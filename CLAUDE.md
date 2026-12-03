@@ -17,7 +17,7 @@
 - 부정 조건 `== false`, `!` 금지
 - Allman 스타일 (중괄호 항상 새 줄), 단일 표현식은 `=>` expression body
 - 이벤트와 델리게이트 초기값 `delegate { }` (null 방지)
-- 한 파일 500줄 상한. 게이트 `FILE-LENGTH` 가 새로 넘는 파일을 막고, 이미 넘은 것은 `wm-file-length-baseline.tsv` 의 빚. 가르는 절차와 사유 기준은 `memo/wm/systems/code-architecture.md` 파일 길이 절
+- 파일 줄 수 상한은 없다 (사용자 2026-12-04 "500줄 상한은 억지 제한"). 기준은 역할 분리, 모듈화, 추상화. 한 클래스가 관심사를 여럿 들면 줄 수와 상관없이 가른다. 근거는 `memo/wm/systems/code-architecture.md` 파일 길이 절
 
 ## DomainSDK / Mods SDK
 
