@@ -188,6 +188,8 @@ namespace WitchMendokusai
 		{
 			bool shown = Dummy.enabled && Dummy.gameObject.activeInHierarchy;
 			Color color = DummyColor();
+			// 흰 몸 색 (보통 상태) 에 곱하는 셰이더는 흰색으로의 점멸이 안 보여서 점멸 세기도 그대로 넘김 (WM/Jelly Toon 이 읽음)
+			float flash = Mathf.Clamp01(dummyProperties.GetFloat(UnitBodyProperties.EMISSION_ID));
 			for (int i = 0; i < renderers.Length; i++)
 			{
 				Renderer bodyRenderer = renderers[i];
@@ -195,11 +197,12 @@ namespace WitchMendokusai
 				bodyRenderer.GetPropertyBlock(bodyProperties);
 				bodyProperties.SetColor(BASE_COLOR_ID, color);
 				bodyProperties.SetColor(COLOR_ID, color);
+				bodyProperties.SetFloat(UnitBodyProperties.EMISSION_ID, flash);
 				bodyRenderer.SetPropertyBlock(bodyProperties);
 			}
 		}
 
-		// 더미 색 위에 상태이상 물들임 (알파가 세기) 과 피격 점멸 (흰색으로) 을 얹음. 불투명 몸이라 알파는 1
+		// 더미 색 위에 상태이상 물들임 (알파가 세기) 과 피격 점멸 (흰색으로) 을 얹음. 알파는 늘 1. 반투명 몸의 투명도는 재질 쪽 프로퍼티 (_OpacityCenter 등) 가 정본이라 여기서 덮지 않음
 		public Color DummyColor()
 		{
 			Color color = Dummy.color;

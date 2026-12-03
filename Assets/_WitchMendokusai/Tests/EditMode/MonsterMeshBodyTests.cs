@@ -102,6 +102,22 @@ namespace WitchMendokusai.Tests
 			Assert.That(Vector4.Distance(body.DummyColor(), Color.white), Is.LessThan(0.0001f));
 		}
 
+		[Test]
+		public void Hit_flash_strength_reaches_the_body_even_on_a_white_body()
+		{
+			MonsterMeshBody body = MonsterMeshBody.Apply(null, bodyPrefab, dummy);
+			Renderer bodyRenderer = body.GetComponentInChildren<Renderer>();
+			MaterialPropertyBlock dummyBlock = new MaterialPropertyBlock();
+			dummyBlock.SetFloat(UnitBodyProperties.EMISSION_ID, 0.6f);
+			dummy.SetPropertyBlock(dummyBlock);
+
+			body.SyncFromDummy();
+			MaterialPropertyBlock block = new MaterialPropertyBlock();
+			bodyRenderer.GetPropertyBlock(block);
+
+			Assert.That(block.GetFloat(UnitBodyProperties.EMISSION_ID), Is.EqualTo(0.6f).Within(0.0001f));
+		}
+
 		[TestCase(0.5f)]
 		[TestCase(1f)]
 		[TestCase(1.4f)]
