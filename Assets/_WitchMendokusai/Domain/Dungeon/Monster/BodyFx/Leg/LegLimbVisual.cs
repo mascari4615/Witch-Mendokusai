@@ -17,6 +17,7 @@ namespace WitchMendokusai
 			[Tooltip("다리가 붙은 몸 마디")] public Transform hip;
 			[Tooltip("hip 기준 다리가 몸에서 나오는 자리 (로컬)")] public Vector3 hipLocal;
 			[Tooltip("MonsterLegStepper 가 움직이는 발")] public Transform foot;
+			[Tooltip("있으면 두 마디 막대 대신 엉덩이, 무릎, 발을 지나는 매끈한 관으로 그림")] public TubeLimb tube;
 			[Tooltip("엉덩이에서 무릎까지의 막대")] public Transform upper;
 			[Tooltip("무릎에서 발까지의 막대")] public Transform lower;
 			[Tooltip("다리 크기 배율 (0 보다 커야 함). 몸 마디가 작으면 다리 길이와 굵기도 같이 줄임")] public float scale;
@@ -26,6 +27,8 @@ namespace WitchMendokusai
 		[SerializeField, Min(0.01f), Tooltip("엉덩이에서 무릎까지 길이 (월드 미터, 배율 1 기준)")] private float upperLength = 0.3f;
 		[SerializeField, Min(0.01f), Tooltip("무릎에서 발까지 길이 (월드 미터, 배율 1 기준)")] private float lowerLength = 0.3f;
 		[SerializeField, Min(0.001f), Tooltip("다리 굵기 (월드 미터, 배율 1 기준)")] private float thickness = 0.05f;
+
+		private readonly Vector3[] kneePath = new Vector3[3];
 
 		private void OnEnable()
 		{
@@ -46,6 +49,14 @@ namespace WitchMendokusai
 				Vector3 hipPoint = limb.hip.TransformPoint(limb.hipLocal);
 				Vector3 footPoint = limb.foot.position;
 				Vector3 knee = LegLimbMath.Knee(hipPoint, footPoint, upperLength * limb.scale, lowerLength * limb.scale, Vector3.up);
+				if (limb.tube != null)
+				{
+					kneePath[0] = hipPoint;
+					kneePath[1] = knee;
+					kneePath[2] = footPoint;
+					limb.tube.Rebuild(kneePath);
+					continue;
+				}
 				float limbThickness = thickness * limb.scale;
 				Stretch(limb.upper, hipPoint, knee, limbThickness);
 				Stretch(limb.lower, knee, footPoint, limbThickness);
@@ -71,7 +82,7 @@ namespace WitchMendokusai
 				return false;
 			foreach (Limb limb in limbs)
 			{
-				if (limb.hip == null || limb.foot == null || limb.upper == null || limb.lower == null || limb.scale <= 0f)
+				if (limb.hip == null || limb.foot == null || (limb.tube == null && (limb.upper == null || limb.lower == null)) || limb.scale <= 0f)
 					return false;
 			}
 			return true;

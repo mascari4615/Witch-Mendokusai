@@ -46,24 +46,27 @@ namespace WitchMendokusai.Tests
 			stepper.Initialize();
 			limbs.Place();
 
-			foreach (Transform bar in body.GetComponentsInChildren<Transform>())
+			TubeLimb[] tubes = body.GetComponentsInChildren<TubeLimb>(true);
+			Assert.That(tubes.Length, Is.GreaterThanOrEqualTo(legCount));
+			foreach (TubeLimb tube in tubes)
 			{
-				if (bar.name.StartsWith("Upper_") == false && bar.name.StartsWith("Lower_") == false)
-					continue;
-				Assert.That(IsFinite(bar.position), Is.True, bar.name);
-				Assert.That(bar.lossyScale.y, Is.GreaterThan(0f), bar.name);
+				tube.Refresh();
+				MeshFilter filter = tube.GetComponent<MeshFilter>();
+				Assert.That(filter.sharedMesh, Is.Not.Null, tube.name);
+				Assert.That(filter.sharedMesh.vertexCount, Is.GreaterThan(0), tube.name);
+				foreach (Vector3 vertex in filter.sharedMesh.vertices)
+					Assert.That(IsFinite(vertex), Is.True, tube.name);
 			}
 			foreach (Transform foot in body.GetComponentsInChildren<Transform>())
 			{
 				if (foot.name.StartsWith("Foot_") == false)
 					continue;
-				Transform lower = body.transform.Find("Lower_" + foot.name.Substring("Foot_".Length));
-				Assert.That(lower, Is.Not.Null, foot.name);
-				// 아래 마디 원기둥은 높이 2 라 한쪽 끝점이 위치에서 y 배율만큼 떨어진 곳에 있고, 그 끝이 발이어야 함
-				Vector3 lowerEnd = lower.position + lower.up * lower.lossyScale.y;
-				Vector3 lowerStart = lower.position - lower.up * lower.lossyScale.y;
-				float nearest = Mathf.Min(Vector3.Distance(lowerEnd, foot.position), Vector3.Distance(lowerStart, foot.position));
-				Assert.That(nearest, Is.LessThan(TOLERANCE), foot.name);
+				Transform leg = body.transform.Find("Leg_" + foot.name.Substring("Foot_".Length));
+				Assert.That(leg, Is.Not.Null, foot.name);
+				// 다리 관의 끝 고리 중심 근처에 발이 있어야 함. 끝 마개 때문에 발은 메시 경계 안쪽 가까이
+				Bounds bounds = leg.GetComponent<MeshFilter>().sharedMesh.bounds;
+				Vector3 localFoot = leg.InverseTransformPoint(foot.position);
+				Assert.That(bounds.SqrDistance(localFoot), Is.LessThan(TOLERANCE * TOLERANCE), foot.name);
 			}
 		}
 

@@ -26,13 +26,20 @@ namespace WitchMendokusai.EditorTools
 		// 마디 간격은 머리 폭의 이 배. 1 보다 작아야 마디가 겹쳐 이어진 몸으로 보임
 		private static readonly float SPACING_PER_WIDTH = 0.6f;
 		private static readonly float WIGGLE_PER_WIDTH = 0.15f;
+		// 몸통 마디는 납작한 판 (머리는 덜 눌러 얼굴이 살게). 높이 배율
+		private static readonly float BODY_FLATTEN = 0.6f;
+		private static readonly float HEAD_FLATTEN = 0.85f;
+		// 꼬리 끝 다리도 너무 작아지지 않게 하는 배율 하한
+		private static readonly float MIN_LEG_SCALE = 0.75f;
+		private static readonly float ANTENNA_RADIUS_PER_WIDTH = 0.03f;
+		private static readonly float ANTENNA_LENGTH_PER_WIDTH = 0.8f;
 		private static readonly float BEND_DEGREES = 55f;
 		// 다리 치수는 머리 폭 기준 배율. 마디가 작아지면 다리도 같은 비율로 작아짐 (LegSpec 의 Scale)
-		private static readonly float HIP_SIDE_PER_WIDTH = 0.28f;
-		private static readonly float HIP_HEIGHT_PER_WIDTH = 0.25f;
-		private static readonly float REST_SIDE_PER_WIDTH = 0.9f;
+		private static readonly float HIP_SIDE_PER_WIDTH = 0.3f;
+		private static readonly float HIP_HEIGHT_PER_WIDTH = 0.18f;
+		private static readonly float REST_SIDE_PER_WIDTH = 1.15f;
 		private static readonly float FOOT_SIZE_PER_WIDTH = 0.14f;
-		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.06f;
+		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.08f;
 		private static readonly float LEG_SEGMENT_PER_WIDTH = 0.6f;
 		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.38f;
 		private static readonly float LIFT_PER_WIDTH = 0.12f;
@@ -87,6 +94,7 @@ namespace WitchMendokusai.EditorTools
 				chainFields.ApplyModifiedPropertiesWithoutUndo();
 
 				AddLegs(root, segments, headWidth);
+				AddAntennae(root, segments[0], headWidth);
 
 				GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, BODY_PATH);
 				log.Append("body=" + BODY_PATH + " width=" + headWidth.ToString("F2") + "; ");
@@ -102,7 +110,40 @@ namespace WitchMendokusai.EditorTools
 		private static Transform CreateSegment(GameObject slimeBody, Transform parent, int index)
 		{
 			float t = (float)index / (SEGMENT_COUNT - 1);
-			return MonsterSetupKit.CreatePiece(slimeBody, parent, "Segment" + index, Mathf.Lerp(HEAD_SCALE, TAIL_SCALE, t), index == 0);
+			Transform piece = MonsterSetupKit.CreatePiece(slimeBody, parent, "Segment" + index, Mathf.Lerp(HEAD_SCALE, TAIL_SCALE, t), index == 0);
+			Vector3 scale = piece.localScale;
+			piece.localScale = new Vector3(scale.x, scale.y * (index == 0 ? HEAD_FLATTEN : BODY_FLATTEN), scale.z);
+			return piece;
+		}
+
+		// 머리 앞쪽에서 위로 휘며 뻗는 더듬이 둘. 머리 자식 세 점을 지나는 관
+		private static void AddAntennae(GameObject root, Transform head, float headWidth)
+		{
+			Material material = AssetDatabase.LoadAssetAtPath<Material>(FEET_MATERIAL);
+			float length = headWidth * ANTENNA_LENGTH_PER_WIDTH;
+			float inverseScale = 1f / head.localScale.x;
+			for (int side = 0; side < 2; side++)
+			{
+				float sign = side == 0 ? -1f : 1f;
+				TubeLimb tube = MonsterSetupKit.CreateTube(root.transform, "Antenna" + (side == 0 ? "L" : "R"), material, headWidth * ANTENNA_RADIUS_PER_WIDTH, headWidth * ANTENNA_RADIUS_PER_WIDTH * 0.3f, 0f);
+				Vector3[] offsets =
+				{
+					new Vector3(sign * 0.15f, 0.25f, 0.45f),
+					new Vector3(sign * 0.45f, 0.45f, 0.45f + 0.5f),
+					new Vector3(sign * 0.9f, 0.4f, 0.45f + 0.9f),
+				};
+				SerializedObject tubeFields = new(tube);
+				SerializedProperty points = tubeFields.FindProperty("points");
+				points.arraySize = offsets.Length;
+				for (int k = 0; k < offsets.Length; k++)
+				{
+					Transform point = new GameObject($"Antenna{side}_P{k}").transform;
+					point.SetParent(head, false);
+					point.localPosition = offsets[k] * (length * inverseScale);
+					points.GetArrayElementAtIndex(k).objectReferenceValue = point;
+				}
+				tubeFields.ApplyModifiedPropertiesWithoutUndo();
+			}
 		}
 
 		// 마디마다 좌우 다리 하나씩 (짝은 같은 마디의 좌우). 발과 막대는 몸 트랜스폼 자식이 아니라 몸 루트의 자식 (걸음 컴포넌트가 월드 위치를 직접 씀)
@@ -111,13 +152,15 @@ namespace WitchMendokusai.EditorTools
 			MonsterSetupKit.LegSpec[] legs = new MonsterSetupKit.LegSpec[SEGMENT_COUNT * 2];
 			for (int i = 0; i < SEGMENT_COUNT; i++)
 			{
-				float legScale = Mathf.Lerp(HEAD_SCALE, TAIL_SCALE, (float)i / (SEGMENT_COUNT - 1)) / HEAD_SCALE;
+				float legScale = Mathf.Max(MIN_LEG_SCALE, Mathf.Lerp(HEAD_SCALE, TAIL_SCALE, (float)i / (SEGMENT_COUNT - 1)) / HEAD_SCALE);
 				float width = headWidth * legScale;
 				float inverseSegmentScale = 1f / segments[i].localScale.x;
+				// 마디를 눌렀으니 엉덩이 높이는 눌린 만큼 되돌려 월드 높이를 유지
+				float inverseHeightScale = 1f / segments[i].localScale.y;
 				for (int side = 0; side < 2; side++)
 				{
 					float sign = side == 0 ? -1f : 1f;
-					Vector3 hipLocal = new Vector3(sign * width * HIP_SIDE_PER_WIDTH, width * HIP_HEIGHT_PER_WIDTH, 0f) * inverseSegmentScale;
+					Vector3 hipLocal = new Vector3(sign * width * HIP_SIDE_PER_WIDTH * inverseSegmentScale, width * HIP_HEIGHT_PER_WIDTH * inverseHeightScale, 0f);
 					Vector3 restLocal = new Vector3(sign * width * REST_SIDE_PER_WIDTH, 0f, 0f) * inverseSegmentScale;
 					legs[i * 2 + side] = new MonsterSetupKit.LegSpec(segments[i], hipLocal, restLocal, $"{i}{(side == 0 ? "L" : "R")}", legScale, Mathf.Repeat(i * WAVE_PHASE_PER_SEGMENT + side * 0.5f, 1f));
 				}

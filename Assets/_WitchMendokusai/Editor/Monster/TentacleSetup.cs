@@ -6,7 +6,7 @@ namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
 	/// 들풀 덩굴 3D (몸 하나에 촉수 셋이 솟아 플레이어가 가까워지면 FABRIK 으로 뻗는 몬스터) 를 한 번에 만듦. 다시 돌려도 같은 결과 (멱등, GUID 유지)
-	/// - 몸: 들풀 슬라임 3D 몸 (얼굴 있음) 위에 촉수 셋. 촉수는 앞 마디의 자식으로 중첩된 마디 사슬 (MonsterReachChain 이 회전만 돌림)
+	/// - 몸: 들풀 슬라임 3D 몸 (얼굴 있음) 위에 촉수 셋. 촉수는 앞 마디의 자식으로 중첩된 마디 사슬 (MonsterReachChain 이 회전만 돌림), 모양은 마디를 지나는 매끈한 관 (TubeLimb)
 	/// - 부품: MonsterReachChain (촉수마다), MonsterReachTargeter (플레이어 거리로 뻗는 정도). 공통 단계는 MonsterSetupKit
 	/// - 몬스터 자료: 들풀 슬라임 3D (MOB_44) 를 복사해 번호만 새로. 물결에는 안 넣음
 	/// </summary>
@@ -26,8 +26,11 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float ROOT_OUT_PER_WIDTH = 0.3f;
 		private static readonly float ROOT_HEIGHT_PER_WIDTH = 0.45f;
 		private static readonly float SEGMENT_PER_WIDTH = 0.55f;
-		private static readonly float THICKNESS_PER_WIDTH = 0.16f;
-		private static readonly float TIP_THICKNESS_RATIO = 0.4f;
+		private static readonly float ROOT_RADIUS_PER_WIDTH = 0.11f;
+		private static readonly float TIP_RADIUS_PER_WIDTH = 0.022f;
+		private static readonly float BULB_RATIO = 0.4f;
+		private static readonly int TUBE_SUBDIVISIONS = 4;
+		private static readonly float S_TWIST_DEGREES = 14f;
 		private static readonly float TILT_DEGREES = 50f;
 		// 뻗지 않는 쉬는 자세에서 마디마다 바깥으로 더 휘는 각도
 		private static readonly float DROOP_DEGREES = 10f;
@@ -85,7 +88,7 @@ namespace WitchMendokusai.EditorTools
 			}
 		}
 
-		// 촉수 하나: 몸 루트의 자식 첫 마디부터 앞 마디의 자식으로 중첩. 마디마다 다음 마디까지 이은 막대, 끝에는 구
+		// 촉수 하나: 몸 루트의 자식 첫 마디부터 앞 마디의 자식으로 중첩. 모양은 마디를 지나는 관
 		private static MonsterReachChain BuildTentacle(Transform root, int index, float width, Material material)
 		{
 			float yaw = 360f * index / TENTACLE_COUNT;
@@ -106,17 +109,21 @@ namespace WitchMendokusai.EditorTools
 				else
 				{
 					joint.transform.localPosition = new Vector3(0f, segmentLength, 0f);
-					joint.transform.localRotation = Quaternion.Euler(DROOP_DEGREES, 0f, 0f);
+					// 마디마다 좌우로 번갈아 비틀어 쉬는 자세가 한 호가 아니라 S 자로 흐름
+					joint.transform.localRotation = Quaternion.Euler(DROOP_DEGREES, (j % 2 == 0 ? 1f : -1f) * S_TWIST_DEGREES, 0f);
 				}
 				joints[j] = joint.transform;
-
-				float t = (float)j / (JOINTS_PER_TENTACLE - 1);
-				float thickness = width * THICKNESS_PER_WIDTH * Mathf.Lerp(1f, TIP_THICKNESS_RATIO, t);
-				if (j < JOINTS_PER_TENTACLE - 1)
-					AddBar(joint.transform, segmentLength, thickness, material);
-				else
-					AddTip(joint.transform, thickness, material);
 			}
+
+			// 마디를 지나는 매끈한 관 하나. 뿌리에 혹, 끝으로 갈수록 가늘고 둥글게
+			TubeLimb tube = MonsterSetupKit.CreateTube(root, $"Tentacle{index}_Tube", material, width * ROOT_RADIUS_PER_WIDTH, width * TIP_RADIUS_PER_WIDTH, BULB_RATIO);
+			SerializedObject tubeFields = new(tube);
+			SerializedProperty tubePoints = tubeFields.FindProperty("points");
+			tubePoints.arraySize = JOINTS_PER_TENTACLE;
+			for (int j = 0; j < JOINTS_PER_TENTACLE; j++)
+				tubePoints.GetArrayElementAtIndex(j).objectReferenceValue = joints[j];
+			tubeFields.FindProperty("subdivisions").intValue = TUBE_SUBDIVISIONS;
+			tubeFields.ApplyModifiedPropertiesWithoutUndo();
 
 			MonsterReachChain chain = joints[0].gameObject.AddComponent<MonsterReachChain>();
 			SerializedObject fields = new(chain);
@@ -126,28 +133,6 @@ namespace WitchMendokusai.EditorTools
 				list.GetArrayElementAtIndex(j).objectReferenceValue = joints[j];
 			fields.ApplyModifiedPropertiesWithoutUndo();
 			return chain;
-		}
-
-		// 기본 원기둥은 높이 2 지름 1 이라 길이의 절반이 y 배율. 마디 원점에서 다음 마디까지
-		private static void AddBar(Transform joint, float length, float thickness, Material material)
-		{
-			GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-			Object.DestroyImmediate(bar.GetComponent<Collider>());
-			bar.name = "Bar";
-			bar.transform.SetParent(joint, false);
-			bar.transform.localPosition = new Vector3(0f, length * 0.5f, 0f);
-			bar.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
-			bar.GetComponent<MeshRenderer>().sharedMaterial = material;
-		}
-
-		private static void AddTip(Transform joint, float thickness, Material material)
-		{
-			GameObject tip = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-			Object.DestroyImmediate(tip.GetComponent<Collider>());
-			tip.name = "Tip";
-			tip.transform.SetParent(joint, false);
-			tip.transform.localScale = Vector3.one * (thickness * 1.8f);
-			tip.GetComponent<MeshRenderer>().sharedMaterial = material;
 		}
 	}
 }

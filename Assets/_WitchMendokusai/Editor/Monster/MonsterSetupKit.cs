@@ -80,6 +80,10 @@ namespace WitchMendokusai.EditorTools
 			}
 		}
 
+		// 다리 굵기 (지름) 에서 뿌리 반지름으로, 끝 반지름은 뿌리의 이 비율
+		private static readonly float LEG_ROOT_RADIUS_PER_THICKNESS = 0.9f;
+		private static readonly float LEG_TIP_RATIO = 0.35f;
+
 		public static GameObject LoadSlimeBody() => AssetDatabase.LoadAssetAtPath<GameObject>(SLIME_BODY_PREFAB);
 
 		public static void EnsureFolder(string parent, string name)
@@ -136,7 +140,7 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		/// <summary>
-		/// 다리를 모두 단다. 발 (구) 과 두 마디 막대 (원기둥) 는 몸 루트의 자식으로 만들고 MonsterLegStepper 와 LegLimbVisual 을 채움.
+		/// 다리를 모두 단다. 발 (빈 트랜스폼) 과 다리 관 (TubeLimb) 은 몸 루트의 자식으로 만들고 MonsterLegStepper 와 LegLimbVisual 을 채움.
 		/// legs 순서가 곧 짝 다리 순서 (0-1, 2-3 ...)
 		/// </summary>
 		public static void AddLegs(GameObject root, LegSpec[] legs, LegShape shape, Material material)
@@ -151,10 +155,11 @@ namespace WitchMendokusai.EditorTools
 			limbs.arraySize = legs.Length;
 			for (int i = 0; i < legs.Length; i++)
 			{
-				Transform foot = CreatePart(root.transform, PrimitiveType.Sphere, "Foot_" + legs[i].Name, material).transform;
-				foot.localScale = Vector3.one * (shape.FootSize * legs[i].Scale);
-				Transform upper = CreatePart(root.transform, PrimitiveType.Cylinder, "Upper_" + legs[i].Name, material).transform;
-				Transform lower = CreatePart(root.transform, PrimitiveType.Cylinder, "Lower_" + legs[i].Name, material).transform;
+				// 발은 모양 없는 트랜스폼 (걸음 컴포넌트가 움직임). 다리는 엉덩이, 무릎, 발을 지나는 가늘어지는 관
+				Transform foot = new GameObject("Foot_" + legs[i].Name).transform;
+				foot.SetParent(root.transform, false);
+				float rootRadius = shape.Thickness * legs[i].Scale * LEG_ROOT_RADIUS_PER_THICKNESS;
+				TubeLimb tube = CreateTube(root.transform, "Leg_" + legs[i].Name, material, rootRadius, rootRadius * LEG_TIP_RATIO, 0f);
 
 				SerializedProperty leg = stepperLegs.GetArrayElementAtIndex(i);
 				leg.FindPropertyRelative("hip").objectReferenceValue = legs[i].Hip;
@@ -167,8 +172,7 @@ namespace WitchMendokusai.EditorTools
 				limb.FindPropertyRelative("hip").objectReferenceValue = legs[i].Hip;
 				limb.FindPropertyRelative("hipLocal").vector3Value = legs[i].HipLocal;
 				limb.FindPropertyRelative("foot").objectReferenceValue = foot;
-				limb.FindPropertyRelative("upper").objectReferenceValue = upper;
-				limb.FindPropertyRelative("lower").objectReferenceValue = lower;
+				limb.FindPropertyRelative("tube").objectReferenceValue = tube;
 				limb.FindPropertyRelative("scale").floatValue = legs[i].Scale;
 			}
 			stepperFields.FindProperty("stepDistance").floatValue = shape.StepDistance;
@@ -182,15 +186,19 @@ namespace WitchMendokusai.EditorTools
 			visualFields.ApplyModifiedPropertiesWithoutUndo();
 		}
 
-		private static GameObject CreatePart(Transform parent, PrimitiveType type, string name, Material material)
+		/// <summary> 매끈한 관 하나를 만듦. 뿌리 반지름에서 끝 반지름으로 가늘어짐 (월드 미터), bulbRatio 는 뿌리 혹 비율 </summary>
+		public static TubeLimb CreateTube(Transform parent, string name, Material material, float rootRadius, float tipRadius, float bulbRatio)
 		{
-			GameObject part = GameObject.CreatePrimitive(type);
-			Object.DestroyImmediate(part.GetComponent<Collider>());
-			part.name = name;
-			part.transform.SetParent(parent, false);
-			if (material != null)
-				part.GetComponent<MeshRenderer>().sharedMaterial = material;
-			return part;
+			GameObject tubeObject = new(name, typeof(MeshFilter), typeof(MeshRenderer));
+			tubeObject.transform.SetParent(parent, false);
+			tubeObject.GetComponent<MeshRenderer>().sharedMaterial = material;
+			TubeLimb tube = tubeObject.AddComponent<TubeLimb>();
+			SerializedObject fields = new(tube);
+			fields.FindProperty("rootRadius").floatValue = rootRadius;
+			fields.FindProperty("tipRadius").floatValue = tipRadius;
+			fields.FindProperty("bulbRatio").floatValue = bulbRatio;
+			fields.ApplyModifiedPropertiesWithoutUndo();
+			return tube;
 		}
 
 		/// <summary> 몬스터 자료 (슬라임 3D 복사) 와 몬스터 베이스 변형 프리팹 (더미 그림을 비움) 을 만들거나 갱신하고 Addressable 에 등록 </summary>

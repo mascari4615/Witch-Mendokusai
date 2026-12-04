@@ -28,12 +28,12 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float[] LEG_ANGLES = { 38f, 68f, 112f, 148f };
 		// 다리 치수는 가슴 폭 기준 배율
 		private static readonly float HIP_OUT_PER_WIDTH = 0.3f;
-		private static readonly float HIP_HEIGHT_PER_WIDTH = 0.4f;
-		private static readonly float REST_OUT_PER_WIDTH = 1.5f;
+		private static readonly float HIP_HEIGHT_PER_WIDTH = 0.5f;
+		private static readonly float REST_OUT_PER_WIDTH = 1.3f;
 		private static readonly float FOOT_SIZE_PER_WIDTH = 0.1f;
-		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.06f;
-		private static readonly float UPPER_PER_WIDTH = 0.8f;
-		private static readonly float LOWER_PER_WIDTH = 0.9f;
+		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.1f;
+		private static readonly float UPPER_PER_WIDTH = 0.95f;
+		private static readonly float LOWER_PER_WIDTH = 1.0f;
 		// 네 다리 번갈이: 두 무리가 반 주기씩 엇갈려 걷고, 땅에 붙은 비율
 		private static readonly float DUTY_FACTOR = 0.6f;
 		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.6f;
