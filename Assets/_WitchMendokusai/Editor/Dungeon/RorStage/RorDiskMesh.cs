@@ -1,0 +1,115 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace WitchMendokusai.EditorTools
+{
+	// 하늘에 뜬 땅 한 덩이를 원형 격자로 굽는다. 윗면과 키 모양 밑면이 윤곽 고리에서 정확히 만남
+	public static class RorDiskMesh
+	{
+		private const int UNDERSIDE_U_REPEAT = 88;
+		private const float UNDERSIDE_V_METERS = 6f;
+		private const float TOP_UV_METERS = 8f;
+		private const float LIP_BAND = 0.045f;
+
+		public static void Build(RorLandmass land, Func<Vector2, float> top, int rings, int segments,
+			out Mesh topMesh, out Mesh underMesh)
+		{
+			int columns = segments + 1;
+			int count = (rings + 1) * columns;
+			Vector3[] topPoints = new Vector3[count];
+			Vector3[] underPoints = new Vector3[count];
+			Vector2[] topUv = new Vector2[count];
+			Vector2[] underUv = new Vector2[count];
+
+			for (int i = 0; i <= rings; i++)
+			{
+				float fraction = i / (float)rings;
+				for (int j = 0; j <= segments; j++)
+				{
+					float angle = Mathf.PI * 2f * (j / (float)segments);
+					Vector2 point = RorTerrainField.OutlinePoint(land, fraction, angle);
+					float height = top(point);
+					float inward = 1f - fraction;
+					float craggy = Mathf.PerlinNoise(point.x * 0.06f + land.Seed * 7f, point.y * 0.06f + 13f);
+					float thickness = land.Lip * Mathf.SmoothStep(0f, 1f, inward / LIP_BAND)
+						+ land.Keel * Mathf.Pow(inward, 1.25f) * (0.7f + 0.6f * craggy)
+						+ (Mathf.PerlinNoise(point.x * 0.15f + 5f, point.y * 0.15f + 9f) - 0.5f) * 3f
+							* Mathf.SmoothStep(0f, 0.3f, inward);
+					Vector2 direction = new Vector2(Mathf.Cos(angle) * land.Radii.x, Mathf.Sin(angle) * land.Radii.y).normalized;
+					Vector2 underPoint = point - direction * (thickness * 0.12f * craggy);
+					int index = i * columns + j;
+					topPoints[index] = new Vector3(point.x, height, point.y);
+					underPoints[index] = new Vector3(underPoint.x, height - thickness, underPoint.y);
+					topUv[index] = point / TOP_UV_METERS;
+					underUv[index] = new Vector2(j / (float)segments * UNDERSIDE_U_REPEAT, (height - thickness) / UNDERSIDE_V_METERS);
+				}
+			}
+
+			List<int> topTriangles = new();
+			List<int> underTriangles = new();
+			for (int i = 0; i < rings; i++)
+			{
+				for (int j = 0; j < segments; j++)
+				{
+					int a = i * columns + j;
+					int b = (i + 1) * columns + j;
+					int c = (i + 1) * columns + j + 1;
+					int d = i * columns + j + 1;
+					AddOriented(topTriangles, topPoints, a, b, c, true);
+					AddOriented(topTriangles, topPoints, a, c, d, true);
+					AddOriented(underTriangles, underPoints, a, b, c, false);
+					AddOriented(underTriangles, underPoints, a, c, d, false);
+				}
+			}
+
+			topMesh = Assemble(land.Name + " top", topPoints, topUv, topTriangles, columns, rings);
+			underMesh = Assemble(land.Name + " underside", underPoints, underUv, underTriangles, columns, rings);
+		}
+
+		private static void AddOriented(List<int> triangles, Vector3[] points, int a, int b, int c, bool facesUp)
+		{
+			Vector3 normal = Vector3.Cross(points[b] - points[a], points[c] - points[a]);
+			if (normal.sqrMagnitude < 0.0000001f)
+				return;
+			// 앞면은 시계 방향, 외적이 앞면 법선 방향
+			bool pointsUp = normal.y > 0f;
+			if (pointsUp == facesUp)
+			{
+				triangles.Add(a);
+				triangles.Add(b);
+				triangles.Add(c);
+			}
+			else
+			{
+				triangles.Add(a);
+				triangles.Add(c);
+				triangles.Add(b);
+			}
+		}
+
+		private static Mesh Assemble(string name, Vector3[] points, Vector2[] uv, List<int> triangles, int columns, int rings)
+		{
+			Mesh mesh = new() { name = name, indexFormat = IndexFormat.UInt32 };
+			mesh.SetVertices(points);
+			mesh.SetUVs(0, uv);
+			mesh.SetTriangles(triangles, 0);
+			mesh.RecalculateNormals();
+			// 한 바퀴 이음새의 법선을 맞춰 줄이 보이지 않게
+			Vector3[] normals = mesh.normals;
+			for (int i = 0; i <= rings; i++)
+			{
+				int first = i * columns;
+				int last = first + columns - 1;
+				Vector3 merged = (normals[first] + normals[last]).normalized;
+				normals[first] = merged;
+				normals[last] = merged;
+			}
+			mesh.normals = normals;
+			mesh.RecalculateBounds();
+			mesh.RecalculateTangents();
+			return mesh;
+		}
+	}
+}

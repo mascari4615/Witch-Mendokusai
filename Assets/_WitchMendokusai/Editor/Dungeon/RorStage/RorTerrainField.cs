@@ -1,0 +1,216 @@
+using System;
+using UnityEngine;
+
+namespace WitchMendokusai.EditorTools
+{
+	// 설계도를 높이 함수로 바꾸는 순수 수학. 메시, 제어 질감, 충돌 검사가 모두 같은 함수를 읽어 어긋나지 않음
+	public sealed class RorTerrainField
+	{
+		private const float ENTRY_FLAT_RADIUS = 12f;
+		private const float RIM_ROLL_BAND = 0.07f;
+		private const float RIM_ROLL_DROP = 0.9f;
+
+		private readonly RorStageRecipe recipe;
+		private readonly float[] rampFromHeights;
+		private readonly float[] rampToHeights;
+		private readonly float[] rampLengths;
+
+		public RorStageRecipe Recipe => recipe;
+
+		public RorTerrainField(RorStageRecipe recipe)
+		{
+			this.recipe = recipe;
+			rampFromHeights = new float[recipe.Ramps.Length];
+			rampToHeights = new float[recipe.Ramps.Length];
+			rampLengths = new float[recipe.Ramps.Length];
+			for (int i = 0; i < recipe.Ramps.Length; i++)
+			{
+				Vector2[] path = recipe.Ramps[i].Path;
+				rampFromHeights[i] = TierHeight(path[0]);
+				rampToHeights[i] = TierHeight(path[path.Length - 1]);
+				for (int j = 1; j < path.Length; j++)
+					rampLengths[i] += Vector2.Distance(path[j - 1], path[j]);
+			}
+		}
+
+		// 덩이 윤곽의 각도별 배율. 각도에 대해 이어지는 잡음이라 한 바퀴 돌면 맞물림
+		public static float OutlineScale(RorLandmass land, float angle)
+		{
+			float cosine = Mathf.Cos(angle);
+			float sine = Mathf.Sin(angle);
+			float broad = Mathf.PerlinNoise(cosine * 1.6f + 20f + land.Seed * 3.1f, sine * 1.6f + 20f + land.Seed * 1.7f);
+			float fine = Mathf.PerlinNoise(cosine * 4.2f + 50f + land.Seed * 2.3f, sine * 4.2f + 50f + land.Seed * 0.9f);
+			return 1f + land.OutlineWarp * ((broad - 0.5f) * 2f + (fine - 0.5f) * 0.7f);
+		}
+
+		public static Vector2 OutlinePoint(RorLandmass land, float radiusFraction, float angle)
+		{
+			float scale = OutlineScale(land, angle);
+			return land.Center + new Vector2(Mathf.Cos(angle) * land.Radii.x, Mathf.Sin(angle) * land.Radii.y)
+				* (radiusFraction * scale);
+		}
+
+		// 1 은 가운데, 0 은 윤곽, 음수는 밖
+		public static float Mask(RorLandmass land, Vector2 point)
+		{
+			Vector2 local = point - land.Center;
+			Vector2 normalized = new(local.x / land.Radii.x, local.y / land.Radii.y);
+			float radius = normalized.magnitude;
+			if (radius < 0.00001f)
+				return 1f;
+			return 1f - radius / OutlineScale(land, Mathf.Atan2(normalized.y, normalized.x));
+		}
+
+		public float TierHeight(Vector2 point)
+		{
+			float best = float.PositiveInfinity;
+			float second = float.PositiveInfinity;
+			float bestHeight = 0f;
+			float secondHeight = 0f;
+			for (int i = 0; i < recipe.Tiers.Length; i++)
+			{
+				RorTier tier = recipe.Tiers[i];
+				float warp = 1f + recipe.TierWarp * (Mathf.PerlinNoise(point.x * 0.021f + i * 17.3f, point.y * 0.021f + i * 9.1f) * 2f - 1f);
+				float distance = (point - tier.Center).magnitude * warp - tier.Bias;
+				if (distance < best)
+				{
+					second = best;
+					secondHeight = bestHeight;
+					best = distance;
+					bestHeight = tier.Height;
+				}
+				else if (distance < second)
+				{
+					second = distance;
+					secondHeight = tier.Height;
+				}
+			}
+			if (float.IsPositiveInfinity(second))
+				return bestHeight;
+			float blend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-recipe.StepSoftness, recipe.StepSoftness, second - best));
+			return Mathf.Lerp(secondHeight, bestHeight, blend);
+		}
+
+		// 가장 영향이 센 경사 하나. 경사 높이, 가중치 (1 은 길 한가운데), 길 위 위치 (0~1)
+		public float RampWeight(Vector2 point, out float rampHeight, out float along)
+		{
+			float bestWeight = 0f;
+			rampHeight = 0f;
+			along = 0f;
+			for (int i = 0; i < recipe.Ramps.Length; i++)
+			{
+				RorRamp ramp = recipe.Ramps[i];
+				float travelled = 0f;
+				float nearest = float.PositiveInfinity;
+				float nearestAlong = 0f;
+				for (int j = 1; j < ramp.Path.Length; j++)
+				{
+					Vector2 from = ramp.Path[j - 1];
+					Vector2 segment = ramp.Path[j] - from;
+					float length = segment.magnitude;
+					float fraction = Mathf.Clamp01(Vector2.Dot(point - from, segment) / (length * length));
+					float distance = (point - (from + segment * fraction)).magnitude;
+					if (distance < nearest)
+					{
+						nearest = distance;
+						nearestAlong = travelled + length * fraction;
+					}
+					travelled += length;
+				}
+				float weight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ramp.Width * 0.45f, ramp.Width, nearest));
+				if (weight > bestWeight)
+				{
+					bestWeight = weight;
+					along = nearestAlong / rampLengths[i];
+					float rise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.92f, along));
+					rampHeight = Mathf.Lerp(rampFromHeights[i], rampToHeights[i], rise);
+				}
+			}
+			return bestWeight;
+		}
+
+		private static float Undulate(RorLandmass land, Vector2 point)
+		{
+			float broad = Mathf.PerlinNoise(point.x * 0.045f + land.Seed * 5f, point.y * 0.045f + land.Seed * 3f) * 2f - 1f;
+			float fine = Mathf.PerlinNoise(point.x * 0.13f + 71f, point.y * 0.13f + 33f) * 2f - 1f;
+			return land.Undulation * (broad + fine * 0.45f);
+		}
+
+		// 주 덩이 윗면. 윤곽 밖에서도 값을 돌려주며 호출한 쪽이 Mask 로 거름
+		public float MainTop(Vector2 point)
+		{
+			RorLandmass land = recipe.Main;
+			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / ENTRY_FLAT_RADIUS);
+			float height = TierHeight(point) + Undulate(land, point) * entryFade;
+			float rampWeight = RampWeight(point, out float rampHeight, out float _);
+			height = Mathf.Lerp(height, rampHeight + Undulate(land, point) * 0.2f * entryFade, rampWeight);
+			float mask = Mask(land, point);
+			return height - RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND, mask));
+		}
+
+		public float SatelliteTop(int index, Vector2 point)
+		{
+			RorLandmass land = recipe.Satellites[index];
+			float mask = Mask(land, point);
+			return recipe.SatelliteHeights[index] + Undulate(land, point) * 0.6f
+				- RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND, mask));
+		}
+
+		// 어느 덩이든 딛을 수 있는 면의 높이. 없으면 false
+		public bool TrySurface(Vector2 point, out float height, out float rock)
+		{
+			float mask = Mask(recipe.Main, point);
+			if (mask > 0f)
+			{
+				height = MainTop(point);
+				rock = 1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND * 1.4f, mask);
+				return true;
+			}
+			for (int i = 0; i < recipe.Satellites.Length; i++)
+			{
+				float satelliteMask = Mask(recipe.Satellites[i], point);
+				if (satelliteMask <= 0f)
+					continue;
+				height = SatelliteTop(i, point);
+				rock = 1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND * 1.4f, satelliteMask);
+				return true;
+			}
+			height = 0f;
+			rock = 1f;
+			return false;
+		}
+
+		public Rect WorldRect(float margin)
+		{
+			float minX = float.PositiveInfinity;
+			float minZ = float.PositiveInfinity;
+			float maxX = float.NegativeInfinity;
+			float maxZ = float.NegativeInfinity;
+			void Include(RorLandmass land)
+			{
+				float reach = 1f + land.OutlineWarp * 1.8f;
+				minX = Mathf.Min(minX, land.Center.x - land.Radii.x * reach);
+				maxX = Mathf.Max(maxX, land.Center.x + land.Radii.x * reach);
+				minZ = Mathf.Min(minZ, land.Center.y - land.Radii.y * reach);
+				maxZ = Mathf.Max(maxZ, land.Center.y + land.Radii.y * reach);
+			}
+			Include(recipe.Main);
+			foreach (RorLandmass satellite in recipe.Satellites)
+				Include(satellite);
+			return new Rect(minX - margin, minZ - margin, maxX - minX + margin * 2f, maxZ - minZ + margin * 2f);
+		}
+
+		// 일부러 쓰지 않는 값을 버리는 자리표시를 피하려고 분리한 기울기 계산
+		public float Slope(Vector2 point, float step)
+		{
+			if (TrySurface(point, out float center, out float _) == false)
+				return 0f;
+			float dx = SurfaceOrCenter(point + new Vector2(step, 0f), center) - SurfaceOrCenter(point - new Vector2(step, 0f), center);
+			float dz = SurfaceOrCenter(point + new Vector2(0f, step), center) - SurfaceOrCenter(point - new Vector2(0f, step), center);
+			return Mathf.Sqrt(dx * dx + dz * dz) / (2f * step);
+		}
+
+		private float SurfaceOrCenter(Vector2 point, float fallback) =>
+			TrySurface(point, out float height, out float _) ? height : fallback;
+	}
+}
