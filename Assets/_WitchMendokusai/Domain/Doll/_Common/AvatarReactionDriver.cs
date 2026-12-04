@@ -18,7 +18,7 @@ namespace WitchMendokusai
 	public sealed class AvatarReactionDriver : MonoBehaviour
 	{
 		[SerializeField] private Animator animator;
-		[SerializeField] private AvatarFaceDriver face;
+		[SerializeField] private AvatarFace face;
 		[SerializeField] private string hitTrigger = "HIT";
 		[SerializeField] private string deadBool = "DEAD";
 		[SerializeField] private string winTrigger = "WIN";

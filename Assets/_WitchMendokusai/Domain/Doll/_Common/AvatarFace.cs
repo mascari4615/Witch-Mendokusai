@@ -1,0 +1,71 @@
+using UnityEngine;
+
+namespace WitchMendokusai
+{
+	/// <summary>
+	/// 3D 아바타 얼굴의 표정 상태와 깜빡임 일정. 실제로 얼굴을 바꾸는 방법 (덮개 메시, 부품 그림 교체 등) 은 자식이 정함
+	/// - 평소 표정 (SetBaseExpression) 과 정해진 시간만 덮는 표정 (Flash) 을 여기서 관리. AvatarReactionDriver 는 이 타입만 앎
+	/// - 자식은 매 프레임 UpdateExpression 으로 지금 표정을, UpdateBlink 로 깜빡임 세기 (0 에서 1) 를 받아 얼굴에 씀
+	/// </summary>
+	public abstract class AvatarFace : MonoBehaviour
+	{
+		[SerializeField, Min(0.1f)] private float blinkIntervalMinSeconds = 2.5f;
+		[SerializeField, Min(0.1f)] private float blinkIntervalMaxSeconds = 5f;
+		[SerializeField, Min(0.02f)] private float blinkDurationSeconds = 0.14f;
+
+		private AvatarExpression baseExpression = AvatarExpression.Neutral;
+		private AvatarExpression activeExpression = AvatarExpression.Neutral;
+		private float flashUntil;
+		private float nextBlinkTime;
+		private float blinkStartTime;
+		private bool isBlinking;
+
+		public AvatarExpression Current => activeExpression;
+
+		/// <summary> 평소 표정. Flash 가 끝나면 이 표정으로 돌아옴 </summary>
+		public void SetBaseExpression(AvatarExpression expression)
+		{
+			baseExpression = expression;
+			if (Time.time >= flashUntil)
+				activeExpression = expression;
+		}
+
+		/// <summary> 정해진 시간만 표정을 덮어씀. 끝나면 평소 표정 </summary>
+		public void Flash(AvatarExpression expression, float seconds)
+		{
+			activeExpression = expression;
+			flashUntil = Time.time + seconds;
+		}
+
+		/// <summary> 다음 깜빡임 시각을 새로 잡음. 자식이 준비를 마친 때 한 번 부름 </summary>
+		protected void ScheduleBlink() => nextBlinkTime = Time.time + Random.Range(blinkIntervalMinSeconds, blinkIntervalMaxSeconds);
+
+		/// <summary> 지금 표정. Flash 가 끝났으면 평소 표정으로 돌려놓고 돌려줌 </summary>
+		protected AvatarExpression UpdateExpression(float now)
+		{
+			if (activeExpression != baseExpression && now >= flashUntil)
+				activeExpression = baseExpression;
+			return activeExpression;
+		}
+
+		/// <summary> 깜빡임 세기 (0 이면 눈 뜸, 1 이면 감김). blinkAllowed 가 false 면 새 깜빡임을 시작하지 않음 (이미 진행 중이면 끝까지) </summary>
+		protected float UpdateBlink(float now, bool blinkAllowed)
+		{
+			if (isBlinking == false && blinkAllowed && now >= nextBlinkTime)
+			{
+				isBlinking = true;
+				blinkStartTime = now;
+			}
+			if (isBlinking == false)
+				return 0f;
+			float progress = (now - blinkStartTime) / blinkDurationSeconds;
+			if (progress >= 1f)
+			{
+				isBlinking = false;
+				ScheduleBlink();
+				return 0f;
+			}
+			return 1f - Mathf.Abs(progress * 2f - 1f);
+		}
+	}
+}

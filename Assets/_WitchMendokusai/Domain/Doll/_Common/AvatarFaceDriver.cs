@@ -22,7 +22,7 @@ namespace WitchMendokusai
 	/// - 표정표는 표정마다 (블렌드셰이프 이름, 값) 목록. 이름이 어느 덮개 메시에 있는지는 Awake 에서 찾아 묶음 (없는 이름이면 바로 오류)
 	/// - 값은 LateUpdate 에서 씀 (Animator 가 쓴 뒤). 몸 렌더러가 꺼지면 (1인칭 숨김) 덮개도 같이 꺼서 얼굴만 떠 있지 않게 함
 	/// </summary>
-	public sealed class AvatarFaceDriver : MonoBehaviour
+	public sealed class AvatarFaceDriver : AvatarFace
 	{
 		[Serializable]
 		public sealed class ShapeWeight
@@ -63,23 +63,12 @@ namespace WitchMendokusai
 		[SerializeField] private Preset[] presets = Array.Empty<Preset>();
 		[SerializeField, Tooltip("눈 감김 블렌드셰이프 이름. 깜빡임이 이 값을 올림")] private string blinkShapeName = "Eye_Closed";
 		[SerializeField, Tooltip("표정이 이 이름 중 하나를 쓰면 깜빡이지 않음 (이미 눈이 감겼거나 호를 그림)")] private string[] blinkSuppressShapeNames = Array.Empty<string>();
-		[SerializeField, Min(0.1f)] private float blinkIntervalMinSeconds = 2.5f;
-		[SerializeField, Min(0.1f)] private float blinkIntervalMaxSeconds = 5f;
-		[SerializeField, Min(0.02f)] private float blinkDurationSeconds = 0.14f;
 		[SerializeField, Min(1f), Tooltip("표정이 바뀔 때 값이 따라가는 빠르기 (초당)")] private float weightSpeed = 14f;
 		[SerializeField, Range(0.001f, 0.2f), Tooltip("이 값보다 작으면 덮개를 끔")] private float visibleThreshold = 0.02f;
 
 		private readonly List<Channel> channels = new();
 		private readonly Dictionary<string, (int channel, int shape)> shapeLookup = new();
-		private AvatarExpression baseExpression = AvatarExpression.Neutral;
-		private AvatarExpression activeExpression = AvatarExpression.Neutral;
-		private float flashUntil;
-		private float nextBlinkTime;
-		private float blinkStartTime;
-		private bool isBlinking;
 		private bool isInitialized;
-
-		public AvatarExpression Current => activeExpression;
 
 		private void Awake()
 		{
@@ -106,23 +95,6 @@ namespace WitchMendokusai
 			isInitialized = true;
 			ScheduleBlink();
 		}
-
-		/// <summary> 평소 표정. Flash 가 끝나면 이 표정으로 돌아옴 </summary>
-		public void SetBaseExpression(AvatarExpression expression)
-		{
-			baseExpression = expression;
-			if (Time.time >= flashUntil)
-				activeExpression = expression;
-		}
-
-		/// <summary> 정해진 시간만 표정을 덮어씀. 끝나면 평소 표정 </summary>
-		public void Flash(AvatarExpression expression, float seconds)
-		{
-			activeExpression = expression;
-			flashUntil = Time.time + seconds;
-		}
-
-		private void ScheduleBlink() => nextBlinkTime = Time.time + UnityEngine.Random.Range(blinkIntervalMinSeconds, blinkIntervalMaxSeconds);
 
 		private bool TryFindPreset(AvatarExpression expression, out Preset found)
 		{
@@ -153,8 +125,7 @@ namespace WitchMendokusai
 			if (isInitialized == false)
 				return;
 			float now = Time.time;
-			if (activeExpression != baseExpression && now >= flashUntil)
-				activeExpression = baseExpression;
+			AvatarExpression activeExpression = UpdateExpression(now);
 
 			foreach (Channel channel in channels)
 				Array.Clear(channel.Target, 0, channel.Target.Length);
@@ -171,23 +142,7 @@ namespace WitchMendokusai
 			else if (activeExpression != AvatarExpression.Neutral)
 				throw new InvalidOperationException($"{name}: 표정 {activeExpression} 가 표정표에 없음");
 
-			float blink = 0f;
-			if (isBlinking == false && blinkAllowed && now >= nextBlinkTime)
-			{
-				isBlinking = true;
-				blinkStartTime = now;
-			}
-			if (isBlinking)
-			{
-				float progress = (now - blinkStartTime) / blinkDurationSeconds;
-				if (progress >= 1f)
-				{
-					isBlinking = false;
-					ScheduleBlink();
-				}
-				else
-					blink = 1f - Mathf.Abs(progress * 2f - 1f);
-			}
+			float blink = UpdateBlink(now, blinkAllowed);
 
 			bool bodyShown = bodyRenderer == null || bodyRenderer.enabled;
 			(int blinkChannel, int blinkShape) blinkSlot = shapeLookup[blinkShapeName];
