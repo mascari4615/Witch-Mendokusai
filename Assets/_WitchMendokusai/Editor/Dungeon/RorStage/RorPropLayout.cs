@@ -7,10 +7,10 @@ namespace WitchMendokusai.EditorTools
 {
 	public enum RorPropRole
 	{
-		Landmark,
-		Cover,
-		Detail,
-		Decor,
+		Landmark = 0,
+		Cover = 1,
+		Detail = 2,
+		Decor = 3,
 	}
 
 	// 소품 하나의 자리와 메시. 장면 없이 시험이 읽는 순수 자료

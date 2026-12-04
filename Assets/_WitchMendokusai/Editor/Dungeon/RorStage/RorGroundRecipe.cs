@@ -6,9 +6,9 @@ namespace WitchMendokusai.EditorTools
 	// 스테이지 지형 종류. Floating 은 부유섬 (Roost), 나머지는 바닥 격자
 	public enum RorStageKind
 	{
-		Floating,
-		Plain,
-		Canyon,
+		Floating = 0,
+		Plain = 1,
+		Canyon = 2,
 	}
 
 	// 단을 낮은 단 높이까지 깎는 굽은 물길이나 협곡. 바닥 폭은 FloorHalfWidth 의 두 배 이상

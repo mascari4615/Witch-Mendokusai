@@ -6,54 +6,54 @@ namespace WitchMendokusai.EditorTools
 	// 소품 메시 꼴. RorPropMeshes 가 꼴마다 노이즈로 일그러뜨린 메시를 지음
 	public enum RorPropShape
 	{
-		Boulder,
-		Pillar,
-		WallChunk,
-		Spire,
-		Arch,
-		FloatingRock,
-		Ring,
-		DeadTree,
-		Tree,
-		Cairn,
-		Cactus,
-		Jar,
-		Ribcage,
-		GrassTuft,
-		Bush,
-		Fence,
-		FlowerPatch,
-		Banner,
-		BrokenBridge,
-		RootClump,
-		DryBush,
+		Boulder = 0,
+		Pillar = 1,
+		WallChunk = 2,
+		Spire = 3,
+		Arch = 4,
+		FloatingRock = 5,
+		Ring = 6,
+		DeadTree = 7,
+		Tree = 8,
+		Cairn = 9,
+		Cactus = 10,
+		Jar = 11,
+		Ribcage = 12,
+		GrassTuft = 13,
+		Bush = 14,
+		Fence = 15,
+		FlowerPatch = 16,
+		Banner = 17,
+		BrokenBridge = 18,
+		RootClump = 19,
+		DryBush = 20,
 	}
 
 	// 소품 재질 칸. 스테이지마다 색만 다른 재질 하나씩
 	public enum RorPropTint
 	{
-		Stone,
-		Accent,
-		Wood,
-		Plant,
-		Dry,
-		Bloom,
+		Stone = 0,
+		Accent = 1,
+		Wood = 2,
+		Plant = 3,
+		Dry = 4,
+		Bloom = 5,
 	}
 
 	// 랜드마크가 땅에 붙는 방식. 가장자리 꼴은 지역 -x 끝이 땅, +x 끝이 허공
 	public enum RorPropAnchor
 	{
-		Ground,
-		Overhang,
-		Hang,
+		Ground = 0,
+		Overhang = 1,
+		Hang = 2,
 	}
 
 	// 무리 소품을 흩뿌리는 꼴
 	public enum RorClusterPattern
 	{
-		Clump,
-		Circle,
-		Line,
+		Clump = 0,
+		Circle = 1,
+		Line = 2,
 	}
 
 	// 키 큰 실루엣 하나. 자리와 크기를 설계도가 정하고, 막히면 둘레를 찾음

@@ -6,10 +6,10 @@ namespace WitchMendokusai.EditorTools
 	// 절벽 벽 질감 무늬. 벽은 육각 회전 없이 옆 투영이라 수평 무늬가 살아남
 	public enum RorWallStyle
 	{
-		Blocks,
-		Slab,
-		Banded,
-		Shale,
+		Blocks = 0,
+		Slab = 1,
+		Banded = 2,
+		Shale = 3,
 	}
 
 	// 지형 재질 수치. 색 넷 (WallLight, WallDark, GrassLight, GrassDark) 은 RorStageRecipe 에 있고 나머지 겉모습은 여기
