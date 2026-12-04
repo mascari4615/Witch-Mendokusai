@@ -20,8 +20,8 @@ namespace WitchMendokusai.EditorTools
 			TierWarp = 0.18f,
 			ControlSize = 1024,
 			// 채도 낮춘 풀과 그늘 풀 얼룩, 이끼 낀 회갈색 이판암. 둘레 산은 가장 가파른 곳만 바위라 풀 산으로 읽힘
-			WallLight = new Color(0.64f, 0.63f, 0.57f),
-			WallDark = new Color(0.35f, 0.34f, 0.30f),
+			WallLight = new Color(0.74f, 0.72f, 0.62f),
+			WallDark = new Color(0.48f, 0.46f, 0.38f),
 			GrassLight = new Color(0.56f, 0.68f, 0.37f),
 			GrassDark = new Color(0.33f, 0.47f, 0.25f),
 			Surface = new RorSurfaceRecipe
@@ -31,10 +31,11 @@ namespace WitchMendokusai.EditorTools
 				WallTile = 7f,
 				WallSteep = new Vector2(0.72f, 0.48f),
 				WallNoise = 0.18f,
-				GrassShade = new Color(0.27f, 0.37f, 0.22f),
+				GrassShade = new Color(0.36f, 0.48f, 0.28f),
 				GrassPatch = 0.65f,
 				RockSlope = new Vector2(0.9f, 1.8f),
 				RockSlopeStep = 2.5f,
+				ShadeTint = new Color(1.45f, 1.45f, 1.40f),
 			},
 			Tiers = new[]
 			{
