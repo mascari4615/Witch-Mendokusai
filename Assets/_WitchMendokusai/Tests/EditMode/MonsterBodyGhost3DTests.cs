@@ -109,11 +109,12 @@ namespace WitchMendokusai.Tests
 			fields.ApplyModifiedPropertiesWithoutUndo();
 			GameObject model = GameObject.CreatePrimitive(PrimitiveType.Quad);
 			model.transform.SetParent(wispPrefab.transform, false);
-			Renderer wispRenderer = model.GetComponent<Renderer>();
-			wispRenderer.sharedMaterial = flame;
+			model.GetComponent<Renderer>().sharedMaterial = flame;
 			try
 			{
 				MonsterMeshBody body = MonsterMeshBody.Apply(null, wispPrefab, dummy);
+				// 잔상이 되는 것은 프리팹 원본이 아니라 복제된 몸. 그 쪽 렌더러를 읽어야 함
+				Renderer wispRenderer = body.GetComponentInChildren<Renderer>();
 				ghosts.TryTake(body, style);
 				ghosts.Tick(body.DeathSeconds(style) * 0.5f);
 
