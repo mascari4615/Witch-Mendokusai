@@ -24,6 +24,10 @@ namespace WitchMendokusai.EditorTools
 		private const float TRUNK_FOOTPRINT = 0.2f;
 		private const float ARCH_LEG_FOOTPRINT = 0.8f;
 		private const float CACTUS_FOOTPRINT = 0.5f;
+		private const float POLE_FOOTPRINT = 0.15f;
+		private const float MIN_POST_FOOTPRINT = 0.2f;
+		private const float BRIDGE_LAND_SHARE = 0.05f;
+		private const float ROOT_LAND_SHARE = 0.12f;
 
 		public static Mesh Build(RorPropShape shape, int seed, Vector3 size, float damage, string name)
 		{
@@ -77,6 +81,28 @@ namespace WitchMendokusai.EditorTools
 				case RorPropShape.GrassTuft:
 					GrassTuft(builder, random);
 					break;
+				case RorPropShape.Bush:
+					Bush(builder, random, seed);
+					break;
+				case RorPropShape.Fence:
+					Fence(builder, random);
+					break;
+				case RorPropShape.FlowerPatch:
+					FlowerPatch(builder, random, seed);
+					break;
+				case RorPropShape.Banner:
+					Banner(builder, random, seed);
+					keepOrigin = true;
+					break;
+				case RorPropShape.BrokenBridge:
+					BrokenBridge(builder, random, seed);
+					break;
+				case RorPropShape.RootClump:
+					RootClump(builder, random, seed);
+					break;
+				case RorPropShape.DryBush:
+					DryBush(builder, random, seed);
+					break;
 				default:
 					throw new ArgumentOutOfRangeException(nameof(shape), shape, null);
 			}
@@ -114,10 +140,38 @@ namespace WitchMendokusai.EditorTools
 					return new[] { new RorFootprint(Vector2.zero, spread * TRUNK_FOOTPRINT) };
 				case RorPropShape.Cactus:
 					return new[] { new RorFootprint(Vector2.zero, spread * CACTUS_FOOTPRINT) };
+				case RorPropShape.Banner:
+					return new[] { new RorFootprint(Vector2.zero, spread * POLE_FOOTPRINT) };
+				case RorPropShape.Fence:
+				{
+					float post = size.x * 0.5f - size.z * 0.5f;
+					float radius = Mathf.Max(size.z * 0.5f, MIN_POST_FOOTPRINT);
+					return new[] { new RorFootprint(new Vector2(-post, 0f), radius), new RorFootprint(new Vector2(post, 0f), radius) };
+				}
+				case RorPropShape.BrokenBridge:
+				{
+					float land = -size.x * 0.5f + size.x * BRIDGE_LAND_SHARE;
+					float side = size.z * 0.4f;
+					float radius = Mathf.Max(size.z * 0.15f, MIN_POST_FOOTPRINT);
+					return new[] { new RorFootprint(new Vector2(land, -side), radius), new RorFootprint(new Vector2(land, side), radius) };
+				}
+				case RorPropShape.RootClump:
+					return new[] { new RorFootprint(new Vector2(-size.x * 0.5f + size.x * ROOT_LAND_SHARE, 0f), size.x * ROOT_LAND_SHARE) };
 				default:
 					return new[] { new RorFootprint(Vector2.zero, spread) };
 			}
 		}
+
+		// 가장자리 꼴의 허공 쪽 끝. 지역 xz
+		public static Vector2 OverhangTip(Vector3 size) => new(size.x * 0.5f, 0f);
+
+		// 줄기 둘레로 퍼진 수관 반지름. 수관 밑에 땅이 있는지 배치가 확인. 나무가 아니면 0
+		public static float CanopyRadius(RorPropShape shape, Vector3 size) => shape switch
+		{
+			RorPropShape.Tree => Mathf.Max(size.x, size.z) * 0.45f,
+			RorPropShape.DeadTree => Mathf.Max(size.x, size.z) * 0.35f,
+			_ => 0f,
+		};
 
 		private static float Range(Random random, float min, float max) => min + (float)random.NextDouble() * (max - min);
 
@@ -154,13 +208,14 @@ namespace WitchMendokusai.EditorTools
 			});
 		}
 
+		// 마디 줄이 쌓은 토막처럼 읽히지 않게 고리 수를 적게 둔 한 덩이 돌기둥
 		private static void Pillar(RorMeshBuilder builder, Random random, int seed, float damage)
 		{
 			builder.Lathe(new RorLatheSpec
 			{
 				Profile = along => along > 0.94f ? 0.86f : 1f - 0.16f * along,
 				Height = 4f,
-				Rings = 7,
+				Rings = 4,
 				Segments = 6,
 				Noise = 0.12f,
 				NoiseFrequency = 1.2f,
@@ -357,9 +412,10 @@ namespace WitchMendokusai.EditorTools
 			});
 		}
 
-		// 납작한 돌 너덧 개를 쌓은 돌탑
+		// 납작한 돌 너덧 개를 틈 없이 겹쳐 쌓은 돌탑
 		private static void Cairn(RorMeshBuilder builder, Random random, int seed)
 		{
+			const float STACK_STEP = 0.6f;
 			int stones = random.Next(4, 6);
 			float bottom = 0f;
 			for (int i = 0; i < stones; i++)
@@ -369,7 +425,7 @@ namespace WitchMendokusai.EditorTools
 				builder.Lathe(new RorLatheSpec
 				{
 					Profile = along => TruncatedSphere(along, -1f),
-					Offset = new Vector3(Range(random, -0.05f, 0.05f), bottom, Range(random, -0.05f, 0.05f)),
+					Offset = new Vector3(Range(random, -0.03f, 0.03f), bottom, Range(random, -0.03f, 0.03f)),
 					Height = height,
 					RadiusX = radius,
 					RadiusZ = radius * Range(random, 0.8f, 1f),
@@ -380,7 +436,7 @@ namespace WitchMendokusai.EditorTools
 					AngleOffset = Range(random, 0f, Mathf.PI),
 					Seed = seed + i,
 				});
-				bottom += height * 0.72f;
+				bottom += height * STACK_STEP;
 			}
 		}
 
@@ -481,6 +537,234 @@ namespace WitchMendokusai.EditorTools
 				float height = Range(random, 0.6f, 1f);
 				Vector3 tip = root + outward * (0.25f * height) + Vector3.up * height;
 				builder.Triangle(root - side * BLADE_WIDTH, tip, root + side * BLADE_WIDTH, true);
+			}
+		}
+
+		private static Vector2 InsideDisc(Random random, float radius)
+		{
+			float angle = Range(random, 0f, Mathf.PI * 2f);
+			float distance = Mathf.Sqrt((float)random.NextDouble()) * radius;
+			return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
+		}
+
+		// 수관 덩이 여럿을 낮게 뭉친 덤불. 공 하나가 아니라 울퉁불퉁한 윤곽
+		private static void Bush(RorMeshBuilder builder, Random random, int seed)
+		{
+			CanopyBlob(builder, new Vector3(0f, 0.36f, 0f), 0.38f, seed);
+			int blobs = random.Next(4, 7);
+			float firstAngle = Range(random, 0f, Mathf.PI * 2f);
+			for (int i = 0; i < blobs; i++)
+			{
+				float angle = firstAngle + Mathf.PI * 2f * i / blobs + Range(random, -0.35f, 0.35f);
+				float radius = Range(random, 0.2f, 0.3f);
+				Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(random, 0.3f, 0.42f);
+				CanopyBlob(builder, offset + Vector3.up * (radius * Range(random, 0.7f, 1.1f)), radius, seed + 1 + i);
+			}
+		}
+
+		// 말뚝 둘과 가로대 둘인 울타리 한 칸. 가끔 아래 가로대가 처짐
+		private static void Fence(RorMeshBuilder builder, Random random)
+		{
+			const float POST_HALF = 0.05f;
+			const float RAIL_HALF_LENGTH = 0.52f;
+			const float RAIL_HALF_HEIGHT = 0.035f;
+			const float RAIL_HALF_DEPTH = 0.025f;
+			const float SAG_CHANCE = 0.3f;
+			const float SAG_DEGREES = 14f;
+			for (int i = -1; i <= 1; i += 2)
+			{
+				float height = Range(random, 0.92f, 1f);
+				Quaternion lean = Quaternion.Euler(Range(random, -4f, 4f), 0f, Range(random, -4f, 4f));
+				builder.Box(new Vector3(i * 0.5f, height * 0.5f, 0f), new Vector3(POST_HALF, height * 0.5f, POST_HALF), lean);
+			}
+			bool sagging = random.NextDouble() < SAG_CHANCE;
+			float[] rails = { 0.42f, 0.78f };
+			for (int i = 0; i < rails.Length; i++)
+			{
+				float droop = sagging && i == 0 ? SAG_DEGREES : Range(random, -2f, 2f);
+				builder.Box(new Vector3(0f, rails[i], POST_HALF + RAIL_HALF_DEPTH), new Vector3(RAIL_HALF_LENGTH, RAIL_HALF_HEIGHT, RAIL_HALF_DEPTH), Quaternion.Euler(0f, 0f, droop));
+			}
+		}
+
+		// 잎 몇 장 위로 작은 꽃송이 여럿. 꽃송이는 두 번째 부분 (두 번째 재질)
+		private static void FlowerPatch(RorMeshBuilder builder, Random random, int seed)
+		{
+			const int LEAVES = 7;
+			const float LEAF_WIDTH = 0.07f;
+			const float STEM_WIDTH = 0.015f;
+			const float SPREAD = 0.45f;
+			int heads = random.Next(6, 10);
+			List<Vector3> roots = new();
+			List<Vector3> tips = new();
+			for (int i = 0; i < heads; i++)
+			{
+				Vector2 spot = InsideDisc(random, SPREAD);
+				Vector3 root = new(spot.x, 0f, spot.y);
+				roots.Add(root);
+				tips.Add(root + new Vector3(Range(random, -0.04f, 0.04f), Range(random, 0.45f, 0.8f), Range(random, -0.04f, 0.04f)));
+			}
+			for (int i = 0; i < LEAVES; i++)
+			{
+				float angle = Range(random, 0f, Mathf.PI * 2f);
+				Vector3 outward = new(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+				Vector3 side = new(-outward.z, 0f, outward.x);
+				Vector2 spot = InsideDisc(random, SPREAD);
+				Vector3 root = new(spot.x, 0f, spot.y);
+				Vector3 tip = root + outward * 0.12f + Vector3.up * Range(random, 0.25f, 0.45f);
+				builder.Triangle(root - side * LEAF_WIDTH, tip, root + side * LEAF_WIDTH, true);
+			}
+			for (int i = 0; i < heads; i++)
+				builder.Triangle(roots[i] - Vector3.right * STEM_WIDTH, tips[i], roots[i] + Vector3.right * STEM_WIDTH, true);
+			builder.BeginSubmesh();
+			for (int i = 0; i < heads; i++)
+				CanopyBlob(builder, tips[i], Range(random, 0.07f, 0.11f), seed + 20 + i);
+		}
+
+		// 장대와 가로대에 걸린 해진 천. 천은 두 번째 부분 (두 번째 재질), 양면
+		private static void Banner(RorMeshBuilder builder, Random random, int seed)
+		{
+			const int COLUMNS = 4;
+			const int ROWS = 4;
+			const float CLOTH_WIDTH = 0.3f;
+			const float CLOTH_TOP = 0.92f;
+			const float CLOTH_LENGTH = 0.5f;
+			const float WAVE = 0.025f;
+			builder.Tube(new[] { Vector3.zero, new Vector3(0.01f, 0.5f, 0f), Vector3.up }, along => Mathf.Lerp(0.022f, 0.016f, along), 6, 0.08f, 6f, seed);
+			builder.Tube(new[] { new Vector3(0f, CLOTH_TOP, 0f), new Vector3(CLOTH_WIDTH + 0.03f, CLOTH_TOP - 0.01f, 0f) }, along => 0.012f, 5, 0.05f, 6f, seed + 1);
+			builder.BeginSubmesh();
+			float[] lengths = new float[COLUMNS + 1];
+			for (int column = 0; column <= COLUMNS; column++)
+				lengths[column] = CLOTH_LENGTH * Range(random, 0.65f, 1f);
+			float phase = Range(random, 0f, Mathf.PI * 2f);
+			Vector3 Point(int column, int row) => new(
+				0.02f + CLOTH_WIDTH * column / COLUMNS,
+				CLOTH_TOP - 0.02f - lengths[column] * row / ROWS,
+				Mathf.Sin(column * 1.3f + row * 0.9f + phase) * WAVE * row / ROWS);
+			for (int column = 0; column < COLUMNS; column++)
+			{
+				for (int row = 0; row < ROWS; row++)
+				{
+					builder.Triangle(Point(column, row), Point(column + 1, row), Point(column + 1, row + 1), true);
+					builder.Triangle(Point(column, row), Point(column + 1, row + 1), Point(column, row + 1), true);
+				}
+			}
+		}
+
+		// 섬 끝 말뚝 둘에서 허공으로 뻗다 끊긴 판자 다리. 지역 -x 끝이 땅, 판자는 끝으로 갈수록 처지고 빠짐
+		private static void BrokenBridge(RorMeshBuilder builder, Random random, int seed)
+		{
+			const int PLANKS = 11;
+			const int MISSING_PLANK = 8;
+			const int BROKEN_FROM = 7;
+			const float PLANK_STEP = 0.088f;
+			const float DECK_HEIGHT = 0.25f;
+			const float DECK_HALF_WIDTH = 0.34f;
+			const float POST_X = 0.05f;
+			const float POST_Z = 0.4f;
+			const float SAG = 0.12f;
+			const float ROPE_RADIUS = 0.01f;
+			float Deck(float x) => DECK_HEIGHT - SAG * x * x;
+			float SlopeDegrees(float x) => Mathf.Atan(-2f * SAG * x) * Mathf.Rad2Deg;
+
+			for (int i = -1; i <= 1; i += 2)
+				builder.Box(new Vector3(POST_X, 0.5f, i * POST_Z), new Vector3(0.035f, 0.5f, 0.035f), Quaternion.Euler(Range(random, -3f, 3f), 0f, Range(random, -3f, 3f)));
+			builder.Box(new Vector3(0.36f, Deck(0.36f) - 0.04f, -0.28f), new Vector3(0.34f, 0.018f, 0.02f), Quaternion.Euler(0f, 0f, SlopeDegrees(0.36f)));
+			builder.Box(new Vector3(0.27f, Deck(0.27f) - 0.04f, 0.28f), new Vector3(0.25f, 0.018f, 0.02f), Quaternion.Euler(0f, 0f, SlopeDegrees(0.27f)));
+
+			for (int i = 0; i < PLANKS; i++)
+			{
+				if (i == MISSING_PLANK)
+					continue;
+				float x = 0.06f + i * PLANK_STEP;
+				bool broken = i >= BROKEN_FROM;
+				float halfWidth = broken ? Range(random, 0.12f, 0.28f) : DECK_HALF_WIDTH;
+				float shift = broken ? Range(random, -1f, 1f) * (DECK_HALF_WIDTH - halfWidth) : 0f;
+				float roll = broken ? Range(random, -12f, 12f) : Range(random, -2f, 2f);
+				Quaternion rotation = Quaternion.Euler(roll, Range(random, -4f, 4f), SlopeDegrees(x));
+				builder.Box(new Vector3(x, Deck(x), shift), new Vector3(0.036f, 0.016f, halfWidth), rotation);
+			}
+
+			for (int i = -1; i <= 1; i += 2)
+			{
+				float end = i < 0 ? 0.6f : 0.82f;
+				Vector3[] rope =
+				{
+					new(POST_X, 0.98f, i * POST_Z),
+					new(Mathf.Lerp(POST_X, end, 0.35f), 0.74f, i * 0.38f),
+					new(Mathf.Lerp(POST_X, end, 0.7f), 0.6f, i * 0.37f),
+					new(end, 0.56f, i * 0.36f),
+					new(end + 0.02f, 0.56f - Range(random, 0.25f, 0.4f), i * 0.35f),
+				};
+				builder.Tube(rope, along => ROPE_RADIUS, 5, 0.1f, 6f, seed + 2 + i);
+			}
+		}
+
+		// 섬 끝에서 늘어진 뿌리 다발. 꼭대기 덩이가 섬 끝에 걸리고 뿌리는 허공 쪽 아래로
+		private static void RootClump(RorMeshBuilder builder, Random random, int seed)
+		{
+			const int ROOT_POINTS = 6;
+			builder.Lathe(new RorLatheSpec
+			{
+				Profile = along => TruncatedSphere(along, -0.6f),
+				Offset = new Vector3(0.12f, 0.86f, 0f),
+				Height = 0.14f,
+				RadiusX = 0.14f,
+				RadiusZ = 0.2f,
+				Rings = 4,
+				Segments = 8,
+				Noise = 0.25f,
+				NoiseFrequency = 4f,
+				Seed = seed,
+			});
+			int roots = random.Next(6, 9);
+			for (int i = 0; i < roots; i++)
+			{
+				Vector3 start = new(Range(random, 0.08f, 0.2f), 0.9f, Range(random, -0.2f, 0.2f));
+				float reach = Range(random, 0.25f, 0.85f);
+				float drop = i == 0 ? 0.9f : Range(random, 0.4f, 0.85f);
+				float sway = Range(random, -0.12f, 0.12f);
+				List<Vector3> path = new() { start };
+				for (int step = 1; step < ROOT_POINTS; step++)
+				{
+					float along = (float)step / (ROOT_POINTS - 1);
+					float outward = 1f - (1f - along) * (1f - along);
+					path.Add(start + new Vector3(reach * outward, -drop * Mathf.Pow(along, 1.4f), sway * along + Range(random, -0.02f, 0.02f)));
+				}
+				builder.Tube(path, along => Mathf.Lerp(0.035f, 0.006f, along), 5, 0.15f, 5f, seed + 1 + i);
+			}
+		}
+
+		// 밑동에서 사방으로 뻗은 마른 잔가지 덤불
+		private static void DryBush(RorMeshBuilder builder, Random random, int seed)
+		{
+			builder.Lathe(new RorLatheSpec
+			{
+				Profile = along => TruncatedSphere(along, -0.3f),
+				Height = 0.12f,
+				RadiusX = 0.12f,
+				RadiusZ = 0.12f,
+				Rings = 3,
+				Segments = 6,
+				Noise = 0.2f,
+				NoiseFrequency = 4f,
+				Seed = seed,
+			});
+			int twigs = random.Next(9, 14);
+			for (int i = 0; i < twigs; i++)
+			{
+				float angle = Mathf.PI * 2f * i / twigs + Range(random, -0.3f, 0.3f);
+				Vector3 outward = new(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+				float length = Range(random, 0.6f, 1f);
+				float lift = Range(random, 0.35f, 1f);
+				Vector3 origin = Vector3.up * 0.06f;
+				Vector3 middle = origin + outward * (0.22f * length) + Vector3.up * (0.3f * lift * length);
+				Vector3 tip = origin + outward * (0.5f * length) + Vector3.up * (0.55f * lift * length);
+				builder.Tube(new[] { origin, middle, tip }, along => Mathf.Lerp(0.025f, 0.004f, along), 4, 0.1f, 6f, seed + 1 + i);
+				if (random.NextDouble() < 0.5)
+				{
+					Vector3 fork = middle + Quaternion.Euler(0f, Range(random, -50f, 50f), 0f) * outward * (0.18f * length) + Vector3.up * (0.2f * length);
+					builder.Tube(new[] { middle, fork }, along => Mathf.Lerp(0.012f, 0.003f, along), 4, 0.1f, 6f, seed + 40 + i);
+				}
 			}
 		}
 	}

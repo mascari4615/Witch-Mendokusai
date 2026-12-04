@@ -17,6 +17,8 @@ namespace WitchMendokusai.Tests
 		private const float HEIGHT_TOLERANCE = 0.001f;
 		private const float CLEAR_TOLERANCE = 0.001f;
 		private const float SIZE_TOLERANCE = 0.01f;
+		private const int RIM_SAMPLES = 12;
+		private const float MIN_BURY = 0.15f;
 
 		private static readonly string[] ALL_STAGES = { "Roost", "Meadow", "Canyon" };
 		private static readonly RorPropShape[] ALL_SHAPES = (RorPropShape[])Enum.GetValues(typeof(RorPropShape));
@@ -109,6 +111,39 @@ namespace WitchMendokusai.Tests
 					Assert.That(placement.Position.y, Is.LessThanOrEqualTo(surface), $"{stageName} {placement.Name} 발 {footprint.Center}");
 				}
 			}
+		}
+
+		// 밑동이 기울어진 땅에서 떠 보이지 않게, 발자국 테두리의 가장 낮은 땅보다 더 묻힘
+		[Test]
+		public void Grounded_props_bury_below_their_lowest_rim([ValueSource(nameof(ALL_STAGES))] string stageName)
+		{
+			List<RorPropPlacement> placements = Layout(stageName, out IRorStageField field);
+			foreach (RorPropPlacement placement in placements)
+			{
+				if (placement.Floating)
+					continue;
+				foreach (RorFootprint footprint in placement.Footprints)
+				{
+					for (int i = 0; i < RIM_SAMPLES; i++)
+					{
+						float angle = Mathf.PI * 2f * i / RIM_SAMPLES;
+						Vector2 rim = footprint.Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * footprint.Radius;
+						Assert.That(field.TrySurface(rim, out float surface, out float _), Is.True, $"{stageName} {placement.Name} 테두리 {rim}");
+						Assert.That(placement.Position.y, Is.LessThanOrEqualTo(surface - MIN_BURY), $"{stageName} {placement.Name} 테두리 {rim}");
+					}
+				}
+			}
+		}
+
+		// 뜬 고리, 뜬 바위는 뜬 섬 스테이지의 설정. 바닥 격자 스테이지에는 없음
+		[Test]
+		public void Floating_props_only_on_floating_stages([ValueSource(nameof(ALL_STAGES))] string stageName)
+		{
+			List<RorPropPlacement> placements = Layout(stageName, out IRorStageField field);
+			if (field.Recipe.Kind == RorStageKind.Floating)
+				return;
+			foreach (RorPropPlacement placement in placements)
+				Assert.That(placement.Floating, Is.False, $"{stageName} {placement.Name}");
 		}
 
 		[Test]

@@ -20,6 +20,13 @@ namespace WitchMendokusai.EditorTools
 		Jar,
 		Ribcage,
 		GrassTuft,
+		Bush,
+		Fence,
+		FlowerPatch,
+		Banner,
+		BrokenBridge,
+		RootClump,
+		DryBush,
 	}
 
 	// 소품 재질 칸. 스테이지마다 색만 다른 재질 하나씩
@@ -30,6 +37,23 @@ namespace WitchMendokusai.EditorTools
 		Wood,
 		Plant,
 		Dry,
+		Bloom,
+	}
+
+	// 랜드마크가 땅에 붙는 방식. 가장자리 꼴은 지역 -x 끝이 땅, +x 끝이 허공
+	public enum RorPropAnchor
+	{
+		Ground,
+		Overhang,
+		Hang,
+	}
+
+	// 무리 소품을 흩뿌리는 꼴
+	public enum RorClusterPattern
+	{
+		Clump,
+		Circle,
+		Line,
 	}
 
 	// 키 큰 실루엣 하나. 자리와 크기를 설계도가 정하고, 막히면 둘레를 찾음
@@ -44,7 +68,8 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("폭, 땅 위 높이, 깊이 (m)")] public Vector3 Size = new(4f, 12f, 4f);
 		[Tooltip("세로축 회전 (도)")] public float Yaw;
 		[Tooltip("기울기 (도)")] public float Tilt;
-		[Tooltip("0 보다 크면 땅에서 띄운 밑 높이 (m). 충돌 없음")] public float Lift;
+		[Tooltip("0 보다 크면 땅에서 띄운 밑 높이 (m). 충돌 없음. 뜬 섬 스테이지 전용")] public float Lift;
+		[Tooltip("가장자리 꼴은 섬 끝을 찾아 허공 쪽으로 돌림")] public RorPropAnchor Anchor = RorPropAnchor.Ground;
 		[Range(0f, 1f), Tooltip("무너진 정도")] public float Damage;
 		[Tooltip("자리가 막히면 둘레를 찾는 반지름 (m)")] public float SearchRadius = 8f;
 		public int Seed;
@@ -76,6 +101,36 @@ namespace WitchMendokusai.EditorTools
 		public Vector2 HeightRange = new(0.3f, 0.6f);
 		public Vector2 WidthRange = new(0.5f, 0.9f);
 		[Tooltip("허용 기울기 (높이 / 거리)")] public float MaxSlope = 0.5f;
+		[Tooltip("0 보다 크면 이 수만큼 무리 가운데를 골라 둘레에만 흩음")] public int ClumpCount;
+		[Tooltip("무리 반지름 (m)")] public float ClumpRadius = 6f;
+		[Range(0f, 1f), Tooltip("지면 법선에 맞추는 비율")] public float AlignToGround;
+	}
+
+	// 고유 소품 무리. 정한 자리 둘레 덩이, 고리, 길이나 경사로 옆 줄로 섬
+	[Serializable]
+	public sealed class RorPropCluster
+	{
+		public string Name = "cluster";
+		public RorPropShape Shape = RorPropShape.Bush;
+		public RorPropTint Tint = RorPropTint.Plant;
+		[Tooltip("두 번째 부분 재질")] public RorPropTint SecondTint = RorPropTint.Plant;
+		public RorClusterPattern Pattern = RorClusterPattern.Clump;
+		[Tooltip("덩이와 고리는 가운데들, 줄은 꺾은선")] public Vector2[] Points = Array.Empty<Vector2>();
+		[Tooltip("0 이상이면 Points 대신 이 경사로 길을 따라 줄을 세움")] public int RampIndex = -1;
+		[Tooltip("덩이 반지름, 고리 반지름 (m)")] public float Radius = 4f;
+		[Tooltip("덩이와 고리는 가운데마다 수, 줄은 전체 상한")] public int Count = 5;
+		[Tooltip("줄 간격 (m)")] public float Spacing = 4f;
+		[Tooltip("줄이 길에서 떨어지는 거리. 경사로는 경사로 폭 바깥으로 더함 (m)")] public float SideOffset = 1.5f;
+		[Tooltip("줄을 길 양쪽에 세움")] public bool BothSides;
+		[Tooltip("줄과 고리에서 꼴의 x 축을 길 방향에 맞춤")] public bool FaceAlong;
+		[Tooltip("땅 위로 보이는 높이 범위 (m)")] public Vector2 HeightRange = new(1f, 1.6f);
+		[Tooltip("폭 범위 (m)")] public Vector2 WidthRange = new(1f, 1.6f);
+		[Tooltip("깊이 / 폭")] public float DepthRatio = 1f;
+		[Tooltip("허용 기울기 (높이 / 거리)")] public float MaxSlope = 0.45f;
+		[Tooltip("발밑 높이 차 허용 (m)")] public float MaxRelief = 1.2f;
+		[Range(0f, 1f), Tooltip("지면 법선에 맞추는 비율")] public float AlignToGround;
+		[Tooltip("다른 소품과 최소 틈 (m)")] public float Gap = 0.3f;
+		public bool Collide = true;
 	}
 
 	[Serializable]
@@ -94,13 +149,19 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("랜드마크 밑을 가장 낮은 발밑보다 묻는 깊이 (m)")] public float LandmarkSink = 0.6f;
 		[Tooltip("엄폐물 밑을 묻는 깊이 (m)")] public float CoverSink = 0.25f;
 		[Tooltip("장식 높이 대비 묻는 비율")] public float DecorSinkRatio = 0.15f;
+		[Tooltip("장식과 무리 소품을 발자국 최저점보다 묻는 최소 깊이 (m)")] public float DecorMinSink = 0.18f;
+		[Tooltip("랜드마크 발밑 높이 차 허용. 넘으면 둘레의 더 평평한 자리를 고름 (m)")] public float LandmarkMaxRelief = 2f;
+		[Tooltip("나무 수관 밑 땅이 줄기 밑보다 낮아도 되는 깊이 (m)")] public float CanopyMaxDrop = 3f;
+		[Tooltip("뿌리 덩이 꼭대기가 섬 끝 위 돌출 높이 (m)")] public float HangLip = 0.3f;
 		public Color StoneColor = new(0.85f, 0.82f, 0.75f);
 		public Color AccentColor = new(0.89f, 0.34f, 0.25f);
 		public Color WoodColor = new(0.48f, 0.35f, 0.28f);
 		public Color PlantColor = new(0.55f, 0.75f, 0.35f);
 		public Color DryColor = new(0.82f, 0.76f, 0.38f);
+		public Color BloomColor = new(0.97f, 0.96f, 0.90f);
 		public RorLandmark[] Landmarks = Array.Empty<RorLandmark>();
 		public RorCoverGroup[] Cover = Array.Empty<RorCoverGroup>();
+		public RorPropCluster[] Clusters = Array.Empty<RorPropCluster>();
 		public RorDecorScatter[] Decor = Array.Empty<RorDecorScatter>();
 
 		public Color TintColor(RorPropTint tint) => tint switch
@@ -110,6 +171,7 @@ namespace WitchMendokusai.EditorTools
 			RorPropTint.Wood => WoodColor,
 			RorPropTint.Plant => PlantColor,
 			RorPropTint.Dry => DryColor,
+			RorPropTint.Bloom => BloomColor,
 			_ => throw new ArgumentOutOfRangeException(nameof(tint), tint, null),
 		};
 	}

@@ -398,21 +398,27 @@ namespace WitchMendokusai.EditorTools
 				Cover = new[]
 				{
 					new RorCoverGroup { Name = "Floor south rocks", Tier = 0, Center = new Vector2(2f, -14f), Radius = 5f, Count = 2 },
-					new RorCoverGroup { Name = "Floor arch jars", Shape = RorPropShape.Jar, Tint = RorPropTint.Accent, Tier = 0, Center = new Vector2(-2f, 40f), Radius = 8f, Count = 3, WidthRange = new Vector2(1.4f, 2f) },
+					new RorCoverGroup { Name = "Floor arch jars", Shape = RorPropShape.Jar, Tint = RorPropTint.Accent, Tier = 0, Center = new Vector2(-2f, 40f), Radius = 8f, Count = 3, HeightRange = new Vector2(2.2f, 2.6f), WidthRange = new Vector2(1.6f, 1.9f) },
 					new RorCoverGroup { Name = "Floor bend rocks", Tier = 0, Center = new Vector2(18f, 59f), Radius = 8f, Count = 3 },
 					new RorCoverGroup { Name = "East bench rocks", Tier = 1, Center = new Vector2(46f, 22f), Radius = 12f, Count = 4 },
-					new RorCoverGroup { Name = "West bench jars", Shape = RorPropShape.Jar, Tint = RorPropTint.Accent, Tier = 2, Center = new Vector2(-44f, 46f), Radius = 10f, Count = 3, WidthRange = new Vector2(1.4f, 2f) },
+					new RorCoverGroup { Name = "West bench jars", Shape = RorPropShape.Jar, Tint = RorPropTint.Accent, Tier = 2, Center = new Vector2(-44f, 46f), Radius = 10f, Count = 3, HeightRange = new Vector2(2.2f, 2.6f), WidthRange = new Vector2(1.6f, 1.9f) },
 					new RorCoverGroup { Name = "West bench rocks", Tier = 2, Center = new Vector2(-50f, 40f), Radius = 8f, Count = 2 },
 					new RorCoverGroup { Name = "Mesa walls", Shape = RorPropShape.WallChunk, Tier = 3, Center = new Vector2(-6f, 92f), Radius = 10f, Count = 3, WidthRange = new Vector2(2.6f, 4f) },
 					new RorCoverGroup { Name = "Mesa rocks", Tier = 3, Center = new Vector2(10f, 78f), Radius = 8f, Count = 2 },
 					new RorCoverGroup { Name = "Shelf rocks", Tier = 4, Center = new Vector2(60f, 68f), Radius = 6f, Count = 2 },
 				},
+				Clusters = new[]
+				{
+					new RorPropCluster { Name = "Cactus groves", Shape = RorPropShape.Cactus, Tint = RorPropTint.Plant, Points = new[] { new Vector2(12f, -24f), new Vector2(52f, 40f), new Vector2(-48f, 58f), new Vector2(12f, 92f), new Vector2(24f, 50f) }, Radius = 3.5f, Count = 3, HeightRange = new Vector2(2.8f, 4.2f), WidthRange = new Vector2(1.2f, 1.8f), MaxSlope = 0.35f },
+					new RorPropCluster { Name = "East ramp dry bushes", Shape = RorPropShape.DryBush, Tint = RorPropTint.Dry, Pattern = RorClusterPattern.Line, RampIndex = 0, Spacing = 5f, BothSides = true, Count = 10, HeightRange = new Vector2(0.7f, 1.1f), WidthRange = new Vector2(1.2f, 1.8f), Collide = false, MaxSlope = 0.6f, AlignToGround = 0.4f },
+					new RorPropCluster { Name = "Mesa ramp dry bushes", Shape = RorPropShape.DryBush, Tint = RorPropTint.Dry, Pattern = RorClusterPattern.Line, RampIndex = 2, Spacing = 5f, BothSides = true, Count = 8, HeightRange = new Vector2(0.7f, 1.1f), WidthRange = new Vector2(1.2f, 1.8f), Collide = false, MaxSlope = 0.6f, AlignToGround = 0.4f },
+					new RorPropCluster { Name = "Arch foot dry bushes", Shape = RorPropShape.DryBush, Tint = RorPropTint.Dry, Points = new[] { new Vector2(-22f, 42f), new Vector2(17f, 38f) }, Radius = 3f, Count = 4, HeightRange = new Vector2(0.7f, 1.1f), WidthRange = new Vector2(1.2f, 1.8f), Collide = false, MaxSlope = 0.6f, AlignToGround = 0.4f },
+				},
 				Decor = new[]
 				{
-					new RorDecorScatter { Name = "Dry grass", Tint = RorPropTint.Dry, Count = 70, HeightRange = new Vector2(0.3f, 0.6f) },
-					new RorDecorScatter { Name = "Cactus", Shape = RorPropShape.Cactus, Count = 18, HeightRange = new Vector2(0.8f, 1.6f), WidthRange = new Vector2(0.5f, 0.8f), MaxSlope = 0.35f },
-					new RorDecorScatter { Name = "Pebbles", Shape = RorPropShape.Boulder, Tint = RorPropTint.Stone, Count = 30, HeightRange = new Vector2(0.3f, 0.7f), WidthRange = new Vector2(0.6f, 1.2f), MaxSlope = 0.6f },
-					new RorDecorScatter { Name = "Small dead trees", Shape = RorPropShape.DeadTree, Tint = RorPropTint.Wood, Count = 8, HeightRange = new Vector2(1.6f, 2.6f), WidthRange = new Vector2(1.2f, 1.8f), MaxSlope = 0.35f },
+					new RorDecorScatter { Name = "Dry grass", Tint = RorPropTint.Dry, Count = 70, HeightRange = new Vector2(0.3f, 0.6f), ClumpCount = 12, ClumpRadius = 7f },
+					new RorDecorScatter { Name = "Pebbles", Shape = RorPropShape.Boulder, Tint = RorPropTint.Stone, Count = 30, HeightRange = new Vector2(0.25f, 0.5f), WidthRange = new Vector2(0.7f, 1.3f), MaxSlope = 0.6f, ClumpCount = 8, ClumpRadius = 5f, AlignToGround = 0.7f },
+					new RorDecorScatter { Name = "Small dead trees", Shape = RorPropShape.DeadTree, Tint = RorPropTint.Wood, Count = 8, HeightRange = new Vector2(1.6f, 2.6f), WidthRange = new Vector2(1.2f, 1.8f), MaxSlope = 0.35f, ClumpCount = 4, ClumpRadius = 6f },
 				},
 			},
 		};

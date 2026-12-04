@@ -73,6 +73,31 @@ namespace WitchMendokusai.EditorTools
 				Triangle(a, c, b);
 		}
 
+		// 면 하나. axisU x axisV 가 바깥 방향
+		private void Face(Vector3 center, Vector3 axisU, Vector3 axisV)
+		{
+			int first = Add(center - axisU - axisV);
+			int second = Add(center + axisU - axisV);
+			int third = Add(center + axisU + axisV);
+			int fourth = Add(center - axisU + axisV);
+			Triangle(first, second, third);
+			Triangle(first, third, fourth);
+		}
+
+		// 돌린 직육면체. 판자, 말뚝, 가로대
+		public void Box(Vector3 center, Vector3 halfExtents, Quaternion rotation)
+		{
+			Vector3 right = rotation * Vector3.right * halfExtents.x;
+			Vector3 up = rotation * Vector3.up * halfExtents.y;
+			Vector3 forward = rotation * Vector3.forward * halfExtents.z;
+			Face(center + right, up, forward);
+			Face(center - right, forward, up);
+			Face(center + up, forward, right);
+			Face(center - up, right, forward);
+			Face(center + forward, right, up);
+			Face(center - forward, up, right);
+		}
+
 		// 고리 두 줄 사이 옆면. 고리마다 같은 정점 수, 각도가 커지는 순서
 		private void Stitch(int lowerStart, int upperStart, int count)
 		{
