@@ -7,7 +7,7 @@ namespace WitchMendokusai.EditorTools
 	{
 		private const int SIZE = 256;
 
-		// 절벽 벽: 가로 지층 띠와 균열
+		// 절벽 벽: 모서리 진 바위 덩어리와 틈. 타일이 돌려 섞여도 어색하지 않게 방향성 없음
 		public static Texture2D Wall(string name, Color light, Color dark, int seed)
 		{
 			Color32[] pixels = new Color32[SIZE * SIZE];
@@ -17,19 +17,55 @@ namespace WitchMendokusai.EditorTools
 				{
 					float u = x / (float)SIZE;
 					float v = y / (float)SIZE;
-					float warp = Fbm(u, v, 4, seed) * 0.06f;
-					float strata = Mathf.Sin((v + warp) * Mathf.PI * 2f * 5f) * 0.5f + 0.5f;
-					float band = Mathf.Floor((v + warp) * 14f);
-					float bandShade = Hash(band, seed) * 0.35f;
-					float grain = Fbm(u * 3f, v * 3f, 8, seed + 3);
-					float crack = Mathf.Pow(1f - Mathf.Abs(Fbm(u, v * 0.4f, 6, seed + 9) * 2f - 1f), 14f);
-					float tone = Mathf.Clamp01(strata * 0.35f + bandShade + grain * 0.4f - crack * 0.5f);
+					Cell(u, v, 5, seed, out float nearest, out float edge, out float cellTone);
+					Cell(u, v, 11, seed + 4, out float _, out float fineEdge, out float fineTone);
+					float grain = Fbm(u * 2f, v * 2f, 8, seed + 3);
+					float crack = 1f - Mathf.SmoothStep(0f, 0.09f, edge) * 0.85f;
+					float fineCrack = 1f - Mathf.SmoothStep(0f, 0.06f, fineEdge) * 0.5f;
+					float tone = Mathf.Clamp01(cellTone * 0.45f + fineTone * 0.2f + grain * 0.35f - crack * 0.4f - fineCrack * 0.15f + 0.1f);
 					Color color = Color.Lerp(dark, light, tone);
-					float height = Mathf.Clamp01(tone * 0.7f + grain * 0.3f - crack * 0.4f);
+					float height = Mathf.Clamp01(0.75f - crack * 0.6f - fineCrack * 0.15f + grain * 0.25f);
 					pixels[y * SIZE + x] = new Color(color.r, color.g, color.b, height);
 				}
 			}
 			return Make(name, pixels);
+		}
+
+		// 주기 세포 잡음: 가장 가까운 점까지 거리, 둘째와의 차이 (경계), 세포 값
+		private static void Cell(float u, float v, int cells, int seed, out float nearest, out float edge, out float cellTone)
+		{
+			float px = u * cells;
+			float py = v * cells;
+			int ix = Mathf.FloorToInt(px);
+			int iy = Mathf.FloorToInt(py);
+			float best = 9f;
+			float second = 9f;
+			cellTone = 0f;
+			for (int dy = -1; dy <= 1; dy++)
+			{
+				for (int dx = -1; dx <= 1; dx++)
+				{
+					int cx = ix + dx;
+					int cy = iy + dy;
+					int wx = ((cx % cells) + cells) % cells;
+					int wy = ((cy % cells) + cells) % cells;
+					float jitterX = Hash(wx * 57f + wy * 131f, seed);
+					float jitterY = Hash(wx * 91f + wy * 17f + 3f, seed + 1);
+					float distance = Vector2.Distance(new Vector2(px, py), new Vector2(cx + jitterX, cy + jitterY));
+					if (distance < best)
+					{
+						second = best;
+						best = distance;
+						cellTone = Hash(wx * 13f + wy * 71f, seed + 2);
+					}
+					else if (distance < second)
+					{
+						second = distance;
+					}
+				}
+			}
+			nearest = best;
+			edge = second - best;
 		}
 
 		// 풀: 얼룩과 결
