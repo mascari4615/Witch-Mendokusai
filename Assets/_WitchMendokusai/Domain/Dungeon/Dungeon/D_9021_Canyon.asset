@@ -75,6 +75,6 @@ MonoBehaviour:
   <DefeatNyangPerKill>k__BackingField: 0
   <DefeatNyangMax>k__BackingField: 0
   <HasThreatLevels>k__BackingField: 0
-  <DevBuildOnly>k__BackingField: 1
+  <DevBuildOnly>k__BackingField: 0
   <KeyArt>k__BackingField: {fileID: 0}
   <ConstraintRewardRule>k__BackingField: {fileID: 0}

@@ -163,7 +163,7 @@ namespace WitchMendokusai.EditorTools
 			stageData.FindProperty("<ID>k__BackingField").intValue = recipe.StageId;
 			stageData.FindProperty("<Name>k__BackingField").stringValue = recipe.StageName;
 			stageData.FindProperty("<DisplayName>k__BackingField").stringValue = recipe.DisplayName;
-			stageData.FindProperty("<DevOnly>k__BackingField").boolValue = true;
+			stageData.FindProperty("<DevOnly>k__BackingField").boolValue = false;
 			stageData.FindProperty("<Prefab>k__BackingField").objectReferenceValue =
 				AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath).GetComponent<StageObject>();
 			stageData.ApplyModifiedPropertiesWithoutUndo();
@@ -178,7 +178,7 @@ namespace WitchMendokusai.EditorTools
 			dungeonData.FindProperty("<ID>k__BackingField").intValue = recipe.DungeonId;
 			dungeonData.FindProperty("<Name>k__BackingField").stringValue = recipe.DungeonName;
 			dungeonData.FindProperty("<Description>k__BackingField").stringValue = recipe.DungeonDescription;
-			dungeonData.FindProperty("<DevBuildOnly>k__BackingField").boolValue = true;
+			dungeonData.FindProperty("<DevBuildOnly>k__BackingField").boolValue = false;
 			SerializedProperty stages = dungeonData.FindProperty("<Stages>k__BackingField");
 			stages.arraySize = 1;
 			stages.GetArrayElementAtIndex(0).objectReferenceValue = stage;

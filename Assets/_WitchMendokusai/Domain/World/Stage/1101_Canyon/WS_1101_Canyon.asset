@@ -20,7 +20,7 @@ MonoBehaviour:
   <Type>k__BackingField: 1
   <Prefab>k__BackingField: {fileID: 6021499751333035004, guid: 2dfc1a409945b6945a7ee70855b95fc4, type: 3}
   <ShareWorldPosition>k__BackingField: 1
-  <DevOnly>k__BackingField: 1
+  <DevOnly>k__BackingField: 0
   <DisplayName>k__BackingField: "\uC0AC\uB9C9 \uD611\uACE1 (\uC2DC\uD5D8)"
   <AmbientParticles>k__BackingField: {fileID: 0}
   <RealSecondsPerGrowthMinute>k__BackingField: 60
