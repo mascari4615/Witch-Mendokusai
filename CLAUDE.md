@@ -75,6 +75,7 @@
 - `csc.rsp` 는 ASCII 플래그만
 - `run_tests` 는 `--async_tests true` 필수. 전체 스위트는 살아있는 에디터에서 완주 못 한다
 - 에디터 꺼져 있으면 자동 기동. 사용자에게 "켜주세요" 안 한다
+- Play 안 화면을 열고 찍는 일은 `.claude/scripts/wm-ui-shot.ps1` 한 줄 (템플릿 `ui-shots/<화면>.cs`). 월드 진입, 창 열기, 렌더 대기, 캡처를 한 번에 함. 화면마다 손으로 eval 을 쓰지 않고, 새 화면은 템플릿을 더한다. 사용법은 `.claude/scripts/README.md`
 
 ## Git Workflow
 
