@@ -37,5 +37,16 @@ namespace WitchMendokusai.Tests
 			Assert.That(ReachWeightMath.Weight(1f, 3f, 3f), Is.EqualTo(1f));
 			Assert.That(ReachWeightMath.Weight(4f, 3f, 3f), Is.EqualTo(0f));
 		}
+
+		[Test]
+		public void Staggered_chains_start_one_after_another_and_all_finish_together()
+		{
+			float spread = 0.4f;
+			Assert.That(ReachWeightMath.Staggered(1f, 0, 3, spread), Is.EqualTo(1f).Within(EPSILON));
+			Assert.That(ReachWeightMath.Staggered(1f, 2, 3, spread), Is.EqualTo(1f).Within(EPSILON));
+			Assert.That(ReachWeightMath.Staggered(0.2f, 2, 3, spread), Is.EqualTo(0f).Within(EPSILON));
+			Assert.That(ReachWeightMath.Staggered(0.2f, 0, 3, spread), Is.GreaterThan(ReachWeightMath.Staggered(0.2f, 2, 3, spread)));
+			Assert.That(ReachWeightMath.Staggered(0.5f, 1, 1, spread), Is.EqualTo(ReachWeightMath.Staggered(0.5f, 0, 1, spread)).Within(EPSILON));
+		}
 	}
 }

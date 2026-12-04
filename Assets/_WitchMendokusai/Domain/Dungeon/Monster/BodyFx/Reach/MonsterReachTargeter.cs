@@ -19,8 +19,13 @@ namespace WitchMendokusai
 		[SerializeField, Min(0f), Tooltip("플레이어 위치에서 위로 얼마를 겨눌지 (미터)")] private float aimHeight = 0.8f;
 		[SerializeField, Min(0.01f), Tooltip("뻗는 정도가 0 에서 1 까지 가는 데 걸리는 시간 (초)")] private float blendSeconds = 0.35f;
 
+		[SerializeField, Range(0f, 0.9f), Tooltip("촉수마다 뻗기 시작을 엇갈리는 비율. 0 이면 모두 동시")] private float staggerSpread = 0.4f;
+		[SerializeField, Min(0f), Tooltip("촉수마다 겨냥점이 좌우로 흔들리는 폭 (미터). 0 이면 모두 같은 점")] private float wobbleMeters = 0.35f;
+		[SerializeField, Min(0.01f), Tooltip("겨냥점이 한 번 흔들리는 데 걸리는 시간 (초)")] private float wobbleSeconds = 1.6f;
+
 		private MonsterObject owner;
-		private Transform goal;
+		private Transform[] goals;
+		private float clock;
 		private float weight;
 
 		private void OnEnable()
@@ -31,23 +36,32 @@ namespace WitchMendokusai
 				enabled = false;
 				throw new InvalidOperationException($"{name}: MonsterObject 아래에 붙고 촉수가 1개 이상 채워져 있어야 하며 시작 거리가 끝 거리보다 커야 함");
 			}
-			if (goal == null)
+			if (goals == null)
 			{
-				goal = new GameObject("ReachGoal").transform;
-				goal.SetParent(transform, false);
+				goals = new Transform[chains.Length];
+				for (int i = 0; i < goals.Length; i++)
+				{
+					goals[i] = new GameObject("ReachGoal" + i).transform;
+					goals[i].SetParent(transform, false);
+				}
 			}
 			weight = 0f;
-			foreach (MonsterReachChain chain in chains)
+			for (int i = 0; i < chains.Length; i++)
 			{
-				chain.ReachTarget = goal;
-				chain.Weight = 0f;
+				chains[i].ReachTarget = goals[i];
+				chains[i].Weight = 0f;
 			}
 		}
 
 		private void OnDestroy()
 		{
-			if (goal != null)
-				Destroy(goal.gameObject);
+			if (goals == null)
+				return;
+			foreach (Transform goal in goals)
+			{
+				if (goal != null)
+					Destroy(goal.gameObject);
+			}
 		}
 
 		private void LateUpdate() => Step(Time.deltaTime);
@@ -56,16 +70,23 @@ namespace WitchMendokusai
 		public void Step(float deltaTime)
 		{
 			Transform player = owner.PlayerTransform;
+			clock += deltaTime;
 			float targetWeight = 0f;
 			if (player != null)
 			{
 				Vector3 aim = player.position + Vector3.up * aimHeight;
-				goal.position = aim;
+				Vector3 side = Vector3.Cross(Vector3.up, aim - transform.position).normalized;
+				for (int i = 0; i < goals.Length; i++)
+				{
+					// 촉수마다 위상을 달리해 한 점으로 모이지 않고 어긋나게 흔들림
+					float phase = clock * Mathf.PI * 2f / wobbleSeconds + i * Mathf.PI * 2f / goals.Length;
+					goals[i].position = aim + side * (Mathf.Sin(phase) * wobbleMeters);
+				}
 				targetWeight = ReachWeightMath.Weight(Vector3.Distance(transform.position, aim), startDistance, fullDistance);
 			}
 			weight = Mathf.MoveTowards(weight, targetWeight, deltaTime / blendSeconds);
-			foreach (MonsterReachChain chain in chains)
-				chain.Weight = weight;
+			for (int i = 0; i < chains.Length; i++)
+				chains[i].Weight = ReachWeightMath.Staggered(weight, i, chains.Length, staggerSpread);
 		}
 
 		private bool IsValid()
