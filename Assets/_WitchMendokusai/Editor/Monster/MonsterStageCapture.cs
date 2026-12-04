@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace WitchMendokusai
 {
@@ -10,6 +11,7 @@ namespace WitchMendokusai
 	// 몬스터마다 한 장 (위 줄 3D, 아래 줄 2D, 가로가 시간) 으로 합침. 쓰던 임시 소환 스크립트와 외부 반복 호출을 이 하나로 대신함
 	// - 진열장의 전체 격자는 쓰지 않음 (이웃이 가리고, 한 칸이 터지면 뒤 칸이 안 나옴). 이 도구가 고른 것만 따로 세우고, 못 세운 몬스터는 이유를 적고 다음으로 넘어감
 	// - 3D 쪽에서 잰 구도를 2D 쪽에도 써서 크기를 견줄 수 있음. 3D 몸은 카메라를 마주 보게 돌림
+	// - 사진과 별도로, 게임 카메라 (Camera.main) 와 같은 각도와 거리에서 본 몸 메시의 화면 크기 (1080 높이 환산 픽셀) 와 월드 크기를 3D, 2D 마다 프레임 평균으로 재서 size-report.csv 에 한 줄씩 보탬
 	// Play 중에 부름 (unity script eval). Start 는 바로 돌아오고 EditorApplication.update 로 진행, Status 로 끝을 봄. 사용자의 몬스터 표현 설정은 끝나면 되돌림
 	public static class MonsterStageCapture
 	{
@@ -26,8 +28,49 @@ namespace WitchMendokusai
 		// 한 줄 간격과 주인공 앞 거리. 간격이 커서 한 장을 찍을 때 이웃이 화면에 안 들어옴
 		private const float ROW_SPACING = 6f;
 		private const float ROW_FORWARD = 9f;
+		// 화면 크기는 이 높이의 화면으로 환산해 적음. 게임 창 크기가 달라도 표가 같게
+		private const float REFERENCE_SCREEN_HEIGHT = 1080f;
+		// 몸이 있다고 보는 두 그림의 차이 (0~255). 반투명한 윗면과 가장자리까지 잡는 낮은 값. 잡음은 덩이 크기로 거름
+		private const int SILHOUETTE_DIFFERENCE = 6;
+		// 큰 덩이에서 이 픽셀 안에 있고 이만큼 큰 덩이는 몸의 일부로 셈. 그 밖은 잡음
+		private const int SILHOUETTE_JOIN_PIXELS = 24;
+		// 열림 반지름 (칸 픽셀). 2 면 5x5
+		private const int SILHOUETTE_OPEN_RADIUS = 2;
+		private const int SILHOUETTE_MIN_PIXELS = 12;
+		private const string SIZE_REPORT_NAME = "size-report.csv";
+		private const string SIZE_REPORT_HEADER = "id,name,view,unit_w,unit_h,screen_w_px,screen_h_px,foot_screen_px,center_screen_px,note\n";
 
 		private enum Phase { Idle = 0, Enter = 1, Settle3D = 2, Capture3D = 3, Settle2D = 4, Capture2D = 5, Done = 6 }
+
+		// 보이는 몸 실루엣의 크기를 프레임마다 쌓아 평균을 냄. 칸 사진과 같은 구도에서 몸 렌더러만 켠 그림과 다 끈 그림의 차이로 재서, 투명하게 깎이는 불꽃과 그림자 판을 메시 경계처럼 부풀리지 않음
+		private sealed class SizeSample
+		{
+			private int count;
+			private float unitWidth;
+			private float unitHeight;
+			private float footUnits;
+			private float centerUnits;
+			private float screenScale;
+
+			// 단위는 칸 카메라의 초점 면 (몬스터가 선 면) 의 월드 길이. 화면 픽셀은 게임 카메라가 주인공 거리에서 보일 때로 환산 (1080 높이 기준)
+			public void Add(float widthUnits, float heightUnits, float footBelowPivotUnits, float centerFromPivotUnits, float pixelsPerUnit)
+			{
+				count++;
+				unitWidth += widthUnits;
+				unitHeight += heightUnits;
+				footUnits += footBelowPivotUnits;
+				centerUnits += centerFromPivotUnits;
+				screenScale = pixelsPerUnit;
+			}
+
+			public string Row()
+			{
+				if (count == 0)
+					return ",,,,,";
+				float inverse = 1f / count;
+				return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:F3},{1:F3},{2:F1},{3:F1},{4:F1},{5:F1}", unitWidth * inverse, unitHeight * inverse, unitWidth * inverse * screenScale, unitHeight * inverse * screenScale, footUnits * inverse * screenScale, centerUnits * inverse * screenScale);
+			}
+		}
 
 		private sealed class Cell
 		{
@@ -37,6 +80,8 @@ namespace WitchMendokusai
 			public Vector3 Home;
 			public Texture2D[] ThreeD;
 			public Texture2D[] TwoD;
+			public SizeSample Size3D = new SizeSample();
+			public SizeSample Size2D = new SizeSample();
 			public string Note = string.Empty;
 			// 3D 쪽에서 잰 구도를 2D 쪽에도 씀. 같은 거리라야 크기를 견줄 수 있음
 			public float Distance;
@@ -256,6 +301,191 @@ namespace WitchMendokusai
 			return bounds;
 		}
 
+		// 몸 렌더러만 모음. 3D 는 몸 프리팹 아래 전부, 2D 는 스프라이트 몸 (UnitObject.SpriteRenderer). 그림자와 입자는 뺌
+		private static HashSet<Renderer> CollectBodyRenderers(MonsterObject monster, bool threeD)
+		{
+			HashSet<Renderer> set = new HashSet<Renderer>();
+			MonsterMeshBody body = monster.GetComponentInChildren<MonsterMeshBody>();
+			if (threeD && body != null && body.isActiveAndEnabled)
+			{
+				foreach (Renderer bodyRenderer in body.transform.GetComponentsInChildren<Renderer>())
+					if (bodyRenderer is ParticleSystemRenderer == false)
+						set.Add(bodyRenderer);
+				return set;
+			}
+			if (monster.SpriteRenderer != null)
+				set.Add(monster.SpriteRenderer);
+			return set;
+		}
+
+		// 열림 (침식 뒤 팽창). 몸 덩어리보다 가는 바뀜 (풀, 나무, 지평선의 그리기 잡음) 을 지움. 몸에서 이 두께보다 가는 돌기 (뿔 끝, 불꽃 끝) 도 같이 깎임
+		private static bool[] RemoveThinRows(bool[] changed)
+		{
+			return Morph(Morph(changed, true), false);
+		}
+
+		// erode 면 주변 (2 * SILHOUETTE_OPEN_RADIUS + 1 제곱) 이 다 바뀐 픽셀만 남김, 아니면 주변에 하나라도 바뀐 픽셀이 있으면 켬
+		private static bool[] Morph(bool[] source, bool erode)
+		{
+			bool[] result = new bool[source.Length];
+			for (int y = 0; y < CELL_HEIGHT; y++)
+				for (int x = 0; x < CELL_WIDTH; x++)
+				{
+					bool all = true;
+					bool any = false;
+					for (int dy = -SILHOUETTE_OPEN_RADIUS; dy <= SILHOUETTE_OPEN_RADIUS; dy++)
+						for (int dx = -SILHOUETTE_OPEN_RADIUS; dx <= SILHOUETTE_OPEN_RADIUS; dx++)
+						{
+							int nx = x + dx;
+							int ny = y + dy;
+							bool value = nx >= 0 && ny >= 0 && nx < CELL_WIDTH && ny < CELL_HEIGHT && source[ny * CELL_WIDTH + nx];
+							all &= value;
+							any |= value;
+						}
+					result[y * CELL_WIDTH + x] = erode ? all : any;
+				}
+			return result;
+		}
+
+		// 잰 근거를 눈으로 볼 수 있게 첫 프레임의 바뀐 픽셀 (흰색) 과 고른 상자 (빨간 테두리) 를 그림으로 남김
+		private static void WriteMask(Cell cell, bool threeD, bool[] changed, RectInt box)
+		{
+			Texture2D mask = new Texture2D(CELL_WIDTH, CELL_HEIGHT, TextureFormat.RGB24, false);
+			Color32[] pixels = new Color32[changed.Length];
+			for (int index = 0; index < pixels.Length; index++)
+				pixels[index] = changed[index] ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 255);
+			for (int x = box.xMin; x < box.xMax && box.width > 0; x++)
+			{
+				pixels[box.yMin * CELL_WIDTH + x] = new Color32(255, 0, 0, 255);
+				pixels[(box.yMax - 1) * CELL_WIDTH + x] = new Color32(255, 0, 0, 255);
+			}
+			for (int y = box.yMin; y < box.yMax && box.width > 0; y++)
+			{
+				pixels[y * CELL_WIDTH + box.xMin] = new Color32(255, 0, 0, 255);
+				pixels[y * CELL_WIDTH + box.xMax - 1] = new Color32(255, 0, 0, 255);
+			}
+			mask.SetPixels32(pixels);
+			mask.Apply();
+			File.WriteAllBytes(Path.Combine(outputDirectory, "mask-" + cell.Id + (threeD ? "-3d" : "-2d") + ".png"), mask.EncodeToPNG());
+			Object.DestroyImmediate(mask);
+		}
+
+		// 바뀐 픽셀들을 이어진 덩이로 묶어, 가장 큰 덩이와 그 가까이 (불꽃 혀, 떨어진 장식) 의 덩이만 감싸는 상자. 멀리 떨어진 작은 바뀜 (풀 흔들림 같은 잡음) 은 뺌
+		private static RectInt BodyBox(bool[] changed)
+		{
+			int[] label = new int[changed.Length];
+			List<RectInt> boxes = new List<RectInt>();
+			List<int> sizes = new List<int>();
+			Stack<int> pending = new Stack<int>();
+			for (int start = 0; start < changed.Length; start++)
+			{
+				if (changed[start] == false || label[start] != 0)
+					continue;
+				int id = boxes.Count + 1;
+				int minX = CELL_WIDTH;
+				int minY = CELL_HEIGHT;
+				int maxX = -1;
+				int maxY = -1;
+				int size = 0;
+				label[start] = id;
+				pending.Push(start);
+				while (pending.Count > 0)
+				{
+					int index = pending.Pop();
+					int x = index % CELL_WIDTH;
+					int y = index / CELL_WIDTH;
+					size++;
+					minX = Mathf.Min(minX, x);
+					maxX = Mathf.Max(maxX, x);
+					minY = Mathf.Min(minY, y);
+					maxY = Mathf.Max(maxY, y);
+					for (int dy = -1; dy <= 1; dy++)
+						for (int dx = -1; dx <= 1; dx++)
+						{
+							int nx = x + dx;
+							int ny = y + dy;
+							if (nx < 0 || ny < 0 || nx >= CELL_WIDTH || ny >= CELL_HEIGHT)
+								continue;
+							int next = ny * CELL_WIDTH + nx;
+							if (changed[next] && label[next] == 0)
+							{
+								label[next] = id;
+								pending.Push(next);
+							}
+						}
+				}
+				boxes.Add(new RectInt(minX, minY, maxX - minX + 1, maxY - minY + 1));
+				sizes.Add(size);
+			}
+			if (boxes.Count == 0)
+				return new RectInt(0, 0, 0, 0);
+			int largest = 0;
+			for (int i = 1; i < boxes.Count; i++)
+				if (sizes[i] > sizes[largest])
+					largest = i;
+			RectInt near = boxes[largest];
+			near.xMin -= SILHOUETTE_JOIN_PIXELS;
+			near.yMin -= SILHOUETTE_JOIN_PIXELS;
+			near.xMax += SILHOUETTE_JOIN_PIXELS;
+			near.yMax += SILHOUETTE_JOIN_PIXELS;
+			RectInt result = boxes[largest];
+			for (int i = 0; i < boxes.Count; i++)
+			{
+				if (i == largest || sizes[i] < SILHOUETTE_MIN_PIXELS || near.Overlaps(boxes[i]) == false)
+					continue;
+				result.xMin = Mathf.Min(result.xMin, boxes[i].xMin);
+				result.yMin = Mathf.Min(result.yMin, boxes[i].yMin);
+				result.xMax = Mathf.Max(result.xMax, boxes[i].xMax);
+				result.yMax = Mathf.Max(result.yMax, boxes[i].yMax);
+			}
+			return result;
+		}
+
+		// 보이는 몸 실루엣을 잼. 몸 렌더러만 켠 그림과 몬스터 렌더러를 다 끈 그림의 차이가 있는 픽셀의 경계 상자
+		private static void MeasureSilhouette(Cell cell, bool threeD)
+		{
+			MonsterObject monster = cell.Object;
+			Renderer[] all = monster.GetComponentsInChildren<Renderer>(true);
+			HashSet<Renderer> body = CollectBodyRenderers(monster, threeD);
+			bool[] saved = new bool[all.Length];
+			ShadowCastingMode[] savedShadows = new ShadowCastingMode[all.Length];
+			for (int i = 0; i < all.Length; i++)
+			{
+				saved[i] = all[i].forceRenderingOff;
+				savedShadows[i] = all[i].shadowCastingMode;
+				// 몸이 바닥에 드리우는 그림자는 몸 크기가 아님
+				all[i].shadowCastingMode = ShadowCastingMode.Off;
+				all[i].forceRenderingOff = body.Contains(all[i]) == false;
+			}
+			Texture2D withBody = Render(cell, out Vector2 pivot);
+			foreach (Renderer each in all)
+				each.forceRenderingOff = true;
+			Texture2D without = Render(cell, out Vector2 ignored);
+			for (int i = 0; i < all.Length; i++)
+			{
+				all[i].forceRenderingOff = saved[i];
+				all[i].shadowCastingMode = savedShadows[i];
+			}
+			Color32[] first = withBody.GetPixels32();
+			Color32[] second = without.GetPixels32();
+			bool[] changed = new bool[first.Length];
+			for (int index = 0; index < first.Length; index++)
+				changed[index] = Mathf.Max(Mathf.Abs(first[index].r - second[index].r), Mathf.Abs(first[index].g - second[index].g), Mathf.Abs(first[index].b - second[index].b)) > SILHOUETTE_DIFFERENCE;
+			changed = RemoveThinRows(changed);
+			RectInt box = BodyBox(changed);
+			if (frameIndex == 0)
+				WriteMask(cell, threeD, changed, box);
+			Object.DestroyImmediate(withBody);
+			Object.DestroyImmediate(without);
+			if (box.width <= 0)
+				return;
+			Camera main = Camera.main;
+			float cellPixelsPerUnit = CELL_HEIGHT / (2f * cell.Distance * Mathf.Tan(FOV * 0.5f * Mathf.Deg2Rad));
+			float mainDistance = Vector3.Distance(main.transform.position, PlayerProvider.Instance.Current.transform.position);
+			float gamePixelsPerUnit = main.orthographic ? REFERENCE_SCREEN_HEIGHT / (2f * main.orthographicSize) : REFERENCE_SCREEN_HEIGHT / (2f * mainDistance * Mathf.Tan(main.fieldOfView * 0.5f * Mathf.Deg2Rad));
+			(threeD ? cell.Size3D : cell.Size2D).Add(box.width / cellPixelsPerUnit, box.height / cellPixelsPerUnit, (pivot.y - box.yMin) / cellPixelsPerUnit, (box.center.x - pivot.x) / cellPixelsPerUnit, gamePixelsPerUnit);
+		}
+
 		// Renderer.bounds 는 그리기 전이면 앞 크기가 남아 있을 수 있어, 메시 경계를 지금 변환으로 다시 잼
 		private static void EncapsulateFresh(ref Bounds bounds, Renderer renderer)
 		{
@@ -280,11 +510,12 @@ namespace WitchMendokusai
 				if (cell.Object == null || cell.Object.isActiveAndEnabled == false)
 					continue;
 				FaceCamera(cell.Object);
-				(threeD ? cell.ThreeD : cell.TwoD)[frameIndex] = Render(cell);
+				(threeD ? cell.ThreeD : cell.TwoD)[frameIndex] = Render(cell, out Vector2 ignoredPivot);
+				MeasureSilhouette(cell, threeD);
 			}
 		}
 
-		private static Texture2D Render(Cell cell)
+		private static Texture2D Render(Cell cell, out Vector2 pivotInCell)
 		{
 			Camera main = Camera.main;
 			MonsterObject monster = cell.Object;
@@ -306,6 +537,8 @@ namespace WitchMendokusai
 			camera.transform.position = focus - camera.transform.forward * cell.Distance;
 			RenderTexture target = new RenderTexture(CELL_WIDTH, CELL_HEIGHT, 24);
 			camera.targetTexture = target;
+			// 화면 좌표는 목표 그림 크기를 정한 뒤에 잼 (그 전에는 게임 창 크기 기준)
+			pivotInCell = camera.WorldToScreenPoint(monster.transform.position);
 			camera.Render();
 			RenderTexture.active = target;
 			Texture2D image = new Texture2D(CELL_WIDTH, CELL_HEIGHT, TextureFormat.RGB24, false);
@@ -321,8 +554,15 @@ namespace WitchMendokusai
 		private static string WriteSheets()
 		{
 			StringBuilder log = new StringBuilder();
+			string reportPath = Path.Combine(outputDirectory, SIZE_REPORT_NAME);
+			if (File.Exists(reportPath) == false)
+				File.WriteAllText(reportPath, SIZE_REPORT_HEADER);
 			foreach (Cell cell in cells)
 			{
+				string monsterName = cell.Data != null ? cell.Data.Name : string.Empty;
+				string note = cell.Note.Replace(',', ' ').Replace('\n', ' ');
+				File.AppendAllText(reportPath, cell.Id + "," + monsterName + ",3D," + cell.Size3D.Row() + "," + note + "\n");
+				File.AppendAllText(reportPath, cell.Id + "," + monsterName + ",2D," + cell.Size2D.Row() + ",\n");
 				Despawn(cell);
 				Texture2D sheet = new Texture2D(CELL_WIDTH * frames, CELL_HEIGHT * 2, TextureFormat.RGB24, false);
 				for (int frame = 0; frame < frames; frame++)
