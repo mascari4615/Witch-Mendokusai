@@ -64,5 +64,7 @@ namespace WitchMendokusai.EditorTools
 		public Color WallDark = new(0.34f, 0.22f, 0.20f);
 		public Color GrassLight = new(0.62f, 0.66f, 0.30f);
 		public Color GrassDark = new(0.26f, 0.38f, 0.16f);
+		[Tooltip("Floating 은 위 덩이 수치, 나머지는 Ground 수치로 굽기")] public RorStageKind Kind = RorStageKind.Floating;
+		public RorGround Ground = new();
 	}
 }

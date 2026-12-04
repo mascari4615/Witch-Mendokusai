@@ -10,7 +10,7 @@ namespace WitchMendokusai.EditorTools
 		private const float ROCK_SLOPE_START = 0.38f;
 		private const float ROCK_SLOPE_FULL = 0.85f;
 
-		public static Texture2D Build(RorTerrainField field, Rect world, int size)
+		public static Texture2D Build(IRorStageField field, Rect world, int size)
 		{
 			Texture2D texture = new(size, size, TextureFormat.RGBA32, true, true)
 			{
@@ -33,7 +33,7 @@ namespace WitchMendokusai.EditorTools
 			return texture;
 		}
 
-		private static Color32 Pixel(RorTerrainField field, Vector2 point)
+		private static Color32 Pixel(IRorStageField field, Vector2 point)
 		{
 			if (field.TrySurface(point, out float _, out float rim) == false)
 				return new Color(1f, 0f, 0f, 0f);

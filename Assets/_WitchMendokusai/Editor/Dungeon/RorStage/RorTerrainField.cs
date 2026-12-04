@@ -4,7 +4,7 @@ using UnityEngine;
 namespace WitchMendokusai.EditorTools
 {
 	// 설계도를 높이 함수로 바꾸는 순수 수학. 메시, 제어 질감, 충돌 검사가 모두 같은 함수를 읽어 어긋나지 않음
-	public sealed class RorTerrainField
+	public sealed class RorTerrainField : IRorStageField
 	{
 		private const float ENTRY_FLAT_RADIUS = 12f;
 		private const float RIM_ROLL_BAND = 0.07f;

@@ -24,7 +24,7 @@ namespace WitchMendokusai.EditorTools
 
 			string folder = EnsureFolder(STAGE_ROOT, recipe.FolderName);
 			string art = EnsureFolder(folder, "Art");
-			RorTerrainField field = new(recipe);
+			IRorStageField field = RorStageField.Create(recipe);
 
 			Rect world = field.WorldRect(2f);
 			Texture2D control = SaveTexture(RorControlMap.Build(field, world, recipe.ControlSize), art + "/Control.asset");
@@ -49,18 +49,10 @@ namespace WitchMendokusai.EditorTools
 				Transform geometry = AddChild(root.transform, recipe.StageName + " geometry");
 				Transform scenery = AddChild(root.transform, recipe.StageName + " scenery");
 
-				RorDiskMesh.Build(recipe.Main, field.MainTop, recipe.Rings, recipe.Segments, out Mesh top, out Mesh under);
-				AddSurface(geometry, "Main top", SaveMesh(top, art + "/MainTop.asset"), terrainMaterial, true);
-				AddSurface(scenery, "Main underside", SaveMesh(under, art + "/MainUnderside.asset"), undersideMaterial, false);
-
-				for (int i = 0; i < recipe.Satellites.Length; i++)
-				{
-					int index = i;
-					RorDiskMesh.Build(recipe.Satellites[i], point => field.SatelliteTop(index, point),
-						Mathf.Max(24, recipe.Rings / 4), Mathf.Max(48, recipe.Segments / 3), out Mesh satelliteTop, out Mesh satelliteUnder);
-					AddSurface(scenery, "Floating top " + i, SaveMesh(satelliteTop, art + "/SatelliteTop" + i + ".asset"), terrainMaterial, false);
-					AddSurface(scenery, "Floating underside " + i, SaveMesh(satelliteUnder, art + "/SatelliteUnder" + i + ".asset"), undersideMaterial, false);
-				}
+				if (field is RorGridField grid)
+					AddGridSurfaces(recipe, grid, geometry, scenery, art, terrainMaterial);
+				else
+					AddFloatingSurfaces(recipe, (RorTerrainField)field, geometry, scenery, art, terrainMaterial, undersideMaterial);
 
 				ConfigureTerrain(terrain, geometry, recipe, field);
 				string prefabPath = folder + "/Stage_" + recipe.StageName + ".prefab";
@@ -76,7 +68,36 @@ namespace WitchMendokusai.EditorTools
 			Debug.Log($"[{nameof(RorStageBaker)}] {recipe.StageName} 구움: 스테이지 {recipe.StageId}, 던전 {recipe.DungeonId}");
 		}
 
-		private static void ConfigureTerrain(LayeredDungeonTerrain terrain, Transform geometry, RorStageRecipe recipe, RorTerrainField field)
+		private static void AddFloatingSurfaces(RorStageRecipe recipe, RorTerrainField field, Transform geometry, Transform scenery, string art,
+			Material terrainMaterial, Material undersideMaterial)
+		{
+			RorDiskMesh.Build(recipe.Main, field.MainTop, recipe.Rings, recipe.Segments, out Mesh top, out Mesh under);
+			AddSurface(geometry, "Main top", SaveMesh(top, art + "/MainTop.asset"), terrainMaterial, true);
+			AddSurface(scenery, "Main underside", SaveMesh(under, art + "/MainUnderside.asset"), undersideMaterial, false);
+
+			for (int i = 0; i < recipe.Satellites.Length; i++)
+			{
+				int index = i;
+				RorDiskMesh.Build(recipe.Satellites[i], point => field.SatelliteTop(index, point),
+					Mathf.Max(24, recipe.Rings / 4), Mathf.Max(48, recipe.Segments / 3), out Mesh satelliteTop, out Mesh satelliteUnder);
+				AddSurface(scenery, "Floating top " + i, SaveMesh(satelliteTop, art + "/SatelliteTop" + i + ".asset"), terrainMaterial, false);
+				AddSurface(scenery, "Floating underside " + i, SaveMesh(satelliteUnder, art + "/SatelliteUnder" + i + ".asset"), undersideMaterial, false);
+			}
+		}
+
+		// 바닥 격자 땅은 밟는 면, 먼 산 고리는 배경. 격자 끝은 둘레 벽 꼭대기라 고리 발치와 같이 가려짐
+		private static void AddGridSurfaces(RorStageRecipe recipe, RorGridField field, Transform geometry, Transform scenery, string art,
+			Material terrainMaterial)
+		{
+			RorGround ground = recipe.Ground;
+			Mesh land = RorGridMesh.BuildGrid(recipe.StageName + " ground", field.GroundRect, ground.CellSize, field.Height);
+			AddSurface(geometry, "Ground", SaveMesh(land, art + "/Ground.asset"), terrainMaterial, true);
+			Mesh ring = RorGridMesh.BuildRing(recipe.StageName + " far ring", ground.Center, ground.FarRingInner, ground.FarRingOuter,
+				ground.FarRingRings, ground.FarRingSegments, field.FarRingHeight, ground.CellSize);
+			AddSurface(scenery, "Far ring", SaveMesh(ring, art + "/FarRing.asset"), terrainMaterial, false);
+		}
+
+		private static void ConfigureTerrain(LayeredDungeonTerrain terrain, Transform geometry, RorStageRecipe recipe, IRorStageField field)
 		{
 			SerializedObject serialized = new(terrain);
 			serialized.FindProperty("geometry").objectReferenceValue = geometry;
@@ -87,6 +108,8 @@ namespace WitchMendokusai.EditorTools
 				Vector2 point = recipe.SpawnPoints[i];
 				if (field.TrySurface(point, out float height, out float _) == false)
 					throw new InvalidOperationException($"{recipe.StageName}: 생성 자리 {point} 가 땅 밖입니다.");
+				if (field is RorGridField grid && grid.RimFactor(point) > 0f)
+					throw new InvalidOperationException($"{recipe.StageName}: 생성 자리 {point} 가 둘레 벽 위입니다.");
 				points.GetArrayElementAtIndex(i).vector3Value = new Vector3(point.x, height, point.y);
 			}
 			serialized.ApplyModifiedPropertiesWithoutUndo();
