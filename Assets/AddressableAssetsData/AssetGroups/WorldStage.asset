@@ -21,6 +21,24 @@ MonoBehaviour:
     m_SerializedLabels:
     - WorldStage
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 79216fbc9fbb6c94db6b75edb3c351a9
+    m_Address: WorldStage/1099
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WorldStage
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8f4c11589e03f454ea84731a960f8b9d
+    m_Address: WorldStage/1100
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WorldStage
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b87b746fb0924644da7d4493856817be
+    m_Address: WorldStage/1101
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WorldStage
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4e282f66f0ca832bfb080d217ea0e07b
     m_Address: WorldStage/7
     m_ReadOnly: 0

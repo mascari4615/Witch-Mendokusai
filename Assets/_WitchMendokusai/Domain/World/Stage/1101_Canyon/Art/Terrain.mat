@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Terrain
+  m_Shader: {fileID: 4800000, guid: 8d805ab55aa340a0a18e878376ee46b4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Control:
+        m_Texture: {fileID: 2800000, guid: 4979e04573945314ab08cbe812126657, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L0:
+        m_Texture: {fileID: 2800000, guid: da15bf939db50f74b9d92f67b3dd66f0, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L1:
+        m_Texture: {fileID: 2800000, guid: 37e97c9e47263ba4b8bd43939ca6ddbe, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L2:
+        m_Texture: {fileID: 2800000, guid: b6097aa8e2560334cb1e7994eb7db774, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _L3:
+        m_Texture: {fileID: 2800000, guid: 9b6c887e05b636f49b2298057d4b27ff, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 112ac5bc33ffc324ab5b4015ec8aa3a4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Wall:
+        m_Texture: {fileID: 2800000, guid: ca0d38ff10aff0448b9e6aaee89161e3, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AllRock: 0
+    - _Far: 1
+    - _HeightBlend: 0.45
+    - _Hex: 1
+    - _Linear: 0.5
+    - _Macro: 1
+    - _Patch: 0.3
+    - _WallBand: 0.8
+    - _WallNoise: 0
+    - _WallOn: 1
+    - _WallTile: 15
+    m_Colors:
+    - _ShadeTint: {r: 1, g: 1, b: 1, a: 1}
+    - _Tiles: {r: 2.6, g: 5, b: 3, a: 6}
+    - _WallSteep: {r: 0.82, g: 0.62, b: 0, a: 0}
+    - _WorldSize: {r: -294, g: -262, b: 604, a: 604}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

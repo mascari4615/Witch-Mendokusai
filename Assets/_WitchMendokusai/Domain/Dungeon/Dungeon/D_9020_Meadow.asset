@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6d8fd8717f6222488a652cc89e7e531, type: 3}
+  m_Name: D_9020_Meadow
+  m_EditorClassIdentifier: 
+  <ID>k__BackingField: 9020
+  <Name>k__BackingField: "\uB4E4\uD310 \uC5B8\uB355 (\uC2DC\uD5D8)"
+  <Description>k__BackingField: "\uC2DC\uB0B4\uAC00 \uD750\uB974\uB294 \uD480 \uC5B8\uB355\uACFC \uC120\uB3CC \uACE0\uC6D0\uC744 \uB2EC\uB9AC\uBA70 \uC0DD\uC874\uD558\uC138\uC694."
+  <Sprite>k__BackingField: {fileID: 21300000, guid: c7a51b0d85c056048b11aa66440abaad, type: 3}
+  <Sprites>k__BackingField: []
+  <GroundObstacles>k__BackingField: {fileID: 0}
+  <MapObjectBudget>k__BackingField: {fileID: 0}
+  <ThreatPolicy>k__BackingField:
+    <SpawnPolicy>k__BackingField: 0
+    <ForwardHalfAngle>k__BackingField: 30
+    <ForwardWeight>k__BackingField: 0.5
+    <OffscreenStep>k__BackingField: 2
+    <OffscreenMaxDistance>k__BackingField: 30
+    <RetirePolicy>k__BackingField: 0
+  <Arena>k__BackingField:
+    <Shape>k__BackingField: 0
+    <Mode>k__BackingField: 0
+    <HalfSize>k__BackingField: 40
+    <SpawnInset>k__BackingField: 1.5
+    <CircleSegments>k__BackingField: 64
+    <WallHeight>k__BackingField: 4
+    <WallThickness>k__BackingField: 1
+    <HazardDamagePercent>k__BackingField: 5
+    <HazardInterval>k__BackingField: 1
+    <LineColor>k__BackingField: {r: 1, g: 0.35, b: 0.3, a: 1}
+    <LineWidth>k__BackingField: 0.35
+  <WavePatterns>k__BackingField: []
+  <WaveOptions>k__BackingField:
+    <ClearOnFinalBossKill>k__BackingField: 0
+    <FinalBoss>k__BackingField: {fileID: 0}
+    <AfterFinalBossPeriodicRate>k__BackingField: 0.1
+    <ScaleExpWithSpawnRate>k__BackingField: 0
+    <ExpFollow>k__BackingField: 1
+    <ClearMobsOnBossSpawn>k__BackingField: 0
+    <ClearMobsDelay>k__BackingField: 0.5
+  <ObjectiveType>k__BackingField: 0
+  <MapType>k__BackingField: 0
+  <ClearValue>k__BackingField: 1
+  <TimeBySecond>k__BackingField: 150
+  <Constraints>k__BackingField: []
+  <Stages>k__BackingField:
+  - {fileID: 11400000, guid: 8f4c11589e03f454ea84731a960f8b9d, type: 2}
+  <MonsterWaves>k__BackingField:
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    <StartTime>k__BackingField: 0
+    <EndTime>k__BackingField: 150
+    <SpawnDelay>k__BackingField: 0.55
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 9
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: ba81b4cedffb421abe18329dd80d7ee5, type: 2}
+    <StartTime>k__BackingField: 30
+    <EndTime>k__BackingField: 150
+    <SpawnDelay>k__BackingField: 3
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 2
+  <ResourceNodeWaves>k__BackingField: []
+  <Rewards>k__BackingField: []
+  <EventTable>k__BackingField: {fileID: 0}
+  <DefeatNyangPerKill>k__BackingField: 0
+  <DefeatNyangMax>k__BackingField: 0
+  <HasThreatLevels>k__BackingField: 0
+  <DevBuildOnly>k__BackingField: 1
+  <KeyArt>k__BackingField: {fileID: 0}
+  <ConstraintRewardRule>k__BackingField: {fileID: 0}

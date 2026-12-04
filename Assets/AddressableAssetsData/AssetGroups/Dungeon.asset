@@ -21,6 +21,24 @@ MonoBehaviour:
     m_SerializedLabels:
     - Dungeon
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 100b5eac05afebc4ca39a73766c65d9d
+    m_Address: Dungeon/9019
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dungeon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22cb412735f94a740893e6d68c67deb6
+    m_Address: Dungeon/9020
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dungeon
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e6deda856e92a84eb1b1cec62f53d90
+    m_Address: Dungeon/9021
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dungeon
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 18b8fc0dced87474a9c8e0e1e099a551
     m_Address: Dungeon/0
     m_ReadOnly: 0
