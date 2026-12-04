@@ -166,9 +166,18 @@ namespace WitchMendokusai.EditorTools
 			Grass = new RorGrassRecipe
 			{
 				Seed = 5,
-				ClumpsPerSquareMeter = 1.1f,
-				RootColor = new Color(0.30f, 0.38f, 0.22f),
-				TipColor = new Color(0.82f, 0.86f, 0.42f),
+				ClumpsPerSquareMeter = 2.6f,
+				BladeHeight = new Vector2(0.5f, 1.1f),
+				BladeWidth = 0.09f,
+				ClumpRadius = 0.35f,
+				PatchThreshold = 0.15f,
+				SparseShare = 0.35f,
+				FlowerThreshold = 0.45f,
+				FlowersPerClump = 1f,
+				FlowerDiameter = 0.26f,
+				FlowerHeight = new Vector2(0.45f, 0.8f),
+				RootColor = new Color(0.35f, 0.45f, 0.25f),
+				TipColor = new Color(0.90f, 0.90f, 0.50f),
 				EntryThinRadius = 5f,
 				FlowerColors = new[]
 				{
