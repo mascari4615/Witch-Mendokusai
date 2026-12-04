@@ -7,7 +7,7 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 3D 몬스터 몸의 사망 잔상. 죽는 순간 몸 (스킨 메시와 애니메이터 상태 그대로) 을 몬스터에서 떼어 받아 사망 동작을 끝까지 틀고 투명해지게 한 뒤, 풀에 넣어 다음 몬스터가 다시 씀
 	/// - 몬스터 본체는 그대로 즉시 꺼짐. 떼어 낸 몸은 이 오브젝트의 자식이라 같이 꺼지지 않음
-	/// - 투명도, 하이라이트, 외곽선 폭을 재질 값에서 0 까지 같은 비율로 내림 (MaterialPropertyBlock). 색과 피격 점멸 (_BaseColor, _Emission) 은 죽은 순간 값 그대로
+	/// - 몸 프리팹 (MonsterMeshBody.deathFadeProperties) 이 적은 재질 값 (Jelly Toon 은 투명도, 하이라이트, 외곽선 폭, 위습 셰이더는 _Fade) 을 0 까지 같은 비율로 내림 (MaterialPropertyBlock). 색과 피격 점멸 (_BaseColor, _Emission) 은 죽은 순간 값 그대로
 	/// - 불투명 부위 (싹, 얼굴, 렌더 큐 2500 미만) 는 잔상 동안만 같은 재질을 투명 큐로 복사한 것으로 바꿔 그림. 복사본은 재질마다 하나를 모두가 나눠 씀
 	/// - 수 상한은 사망 스타일의 MaxGhosts 를 2D 잔상 (MonsterLifeFxDriver) 과 나눠 씀. 넘으면 떼지 않고 몸은 몬스터와 같이 꺼짐
 	/// - 게임 시간으로 흐름. 시간과 투명도 곡선은 몸 프리팹 (MonsterMeshBody) 의 값
@@ -15,16 +15,6 @@ namespace WitchMendokusai
 	/// </summary>
 	public sealed class MonsterBodyGhost3D : MonoBehaviour
 	{
-		// 잔상 동안 같은 비율로 0 까지 내리는 Jelly Toon 값. 투명도가 0 이어도 하이라이트와 그린 얼굴은 불투명하게 남는 셰이더라 같이 내림
-		private static readonly int[] FADED_PROPERTY_IDS =
-		{
-			Shader.PropertyToID("_OpacityCenter"),
-			Shader.PropertyToID("_OpacityEdge"),
-			Shader.PropertyToID("_HighlightStrength"),
-			Shader.PropertyToID("_PaintedFaceStrength"),
-			Shader.PropertyToID("_OutlineWidth"),
-		};
-
 		private static MonsterBodyGhost3D instance;
 
 		public static bool HasInstance => instance != null;
@@ -45,6 +35,8 @@ namespace WitchMendokusai
 		// 몸 하나의 렌더러별 원래 재질과 값. 풀에서 같은 몸이 다시 죽으면 그대로 씀
 		private sealed class Fade
 		{
+			// 몸 프리팹 (MonsterMeshBody.DeathFadePropertyIds) 이 적은, 같은 비율로 0 까지 내릴 재질 값
+			public int[] PropertyIds;
 			public Renderer[] Renderers;
 			public Material[] LiveMaterials;
 			public Material[] GhostMaterials;
@@ -80,7 +72,7 @@ namespace WitchMendokusai
 			body.Detach(transform);
 			Fade fade = FadeOf(body);
 			for (int i = 0; i < fade.Renderers.Length; i++)
-				fade.Renderers[i].sharedMaterial = fade.GhostMaterials[i];
+				SwapMaterial(fade.Renderers[i], fade.GhostMaterials[i]);
 
 			Ghost ghost = new() { Body = body, Fade = fade, Elapsed = 0f, Seconds = body.DeathSeconds(style) };
 			ghosts.Add(ghost);
@@ -132,8 +124,8 @@ namespace WitchMendokusai
 				Renderer bodyRenderer = fade.Renderers[i];
 				// 몸이 넣어 둔 색과 점멸을 지우지 않게 받아서 덧씀
 				bodyRenderer.GetPropertyBlock(properties);
-				for (int j = 0; j < FADED_PROPERTY_IDS.Length; j++)
-					properties.SetFloat(FADED_PROPERTY_IDS[j], fade.BaseValues[i * FADED_PROPERTY_IDS.Length + j] * opacity);
+				for (int j = 0; j < fade.PropertyIds.Length; j++)
+					properties.SetFloat(fade.PropertyIds[j], fade.BaseValues[i * fade.PropertyIds.Length + j] * opacity);
 				bodyRenderer.SetPropertyBlock(properties);
 			}
 		}
@@ -152,7 +144,7 @@ namespace WitchMendokusai
 			{
 				// 다음 주인이 SyncFromDummy 로 색을 다시 넣음. 내린 값이 남지 않게 통째로 비움
 				fade.Renderers[i].SetPropertyBlock(null);
-				fade.Renderers[i].sharedMaterial = fade.LiveMaterials[i];
+				SwapMaterial(fade.Renderers[i], fade.LiveMaterials[i]);
 			}
 			ghost.Body.gameObject.SetActive(false);
 			if (freeBodies.TryGetValue(ghost.Body.Source, out Stack<MonsterMeshBody> stack) == false)
@@ -163,27 +155,36 @@ namespace WitchMendokusai
 			stack.Push(ghost.Body);
 		}
 
+		// 같은 재질이면 건드리지 않음. 불씨 VFX 의 렌더러 (VFXRenderer) 는 재질을 못 바꾸고, 같은 재질을 다시 넣어도 죽을 때마다 경고를 냄
+		private static void SwapMaterial(Renderer bodyRenderer, Material material)
+		{
+			if (bodyRenderer.sharedMaterial != material)
+				bodyRenderer.sharedMaterial = material;
+		}
+
 		private Fade FadeOf(MonsterMeshBody body)
 		{
 			if (fades.TryGetValue(body, out Fade fade))
 				return fade;
 			Renderer[] renderers = body.BodyRenderers;
+			int[] propertyIds = body.DeathFadePropertyIds;
 			fade = new Fade
 			{
+				PropertyIds = propertyIds,
 				Renderers = renderers,
 				LiveMaterials = new Material[renderers.Length],
 				GhostMaterials = new Material[renderers.Length],
-				BaseValues = new float[renderers.Length * FADED_PROPERTY_IDS.Length],
+				BaseValues = new float[renderers.Length * propertyIds.Length],
 			};
 			for (int i = 0; i < renderers.Length; i++)
 			{
 				Material live = renderers[i].sharedMaterial;
 				fade.LiveMaterials[i] = live;
 				fade.GhostMaterials[i] = TransparentCopy(live);
-				for (int j = 0; j < FADED_PROPERTY_IDS.Length; j++)
+				for (int j = 0; j < propertyIds.Length; j++)
 				{
-					int propertyId = FADED_PROPERTY_IDS[j];
-					fade.BaseValues[i * FADED_PROPERTY_IDS.Length + j] = live != null && live.HasProperty(propertyId) ? live.GetFloat(propertyId) : 0f;
+					int propertyId = propertyIds[j];
+					fade.BaseValues[i * propertyIds.Length + j] = live != null && live.HasProperty(propertyId) ? live.GetFloat(propertyId) : 0f;
 				}
 			}
 			fades.Add(body, fade);

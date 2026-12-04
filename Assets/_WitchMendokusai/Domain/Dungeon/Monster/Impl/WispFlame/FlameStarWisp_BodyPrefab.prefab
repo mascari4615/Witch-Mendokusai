@@ -424,6 +424,8 @@ MonoBehaviour:
   hitTrigger: Hit
   deadParameter: Dead
   deathSeconds: 0
+  deathFadeProperties:
+  - _Fade
   deathOpacityCurve:
     serializedVersion: 2
     m_Curve:

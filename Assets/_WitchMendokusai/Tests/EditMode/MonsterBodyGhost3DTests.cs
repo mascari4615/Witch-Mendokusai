@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace WitchMendokusai.Tests
@@ -7,6 +8,7 @@ namespace WitchMendokusai.Tests
 	public sealed class MonsterBodyGhost3DTests
 	{
 		private static readonly int OPACITY_CENTER_ID = Shader.PropertyToID("_OpacityCenter");
+		private static readonly int FADE_ID = Shader.PropertyToID("_Fade");
 		private const float BASE_OPACITY = 0.5f;
 
 		private GameObject host;
@@ -91,6 +93,55 @@ namespace WitchMendokusai.Tests
 			Assert.That(ghosts.FreeCount(bodyPrefab), Is.EqualTo(1));
 			Assert.That(body.gameObject.activeSelf, Is.False);
 			Assert.That(bodyRenderer.HasPropertyBlock(), Is.False);
+		}
+
+		[Test]
+		public void Ghost_fades_the_property_the_body_names()
+		{
+			// 위습 셰이더는 _OpacityCenter 가 아니라 _Fade 를 읽음. 몸이 이름을 적은 프로퍼티만 내려가야 함
+			Material flame = new Material(Shader.Find("WM/Wisp Flame"));
+			GameObject wispPrefab = new GameObject("WispBodyPrefab");
+			MonsterMeshBody wispBody = wispPrefab.AddComponent<MonsterMeshBody>();
+			SerializedObject fields = new SerializedObject(wispBody);
+			SerializedProperty list = fields.FindProperty("deathFadeProperties");
+			list.arraySize = 1;
+			list.GetArrayElementAtIndex(0).stringValue = "_Fade";
+			fields.ApplyModifiedPropertiesWithoutUndo();
+			GameObject model = GameObject.CreatePrimitive(PrimitiveType.Quad);
+			model.transform.SetParent(wispPrefab.transform, false);
+			Renderer wispRenderer = model.GetComponent<Renderer>();
+			wispRenderer.sharedMaterial = flame;
+			try
+			{
+				MonsterMeshBody body = MonsterMeshBody.Apply(null, wispPrefab, dummy);
+				ghosts.TryTake(body, style);
+				ghosts.Tick(body.DeathSeconds(style) * 0.5f);
+
+				MaterialPropertyBlock block = new MaterialPropertyBlock();
+				wispRenderer.GetPropertyBlock(block);
+				Assert.That(block.GetFloat(FADE_ID), Is.GreaterThan(0f).And.LessThan(1f));
+				Assert.That(block.HasFloat(OPACITY_CENTER_ID), Is.False, "목록에 없는 슬라임 값은 건드리지 않음");
+			}
+			finally
+			{
+				Object.DestroyImmediate(wispPrefab);
+				Object.DestroyImmediate(flame);
+			}
+		}
+
+		[TestCase("FlameStarWisp")]
+		[TestCase("FlameManaWisp")]
+		[TestCase("FlameGroundWisp")]
+		public void Wisp_body_prefab_fades_every_mesh_layer_through_fade(string key)
+		{
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_WitchMendokusai/Domain/Dungeon/Monster/Impl/WispFlame/" + key + "_BodyPrefab.prefab");
+			Assert.That(prefab, Is.Not.Null);
+			MonsterMeshBody body = prefab.GetComponent<MonsterMeshBody>();
+			Assert.That(body.DeathFadePropertyIds, Is.EqualTo(new[] { FADE_ID }));
+			MeshRenderer[] layers = prefab.GetComponentsInChildren<MeshRenderer>(true);
+			Assert.That(layers.Length, Is.EqualTo(7));
+			foreach (MeshRenderer layer in layers)
+				Assert.That(layer.sharedMaterial.HasProperty(FADE_ID), Is.True, layer.name + " 의 재질 " + layer.sharedMaterial.name + " 에 _Fade 가 없음");
 		}
 
 		[Test]

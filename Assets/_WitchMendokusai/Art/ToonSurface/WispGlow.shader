@@ -46,6 +46,7 @@ Shader "WM/Wisp Glow"
         [Header(Monster body feedback)]
         _Emission ("Hit flash (set by the body)", Range(0, 1)) = 0
         _FlashResponse ("How much this material whitens on hit flash", Range(0, 1)) = 1
+        _Fade ("Death fade by screen-door dither, the body stays opaque (set by the death ghost, 1 leaves it unchanged)", Range(0, 1)) = 1
     }
 
     SubShader
@@ -88,6 +89,7 @@ Shader "WM/Wisp Glow"
             half _BobSpeed;
             half _Emission;
             half _FlashResponse;
+            half _Fade;
         CBUFFER_END
 
         struct Attributes
@@ -138,6 +140,17 @@ Shader "WM/Wisp Glow"
             backAxis = cross(rightAxis, upAxis);
         }
 
+        // Death fade without a blend state: the body is opaque (it covers what is behind it and writes depth), so it thins out by dropping a growing share of its pixels
+        // in a fixed screen pattern (interleaved gradient noise). _Fade 1 draws everything, 0 nothing.
+        void ClipByFade(float4 positionCS)
+        {
+            if (_Fade < 0.999h)
+            {
+                float pattern = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
+                clip(_Fade - pattern - 0.0001);
+            }
+        }
+
         Varyings BuildVaryings(Attributes input, float3 positionOS)
         {
             Varyings output;
@@ -179,6 +192,7 @@ Shader "WM/Wisp Glow"
             half4 fragOutline(Varyings input) : SV_Target
             {
                 clip(0.5h - _FaceOnly);
+                ClipByFade(input.positionCS);
                 half3 color = lerp(_OutlineColor.rgb, half3(1, 1, 1), saturate(_Emission) * _FlashResponse);
                 return half4(color, 1);
             }
@@ -268,6 +282,7 @@ Shader "WM/Wisp Glow"
                 half brow = max(BrowMask(faceFlat, -1), BrowMask(faceFlat, 1)) * _BrowStrength;
                 half faceMark = saturate(eye + brow) * front;
                 clip(_FaceOnly > 0.5h ? faceMark - 0.5h : 1.0h);
+                ClipByFade(input.positionCS);
 
                 float starDistance = StarDistance((flat - _StarOffset.xy) / _StarSize, 1.0, 0.5) * _StarSize;
                 half star = (1.0h - smoothstep(-0.01h, 0.015h, starDistance)) * front * (1.0h - faceMark) * _StarStrength;

@@ -42,6 +42,7 @@ Shader "WM/Wisp Flame"
         _CenterAlpha ("Opacity where the shell faces the camera", Range(0, 1)) = 0.12
         _EdgePower ("Fresnel power (higher keeps the centre clear longer)", Range(0.3, 6)) = 1.4
         _Opacity ("Overall opacity", Range(0, 1)) = 0.9
+        _Fade ("Death fade, multiplies the opacity (set by the death ghost, 1 leaves it unchanged)", Range(0, 1)) = 1
         _Solid ("0 adds light, 1 covers", Range(0, 1)) = 0.35
         [Header(Camera tilt)]
         _TiltAmount ("Tilt the body up toward the screen-up direction", Range(0, 1)) = 0.9
@@ -99,6 +100,7 @@ Shader "WM/Wisp Flame"
                 half _CenterAlpha;
                 half _EdgePower;
                 half _Opacity;
+                half _Fade;
                 half _Solid;
                 half _TiltAmount;
                 half _Sway;
@@ -235,7 +237,7 @@ Shader "WM/Wisp Flame"
                     float along = input.ribbon.y;
                     float ribbonNoise = Fbm(float3(input.ribbon.x * 2.2 + input.ribbon.z * 9.0, along * 2.8 - _Time.y * _ScrollSpeed, input.ribbon.z * 13.0));
                     float ribbonDensity = ribbonNoise * 1.2 + (1.0 - along) * 0.9 - across * 0.95 - 0.28 + _Bias * 0.5;
-                    half ribbonAlpha = smoothstep(0.0h, _Soft, ribbonDensity) * _Opacity;
+                    half ribbonAlpha = smoothstep(0.0h, _Soft, ribbonDensity) * _Opacity * _Fade;
                     half ribbonHeat = saturate((1.0 - along) * 0.8 + (1.0 - across) * 0.3 + ribbonNoise * 0.25 - 0.32);
                     half3 ribbonColor = lerp(_OuterColor.rgb, _MidColor.rgb, smoothstep(0.15h, 0.5h, ribbonHeat));
                     ribbonColor = lerp(ribbonColor, _HotColor.rgb, smoothstep(0.66h, 1.0h, ribbonHeat));
@@ -249,7 +251,7 @@ Shader "WM/Wisp Flame"
                 float density = noise - tail * tail * _Erode + _Bias - edge * edge * _EdgeErode - belly * belly * _BottomErode;
                 half alpha = smoothstep(0.0h, _Soft, density);
                 half viewAlpha = lerp(_CenterAlpha, 1.0h, pow(edge, _EdgePower));
-                alpha *= viewAlpha * _Opacity;
+                alpha *= viewAlpha * _Opacity * _Fade;
 
                 // hot where the noise is dense and low on the body, cool at the edge and the tip
                 half heat = saturate(noise * 1.1 + (1.0 - height) * 0.35 - edge * 0.35 - tail * 0.25);

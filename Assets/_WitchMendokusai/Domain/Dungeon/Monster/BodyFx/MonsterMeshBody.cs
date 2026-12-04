@@ -41,12 +41,21 @@ namespace WitchMendokusai
 		[Header("Death ghost")]
 		[SerializeField, Min(0f), Tooltip("죽은 뒤 몸이 사망 동작을 틀며 투명해지는 초. 0 이면 몬스터 사망 스타일의 Seconds")] private float deathSeconds;
 		[SerializeField, Tooltip("죽은 뒤 투명도 배율. 가로축 진행도 0 ~ 1, 1 이면 재질 값 그대로")] private AnimationCurve deathOpacityCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+		[SerializeField, Tooltip("죽은 뒤 투명도 배율과 같은 비율로 재질 값에서 0 까지 내릴 프로퍼티 이름. 몸의 셰이더가 투명도로 읽는 값을 적음 (기본값은 WM/Jelly Toon, 위습 셰이더 둘은 _Fade)")] private string[] deathFadeProperties =
+		{
+			"_OpacityCenter",
+			"_OpacityEdge",
+			"_HighlightStrength",
+			"_PaintedFaceStrength",
+			"_OutlineWidth",
+		};
 
 		// 이 몸을 만든 프리팹. 풀 몸을 여러 종이 나눠 쓸 때 종이 바뀌었는지 가림
 		public GameObject Source { get; private set; }
 		public SpriteRenderer Dummy { get; private set; }
 
 		private Renderer[] renderers;
+		private int[] deathFadePropertyIds;
 		private MaterialPropertyBlock dummyProperties;
 		private MaterialPropertyBlock bodyProperties;
 		private UnitObject owner;
@@ -147,6 +156,7 @@ namespace WitchMendokusai
 			if (renderers != null)
 				return;
 			renderers = GetComponentsInChildren<Renderer>(true);
+			deathFadePropertyIds = System.Array.ConvertAll(deathFadeProperties, Shader.PropertyToID);
 			dummyProperties = new MaterialPropertyBlock();
 			bodyProperties = new MaterialPropertyBlock();
 			speedHash = Animator.StringToHash(speedParameter);
@@ -213,6 +223,16 @@ namespace WitchMendokusai
 		public float DeathSeconds(MonsterDeathStyle style) => deathSeconds > 0f ? deathSeconds : style.Seconds;
 
 		public float DeathOpacity(float progress) => deathOpacityCurve.Evaluate(progress);
+
+		// 죽은 뒤 투명도 배율에 맞춰 내릴 재질 프로퍼티 번호 (사망 잔상이 읽음)
+		public int[] DeathFadePropertyIds
+		{
+			get
+			{
+				EnsureCache();
+				return deathFadePropertyIds;
+			}
+		}
 
 		public Renderer[] BodyRenderers
 		{
