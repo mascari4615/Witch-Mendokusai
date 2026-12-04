@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30284bfe5bd403f4a94529bd768db142, type: 3}
+  m_Name: MOB_62_ManaGroundWisp3D
+  m_EditorClassIdentifier: 
+  <ID>k__BackingField: 62
+  <Name>k__BackingField: "\uB9C8\uB098 \uB545 \uC704\uC2A4\uD504 3D"
+  <Description>k__BackingField: 
+  <Sprite>k__BackingField: {fileID: 0}
+  <Sprites>k__BackingField: []
+  <Affiliation>k__BackingField: -1
+  <Prefab>k__BackingField: {fileID: 3526382156744442106, guid: ce8596f8f9843d04aaa9470c331d717a, type: 3}
+  <DefaultSkills>k__BackingField:
+  - {fileID: 11400000, guid: f6a29f2c960129f45894db4732554d4b, type: 2}
+  <Material>k__BackingField: {fileID: 2100000, guid: 8e0308143c144b92ba51de5e6c6559b3, type: 2}
+  <InitStatInfos>k__BackingField:
+    initStats:
+    - unitStat: 2
+      value: 8
+    - unitStat: 300
+      value: 0
+  <Type>k__BackingField: 0
+  <Loots>k__BackingField:
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: 41d3b97fb16981c4f949742deac36232, type: 2}
+    <Percentage>k__BackingField: 20
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: c93b3b25b6029194dabd908b48701409, type: 2}
+    <Percentage>k__BackingField: 10
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: a4ae19ecc14aeff4384a471b45db6f39, type: 2}
+    <Percentage>k__BackingField: 5
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: fa1e42f560679c74eb12d34c2b39de1f, type: 2}
+    <Percentage>k__BackingField: 1
+  <Attack>k__BackingField: {fileID: 0}
+  <HitInvincibleSeconds>k__BackingField: -1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <KeepsTintAsElite>k__BackingField: 0
+  <Remains>k__BackingField: {fileID: 11400000, guid: 689bf4a230710ce4186f6c2f4fec7555, type: 2}
+  <BodyFx>k__BackingField: {fileID: 0}
+  <Grudge>k__BackingField:
+    <DollId>k__BackingField: -1
+    <SpeedPercent>k__BackingField: 0
+    <DamagePercent>k__BackingField: 0
+  <Temperament>k__BackingField: {fileID: 0}
+  <Affixes>k__BackingField: []
+  <BodyPrefab3D>k__BackingField: {fileID: 3374952396932206026, guid: bfb0894f15f4c2046899f02ef60e4935, type: 3}
