@@ -34,7 +34,7 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.06f;
 		private static readonly float UPPER_PER_WIDTH = 0.8f;
 		private static readonly float LOWER_PER_WIDTH = 0.9f;
-		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.5f;
+		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.6f;
 		private static readonly float LIFT_PER_WIDTH = 0.25f;
 		private static readonly Color LEG_COLOR = new Color(0.14f, 0.26f, 0.12f, 1f);
 

@@ -33,8 +33,8 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float REST_SIDE_PER_WIDTH = 0.9f;
 		private static readonly float FOOT_SIZE_PER_WIDTH = 0.14f;
 		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.06f;
-		private static readonly float LEG_SEGMENT_PER_WIDTH = 0.42f;
-		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.35f;
+		private static readonly float LEG_SEGMENT_PER_WIDTH = 0.6f;
+		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.38f;
 		private static readonly float LIFT_PER_WIDTH = 0.12f;
 		private static readonly Color LEG_COLOR = new Color(0.16f, 0.3f, 0.12f, 1f);
 
@@ -118,6 +118,18 @@ namespace WitchMendokusai.EditorTools
 					Vector3 restLocal = new Vector3(sign * width * REST_SIDE_PER_WIDTH, 0f, 0f) * inverseSegmentScale;
 					legs[i * 2 + side] = new MonsterSetupKit.LegSpec(segments[i], hipLocal, restLocal, $"{i}{(side == 0 ? "L" : "R")}", legScale);
 				}
+			}
+			// 짝 (0-1, 2-3) 이 대각이 되도록 두 마디 단위로 (왼 앞, 오른 뒤, 오른 앞, 왼 뒤) 로 재배열
+			for (int i = 0; i + 1 < SEGMENT_COUNT; i += 2)
+			{
+				MonsterSetupKit.LegSpec leftFront = legs[i * 2];
+				MonsterSetupKit.LegSpec rightFront = legs[i * 2 + 1];
+				MonsterSetupKit.LegSpec leftBack = legs[i * 2 + 2];
+				MonsterSetupKit.LegSpec rightBack = legs[i * 2 + 3];
+				legs[i * 2] = leftFront;
+				legs[i * 2 + 1] = rightBack;
+				legs[i * 2 + 2] = rightFront;
+				legs[i * 2 + 3] = leftBack;
 			}
 			Material material = MonsterSetupKit.EnsureDarkMaterial(FEET_MATERIAL, "Centipede_Foot", LEG_COLOR);
 			MonsterSetupKit.LegShape shape = new(headWidth * FOOT_SIZE_PER_WIDTH, headWidth * LEG_THICKNESS_PER_WIDTH, headWidth * LEG_SEGMENT_PER_WIDTH, headWidth * LEG_SEGMENT_PER_WIDTH, headWidth * STEP_DISTANCE_PER_WIDTH, headWidth * LIFT_PER_WIDTH);

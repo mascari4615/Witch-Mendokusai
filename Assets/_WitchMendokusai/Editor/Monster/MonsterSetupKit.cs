@@ -156,6 +156,7 @@ namespace WitchMendokusai.EditorTools
 				leg.FindPropertyRelative("hip").objectReferenceValue = legs[i].Hip;
 				leg.FindPropertyRelative("foot").objectReferenceValue = foot;
 				leg.FindPropertyRelative("restLocal").vector3Value = legs[i].RestLocal;
+				leg.FindPropertyRelative("scale").floatValue = legs[i].Scale;
 
 				SerializedProperty limb = limbs.GetArrayElementAtIndex(i);
 				limb.FindPropertyRelative("hip").objectReferenceValue = legs[i].Hip;
