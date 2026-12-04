@@ -53,6 +53,8 @@ namespace WitchMendokusai
 		// 이 몸을 만든 프리팹. 풀 몸을 여러 종이 나눠 쓸 때 종이 바뀌었는지 가림
 		public GameObject Source { get; private set; }
 		public SpriteRenderer Dummy { get; private set; }
+		// 모델 앞쪽이 +Z 가 아닐 때 더하는 각도. 도감 3D 보기가 몸을 카메라 쪽으로 세울 때 읽음
+		public float ModelYawOffset => modelYawOffset;
 
 		private Renderer[] renderers;
 		private int[] deathFadePropertyIds;
