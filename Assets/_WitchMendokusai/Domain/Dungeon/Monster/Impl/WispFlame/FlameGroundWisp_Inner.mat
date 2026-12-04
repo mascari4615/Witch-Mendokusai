@@ -29,7 +29,7 @@ Material:
     - _BobAmount: 0.05
     - _BobSpeed: 2
     - _Brightness: 1.6
-    - _BulbCenterHeight: 0.46
+    - _BulbCenterHeight: 0.52
     - _CenterAlpha: 0.02
     - _Cull: 2
     - _EdgeErode: 0.6
@@ -50,10 +50,10 @@ Material:
     - _Solid: 0
     - _Sway: 0.07
     - _SwaySpeed: 3.5
-    - _TailLength: 0.90385807
+    - _TailLength: 0.86324966
     - _TiltAmount: 0.9
     - _TongueFlicker: 0.25
-    - _TotalHeight: 1.3638581
+    - _TotalHeight: 1.3832496
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _HotColor: {r: 1, g: 0.9780392, b: 0.8380392, a: 1}

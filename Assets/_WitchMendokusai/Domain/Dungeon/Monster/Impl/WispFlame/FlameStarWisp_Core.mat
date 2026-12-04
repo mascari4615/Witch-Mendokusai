@@ -29,8 +29,8 @@ Material:
     - _BobSpeed: 2
     - _BrowStrength: 1
     - _BrowThickness: 0.055
-    - _BulbCenterHeight: 0.38
-    - _BulbRadius: 0.38
+    - _BulbCenterHeight: 0.22
+    - _BulbRadius: 0.22
     - _EdgeMix: 0.5
     - _EdgePower: 1.6
     - _Emission: 0
@@ -42,19 +42,19 @@ Material:
     - _StarGlow: 0.35
     - _StarSize: 0.28
     - _StarStrength: 1
-    - _TailLength: 0.31046265
+    - _TailLength: 0.17619908
     - _TiltAmount: 0.9
-    - _TotalHeight: 0.69046265
+    - _TotalHeight: 0.39619908
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _BodyColor: {r: 1, g: 0.7556863, b: 0.34705883, a: 1}
+    - _BodyColor: {r: 1, g: 0.9558824, b: 0.72058827, a: 1}
     - _EyeColor: {r: 0.16470589, g: 0.101960786, b: 0.07058824, a: 1}
     - _EyeOffset: {r: 0.26, g: 0.17, b: 0, a: 0}
     - _EyeRadius: {r: 0.105, g: 0.14, b: 0, a: 0}
     - _FaceShift: {r: 0, g: 0, b: 0, a: 0}
     - _LightColor: {r: 1, g: 0.9411765, b: 0.627451, a: 1}
     - _OutlineColor: {r: 0.15699998, g: 0.13299996, b: 0.14899996, a: 1}
-    - _ShadeColor: {r: 0.9311765, g: 0.4256863, b: 0.09117647, a: 1}
+    - _ShadeColor: {r: 1, g: 0.77254903, b: 0.37254903, a: 1}
     - _StarColor: {r: 1, g: 0.93, b: 0.58, a: 1}
     - _StarOffset: {r: 0, g: -0.4, b: 0, a: 0}
   m_BuildTextureStacks: []
