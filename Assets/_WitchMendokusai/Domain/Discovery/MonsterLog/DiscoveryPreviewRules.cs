@@ -45,13 +45,14 @@ namespace WitchMendokusai
 				{
 					continue;
 				}
+				Bounds rendererBounds = BodyBounds(bodyRenderer);
 				if (found)
 				{
-					bounds.Encapsulate(bodyRenderer.bounds);
+					bounds.Encapsulate(rendererBounds);
 				}
 				else
 				{
-					bounds = bodyRenderer.bounds;
+					bounds = rendererBounds;
 					found = true;
 				}
 			}
@@ -59,5 +60,46 @@ namespace WitchMendokusai
 		}
 
 		private static bool IsBodyMesh(Renderer bodyRenderer) => bodyRenderer is MeshRenderer || bodyRenderer is SkinnedMeshRenderer;
+
+		// 스킨 메시의 Renderer.bounds 는 에셋의 localBounds 라서 뼈가 키운 실제 모양보다 작을 수 있음 (진흙 슬라임: bounds 0.71 폭, 구운 정점 1.15 폭).
+		// 그 값으로 카메라를 잡으면 몸이 칸을 넘으므로, 스킨 메시는 지금 자세를 구워 정점으로 월드 범위를 잼. 구울 수 없으면 bounds 로 물러남.
+		private static Bounds BodyBounds(Renderer bodyRenderer)
+		{
+			SkinnedMeshRenderer skinned = bodyRenderer as SkinnedMeshRenderer;
+			if (skinned == null || skinned.sharedMesh == null)
+			{
+				return bodyRenderer.bounds;
+			}
+
+			Mesh baked = new Mesh();
+			skinned.BakeMesh(baked, true);
+			Vector3[] vertices = baked.vertices;
+			DestroyMesh(baked);
+			if (vertices.Length == 0)
+			{
+				return bodyRenderer.bounds;
+			}
+
+			// 구운 정점은 렌더러 로컬 공간이고 스케일은 이미 반영됨 (useScale)
+			Matrix4x4 toWorld = Matrix4x4.TRS(skinned.transform.position, skinned.transform.rotation, Vector3.one);
+			Bounds skinnedBounds = new Bounds(toWorld.MultiplyPoint3x4(vertices[0]), Vector3.zero);
+			for (int index = 1; index < vertices.Length; index++)
+			{
+				skinnedBounds.Encapsulate(toWorld.MultiplyPoint3x4(vertices[index]));
+			}
+			return skinnedBounds;
+		}
+
+		private static void DestroyMesh(Mesh mesh)
+		{
+			if (Application.isPlaying)
+			{
+				Object.Destroy(mesh);
+			}
+			else
+			{
+				Object.DestroyImmediate(mesh);
+			}
+		}
 	}
 }

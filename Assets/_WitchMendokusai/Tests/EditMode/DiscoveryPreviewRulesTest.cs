@@ -82,6 +82,36 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Measure_uses_the_posed_vertices_of_a_skinned_body_not_its_stale_local_bounds()
+		{
+			// 에셋의 localBounds 가 실제 모양보다 작은 스킨 메시 (뼈가 키운 몸) 를 흉내냄
+			GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+			Mesh cubeMesh = Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
+			Object.DestroyImmediate(cube);
+			BoneWeight[] weights = new BoneWeight[cubeMesh.vertexCount];
+			for (int index = 0; index < weights.Length; index++)
+			{
+				weights[index].boneIndex0 = 0;
+				weights[index].weight0 = 1f;
+			}
+			body = new GameObject("SkinnedBody");
+			cubeMesh.boneWeights = weights;
+			cubeMesh.bindposes = new[] { Matrix4x4.identity };
+			SkinnedMeshRenderer skinned = body.AddComponent<SkinnedMeshRenderer>();
+			skinned.sharedMesh = cubeMesh;
+			skinned.bones = new[] { body.transform };
+			skinned.rootBone = body.transform;
+			skinned.localBounds = new Bounds(Vector3.zero, Vector3.one * 0.1f);
+
+			bool measured = DiscoveryPreviewRules.TryMeasure(body, out Bounds bounds);
+
+			Assert.That(measured, Is.True);
+			Assert.That(bounds.size.x, Is.EqualTo(1f).Within(TOLERANCE));
+			Assert.That(bounds.size.y, Is.EqualTo(1f).Within(TOLERANCE));
+			Object.DestroyImmediate(cubeMesh);
+		}
+
+		[Test]
 		public void Measure_skips_disabled_renderers_and_effect_renderers()
 		{
 			body = GameObject.CreatePrimitive(PrimitiveType.Cube);
