@@ -1,4 +1,5 @@
 using System;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -33,7 +34,7 @@ namespace WitchMendokusai
 
 		private RenderSnapshot snapshot;
 		private SkyDirector pausedSky;
-		private Camera farClipCamera;
+		private CinemachineCamera farClipVirtualCamera;
 		private float previousFarClip;
 
 		public StageAtmosphereLook Look => look;
@@ -68,6 +69,7 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
+			ApplyFarClip();
 			Camera mainCamera = Camera.main;
 			if (mainCamera == null)
 				return;
@@ -113,22 +115,33 @@ namespace WitchMendokusai
 			DynamicGI.UpdateEnvironment();
 		}
 
-		// 먼 클립은 카메라 한 대의 값. 켜질 때 올리고 꺼질 때 원래 값으로
+		// 먼 클립은 Cinemachine 렌즈가 매 프레임 카메라에 써 넣음. 지금 활성인 가상 카메라 렌즈를 올리고 꺼질 때 되돌림
 		private void ApplyFarClip()
 		{
-			Camera mainCamera = Camera.main;
-			if (look.CameraFarClip <= 0f || mainCamera == null)
+			if (look.CameraFarClip <= 0f)
 				return;
-			farClipCamera = mainCamera;
-			previousFarClip = mainCamera.farClipPlane;
-			mainCamera.farClipPlane = Mathf.Max(previousFarClip, look.CameraFarClip);
+			Camera mainCamera = Camera.main;
+			CinemachineBrain brain = mainCamera != null ? mainCamera.GetComponent<CinemachineBrain>() : null;
+			CinemachineCamera active = brain != null ? brain.ActiveVirtualCamera as CinemachineCamera : null;
+			if (active == null || active == farClipVirtualCamera)
+				return;
+			RestoreFarClip();
+			farClipVirtualCamera = active;
+			previousFarClip = active.Lens.FarClipPlane;
+			LensSettings lens = active.Lens;
+			lens.FarClipPlane = Mathf.Max(previousFarClip, look.CameraFarClip);
+			active.Lens = lens;
 		}
 
 		private void RestoreFarClip()
 		{
-			if (farClipCamera != null)
-				farClipCamera.farClipPlane = previousFarClip;
-			farClipCamera = null;
+			if (farClipVirtualCamera != null)
+			{
+				LensSettings lens = farClipVirtualCamera.Lens;
+				lens.FarClipPlane = previousFarClip;
+				farClipVirtualCamera.Lens = lens;
+			}
+			farClipVirtualCamera = null;
 		}
 
 		private static Skybox MainCameraSkybox()
