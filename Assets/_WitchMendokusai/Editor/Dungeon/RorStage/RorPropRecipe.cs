@@ -141,6 +141,7 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("생성 자리 둘레 비우는 반지름 (m)")] public float SpawnClearRadius = 4f;
 		[Tooltip("상호작용 물체 자리 둘레 비우는 반지름 (m)")] public float InteractableClearRadius = 3.5f;
 		[Tooltip("엄폐물 허용 기울기 (높이 / 거리)")] public float CoverMaxSlope = 0.3f;
+		[Tooltip("소품 발판 바깥 고리 점검 반지름 배율")] public float ReliefOuterRadius = 1.15f;
 		[Tooltip("엄폐물 발밑 높이 차 허용 (m)")] public float CoverMaxRelief = 0.8f;
 		[Tooltip("엄폐물 자리 땅이 단 높이에서 벗어나도 되는 폭 (m)")] public float TierTolerance = 2.5f;
 		[Tooltip("소품 사이 최소 틈 (m)")] public float Gap = 1.2f;

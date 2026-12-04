@@ -42,7 +42,6 @@ namespace WitchMendokusai.EditorTools
 		private const int ATTEMPTS_PER_PROP = 40;
 		private const int ATTEMPTS_PER_SLOT = 8;
 		private const int RELIEF_SAMPLES = 12;
-		private const float RELIEF_OUTER_RADIUS = 1.15f;
 		private const int CANOPY_SAMPLES = 8;
 		private const int ANCHOR_YAW_STEPS = 8;
 		private const float ANCHOR_VOID_DROP = 8f;
@@ -245,7 +244,7 @@ namespace WitchMendokusai.EditorTools
 				{
 					if (field.TrySurface(Around(footprint, i, RELIEF_SAMPLES, 1f), out float rim, out float _) == false)
 						return false;
-					if (field.TrySurface(Around(footprint, i, RELIEF_SAMPLES, RELIEF_OUTER_RADIUS), out float outer, out float _) == false)
+					if (field.TrySurface(Around(footprint, i, RELIEF_SAMPLES, field.Recipe.Props.ReliefOuterRadius), out float outer, out float _) == false)
 						return false;
 					lowest = Mathf.Min(lowest, Mathf.Min(rim, outer));
 					highest = Mathf.Max(highest, rim);

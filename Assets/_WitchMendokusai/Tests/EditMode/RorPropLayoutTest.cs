@@ -12,9 +12,6 @@ namespace WitchMendokusai.Tests
 	{
 		private const int MIN_LANDMARKS = 6;
 		private const int MIN_COVER_PER_TIER = 2;
-		private const float MIN_COVER_HEIGHT = 1.5f;
-		private const float MAX_COVER_HEIGHT = 3f;
-		private const float HEIGHT_TOLERANCE = 0.001f;
 		private const float CLEAR_TOLERANCE = 0.001f;
 		private const float SIZE_TOLERANCE = 0.01f;
 		private const int RIM_SAMPLES = 12;
@@ -88,11 +85,11 @@ namespace WitchMendokusai.Tests
 					continue;
 				Vector2 point = new(placement.Position.x, placement.Position.z);
 				Assert.That(field.TrySurface(point, out float surface, out float _), Is.True, $"{stageName} {placement.Name}");
-				Assert.That(placement.GroundHeight, Is.EqualTo(surface).Within(HEIGHT_TOLERANCE), $"{stageName} {placement.Name}");
+				Assert.That(placement.GroundHeight, Is.EqualTo(surface).Within(0.001f), $"{stageName} {placement.Name}");
 				Assert.That(placement.Position.y, Is.LessThan(surface), $"{stageName} {placement.Name} 밑이 떠 있음");
 				float visible = placement.Position.y + placement.Scale.y - surface;
-				Assert.That(visible, Is.EqualTo(placement.VisibleHeight).Within(HEIGHT_TOLERANCE), $"{stageName} {placement.Name}");
-				Assert.That(visible, Is.InRange(MIN_COVER_HEIGHT, MAX_COVER_HEIGHT), $"{stageName} {placement.Name}");
+				Assert.That(visible, Is.EqualTo(placement.VisibleHeight).Within(0.001f), $"{stageName} {placement.Name}");
+				Assert.That(visible, Is.InRange(1.5f, 3f), $"{stageName} {placement.Name}");
 				Assert.That(placement.Collide, Is.True, $"{stageName} {placement.Name}");
 			}
 		}

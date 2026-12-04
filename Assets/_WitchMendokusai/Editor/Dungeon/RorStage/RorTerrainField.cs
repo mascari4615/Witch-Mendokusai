@@ -6,7 +6,6 @@ namespace WitchMendokusai.EditorTools
 	// 설계도를 높이 함수로 바꾸는 순수 수학. 메시, 제어 질감, 충돌 검사가 모두 같은 함수를 읽어 어긋나지 않음
 	public sealed class RorTerrainField : IRorStageField
 	{
-		private const float ENTRY_FLAT_RADIUS = 12f;
 		private const float RIM_ROLL_BAND = 0.07f;
 		private const float RIM_ROLL_DROP = 0.9f;
 
@@ -140,7 +139,7 @@ namespace WitchMendokusai.EditorTools
 		public float MainTop(Vector2 point)
 		{
 			RorLandmass land = recipe.Main;
-			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / ENTRY_FLAT_RADIUS);
+			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / recipe.EntryFlatRadius);
 			float height = TierHeight(point) + Undulate(land, point) * entryFade;
 			float rampWeight = RampWeight(point, out float rampHeight, out float _);
 			height = Mathf.Lerp(height, rampHeight + Undulate(land, point) * 0.2f * entryFade, rampWeight);

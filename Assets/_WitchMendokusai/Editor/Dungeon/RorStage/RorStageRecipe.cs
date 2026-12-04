@@ -17,6 +17,7 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("가운데 밑 깊이 (m)")] public float Keel = 30f;
 		[Tooltip("가장자리 수직 절벽 높이 (m)")] public float Lip = 3.4f;
 		[Tooltip("윗면 굴곡 진폭 (m)")] public float Undulation = 1.0f;
+		[Tooltip("밑면 지층 계단 경계가 흔들리는 잡음 배율")] public float TerraceNoiseScale = 0.045f;
 		public int Seed;
 	}
 
@@ -54,6 +55,9 @@ namespace WitchMendokusai.EditorTools
 		public RorRamp[] Ramps = Array.Empty<RorRamp>();
 		[Tooltip("단 사이 절벽이 서는 폭의 절반 (m). 작을수록 가파름")] public float StepSoftness = 1.8f;
 		[Tooltip("단 경계가 일그러지는 정도")] public float TierWarp = 0.28f;
+		[Tooltip("진입 둘레 윗면 굴곡이 서서히 켜지는 반지름 (m)")] public float EntryFlatRadius = 12f;
+		[Tooltip("상호작용 물체 자리 찾기에서 한 고리의 각도 칸 수")] public int InteractableSnapAngles = 16;
+		[Tooltip("상호작용 물체 발판 둘레 점검 각도 칸 수")] public int InteractableFootprintAngles = 8;
 		public RorLandmass[] Satellites = Array.Empty<RorLandmass>();
 		public float[] SatelliteHeights = Array.Empty<float>();
 		[Tooltip("원형 격자 고리 수")] public int Rings = 150;

@@ -46,8 +46,6 @@ namespace WitchMendokusai.EditorTools
 		public const int MAX_COUNT = 14;
 		public const float SNAP_RADIUS = 8f;
 		private const float SNAP_STEP = 1f;
-		private const int SNAP_ANGLES = 16;
-		private const int FOOTPRINT_ANGLES = 8;
 		private const float SLOPE_STEP = 1f;
 		private const string ASSET_FOLDER = "Assets/_WitchMendokusai/Domain/Dungeon/MapObject/Resources/MapObjects/";
 
@@ -123,7 +121,7 @@ namespace WitchMendokusai.EditorTools
 			bool teleporter = entry.Kind == RorInteractableKind.Teleporter;
 			for (float radius = 0f; radius <= SNAP_RADIUS; radius += SNAP_STEP)
 			{
-				int angles = radius > 0f ? SNAP_ANGLES : 1;
+				int angles = radius > 0f ? recipe.InteractableSnapAngles : 1;
 				for (int i = 0; i < angles; i++)
 				{
 					float angle = Mathf.PI * 2f * i / angles;
@@ -163,9 +161,9 @@ namespace WitchMendokusai.EditorTools
 			if (field.Slope(point, SLOPE_STEP) > maxSlope)
 				return false;
 			float footprint = teleporter ? TELEPORTER_FOOTPRINT : FOOTPRINT;
-			for (int i = 0; i < FOOTPRINT_ANGLES; i++)
+			for (int i = 0; i < recipe.InteractableFootprintAngles; i++)
 			{
-				float angle = Mathf.PI * 2f * i / FOOTPRINT_ANGLES;
+				float angle = Mathf.PI * 2f * i / recipe.InteractableFootprintAngles;
 				Vector2 edge = point + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * footprint;
 				if (IsWalkable(field, edge, out float edgeHeight) == false)
 					return false;

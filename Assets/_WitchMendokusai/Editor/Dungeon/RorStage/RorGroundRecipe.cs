@@ -44,6 +44,7 @@ namespace WitchMendokusai.EditorTools
 	{
 		[Tooltip("격자와 놀이 구역의 가운데 (m)")] public Vector2 Center;
 		[Tooltip("정사각 격자 한 변 (m)")] public float Size = 220f;
+		[Tooltip("모서리 흔들림 잡음의 시작 어긋남")] public float NoiseOffset = 137f;
 		[Tooltip("격자 칸 한 변 (m)")] public float CellSize = 1f;
 
 		[Header("Play area and rim")]

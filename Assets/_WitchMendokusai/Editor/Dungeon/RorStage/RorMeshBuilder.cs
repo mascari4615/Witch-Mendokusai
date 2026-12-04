@@ -27,7 +27,7 @@ namespace WitchMendokusai.EditorTools
 	// 소품 메시를 쌓는 도구. 끝에 면마다 정점을 따로 둬 각진 저폴리 음영으로 냄
 	public sealed class RorMeshBuilder
 	{
-		private const float UV_SCALE = 0.5f;
+		[Tooltip("면 투영 질감 좌표 배율")] public float UvScale = 0.5f;
 		private const float VERTICAL_NOISE = 0.3f;
 		private const float PARALLEL_LIMIT = 0.0001f;
 
@@ -238,14 +238,14 @@ namespace WitchMendokusai.EditorTools
 			}
 		}
 
-		private static Vector2 BoxProjection(Vector3 point, Vector3 normal)
+		private Vector2 BoxProjection(Vector3 point, Vector3 normal)
 		{
 			Vector3 absolute = new(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
 			if (absolute.y >= absolute.x && absolute.y >= absolute.z)
-				return new Vector2(point.x, point.z) * UV_SCALE;
+				return new Vector2(point.x, point.z) * UvScale;
 			if (absolute.x >= absolute.z)
-				return new Vector2(point.z, point.y) * UV_SCALE;
-			return new Vector2(point.x, point.y) * UV_SCALE;
+				return new Vector2(point.z, point.y) * UvScale;
+			return new Vector2(point.x, point.y) * UvScale;
 		}
 
 		public Mesh ToMesh(string name)

@@ -21,7 +21,6 @@ namespace WitchMendokusai.EditorTools
 		private const float CENTER_RELIEF_LIMIT = 0.3f;
 		private const float TERRACE_RISER = 0.4f;
 		private const float TERRACE_WOBBLE_LAYERS = 0.9f;
-		private const float TERRACE_NOISE_SCALE = 0.045f;
 
 		public static void Build(RorLandmass land, Func<Vector2, float> top, int rings, int segments,
 			out Mesh topMesh, out Mesh underMesh)
@@ -52,7 +51,7 @@ namespace WitchMendokusai.EditorTools
 					Vector2 underPoint = point - direction * inset;
 					int index = i * columns + j;
 					topPoints[index] = new Vector3(point.x, height, point.y);
-					float terraced = TerracedThickness(point, thickness, inward);
+					float terraced = TerracedThickness(land, point, thickness, inward);
 					underPoints[index] = new Vector3(underPoint.x, height - terraced, underPoint.y);
 					topUv[index] = point / TOP_UV_METERS;
 					underUv[index] = new Vector2(j / (float)segments * UNDERSIDE_U_REPEAT, (height - terraced) / UNDERSIDE_V_METERS);
@@ -103,9 +102,9 @@ namespace WitchMendokusai.EditorTools
 
 		// 밑면 두께를 지층 계단으로 깎음. 층마다 아래로 평평한 선반과 짧고 가파른 턱이 번갈아 생겨 아래서도 층이 보임
 		// 계단 경계는 위치 잡음으로 흔들어 등고선이 구불구불. 두께가 단조라 접히지 않음
-		private static float TerracedThickness(Vector2 point, float thickness, float inward)
+		private static float TerracedThickness(RorLandmass land, Vector2 point, float thickness, float inward)
 		{
-			float wobble = (Mathf.PerlinNoise(point.x * TERRACE_NOISE_SCALE + 3f, point.y * TERRACE_NOISE_SCALE + 29f) - 0.5f) * TERRACE_WOBBLE_LAYERS;
+			float wobble = (Mathf.PerlinNoise(point.x * land.TerraceNoiseScale + 3f, point.y * land.TerraceNoiseScale + 29f) - 0.5f) * TERRACE_WOBBLE_LAYERS;
 			float layers = Mathf.Max(0f, thickness / STRATA_METERS + wobble);
 			float lower = Mathf.Floor(layers);
 			float riser = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - TERRACE_RISER, 1f, layers - lower));

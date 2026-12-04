@@ -6,7 +6,6 @@ namespace WitchMendokusai.EditorTools
 	// 순서: 단 높이, 물길 깎기, 기복, 경사, 메사, 지층, 둘레 벽
 	public sealed class RorGridField : IRorStageField
 	{
-		private const float NOISE_OFFSET = 137f;
 		private const float RAMP_RISE_START = 0.08f;
 		private const float RAMP_RISE_END = 0.92f;
 		private const float RAMP_CORE_FRACTION = 0.45f;
@@ -121,7 +120,7 @@ namespace WitchMendokusai.EditorTools
 			foreach (RorChannel channel in ground.Channels)
 			{
 				float distance = NearestOnPath(channel.Path, point, out float _);
-				float wobble = Mathf.PerlinNoise(point.x / channel.EdgeWobbleWavelength + NOISE_OFFSET, point.y / channel.EdgeWobbleWavelength + ground.Seed) * channel.EdgeWobble;
+				float wobble = Mathf.PerlinNoise(point.x / channel.EdgeWobbleWavelength + ground.NoiseOffset, point.y / channel.EdgeWobbleWavelength + ground.Seed) * channel.EdgeWobble;
 				float carve = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(channel.FloorHalfWidth, channel.FloorHalfWidth + channel.WallWidth, distance - wobble));
 				if (carve <= 0f || height <= channel.Height)
 					continue;
@@ -197,7 +196,7 @@ namespace WitchMendokusai.EditorTools
 				float rise = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, mesa.SideWidth, beyond));
 				if (rise <= 0f)
 					continue;
-				float top = mesa.Height + Signed(point.x * 0.08f + mesa.Seed * 5f, point.y * 0.08f + NOISE_OFFSET) * mesa.TopUndulation;
+				float top = mesa.Height + Signed(point.x * 0.08f + mesa.Seed * 5f, point.y * 0.08f + ground.NoiseOffset) * mesa.TopUndulation;
 				if (top <= height)
 					continue;
 				transition = Mathf.Max(transition, 4f * rise * (1f - rise));

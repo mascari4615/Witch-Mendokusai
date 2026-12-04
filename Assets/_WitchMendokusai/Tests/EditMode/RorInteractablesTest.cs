@@ -11,8 +11,6 @@ namespace WitchMendokusai.Tests
 	// 스테이지 상호작용 물체 배치 계약. 땅 위, 금지 구역 밖, 텔레포터 1개, 예산 안. 장면 없이 높이 함수로
 	public class RorInteractablesTest
 	{
-		private const float HEIGHT_TOLERANCE = 0.0001f;
-		private const float TELEPORTER_MIN_DISTANCE = 50f;
 		private const string ASSET_FOLDER = "Assets/_WitchMendokusai/Domain/Dungeon/MapObject/Resources/MapObjects/";
 
 		private static readonly string[] ALL_STAGES = { "Roost", "Meadow", "Canyon" };
@@ -41,7 +39,7 @@ namespace WitchMendokusai.Tests
 			{
 				Vector2 point = Flat(spot.Position);
 				Assert.That(RorInteractables.IsWalkable(field, point, out float height), Is.True, $"{stageName} {spot.Name} {point} 밟는 땅 아님");
-				Assert.That(spot.Position.y, Is.EqualTo(height).Within(HEIGHT_TOLERANCE), $"{stageName} {spot.Name} 높이가 땅과 다름");
+				Assert.That(spot.Position.y, Is.EqualTo(height).Within(0.0001f), $"{stageName} {spot.Name} 높이가 땅과 다름");
 				Assert.That(field.Slope(point, 1f), Is.LessThanOrEqualTo(RorInteractables.MAX_SLOPE), $"{stageName} {spot.Name} 기울기");
 				Assert.That(spot.Shift, Is.LessThanOrEqualTo(RorInteractables.SNAP_RADIUS), $"{stageName} {spot.Name} 설계도 자리에서 너무 멂");
 			}
@@ -74,7 +72,7 @@ namespace WitchMendokusai.Tests
 			Assert.That(teleporters.Count, Is.EqualTo(1), $"{stageName} 텔레포터 수");
 			float top = RorInteractables.TopTierHeight(field.Recipe);
 			Assert.That(teleporters[0].Position.y, Is.EqualTo(top).Within(RorInteractables.TIER_TOLERANCE), $"{stageName} 텔레포터가 가장 위 단 아님");
-			Assert.That(Flat(teleporters[0].Position).magnitude, Is.GreaterThanOrEqualTo(TELEPORTER_MIN_DISTANCE), $"{stageName} 텔레포터가 진입 가까이");
+			Assert.That(Flat(teleporters[0].Position).magnitude, Is.GreaterThanOrEqualTo(50f), $"{stageName} 텔레포터가 진입 가까이");
 			int others = spots.Count - teleporters.Count;
 			Assert.That(others, Is.InRange(RorInteractables.MIN_COUNT, RorInteractables.MAX_COUNT), $"{stageName} 상자와 성소 수");
 		}
