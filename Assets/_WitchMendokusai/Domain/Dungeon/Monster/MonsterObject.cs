@@ -123,6 +123,9 @@ namespace WitchMendokusai
 			SpriteRenderer.sprite = UnitData.Sprites[Random.Range(0, UnitData.Sprites.Count)];
 		}
 
+		/// <summary> 지금 조종 중인 플레이어의 트랜스폼. 없으면 null. 몸 연출 (촉수가 플레이어를 향해 뻗기) 이 읽음 </summary>
+		public Transform PlayerTransform => playerProvider != null && playerProvider.HasObject ? playerProvider.CurrentObject.transform : null;
+
 		// 풀 첫 사용은 Start 의 재-Init 포함, 적용 자리는 Init 안
 		public void SetThreat(DungeonThreatEffect threatEffect) => threat = threatEffect;
 
