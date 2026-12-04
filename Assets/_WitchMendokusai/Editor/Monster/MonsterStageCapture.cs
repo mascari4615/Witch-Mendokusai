@@ -14,20 +14,20 @@ namespace WitchMendokusai
 	public static class MonsterStageCapture
 	{
 		private const int CELL_WIDTH = 280;
-		private const int CELL_HEIGHT = 320;
+		private static readonly int CELL_HEIGHT = 320;
 		private const float FOV = 30f;
 		private const float SETTLE_SECONDS = 1.6f;
-		private const float MIN_DISTANCE = 2.2f;
+		private static readonly float MIN_DISTANCE = 2.2f;
 		// 몸을 감싸는 구 지름 대비 여백 배율
 		private const float FRAME_MARGIN = 1.05f;
-		private const float FOCUS_HEIGHT = 0.5f;
+		private static readonly float FOCUS_HEIGHT = 0.5f;
 		// 몸 앞이 +Z 라 카메라 (+Z 쪽을 봄) 를 마주 보게 돌리는 각도
 		private const float FACE_CAMERA_YAW = 180f;
 		// 한 줄 간격과 주인공 앞 거리. 간격이 커서 한 장을 찍을 때 이웃이 화면에 안 들어옴
 		private const float ROW_SPACING = 6f;
 		private const float ROW_FORWARD = 9f;
 
-		private enum Phase { Idle, Enter, Settle3D, Capture3D, Settle2D, Capture2D, Done }
+		private enum Phase { Idle = 0, Enter = 1, Settle3D = 2, Capture3D = 3, Settle2D = 4, Capture2D = 5, Done = 6 }
 
 		private sealed class Cell
 		{
