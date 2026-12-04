@@ -10,6 +10,23 @@ the worktree (where Claude Code's cwd lands), so they live here too.
 | `wm-editor-log-tail.ps1` | Editor.log fallback that slices to the latest compile session — surfaces only the *current* errors/warnings, not accumulated history. | TASK-WM-109-D |
 | `wm-device-logcat.ps1` | Android `adb logcat` capture — the fallback below the in-app relay (native/IL2CPP crashes, pre-C# startup failures). Canonical phone-log channel is the relay at `/device-log`. | TASK-WM-201 |
 
+| `wm-play-fresh.ps1` | Editor: new save, Play, wait for World. `-Stop` ends Play and restores the product name. | development-loop |
+| `wm-ui-shot.ps1` | One command to put a Play-mode screen in a known state and capture the Game view. Templates in `ui-shots/<scenario>.cs` (`codex-monster`, `codex-close`); a new screen is a new template, not a hand-written eval. | discovery |
+
+## `wm-ui-shot.ps1`: screen state and capture in one command
+
+```powershell
+# codex monster page, 3D view, three species (a species not yet met is marked met first)
+.claude/scripts/wm-ui-shot.ps1 -ProjectPath <tree> -Scenario codex-monster -Arg 0,18,3 -Mode 3d -OutDir <dir>
+# same page after pressing the 3D/2D button
+.claude/scripts/wm-ui-shot.ps1 -ProjectPath <tree> -Scenario codex-monster -Arg 0 -Mode 2d -Close
+```
+
+- Runs `wm-play-fresh.ps1` itself when the editor is not in Play with the World loaded. End with `wm-play-fresh.ps1 -Stop`
+- A template returns a line starting with `SHOWN` on success. `__ARG__` and `__MODE__` are filled per shot
+- `codex-monster` only finds species that have a card in the codex list (19 cards on a fresh save), otherwise `NO CARD`
+- Editor lock and tree choice are the caller's job (Skill `unity`)
+
 ## `wm-editor-log-tail.ps1` — Editor.log fallback (TASK-WM-109-D)
 
 ### Why
