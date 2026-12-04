@@ -27,7 +27,7 @@ if (screen.IsOpen == false)
 object listPage = typeof(DiscoveryScreen).GetField("listPage", ANY).GetValue(screen);
 IList cards = (IList)listPage.GetType().GetField("cards", ANY).GetValue(listPage);
 DiscoveryScreenCard card = cards.Cast<DiscoveryScreenCard>().FirstOrDefault(candidate => candidate.Entry.Source is Monster listed && listed.ID == monsterId);
-if (card == null) return "NO CARD for " + monsterId + " (list has " + cards.Count + " cards)";
+if (card == null) return "NO CARD for " + monsterId + " (list has " + cards.Count + " cards). The codex lists species of enterable dungeon waves; a species only in a dev-only dungeon needs DevFeature.DiscoveryDev";
 typeof(DiscoveryScreen).GetMethod("ShowEntry", ANY).Invoke(screen, new object[] { card.Entry });
 object page = typeof(DiscoveryScreen).GetField("monsterPage", ANY).GetValue(screen);
 MonsterBodyView bodyView = (MonsterBodyView)page.GetType().GetField("bodyView", ANY).GetValue(page);

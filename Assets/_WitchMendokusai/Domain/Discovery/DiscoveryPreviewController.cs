@@ -50,9 +50,9 @@ namespace WitchMendokusai
 		[SerializeField] private float bodyViewPitch = 6f;
 		// 이 길이의 몸이 bodyBaseFill 만큼 칸을 채움
 		[SerializeField] private float referenceBodyExtent = 1.2f;
-		[SerializeField] private float bodyBaseFill = 0.7f;
-		[SerializeField] private float bodyMinFill = 0.55f;
-		[SerializeField] private float bodyMaxFill = 0.9f;
+		[SerializeField] private float bodyBaseFill = 0.88f;
+		[SerializeField] private float bodyMinFill = 0.7f;
+		[SerializeField] private float bodyMaxFill = 0.95f;
 
 		public RenderTexture RenderTexture => renderTexture;
 
