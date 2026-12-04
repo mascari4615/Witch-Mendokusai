@@ -83,7 +83,8 @@ namespace WitchMendokusai.EditorTools
 		// 다리 굵기 (지름) 에서 뿌리 반지름으로, 끝 반지름은 뿌리의 이 비율
 		private static readonly float LEG_ROOT_RADIUS_PER_THICKNESS = 0.9f;
 		private static readonly float LEG_TIP_RATIO = 0.35f;
-		private static readonly float MAX_REACH_RATIO = 0.7f;
+		// 다리 시작점에서 잰 비율. 쉴 자리 (지네 약 0.72, 거미 약 0.55) 보다 커야 발이 늘 끌려 다니지 않음
+		private static readonly float MAX_REACH_RATIO = 0.85f;
 
 		public static GameObject LoadSlimeBody() => AssetDatabase.LoadAssetAtPath<GameObject>(SLIME_BODY_PREFAB);
 
@@ -166,6 +167,7 @@ namespace WitchMendokusai.EditorTools
 				leg.FindPropertyRelative("hip").objectReferenceValue = legs[i].Hip;
 				leg.FindPropertyRelative("foot").objectReferenceValue = foot;
 				leg.FindPropertyRelative("restLocal").vector3Value = legs[i].RestLocal;
+				leg.FindPropertyRelative("reachOriginLocal").vector3Value = legs[i].HipLocal;
 				leg.FindPropertyRelative("scale").floatValue = legs[i].Scale;
 				leg.FindPropertyRelative("phase").floatValue = legs[i].Phase;
 

@@ -2211,41 +2211,49 @@ MonoBehaviour:
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 8641606077386092901}
     restLocal: {x: -0.81082267, y: 0, z: 1.0378057}
+    reachOriginLocal: {x: -0.18711294, y: 0.5065363, z: 0.23949364}
     phase: 0
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 8841003757988690209}
     restLocal: {x: 1.2210959, y: 0, z: 0.4933548}
+    reachOriginLocal: {x: 0.2817914, y: 0.5065363, z: 0.11385112}
     phase: 0
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 4271282974317455148}
     restLocal: {x: -1.2210959, y: 0, z: 0.4933548}
+    reachOriginLocal: {x: -0.2817914, y: 0.5065363, z: 0.11385112}
     phase: 0.5
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 7268134282645965890}
     restLocal: {x: 0.81082267, y: 0, z: 1.0378057}
+    reachOriginLocal: {x: 0.18711294, y: 0.5065363, z: 0.23949364}
     phase: 0.5
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 232183547314860987}
     restLocal: {x: -1.2210959, y: 0, z: -0.49335477}
+    reachOriginLocal: {x: -0.2817914, y: 0.5065363, z: -0.11385111}
     phase: 0
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 976420745059766081}
     restLocal: {x: 0.6979007, y: 0, z: -1.1168745}
+    reachOriginLocal: {x: 0.16105403, y: 0.5065363, z: -0.2577403}
     phase: 0
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 3778545259835128257}
     restLocal: {x: -0.6979007, y: 0, z: -1.1168745}
+    reachOriginLocal: {x: -0.16105403, y: 0.5065363, z: -0.2577403}
     phase: 0.5
     scale: 1
   - hip: {fileID: 3809942982230219502}
     foot: {fileID: 1400851108265178672}
     restLocal: {x: 1.2210959, y: 0, z: -0.49335477}
+    reachOriginLocal: {x: 0.2817914, y: 0.5065363, z: -0.11385111}
     phase: 0.5
     scale: 1
   stepDistance: 0.6078436
@@ -2258,7 +2266,7 @@ MonoBehaviour:
   dutyFactor: 0.6
   minCycleSeconds: 0.2
   maxCycleSeconds: 1.5
-  maxReach: 1.38284
+  maxReach: 1.679163
   groundHeight: 0
 --- !u!114 &6682006232995743937
 MonoBehaviour:

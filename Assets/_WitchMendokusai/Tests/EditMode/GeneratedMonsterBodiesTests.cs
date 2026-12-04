@@ -70,6 +70,23 @@ namespace WitchMendokusai.Tests
 			}
 		}
 
+		// 쉴 자리가 최대 닿는 거리 밖이면 서 있는 발이 늘 끌려 다님 (2026-12-05 지네 다리가 쭉 뻗어 보인 원인)
+		[TestCase(CENTIPEDE)]
+		[TestCase(SPIDER)]
+		public void Resting_feet_are_inside_the_reach_limit_and_stay_put_when_the_body_stands(string path)
+		{
+			GameObject body = Spawn(path);
+			MonsterLegStepper stepper = body.GetComponent<MonsterLegStepper>();
+			stepper.Initialize();
+			Transform[] feet = System.Array.FindAll(body.GetComponentsInChildren<Transform>(), t => t.name.StartsWith("Foot_"));
+			Vector3[] before = System.Array.ConvertAll(feet, t => t.position);
+
+			stepper.Step(0.016f);
+
+			for (int i = 0; i < feet.Length; i++)
+				Assert.That(Vector3.Distance(feet[i].position, before[i]), Is.LessThan(TOLERANCE * 0.1f), feet[i].name);
+		}
+
 		[Test]
 		public void Tentacle_body_has_three_nested_chains_that_stretch_toward_a_target()
 		{

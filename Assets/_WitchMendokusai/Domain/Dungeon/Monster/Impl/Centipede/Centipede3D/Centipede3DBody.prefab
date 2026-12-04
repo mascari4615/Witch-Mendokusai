@@ -5737,101 +5737,121 @@ MonoBehaviour:
   - hip: {fileID: 8331390527073257679}
     foot: {fileID: 7490246715182139191}
     restLocal: {x: -1.1650335, y: 0, z: 0}
+    reachOriginLocal: {x: -0.3039218, y: 0.21453303, z: 0}
     phase: 0
     scale: 1
   - hip: {fileID: 4455707667857515345}
     foot: {fileID: 1195469798046584392}
     restLocal: {x: 1.1650333, y: 0, z: 0}
+    reachOriginLocal: {x: 0.3039218, y: 0.30392176, z: 0}
     phase: 0.63
     scale: 0.94202894
   - hip: {fileID: 8331390527073257679}
     foot: {fileID: 3343539950682613800}
     restLocal: {x: 1.1650335, y: 0, z: 0}
+    reachOriginLocal: {x: 0.3039218, y: 0.21453303, z: 0}
     phase: 0.5
     scale: 1
   - hip: {fileID: 4455707667857515345}
     foot: {fileID: 2886349629244881680}
     restLocal: {x: -1.1650333, y: 0, z: 0}
+    reachOriginLocal: {x: -0.3039218, y: 0.30392176, z: 0}
     phase: 0.13
     scale: 0.94202894
   - hip: {fileID: 3158478737849797829}
     foot: {fileID: 1344999558229952804}
     restLocal: {x: -1.1650336, y: 0, z: 0}
+    reachOriginLocal: {x: -0.30392182, y: 0.3039218, z: 0}
     phase: 0.26
     scale: 0.884058
   - hip: {fileID: 187528568899709192}
     foot: {fileID: 6515848941408599782}
     restLocal: {x: 1.1650335, y: 0, z: 0}
+    reachOriginLocal: {x: 0.30392176, y: 0.3039218, z: 0}
     phase: 0.89
     scale: 0.82608694
   - hip: {fileID: 3158478737849797829}
     foot: {fileID: 9025930026346886312}
     restLocal: {x: 1.1650336, y: 0, z: 0}
+    reachOriginLocal: {x: 0.30392182, y: 0.3039218, z: 0}
     phase: 0.76
     scale: 0.884058
   - hip: {fileID: 187528568899709192}
     foot: {fileID: 5741396203663130360}
     restLocal: {x: -1.1650335, y: 0, z: 0}
+    reachOriginLocal: {x: -0.30392176, y: 0.3039218, z: 0}
     phase: 0.39
     scale: 0.82608694
   - hip: {fileID: 4543573222554863844}
     foot: {fileID: 4224511496227370166}
     restLocal: {x: -1.1650333, y: 0, z: 0}
+    reachOriginLocal: {x: -0.30392176, y: 0.30392176, z: 0}
     phase: 0.52
     scale: 0.76811594
   - hip: {fileID: 5673248482403316748}
     foot: {fileID: 8377701003429030807}
     restLocal: {x: 1.2304181, y: 0, z: 0}
+    reachOriginLocal: {x: 0.32097867, y: 0.3209786, z: 0}
     phase: 0.14999998
     scale: 0.75
   - hip: {fileID: 4543573222554863844}
     foot: {fileID: 3619158190296240182}
     restLocal: {x: 1.1650333, y: 0, z: 0}
+    reachOriginLocal: {x: 0.30392176, y: 0.30392176, z: 0}
     phase: 0.01999998
     scale: 0.76811594
   - hip: {fileID: 5673248482403316748}
     foot: {fileID: 4536977908262358907}
     restLocal: {x: -1.2304181, y: 0, z: 0}
+    reachOriginLocal: {x: -0.32097867, y: 0.3209786, z: 0}
     phase: 0.65
     scale: 0.75
   - hip: {fileID: 8971270640799384689}
     foot: {fileID: 3040422630027357916}
     restLocal: {x: -1.3397884, y: 0, z: 0}
+    reachOriginLocal: {x: -0.34951007, y: 0.34951, z: 0}
     phase: 0.78
     scale: 0.75
   - hip: {fileID: 555366228651834753}
     foot: {fileID: 5512434058588615298}
     restLocal: {x: 1.4704995, y: 0, z: 0}
+    reachOriginLocal: {x: 0.38360864, y: 0.38360855, z: 0}
     phase: 0.40999997
     scale: 0.75
   - hip: {fileID: 8971270640799384689}
     foot: {fileID: 8526347930107323732}
     restLocal: {x: 1.3397884, y: 0, z: 0}
+    reachOriginLocal: {x: 0.34951007, y: 0.34951, z: 0}
     phase: 0.27999997
     scale: 0.75
   - hip: {fileID: 555366228651834753}
     foot: {fileID: 5123137544578066855}
     restLocal: {x: -1.4704995, y: 0, z: 0}
+    reachOriginLocal: {x: -0.38360864, y: 0.38360855, z: 0}
     phase: 0.90999997
     scale: 0.75
   - hip: {fileID: 7857070063893183659}
     foot: {fileID: 8809958899486718479}
     restLocal: {x: -1.6294724, y: 0, z: 0}
+    reachOriginLocal: {x: -0.42507982, y: 0.4250798, z: 0}
     phase: 0.03999996
     scale: 0.75
   - hip: {fileID: 7910910597470851170}
     foot: {fileID: 3543377716825859460}
     restLocal: {x: 1.8269842, y: 0, z: 0}
+    reachOriginLocal: {x: 0.47660464, y: 0.4766046, z: 0}
     phase: 0.66999996
     scale: 0.75
   - hip: {fileID: 7857070063893183659}
     foot: {fileID: 613780847468966863}
     restLocal: {x: 1.6294724, y: 0, z: 0}
+    reachOriginLocal: {x: 0.42507982, y: 0.4250798, z: 0}
     phase: 0.53999996
     scale: 0.75
   - hip: {fileID: 7910910597470851170}
     foot: {fileID: 2837118041365692524}
     restLocal: {x: -1.8269842, y: 0, z: 0}
+    reachOriginLocal: {x: -0.47660464, y: 0.4766046, z: 0}
     phase: 0.16999996
     scale: 0.75
   stepDistance: 0.4427127
@@ -5844,7 +5864,7 @@ MonoBehaviour:
   dutyFactor: 0.6
   minCycleSeconds: 0.2
   maxCycleSeconds: 1.5
-  maxReach: 0.978628
+  maxReach: 1.188334
   groundHeight: 0
 --- !u!114 &6725684820452667162
 MonoBehaviour:

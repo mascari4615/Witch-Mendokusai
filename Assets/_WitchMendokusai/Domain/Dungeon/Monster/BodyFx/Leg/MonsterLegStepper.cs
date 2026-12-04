@@ -20,6 +20,7 @@ namespace WitchMendokusai
 		{
 			[Tooltip("다리가 붙은 몸 쪽 트랜스폼. 쉴 자리 계산의 기준")] public Transform hip;
 			[Tooltip("움직이는 발 트랜스폼")] public Transform foot;
+			[Tooltip("hip 기준 다리가 몸에서 나오는 자리 (로컬). maxReach 를 이 자리에서 잼. 다리 모양의 hipLocal 과 같게")] public Vector3 reachOriginLocal;
 			[Tooltip("hip 기준 쉴 자리 (로컬). y 는 무시하고 땅에 붙임")] public Vector3 restLocal;
 			[Range(0f, 1f), Tooltip("걸음 주기 안 이 다리의 위상. 쓰는 곳은 위상 걸음 (usePhaseGate)")] public float phase;
 			[Tooltip("다리 크기 배율. 걸음 거리가 이 배로 줄어 작은 다리가 닿지 못할 만큼 멀리 디디지 않음. 0 이면 1")] public float scale;
@@ -194,7 +195,7 @@ namespace WitchMendokusai
 
 		// 다리가 닿는 거리 안으로 발을 당김 (몸이 크게 꺾여 뒤쪽 엉덩이가 빨리 움직일 때 다리가 늘어나 보이지 않게)
 		private Vector3 ClampToReach(int legIndex, Vector3 foot)
-			=> FootStepMath.ClampReach(legs[legIndex].hip.position, foot, maxReach * legs[legIndex].EffectiveScale);
+			=> FootStepMath.ClampReach(legs[legIndex].hip.TransformPoint(legs[legIndex].reachOriginLocal), foot, maxReach * legs[legIndex].EffectiveScale);
 
 		// 이 다리의 걸음 거리 (전체 걸음 거리 x 다리 크기 배율)
 		private float LegStepDistance(int legIndex) => stepDistance * legs[legIndex].EffectiveScale;
