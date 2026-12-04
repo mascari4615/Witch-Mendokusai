@@ -7,7 +7,7 @@ namespace WitchMendokusai.Tests
 	// 발 디딤 컴포넌트: 몸이 멀어지면 발이 한 걸음 옮겨 쉴 자리 근처에 서고, 짝 다리는 동시에 안 뜸
 	public sealed class MonsterLegStepperTests
 	{
-		private const float STEP_DISTANCE = 0.4f;
+		private static readonly float STEP_DISTANCE = 0.4f;
 		private const float STEP_SECONDS = 0.2f;
 		private const float FRAME = 0.02f;
 

@@ -7,7 +7,7 @@ namespace WitchMendokusai.Tests
 	// 발 디딤 수학: 멀어졌을 때만 걸음, 시작과 끝은 제자리, 가운데에서 들림, 이동 방향으로 앞서 디딤
 	public sealed class FootStepMathTests
 	{
-		private const float STEP_DISTANCE = 0.4f;
+		private static readonly float STEP_DISTANCE = 0.4f;
 		private static readonly float TOLERANCE = 0.0001f;
 
 		[Test]
