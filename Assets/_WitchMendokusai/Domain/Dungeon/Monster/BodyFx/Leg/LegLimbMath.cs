@@ -11,11 +11,11 @@ namespace WitchMendokusai
 	public static class LegLimbMath
 	{
 		// 이보다 가까우면 엉덩이와 발이 같은 자리로 봄 (NaN 막이, 조정값 아님)
-		private const float MIN_DISTANCE = 0.0001f;
+		private static readonly float MIN_DISTANCE = 0.0001f;
 		// 접힘 한계에서 높이가 0 이 되어 방향이 풀리는 것을 막는 여유 (조정값 아님)
-		private const float FOLD_MARGIN = 0.0001f;
+		private static readonly float FOLD_MARGIN = 0.0001f;
 		// 굽는 방향이 다리 축과 거의 나란할 때 (제곱 길이 기준, 조정값 아님)
-		private const float MIN_SQUARE_LENGTH = 0.000001f;
+		private static readonly float MIN_SQUARE_LENGTH = 0.000001f;
 
 		/// <summary> 무릎 위치. upperLength 는 엉덩이에서 무릎, lowerLength 는 무릎에서 발 </summary>
 		public static Vector3 Knee(Vector3 hip, Vector3 foot, float upperLength, float lowerLength, Vector3 bendDirection)
