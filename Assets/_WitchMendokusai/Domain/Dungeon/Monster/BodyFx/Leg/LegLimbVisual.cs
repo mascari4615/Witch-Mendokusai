@@ -1,0 +1,80 @@
+using System;
+using UnityEngine;
+
+namespace WitchMendokusai
+{
+	/// <summary>
+	/// 발 디딤 (MonsterLegStepper) 이 움직이는 발에 몸의 엉덩이를 잇는 두 마디 다리 모양. 계산은 LegLimbMath, 이 컴포넌트는 마디 막대의 위치, 방향, 길이 쓰기만 함
+	/// - 마디 막대는 높이 2 지름 1 의 기본 원기둥 (Unity 기본 Cylinder) 을 가정. 이 몸 루트의 자식이어야 함
+	/// - 발이 움직인 뒤에 그려야 해서 걸음 컴포넌트 (110) 다음
+	/// </summary>
+	[DefaultExecutionOrder(120)]
+	public sealed class LegLimbVisual : MonoBehaviour
+	{
+		[Serializable]
+		public struct Limb
+		{
+			[Tooltip("다리가 붙은 몸 마디")] public Transform hip;
+			[Tooltip("hip 기준 다리가 몸에서 나오는 자리 (로컬)")] public Vector3 hipLocal;
+			[Tooltip("MonsterLegStepper 가 움직이는 발")] public Transform foot;
+			[Tooltip("엉덩이에서 무릎까지의 막대")] public Transform upper;
+			[Tooltip("무릎에서 발까지의 막대")] public Transform lower;
+			[Tooltip("다리 크기 배율 (0 보다 커야 함). 몸 마디가 작으면 다리 길이와 굵기도 같이 줄임")] public float scale;
+		}
+
+		[SerializeField] private Limb[] limbs;
+		[SerializeField, Min(0.01f), Tooltip("엉덩이에서 무릎까지 길이 (월드 미터, 배율 1 기준)")] private float upperLength = 0.3f;
+		[SerializeField, Min(0.01f), Tooltip("무릎에서 발까지 길이 (월드 미터, 배율 1 기준)")] private float lowerLength = 0.3f;
+		[SerializeField, Min(0.001f), Tooltip("다리 굵기 (월드 미터, 배율 1 기준)")] private float thickness = 0.05f;
+
+		private void OnEnable()
+		{
+			if (IsValid() == false)
+			{
+				enabled = false;
+				throw new InvalidOperationException($"{name}: 다리 모양이 1개 이상, 모든 칸이 채워지고 배율이 0 보다 커야 함");
+			}
+		}
+
+		private void LateUpdate() => Place();
+
+		/// <summary> 모든 다리를 지금 발 위치에 맞춰 놓음 </summary>
+		public void Place()
+		{
+			foreach (Limb limb in limbs)
+			{
+				Vector3 hipPoint = limb.hip.TransformPoint(limb.hipLocal);
+				Vector3 footPoint = limb.foot.position;
+				Vector3 knee = LegLimbMath.Knee(hipPoint, footPoint, upperLength * limb.scale, lowerLength * limb.scale, Vector3.up);
+				float limbThickness = thickness * limb.scale;
+				Stretch(limb.upper, hipPoint, knee, limbThickness);
+				Stretch(limb.lower, knee, footPoint, limbThickness);
+			}
+		}
+
+		// 막대를 두 점 사이에 놓음. 기본 원기둥은 높이 2 라 길이의 절반이 y 배율
+		private static void Stretch(Transform bar, Vector3 from, Vector3 to, float barThickness)
+		{
+			Vector3 delta = to - from;
+			float length = delta.magnitude;
+			if (length <= 0f)
+				return;
+			float parentScale = bar.parent != null ? bar.parent.lossyScale.x : 1f;
+			bar.position = (from + to) * 0.5f;
+			bar.rotation = Quaternion.FromToRotation(Vector3.up, delta / length);
+			bar.localScale = new Vector3(barThickness, length * 0.5f, barThickness) / parentScale;
+		}
+
+		private bool IsValid()
+		{
+			if (limbs == null || limbs.Length == 0)
+				return false;
+			foreach (Limb limb in limbs)
+			{
+				if (limb.hip == null || limb.foot == null || limb.upper == null || limb.lower == null || limb.scale <= 0f)
+					return false;
+			}
+			return true;
+		}
+	}
+}
