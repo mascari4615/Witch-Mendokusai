@@ -28,14 +28,14 @@ namespace WitchMendokusai
 		// 한 줄 간격과 주인공 앞 거리. 간격이 커서 한 장을 찍을 때 이웃이 화면에 안 들어옴
 		private const float ROW_SPACING = 6f;
 		private const float ROW_FORWARD = 9f;
-		// 화면 크기는 이 높이의 화면으로 환산해 적음. 게임 창 크기가 달라도 표가 같게
-		private const float REFERENCE_SCREEN_HEIGHT = 1080f;
+		// 화면 크기는 이 높이의 화면으로 환산해 적음. 게임 창 크기가 달라도 표가 같게. 에디터 도구라 코드 밖에서 (eval 등) 바꿀 수 있게 정적 필드
+		public static float ReferenceScreenHeight = 1080f;
 		// 몸이 있다고 보는 두 그림의 차이 (0~255). 반투명한 윗면과 가장자리까지 잡는 낮은 값. 잡음은 덩이 크기로 거름
 		private const int SILHOUETTE_DIFFERENCE = 6;
 		// 큰 덩이에서 이 픽셀 안에 있고 이만큼 큰 덩이는 몸의 일부로 셈. 그 밖은 잡음
 		private const int SILHOUETTE_JOIN_PIXELS = 24;
-		// 열림 반지름 (칸 픽셀). 2 면 5x5
-		private const int SILHOUETTE_OPEN_RADIUS = 2;
+		// 열림 반지름 (칸 픽셀). 2 면 5x5. 위와 같은 이유로 정적 필드
+		public static int SilhouetteOpenRadius = 2;
 		private const int SILHOUETTE_MIN_PIXELS = 12;
 		private const string SIZE_REPORT_NAME = "size-report.csv";
 		private const string SIZE_REPORT_HEADER = "id,name,view,unit_w,unit_h,screen_w_px,screen_h_px,foot_screen_px,center_screen_px,note\n";
@@ -324,7 +324,7 @@ namespace WitchMendokusai
 			return Morph(Morph(changed, true), false);
 		}
 
-		// erode 면 주변 (2 * SILHOUETTE_OPEN_RADIUS + 1 제곱) 이 다 바뀐 픽셀만 남김, 아니면 주변에 하나라도 바뀐 픽셀이 있으면 켬
+		// erode 면 주변 (2 * SilhouetteOpenRadius + 1 제곱) 이 다 바뀐 픽셀만 남김, 아니면 주변에 하나라도 바뀐 픽셀이 있으면 켬
 		private static bool[] Morph(bool[] source, bool erode)
 		{
 			bool[] result = new bool[source.Length];
@@ -333,8 +333,8 @@ namespace WitchMendokusai
 				{
 					bool all = true;
 					bool any = false;
-					for (int dy = -SILHOUETTE_OPEN_RADIUS; dy <= SILHOUETTE_OPEN_RADIUS; dy++)
-						for (int dx = -SILHOUETTE_OPEN_RADIUS; dx <= SILHOUETTE_OPEN_RADIUS; dx++)
+					for (int dy = -SilhouetteOpenRadius; dy <= SilhouetteOpenRadius; dy++)
+						for (int dx = -SilhouetteOpenRadius; dx <= SilhouetteOpenRadius; dx++)
 						{
 							int nx = x + dx;
 							int ny = y + dy;
@@ -482,7 +482,7 @@ namespace WitchMendokusai
 			Camera main = Camera.main;
 			float cellPixelsPerUnit = CELL_HEIGHT / (2f * cell.Distance * Mathf.Tan(FOV * 0.5f * Mathf.Deg2Rad));
 			float mainDistance = Vector3.Distance(main.transform.position, PlayerProvider.Instance.Current.transform.position);
-			float gamePixelsPerUnit = main.orthographic ? REFERENCE_SCREEN_HEIGHT / (2f * main.orthographicSize) : REFERENCE_SCREEN_HEIGHT / (2f * mainDistance * Mathf.Tan(main.fieldOfView * 0.5f * Mathf.Deg2Rad));
+			float gamePixelsPerUnit = main.orthographic ? ReferenceScreenHeight / (2f * main.orthographicSize) : ReferenceScreenHeight / (2f * mainDistance * Mathf.Tan(main.fieldOfView * 0.5f * Mathf.Deg2Rad));
 			(threeD ? cell.Size3D : cell.Size2D).Add(box.width / cellPixelsPerUnit, box.height / cellPixelsPerUnit, (pivot.y - box.yMin) / cellPixelsPerUnit, (box.center.x - pivot.x) / cellPixelsPerUnit, gamePixelsPerUnit);
 		}
 
