@@ -14,8 +14,6 @@ namespace WitchMendokusai.Tests
 		private const float RAMP_SAMPLE_STEP = 0.5f;
 		private const float ENTRY_FLAT_TOLERANCE = 0.05f;
 		private const float RIM_MARGIN = 2f;
-		private const int RIM_ANGLES = 120;
-		private const int ENTRY_ANGLES = 24;
 
 		private static readonly string[] ALL_STAGES = { "Roost", "Meadow", "Canyon" };
 		private static readonly string[] GRID_STAGES = { "Meadow", "Canyon" };
@@ -48,9 +46,9 @@ namespace WitchMendokusai.Tests
 			float radius = field.Ground.EntryFlatRadius;
 			for (float distance = 1f; distance < radius; distance += 1f)
 			{
-				for (int i = 0; i < ENTRY_ANGLES; i++)
+				for (int i = 0; i < 24; i++)
 				{
-					float angle = Mathf.PI * 2f * i / ENTRY_ANGLES;
+					float angle = Mathf.PI * 2f * i / 24;
 					Vector2 point = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
 					Assert.That(Surface(field, point), Is.EqualTo(0f).Within(ENTRY_FLAT_TOLERANCE), $"{stageName} {point}");
 				}
@@ -114,9 +112,9 @@ namespace WitchMendokusai.Tests
 			RorGridField field = new(Recipe(stageName));
 			RorGround ground = field.Ground;
 			float half = ground.Size * 0.5f;
-			for (int i = 0; i < RIM_ANGLES; i++)
+			for (int i = 0; i < 120; i++)
 			{
-				float angle = Mathf.PI * 2f * i / RIM_ANGLES;
+				float angle = Mathf.PI * 2f * i / 120;
 				Vector2 direction = new(Mathf.Cos(angle), Mathf.Sin(angle));
 				float reach = half / Mathf.Max(Mathf.Abs(direction.x), Mathf.Abs(direction.y));
 				float highestPlay = float.NegativeInfinity;
