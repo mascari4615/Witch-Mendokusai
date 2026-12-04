@@ -88,8 +88,9 @@ namespace WitchMendokusai
 				ResolvedLook resolved = new() { Visible = new HashSet<Renderer>(look.VisibleParts), LidClosure = look.LidClosure };
 				foreach (SkinnedMeshRenderer eye in eyes)
 					resolved.HasEye |= resolved.Visible.Contains(eye);
-				if (resolvedLooks.TryAdd(look.Expression, resolved) == false)
+				if (resolvedLooks.ContainsKey(look.Expression))
 					throw new InvalidOperationException($"{name}: 표정 {look.Expression} 가 표정표에 두 번 있음");
+				resolvedLooks.Add(look.Expression, resolved);
 			}
 			if (resolvedLooks.ContainsKey(AvatarExpression.Neutral) == false)
 				throw new InvalidOperationException($"{name}: 중립 표정이 표정표에 없음");
