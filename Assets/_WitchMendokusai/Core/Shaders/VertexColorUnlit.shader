@@ -4,6 +4,10 @@ Shader "WM/Vertex Color Unlit"
 {
     Properties
     {
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
+        _StencilRef ("Stencil Ref", Range(0, 15)) = 0
+        [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil Comp", Float) = 8
     }
 
     SubShader
@@ -16,7 +20,14 @@ Shader "WM/Vertex Color Unlit"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
-            Cull Off
+            ZTest [_ZTest]
+            Cull [_Cull]
+            Stencil
+            {
+                Ref [_StencilRef]
+                Comp [_StencilComp]
+                Pass Keep
+            }
 
             HLSLPROGRAM
             #pragma vertex Vert
