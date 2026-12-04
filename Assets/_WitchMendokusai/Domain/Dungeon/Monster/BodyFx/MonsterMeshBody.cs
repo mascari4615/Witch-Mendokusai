@@ -24,6 +24,11 @@ namespace WitchMendokusai
 		[Header("Hit squash")]
 		[SerializeField, Min(0f), Tooltip("맞은 순간 눌리는 정도. 높이 배율에서 빼는 값")] private float hitSquashAmount = 0.25f;
 		[SerializeField, Min(0.01f), Tooltip("맞은 눌림이 풀리는 초")] private float hitRecoverSeconds = 0.25f;
+		[Header("Hit lean")]
+		[SerializeField, Min(0f), Tooltip("맞은 방향으로 몸이 밀리는 기울기 속도. 0 이면 기울지 않음")] private float hitLeanImpulse = 6f;
+		[SerializeField, Range(0f, 60f), Tooltip("가장 크게 기울 수 있는 각도")] private float hitLeanMaxDegrees = 25f;
+		[SerializeField, Min(0f), Tooltip("바로 서려는 세기. 클수록 빨리 돌아오고 잘게 떪")] private float hitLeanStiffness = 120f;
+		[SerializeField, Min(0f), Tooltip("기울어 흔들림이 잦아드는 속도")] private float hitLeanDamping = 9f;
 		[Header("Facing")]
 		[SerializeField, Min(0f), Tooltip("이동 방향으로 도는 초당 각도")] private float turnDegreesPerSecond = 540f;
 		[SerializeField, Tooltip("모델 앞쪽이 +Z 가 아닐 때 더하는 각도")] private float modelYawOffset;
@@ -53,6 +58,7 @@ namespace WitchMendokusai
 		private float yaw;
 		private float phase;
 		private float hitElapsed = float.MaxValue;
+		private HitLeanState hitLean;
 		private int speedHash;
 		private int movingHash;
 		private int hitHash;
@@ -113,7 +119,8 @@ namespace WitchMendokusai
 			deathFx = owner != null ? owner.GetComponent<MonsterLifeFx>() : null;
 			SubscribeHealth(owner != null ? owner.Health : null);
 			lastPosition = MovePosition;
-			yaw = transform.eulerAngles.y;
+			hitLean = default;
+			yaw = FlatYaw();
 			phase = Random.value;
 			hitElapsed = float.MaxValue;
 			if (ClipsDrive)
@@ -171,6 +178,7 @@ namespace WitchMendokusai
 			if (damageInfo.type == DamageType.StatusTick || isActiveAndEnabled == false)
 				return;
 			hitElapsed = 0f;
+			hitLean.Impulse(DamageDirection.Resolve(damageInfo, MovePosition), hitLeanImpulse);
 			if (ClipsDrive)
 				animator.SetTrigger(hitHash);
 		}
@@ -259,6 +267,14 @@ namespace WitchMendokusai
 			return color;
 		}
 
+		// 기울기를 뺀 현재 방향 (y 회전). 기울어 있어도 오일러 y 가 틀어지지 않게 앞쪽 벡터로 잼
+		private float FlatYaw()
+		{
+			Vector3 forward = transform.rotation * Vector3.forward;
+			forward.y = 0f;
+			return forward.sqrMagnitude < 0.000001f ? transform.eulerAngles.y : Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+		}
+
 		// 이동 방향을 보고 평면 속도를 돌려줌. 이동은 여러 길 (힘, 직접 옮김) 이라 자리 변화로 잼
 		private float UpdateFacing(float deltaTime)
 		{
@@ -274,7 +290,9 @@ namespace WitchMendokusai
 				float targetYaw = Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg;
 				yaw = Mathf.MoveTowardsAngle(yaw, targetYaw, turnDegreesPerSecond * deltaTime);
 			}
-			transform.rotation = Quaternion.Euler(0f, yaw + modelYawOffset, 0f);
+			hitLean.Step(deltaTime, hitLeanStiffness, hitLeanDamping);
+			// 기울기는 발 (피벗) 을 축으로 한 월드 회전이라 방향 회전의 왼쪽에 곱함
+			transform.rotation = hitLean.Rotation(hitLeanMaxDegrees) * Quaternion.Euler(0f, yaw + modelYawOffset, 0f);
 			return speed;
 		}
 

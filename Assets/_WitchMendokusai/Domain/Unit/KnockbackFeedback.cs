@@ -37,7 +37,7 @@ namespace WitchMendokusai
 			if (unitObject != null && unitObject.UnitStat[UnitStatType.DEAD] > 0)
 				return;
 
-			Vector3 direction = ResolveDirection(damageInfo);
+			Vector3 direction = DamageDirection.Resolve(damageInfo, transform.position);
 			if (direction.sqrMagnitude < 0.0001f)
 				return;
 			direction.Normalize();
@@ -46,24 +46,6 @@ namespace WitchMendokusai
 			if (force <= 0f)
 				return;
 			unitMovement.ApplyImpulse(direction * force, damageInfo.knockbackDuration);
-		}
-
-		private Vector3 ResolveDirection(DamageInfo damageInfo)
-		{
-			if (damageInfo.knockbackDirectionOverride.HasValue)
-			{
-				Vector3 directionOverride = damageInfo.knockbackDirectionOverride.Value.ToUnity();
-				directionOverride.y = 0f;
-				return directionOverride;
-			}
-
-			// Domain 안에서만 UnitObject downcast — DomainSDK 의 IDamageSource marker 위.
-			if (damageInfo.damageSource is UnitObject sourceUnit == false)
-				return Vector3.zero;
-
-			Vector3 fromSourceToVictim = transform.position - sourceUnit.transform.position;
-			fromSourceToVictim.y = 0f;
-			return fromSourceToVictim;
 		}
 
 		// victim 의 KNOCKBACK_RESISTANCE 백분율만큼 깎음. 0 이면 그대로, 100 이상이면 0
