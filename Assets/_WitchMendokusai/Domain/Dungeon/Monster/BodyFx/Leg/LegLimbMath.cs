@@ -36,6 +36,26 @@ namespace WitchMendokusai
 			return hip + axis * along + BendAxis(axis, bendDirection) * height;
 		}
 
+		/// <summary>
+		/// 무릎이 엉덩이와 발을 잇는 선에서 distance 의 minBowRatio 배보다 덜 벗어났으면 그만큼 벗어나게 밂. 다리가 거의 펴져도 관이 휘어 보이게 (마디 길이는 보존 안 함, 그리는 관 전용)
+		/// </summary>
+		public static Vector3 EnsureBow(Vector3 hip, Vector3 foot, Vector3 knee, Vector3 bendDirection, float minBowRatio)
+		{
+			Vector3 toFoot = foot - hip;
+			float distance = toFoot.magnitude;
+			if (distance < MIN_DISTANCE || minBowRatio <= 0f)
+				return knee;
+			Vector3 axis = toFoot / distance;
+			Vector3 middle = (hip + foot) * 0.5f;
+			Vector3 offset = knee - middle;
+			Vector3 bow = offset - axis * Vector3.Dot(offset, axis);
+			float wanted = distance * minBowRatio;
+			if (bow.magnitude >= wanted)
+				return knee;
+			Vector3 direction = bow.sqrMagnitude < MIN_SQUARE_LENGTH ? BendAxis(axis, bendDirection) : bow.normalized;
+			return middle + axis * Vector3.Dot(offset, axis) + direction * wanted;
+		}
+
 		// 다리 축에 수직인 굽는 방향 (단위). 굽는 방향이 축과 나란하면 아무 수직 방향
 		private static Vector3 BendAxis(Vector3 axis, Vector3 bendDirection)
 		{

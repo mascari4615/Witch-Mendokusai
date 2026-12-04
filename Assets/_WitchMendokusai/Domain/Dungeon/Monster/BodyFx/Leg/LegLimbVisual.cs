@@ -31,6 +31,8 @@ namespace WitchMendokusai
 		[SerializeField, Min(0f), Tooltip("무릎이 위로 굽는 정도 (굽는 방향의 위 성분)")] private float kneeUpWeight = 1f;
 		[SerializeField, Tooltip("무릎이 몸 앞쪽 (hip 의 forward) 으로 굽는 정도. 위에서 내려다볼 때 꺾임이 보이게 함. 0 이면 위로만")] private float kneeForwardWeight = 0.8f;
 
+		[SerializeField, Range(0f, 0.5f), Tooltip("관 다리가 엉덩이와 발을 잇는 선에서 최소한 이 비율 (거리 기준) 만큼은 휨. 다리가 펴져도 일자 막대로 보이지 않게. 막대 다리에는 안 쓰임")] private float minBowRatio = 0.22f;
+
 		private readonly Vector3[] kneePath = new Vector3[3];
 
 		private void OnEnable()
@@ -57,7 +59,7 @@ namespace WitchMendokusai
 				if (limb.tube != null)
 				{
 					kneePath[0] = hipPoint;
-					kneePath[1] = knee;
+					kneePath[1] = LegLimbMath.EnsureBow(hipPoint, footPoint, knee, bendDirection, minBowRatio);
 					kneePath[2] = footPoint;
 					limb.tube.Rebuild(kneePath);
 					continue;

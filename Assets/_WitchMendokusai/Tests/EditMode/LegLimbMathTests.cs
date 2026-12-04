@@ -23,6 +23,31 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void A_fully_stretched_leg_still_bows_by_the_minimum_ratio()
+		{
+			Vector3 hip = Vector3.zero;
+			Vector3 foot = new Vector3(1f, 0f, 0f);
+			Vector3 straightKnee = new Vector3(0.5f, 0f, 0f);
+
+			Vector3 knee = LegLimbMath.EnsureBow(hip, foot, straightKnee, Vector3.up, 0.2f);
+
+			Assert.That(knee.x, Is.EqualTo(0.5f).Within(EPSILON));
+			Assert.That(knee.y, Is.EqualTo(0.2f).Within(EPSILON));
+		}
+
+		[Test]
+		public void A_knee_that_already_bows_enough_is_left_alone()
+		{
+			Vector3 hip = Vector3.zero;
+			Vector3 foot = new Vector3(1f, 0f, 0f);
+			Vector3 bentKnee = new Vector3(0.5f, 0.4f, 0f);
+
+			Vector3 knee = LegLimbMath.EnsureBow(hip, foot, bentKnee, Vector3.up, 0.2f);
+
+			Assert.That(Vector3.Distance(knee, bentKnee), Is.LessThan(EPSILON));
+		}
+
+		[Test]
 		public void The_knee_bends_toward_the_bend_direction()
 		{
 			Vector3 hip = new Vector3(0f, 0.3f, 0f);
