@@ -43,3 +43,4 @@ MonoBehaviour:
   <Attack>k__BackingField: {fileID: 11400000, guid: 09fb98b53da74c2a91a5b03fa8763ed6, type: 2}
   <Remains>k__BackingField: {fileID: 11400000, guid: e9009759b03fea140b38dce86c34a3a0, type: 2}
   <KeepsTintAsElite>k__BackingField: 1
+  <BodyPrefab3D>k__BackingField: {fileID: 552518911009531665, guid: c956e96718849e94ea8041d3f401eac7, type: 3}
