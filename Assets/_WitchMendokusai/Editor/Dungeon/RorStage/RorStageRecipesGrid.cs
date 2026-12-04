@@ -41,12 +41,12 @@ namespace WitchMendokusai.EditorTools
 			{
 				new Vector2(-20f, -10f), new Vector2(22f, -12f), new Vector2(-36f, 4f), new Vector2(36f, 8f),
 				new Vector2(14f, 46f), new Vector2(28f, 40f), new Vector2(-44f, 38f), new Vector2(-52f, 28f),
-				new Vector2(16f, 82f), new Vector2(30f, 86f), new Vector2(4f, 88f), new Vector2(28f, 76f),
+				new Vector2(16f, 82f), new Vector2(24f, 82f), new Vector2(4f, 88f), new Vector2(28f, 76f),
 			},
 			Ground = new RorGround
 			{
-				Center = new Vector2(8f, 36f),
-				PlayRadii = new Vector2(70f, 58f),
+				Center = new Vector2(8f, 38f),
+				PlayRadii = new Vector2(72f, 62f),
 				RimWidth = 28f,
 				RimHeight = 24f,
 				RimNoise = 3f,
@@ -103,9 +103,9 @@ namespace WitchMendokusai.EditorTools
 			},
 			SpawnPoints = new[]
 			{
-				new Vector2(-14f, -8f), new Vector2(12f, 8f), new Vector2(-8f, 26f), new Vector2(6f, 50f),
+				new Vector2(-8f, -6f), new Vector2(12f, 8f), new Vector2(-8f, 26f), new Vector2(6f, 50f),
 				new Vector2(40f, 30f), new Vector2(30f, 20f), new Vector2(-38f, 40f), new Vector2(-46f, 34f),
-				new Vector2(0f, 84f), new Vector2(-14f, 88f), new Vector2(58f, 64f), new Vector2(10f, 92f),
+				new Vector2(0f, 84f), new Vector2(-10f, 82f), new Vector2(54f, 62f), new Vector2(8f, 86f),
 			},
 			Ground = new RorGround
 			{
