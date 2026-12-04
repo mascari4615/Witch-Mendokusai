@@ -9,11 +9,13 @@ Shader "WM/Alisa Chibi Toon"
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" }
+        // 얼굴 부품은 피부 위 1mm 라 깊이가 겹쳐 피부 점이 비침. 뒤에 그리고 깊이를 살짝 당긴다
+        Tags { "RenderType"="Opaque" "Queue"="AlphaTest+50" }
         Pass
         {
             Name "AlisaChibi"
             Cull Back
+            Offset -2, -2
             Blend [_SrcBlend] [_DstBlend]
             ZWrite [_ZWrite]
             CGPROGRAM
