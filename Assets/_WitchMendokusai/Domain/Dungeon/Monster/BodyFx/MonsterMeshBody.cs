@@ -207,6 +207,9 @@ namespace WitchMendokusai
 				animator.speed = 1f;
 		}
 
+		// 몸을 바로 이 방향 (월드 y 도) 으로 돌림. 이동으로 도는 몸을 시험 무대에서 카메라 쪽으로 세울 때 씀
+		public void SnapYaw(float degrees) => yaw = degrees;
+
 		public float DeathSeconds(MonsterDeathStyle style) => deathSeconds > 0f ? deathSeconds : style.Seconds;
 
 		public float DeathOpacity(float progress) => deathOpacityCurve.Evaluate(progress);

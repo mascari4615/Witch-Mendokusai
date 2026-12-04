@@ -106,6 +106,15 @@ namespace WitchMendokusai
 			Layout(playerProvider.CurrentObject.UnitMovement.Position);
 		}
 
+		// 진열장 판 안에서 진열만 다시 깖. 몬스터 표현 설정 (2D, 3D) 을 바꾼 뒤 판을 다시 들어가지 않고 보려고. 진열장 판이 아니면 아무것도 안 함
+		public void Rebuild()
+		{
+			if (DungeonManagerBridge.IsDungeon == false || DungeonManager.Instance.CurDungeon != data.Dungeon)
+				return;
+			Release();
+			Layout(playerProvider.CurrentObject.UnitMovement.Position);
+		}
+
 		public void Tick(float deltaTime)
 		{
 			if (IsActive == false)

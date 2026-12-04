@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MOB_8_Slime8
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 8
-  <Name>k__BackingField: "낙엽 슬라임"
+  <Name>k__BackingField: "\uB099\uC5FD \uC2AC\uB77C\uC784"
   <Description>k__BackingField: 
   <Sprite>k__BackingField: {fileID: 21300000, guid: ad2c08413f484ba2be94f1e3e4f58ae1, type: 3}
   <Sprites>k__BackingField:
@@ -38,4 +38,16 @@ MonoBehaviour:
     <Percentage>k__BackingField: 1
   - <DataSO>k__BackingField: {fileID: 11400000, guid: fa1e42f560679c74eb12d34c2b39de1f, type: 2}
     <Percentage>k__BackingField: 0.5
+  <Attack>k__BackingField: {fileID: 0}
+  <HitInvincibleSeconds>k__BackingField: -1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <KeepsTintAsElite>k__BackingField: 0
   <Remains>k__BackingField: {fileID: 11400000, guid: 0f6cf946e4f2a9d4d922f9e04140874e, type: 2}
+  <BodyFx>k__BackingField: {fileID: 0}
+  <Grudge>k__BackingField:
+    <DollId>k__BackingField: -1
+    <SpeedPercent>k__BackingField: 0
+    <DamagePercent>k__BackingField: 0
+  <Temperament>k__BackingField: {fileID: 0}
+  <Affixes>k__BackingField: []
+  <BodyPrefab3D>k__BackingField: {fileID: 5429132927095850305, guid: 3f73a80aafef515418d87bc3ea762dff, type: 3}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MOB_1_SlimeBoss
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 1
-  <Name>k__BackingField: 아쿠아쿠
+  <Name>k__BackingField: "\uC544\uCFE0\uC544\uCFE0"
   <Description>k__BackingField: 
   <Sprite>k__BackingField: {fileID: 21300000, guid: 6f9ce4a7ed9b41d8b91c1621da7837a7, type: 3}
   <Sprites>k__BackingField:
@@ -35,4 +35,16 @@ MonoBehaviour:
   <Loots>k__BackingField:
   - <DataSO>k__BackingField: {fileID: 11400000, guid: a20ab7c98307d814f86c2538869bd7d3, type: 2}
     <Percentage>k__BackingField: 100
+  <Attack>k__BackingField: {fileID: 0}
+  <HitInvincibleSeconds>k__BackingField: -1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <KeepsTintAsElite>k__BackingField: 0
   <Remains>k__BackingField: {fileID: 11400000, guid: 1a1fd289bfa4a0e428e3a3c718673fdd, type: 2}
+  <BodyFx>k__BackingField: {fileID: 0}
+  <Grudge>k__BackingField:
+    <DollId>k__BackingField: -1
+    <SpeedPercent>k__BackingField: 0
+    <DamagePercent>k__BackingField: 0
+  <Temperament>k__BackingField: {fileID: 0}
+  <Affixes>k__BackingField: []
+  <BodyPrefab3D>k__BackingField: {fileID: 6983077551330168129, guid: 6992310a25836f54b98f8be8fd4b0cef, type: 3}

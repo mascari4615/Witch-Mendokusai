@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30284bfe5bd403f4a94529bd768db142, type: 3}
+  m_Name: MOB_103_ShadowRemnant3D
+  m_EditorClassIdentifier: 
+  <ID>k__BackingField: 103
+  <Name>k__BackingField: "\u6D39\uBA83\u251D???\uBDBF\uC631 3D"
+  <Description>k__BackingField: 
+  <Sprite>k__BackingField: {fileID: 0}
+  <Sprites>k__BackingField: []
+  <Affiliation>k__BackingField: -1
+  <Prefab>k__BackingField: {fileID: 1123499728014961920, guid: 111ad47f8cb3c62469020ce0bdb920c6, type: 3}
+  <DefaultSkills>k__BackingField: []
+  <Material>k__BackingField: {fileID: 2100000, guid: 8e0308143c144b92ba51de5e6c6559b3, type: 2}
+  <InitStatInfos>k__BackingField:
+    initStats:
+    - unitStat: 2
+      value: 26
+    - unitStat: 300
+      value: 22
+  <Type>k__BackingField: 0
+  <Loots>k__BackingField:
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: 41d3b97fb16981c4f949742deac36232, type: 2}
+    <Percentage>k__BackingField: 3
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: c93b3b25b6029194dabd908b48701409, type: 2}
+    <Percentage>k__BackingField: 1.5
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: a4ae19ecc14aeff4384a471b45db6f39, type: 2}
+    <Percentage>k__BackingField: 1
+  - <DataSO>k__BackingField: {fileID: 11400000, guid: fa1e42f560679c74eb12d34c2b39de1f, type: 2}
+    <Percentage>k__BackingField: 0.5
+  <Attack>k__BackingField: {fileID: 11400000, guid: 48a6b92cb583484bb4a109f701a613f8, type: 2}
+  <HitInvincibleSeconds>k__BackingField: -1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <KeepsTintAsElite>k__BackingField: 0
+  <Remains>k__BackingField: {fileID: 11400000, guid: e9009759b03fea140b38dce86c34a3a0, type: 2}
+  <BodyFx>k__BackingField: {fileID: 11400000, guid: b70db54f6d774418b2212fc764d0f0db, type: 2}
+  <Grudge>k__BackingField:
+    <DollId>k__BackingField: 4
+    <SpeedPercent>k__BackingField: 30
+    <DamagePercent>k__BackingField: 50
+  <Temperament>k__BackingField: {fileID: 11400000, guid: f38428ac73514659823aa9a1ab1e8b47, type: 2}
+  <Affixes>k__BackingField: []
+  <BodyPrefab3D>k__BackingField: {fileID: 2170022027669912033, guid: ab6b5880f232f824481c3391476cc554, type: 3}

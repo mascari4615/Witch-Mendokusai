@@ -11,10 +11,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 30284bfe5bd403f4a94529bd768db142, type: 3}
   m_Name: MOB_14_SlimeMortar
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   <ID>k__BackingField: 14
-  <Name>k__BackingField: "씨앗 슬라임"
-  <Description>k__BackingField:
+  <Name>k__BackingField: "\uC528\uC557 \uC2AC\uB77C\uC784"
+  <Description>k__BackingField: 
   <Sprite>k__BackingField: {fileID: 21300000, guid: ac0014e4a6114a2ebe2ed7b4964f573a, type: 3}
   <Sprites>k__BackingField:
   - {fileID: 21300000, guid: ac0014e4a6114a2ebe2ed7b4964f573a, type: 3}
@@ -39,5 +39,15 @@ MonoBehaviour:
   - <DataSO>k__BackingField: {fileID: 11400000, guid: fa1e42f560679c74eb12d34c2b39de1f, type: 2}
     <Percentage>k__BackingField: 0.5
   <Attack>k__BackingField: {fileID: 11400000, guid: fad137848f984eb3b39299071da45e12, type: 2}
+  <HitInvincibleSeconds>k__BackingField: -1
   <Tint>k__BackingField: {r: 0.78, g: 0.6, b: 1, a: 1}
+  <KeepsTintAsElite>k__BackingField: 0
   <Remains>k__BackingField: {fileID: 11400000, guid: 0f6cf946e4f2a9d4d922f9e04140874e, type: 2}
+  <BodyFx>k__BackingField: {fileID: 0}
+  <Grudge>k__BackingField:
+    <DollId>k__BackingField: -1
+    <SpeedPercent>k__BackingField: 0
+    <DamagePercent>k__BackingField: 0
+  <Temperament>k__BackingField: {fileID: 0}
+  <Affixes>k__BackingField: []
+  <BodyPrefab3D>k__BackingField: {fileID: 3342524595972981566, guid: b11d4f4ebfb271f4e972ece5748b7ed8, type: 3}
