@@ -195,6 +195,8 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		// 바닥 격자는 둘레 벽 밖, 뜬 섬은 어디든
+		public static bool OnPlayGround(IRorStageField field, Vector2 point) => OnPlayGround(field, new[] { new RorFootprint(point, 0f) });
+
 		private static bool OnPlayGround(IRorStageField field, RorFootprint[] footprints)
 		{
 			if (field is RorGridField grid)
@@ -587,7 +589,7 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		// 바닥 격자는 놀이 구역 타원을 감싸는 사각, 뜬 섬은 섬 전체
-		private static Rect PlayArea(IRorStageField field)
+		public static Rect PlayArea(IRorStageField field)
 		{
 			if (field is RorGridField grid)
 			{

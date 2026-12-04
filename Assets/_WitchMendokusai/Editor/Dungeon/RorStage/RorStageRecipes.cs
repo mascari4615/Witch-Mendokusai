@@ -162,6 +162,21 @@ namespace WitchMendokusai.EditorTools
 			},
 			// 위 단 무너진 신전 기둥 열과 종탑, 중간 단 깨진 아치와 바위 탑, 하늘의 고리와 부유 바위, 아래 단 단풍 거목
 			// 고유 소품: 섬 끝에서 허공으로 끊긴 판자 다리, 섬 끝에 매달린 뿌리 덩이, 경사로 옆과 텔레포터 둘레 깃발
+			// 노을 풀밭: 따뜻한 연두 잎에 끝이 노을빛, 분홍과 크림 꽃 군집
+			Grass = new RorGrassRecipe
+			{
+				Seed = 5,
+				ClumpsPerSquareMeter = 1.1f,
+				RootColor = new Color(0.30f, 0.38f, 0.22f),
+				TipColor = new Color(0.82f, 0.86f, 0.42f),
+				EntryThinRadius = 5f,
+				FlowerColors = new[]
+				{
+					new Color(0.98f, 0.62f, 0.72f),
+					new Color(1.00f, 0.93f, 0.78f),
+					new Color(0.80f, 0.68f, 0.96f),
+				},
+			},
 			Props = new RorPropRecipe
 			{
 				Seed = 1099,
