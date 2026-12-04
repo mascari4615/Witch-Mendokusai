@@ -249,7 +249,13 @@ namespace WitchMendokusai.EditorTools
 			return height;
 		}
 
-		// 격자 밖 먼 산 고리. 안쪽 발치는 벽 꼭대기보다 낮아 이음이 벽 뒤에 숨음
+		// 고리 메시 안쪽 반지름. 격자 변 가운데에 닿아 격자와 고리 사이 빈틈이 없음
+		public float FarRingMeshInner => ground.Size * 0.5f;
+
+		// 고리 메시 동심원 간격 (m). 고리 기울기를 메시가 그릴 수 있는 크기로 잼
+		private float FarRingSpacing => (ground.FarRingOuter - FarRingMeshInner) / ground.FarRingRings;
+
+		// 먼 산 봉우리 높이. 산 기슭 안쪽은 FarRingBase
 		public float FarRingHeight(Vector2 point)
 		{
 			Vector2 local = point - ground.Center;
@@ -267,6 +273,30 @@ namespace WitchMendokusai.EditorTools
 			return height;
 		}
 
+		public float FarRingSurface(Vector2 point) => FarRingSurface(point, out bool _);
+
+		// 고리 메시 높이. 격자 밖은 격자 가장자리 높이 둔덕과 봉우리 중 높은 쪽, 격자 안 겹침은 격자 아래로 숨음
+		// 둔덕은 능선 바깥에서 고리 바깥 끝 높이로 내려감
+		public float FarRingSurface(Vector2 point, out bool onApron)
+		{
+			Vector2 local = point - ground.Center;
+			float half = ground.Size * 0.5f;
+			float inside = half - Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.y));
+			if (inside > 0f)
+			{
+				// 격자 모서리 쪽 겹침은 봉우리가 솟아도 격자 위로 안 나옴
+				onApron = true;
+				return Height(point) - Mathf.Min(inside, ground.FarRingTuck);
+			}
+			Vector2 edgePoint = ground.Center + new Vector2(Mathf.Clamp(local.x, -half, half), Mathf.Clamp(local.y, -half, half));
+			float across = Mathf.InverseLerp(ground.FarRingInner, ground.FarRingOuter, local.magnitude);
+			float descent = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ground.FarRingCrest, 1f, across));
+			float apron = Mathf.Lerp(Height(edgePoint), ground.FarRingBase, descent);
+			float peak = FarRingHeight(point);
+			onApron = apron >= peak;
+			return Mathf.Max(apron, peak);
+		}
+
 		public bool InsideGrid(Vector2 point)
 		{
 			Vector2 local = point - ground.Center;
@@ -282,11 +312,12 @@ namespace WitchMendokusai.EditorTools
 				rock = rimFactor * ground.RimRock;
 				return true;
 			}
+			// 격자 밖은 늘 고리 메시 안쪽 반지름 바깥
 			float radius = (point - ground.Center).magnitude;
-			if (radius >= ground.FarRingInner && radius <= ground.FarRingOuter)
+			if (radius <= ground.FarRingOuter)
 			{
-				height = FarRingHeight(point);
-				rock = 0f;
+				height = FarRingSurface(point, out bool onApron);
+				rock = onApron ? ground.RimRock : 0f;
 				return true;
 			}
 			height = 0f;
@@ -301,10 +332,13 @@ namespace WitchMendokusai.EditorTools
 			return new Rect(ground.Center.x - half, ground.Center.y - half, half * 2f, half * 2f);
 		}
 
+		// 격자 밖은 고리 동심원 간격 이상으로 재서 메시에 없는 지층 턱이 제어 질감에 줄무늬로 남지 않게
 		public float Slope(Vector2 point, float step)
 		{
 			if (TrySurface(point, out float center, out float _) == false)
 				return 0f;
+			if (InsideGrid(point) == false)
+				step = Mathf.Max(step, FarRingSpacing);
 			float dx = SurfaceOrCenter(point + new Vector2(step, 0f), center) - SurfaceOrCenter(point - new Vector2(step, 0f), center);
 			float dz = SurfaceOrCenter(point + new Vector2(0f, step), center) - SurfaceOrCenter(point - new Vector2(0f, step), center);
 			return Mathf.Sqrt(dx * dx + dz * dz) / (2f * step);

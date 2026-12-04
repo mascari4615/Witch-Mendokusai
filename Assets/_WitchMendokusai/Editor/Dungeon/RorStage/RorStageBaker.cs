@@ -88,15 +88,15 @@ namespace WitchMendokusai.EditorTools
 			}
 		}
 
-		// 바닥 격자 땅은 밟는 면, 먼 산 고리는 배경. 격자 끝은 둘레 벽 꼭대기라 고리 발치와 같이 가려짐
+		// 바닥 격자 땅은 밟는 면, 먼 산 고리는 배경. 고리는 격자 변 가운데부터 시작해 격자 가장자리 높이에서 산으로 이어짐
 		private static void AddGridSurfaces(RorStageRecipe recipe, RorGridField field, Transform geometry, Transform scenery, string art,
 			Material terrainMaterial)
 		{
 			RorGround ground = recipe.Ground;
 			Mesh land = RorGridMesh.BuildGrid(recipe.StageName + " ground", field.GroundRect, ground.CellSize, field.Height);
 			AddSurface(geometry, "Ground", SaveMesh(land, art + "/Ground.asset"), terrainMaterial, true);
-			Mesh ring = RorGridMesh.BuildRing(recipe.StageName + " far ring", ground.Center, ground.FarRingInner, ground.FarRingOuter,
-				ground.FarRingRings, ground.FarRingSegments, field.FarRingHeight, ground.CellSize);
+			Mesh ring = RorGridMesh.BuildRing(recipe.StageName + " far ring", ground.Center, field.FarRingMeshInner, ground.FarRingOuter,
+				ground.FarRingRings, ground.FarRingSegments, field.FarRingSurface);
 			AddSurface(scenery, "Far ring", SaveMesh(ring, art + "/FarRing.asset"), terrainMaterial, false);
 		}
 

@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace WitchMendokusai.EditorTools
 {
-	// 높이 함수에서 정사각 격자 땅과 먼 산 고리 메시를 굽기. 법선은 높이 함수 차분이라 이음새가 없음
+	// 높이 함수에서 정사각 격자 땅과 먼 산 고리 메시를 굽기. 법선은 꼭짓점 간격 차분이라 면과 어긋나지 않음
 	public static class RorGridMesh
 	{
 		private const float UV_METERS = 8f;
@@ -68,8 +68,9 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		// 가운데를 도는 동심원 격자. 각도가 시계 반대로 늘어나는 배치라 (a, c, b) 순서가 위 앞면
+		// 법선은 이웃 꼭짓점 차분. 칸이 몇 m 라 높이 함수의 잔 턱을 못 그리니, 법선도 메시가 그린 면을 따름
 		public static Mesh BuildRing(string name, Vector2 center, float inner, float outer, int rings, int segments,
-			Func<Vector2, float> height, float normalStep)
+			Func<Vector2, float> height)
 		{
 			int columns = segments + 1;
 			Vector3[] points = new Vector3[(rings + 1) * columns];
@@ -84,11 +85,19 @@ namespace WitchMendokusai.EditorTools
 					float angle = Mathf.PI * 2f * ((j % segments) / (float)segments);
 					Vector2 point = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 					int index = i * columns + j;
-					float deltaX = height(point + new Vector2(normalStep, 0f)) - height(point - new Vector2(normalStep, 0f));
-					float deltaZ = height(point + new Vector2(0f, normalStep)) - height(point - new Vector2(0f, normalStep));
 					points[index] = new Vector3(point.x, height(point), point.y);
-					normals[index] = new Vector3(-deltaX, 2f * normalStep, -deltaZ).normalized;
 					uv[index] = point / UV_METERS;
+				}
+			}
+			for (int i = 0; i <= rings; i++)
+			{
+				for (int j = 0; j <= segments; j++)
+				{
+					int column = j % segments;
+					Vector3 outward = points[Mathf.Min(i + 1, rings) * columns + column] - points[Mathf.Max(i - 1, 0) * columns + column];
+					Vector3 around = points[i * columns + (column + 1) % segments] - points[i * columns + (column + segments - 1) % segments];
+					// 시계 반대 방향 × 바깥 방향이 위
+					normals[i * columns + j] = Vector3.Cross(around, outward).normalized;
 				}
 			}
 

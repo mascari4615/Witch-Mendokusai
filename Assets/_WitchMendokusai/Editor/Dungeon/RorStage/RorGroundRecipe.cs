@@ -78,9 +78,10 @@ namespace WitchMendokusai.EditorTools
 		public RorMesa[] Mesas = Array.Empty<RorMesa>();
 
 		[Header("Far ring")]
-		[Tooltip("먼 산 고리 안쪽 반지름 (m). 격자 모서리보다 멀리")] public float FarRingInner = 165f;
+		[Tooltip("산이 솟기 시작하는 반지름 (m). 고리 메시는 격자 한 변 절반부터 시작하고, 그 사이는 격자 가장자리 높이의 둔덕")] public float FarRingInner = 165f;
 		[Tooltip("먼 산 고리 바깥 반지름 (m)")] public float FarRingOuter = 300f;
-		[Tooltip("고리 발치 높이 (m). 벽 꼭대기보다 낮아 이음이 가려짐")] public float FarRingBase = 10f;
+		[Tooltip("산 기슭과 고리 바깥 끝 높이 (m). 둔덕보다 낮으면 둔덕이 보임")] public float FarRingBase = 10f;
+		[Tooltip("격자와 겹치는 고리 부분이 격자 아래로 숨는 깊이 (m)")] public float FarRingTuck = 0.25f;
 		[Tooltip("봉우리 평균 높이 (m)")] public float FarRingPeak = 70f;
 		[Range(0f, 0.8f), Tooltip("봉우리 높이 변화 비율")] public float FarRingVariation = 0.4f;
 		[Range(0.05f, 0.95f), Tooltip("고리 폭 안에서 능선 자리 (0 안쪽, 1 바깥)")] public float FarRingCrest = 0.3f;
@@ -88,7 +89,7 @@ namespace WitchMendokusai.EditorTools
 		[Range(0f, 1.5f), Tooltip("잔 굴곡이 봉우리 높이를 바꾸는 비율")] public float FarRingDetailAmount = 0.8f;
 		[Tooltip("메사 단 간격 (m). 0 이면 둥근 산")] public float FarRingTerrace;
 		[Range(0f, 0.9f), Tooltip("메사 단 평평한 비율")] public float FarRingTerraceSharpness = 0.7f;
-		[Tooltip("고리 동심원 수")] public int FarRingRings = 28;
+		[Tooltip("고리 동심원 수")] public int FarRingRings = 40;
 		[Tooltip("고리 각도 칸 수")] public int FarRingSegments = 220;
 
 		public int Seed;
