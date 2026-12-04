@@ -9,8 +9,8 @@ using UnityEngine;
 namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
-	/// 티메토 치비 (수리 텍스처 몸 + 정점 색 얼굴 부품 29개 + 뼈대 + 동작 8종) 를 에디터로 가져옴. 실험 1 범위: 모델과 재질과 프리팹까지.
-	/// 얼굴 구동자 (표정표, 깜빡임) 와 PlayerAvatarModels 등록은 아직 없음. 다시 돌려도 같은 결과 (멱등)
+	/// 티메토 치비 (수리 텍스처 몸 + 정점 색 얼굴 부품 29개 + 뼈대 + 동작 8종) 를 에디터로 가져옴. 모델, 재질, 프리팹, 얼굴 구동자 (AvatarFaceVectorDriver, 표정표 LOOKS) 까지.
+	/// PlayerAvatarModels 등록은 아직 없음. 다시 돌려도 같은 결과 (멱등)
 	/// 재질: 몸은 FBX 의 재질 이름과 상관없이 Timeto_Body (URP Unlit + 수리 텍스처), 이름이 FaceVC 인 부품 재질은 Timeto_FaceVC (WM/Vertex Color Unlit)
 	/// 가져오기 설정은 AlisaChibiSetup 과 같되 블렌드셰이프를 켬 (눈 깜빡임 키 Blink_33, Blink_66, Blink_85)
 	/// </summary>
@@ -29,6 +29,21 @@ namespace WitchMendokusai.EditorTools
 		private const string BODY_SHADER_NAME = "Universal Render Pipeline/Unlit";
 		private const string FACE_SHADER_NAME = "WM/Vertex Color Unlit";
 		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };
+
+		// 얼굴 구동자 연결 값. 부품 이름은 FBX 의 렌더러 이름
+		private const string BODY_NODE = "Body";
+		private static readonly string[] EYE_NODES = { "Eye_R_mesh", "Eye_L_mesh" };
+		private static readonly (string shapeName, float closure)[] LID_KEYS = { ("Blink_33", 0.33f), ("Blink_66", 0.66f), ("Blink_85", 0.85f) };
+		private static readonly (AvatarExpression expression, float lidClosure, string[] parts)[] LOOKS =
+		{
+			(AvatarExpression.Neutral, 0f, new[] { "Eye_R_mesh", "Eye_L_mesh", "VMouth_cat" }),
+			(AvatarExpression.Happy, 0f, new[] { "Happy_R", "Happy_L", "Brow_arch_R", "Brow_arch_L", "VMouth_cat" }),
+			(AvatarExpression.Joy, 0f, new[] { "Happy_R", "Happy_L", "Brow_raised_R", "Brow_raised_L", "VMouth_laugh", "Sparkles" }),
+			(AvatarExpression.Determined, 0.30f, new[] { "Eye_R_mesh", "Eye_L_mesh", "Brow_angry_R", "Brow_angry_L", "VMouth_flat" }),
+			(AvatarExpression.Hurt, 0f, new[] { "XEye_R", "XEye_L", "Brow_sad_R", "Brow_sad_L", "VMouth_wavy", "Sweat" }),
+			(AvatarExpression.Surprised, 0f, new[] { "Eye_R_mesh", "Eye_L_mesh", "Brow_raised_R", "Brow_raised_L", "VMouth_o" }),
+			(AvatarExpression.Sad, 0.35f, new[] { "Eye_R_mesh", "Eye_L_mesh", "Brow_sad_R", "Brow_sad_L", "VMouth_frown", "Tear" }),
+		};
 
 		[MenuItem("WM/Avatar/Setup Timeto Chibi")]
 		private static void RunFromMenu() => Debug.Log(Run());
@@ -130,6 +145,53 @@ namespace WitchMendokusai.EditorTools
 			importer.SaveAndReimport();
 		}
 
+		private static SkinnedMeshRenderer FindSkin(SkinnedMeshRenderer[] skins, string nodeName)
+		{
+			SkinnedMeshRenderer found = skins.FirstOrDefault(skin => skin.name == nodeName);
+			if (found == null)
+				throw new InvalidOperationException("FBX 에 렌더러가 없음: " + nodeName);
+			return found;
+		}
+
+		// 부품은 몸을 뺀 렌더러 전부 (FBX 는 켜짐 상태를 못 넘기므로 구동자가 시작할 때 모두 끔). 표정표는 LOOKS
+		private static void WriteFaceDriver(AvatarFaceVectorDriver driver, SkinnedMeshRenderer[] skins, StringBuilder log)
+		{
+			SkinnedMeshRenderer body = FindSkin(skins, BODY_NODE);
+			SkinnedMeshRenderer[] partSkins = skins.Where(skin => skin != body).ToArray();
+			SerializedObject serialized = new(driver);
+			SerializedProperty partList = serialized.FindProperty("parts");
+			partList.arraySize = partSkins.Length;
+			for (int index = 0; index < partSkins.Length; index++)
+				partList.GetArrayElementAtIndex(index).objectReferenceValue = partSkins[index];
+			SerializedProperty eyeList = serialized.FindProperty("eyes");
+			eyeList.arraySize = EYE_NODES.Length;
+			for (int index = 0; index < EYE_NODES.Length; index++)
+				eyeList.GetArrayElementAtIndex(index).objectReferenceValue = FindSkin(skins, EYE_NODES[index]);
+			SerializedProperty keyList = serialized.FindProperty("lidKeys");
+			keyList.arraySize = LID_KEYS.Length;
+			for (int index = 0; index < LID_KEYS.Length; index++)
+			{
+				SerializedProperty key = keyList.GetArrayElementAtIndex(index);
+				AvatarSetupCommon.Back(key, "ShapeName").stringValue = LID_KEYS[index].shapeName;
+				AvatarSetupCommon.Back(key, "Closure").floatValue = LID_KEYS[index].closure;
+			}
+			SerializedProperty lookList = serialized.FindProperty("looks");
+			lookList.arraySize = LOOKS.Length;
+			for (int lookIndex = 0; lookIndex < LOOKS.Length; lookIndex++)
+			{
+				SerializedProperty look = lookList.GetArrayElementAtIndex(lookIndex);
+				AvatarSetupCommon.Back(look, "Expression").enumValueIndex = (int)LOOKS[lookIndex].expression;
+				AvatarSetupCommon.Back(look, "LidClosure").floatValue = LOOKS[lookIndex].lidClosure;
+				SerializedProperty visible = AvatarSetupCommon.Back(look, "VisibleParts");
+				visible.arraySize = LOOKS[lookIndex].parts.Length;
+				for (int partIndex = 0; partIndex < LOOKS[lookIndex].parts.Length; partIndex++)
+					visible.GetArrayElementAtIndex(partIndex).objectReferenceValue = FindSkin(skins, LOOKS[lookIndex].parts[partIndex]);
+			}
+			serialized.FindProperty("bodyRenderer").objectReferenceValue = body;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			log.Append("face driver parts=" + partSkins.Length + " looks=" + LOOKS.Length + "; ");
+		}
+
 		private static void BuildPrefab(AnimatorController controller, StringBuilder log)
 		{
 			GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(FBX_PATH);
@@ -144,6 +206,10 @@ namespace WitchMendokusai.EditorTools
 				animator.avatar = AssetDatabase.LoadAllAssetsAtPath(FBX_PATH).OfType<Avatar>().First();
 				animator.applyRootMotion = false;
 				animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				AvatarFaceVectorDriver face = instance.GetComponent<AvatarFaceVectorDriver>();
+				if (face == null)
+					face = instance.AddComponent<AvatarFaceVectorDriver>();
+				WriteFaceDriver(face, instance.GetComponentsInChildren<SkinnedMeshRenderer>(true), log);
 				PrefabUtility.SaveAsPrefabAsset(instance, PREFAB_PATH);
 				log.Append("prefab " + PREFAB_PATH + "; ");
 			}
