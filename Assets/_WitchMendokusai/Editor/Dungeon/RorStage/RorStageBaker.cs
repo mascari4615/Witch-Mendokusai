@@ -55,6 +55,9 @@ namespace WitchMendokusai.EditorTools
 					AddFloatingSurfaces(recipe, (RorTerrainField)field, geometry, scenery, art, terrainMaterial, undersideMaterial);
 
 				ConfigureTerrain(terrain, geometry, recipe, field);
+				RorProps.Populate(scenery, field, recipe, art);
+				RorInteractables.Place(root.transform, field, recipe);
+				RorAtmosphere.Apply(root.transform, field, recipe);
 				string prefabPath = folder + "/Stage_" + recipe.StageName + ".prefab";
 				PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
 				AssetDatabase.SaveAssets();
