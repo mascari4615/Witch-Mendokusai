@@ -19,6 +19,9 @@ namespace WitchMendokusai.EditorTools
 		private const float CRACK_RIDGE_START = 0.82f;
 		private const float CRACK_DEPTH = 1.6f;
 		private const float CENTER_RELIEF_LIMIT = 0.3f;
+		private const float TERRACE_RISER = 0.4f;
+		private const float TERRACE_WOBBLE_LAYERS = 0.9f;
+		private const float TERRACE_NOISE_SCALE = 0.045f;
 
 		public static void Build(RorLandmass land, Func<Vector2, float> top, int rings, int segments,
 			out Mesh topMesh, out Mesh underMesh)
@@ -49,9 +52,10 @@ namespace WitchMendokusai.EditorTools
 					Vector2 underPoint = point - direction * inset;
 					int index = i * columns + j;
 					topPoints[index] = new Vector3(point.x, height, point.y);
-					underPoints[index] = new Vector3(underPoint.x, height - thickness, underPoint.y);
+					float terraced = TerracedThickness(point, thickness, inward);
+					underPoints[index] = new Vector3(underPoint.x, height - terraced, underPoint.y);
 					topUv[index] = point / TOP_UV_METERS;
-					underUv[index] = new Vector2(j / (float)segments * UNDERSIDE_U_REPEAT, (height - thickness) / UNDERSIDE_V_METERS);
+					underUv[index] = new Vector2(j / (float)segments * UNDERSIDE_U_REPEAT, (height - terraced) / UNDERSIDE_V_METERS);
 				}
 			}
 
@@ -88,10 +92,25 @@ namespace WitchMendokusai.EditorTools
 			float crackNoise = Mathf.PerlinNoise(Mathf.Cos(angle) * CRACK_FREQUENCY + land.Seed * 3f + depth * 0.02f, Mathf.Sin(angle) * CRACK_FREQUENCY + 17f);
 			float ridge = 1f - Mathf.Abs(crackNoise * 2f - 1f);
 			float crack = Mathf.SmoothStep(CRACK_RIDGE_START, 1f, ridge) * CRACK_DEPTH;
-			float edgeFade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LIP_BAND, LIP_BAND * 4f, inward));
+			float edgeFade = RimFade(inward);
 			// 가운데로 갈수록 반지름이 작아 미는 거리를 반지름 비율로 묶음. 밑면이 가운데를 넘어 접히지 않게
 			float limit = fraction * Mathf.Min(land.Radii.x, land.Radii.y) * CENTER_RELIEF_LIMIT;
 			return Mathf.Min((step + crack) * edgeFade, limit);
+		}
+
+		// 윤곽 고리 (0) 에서 안쪽 (1) 으로 켜지는 비율. 윗면과 만나는 고리는 지형을 건드리지 않음
+		private static float RimFade(float inward) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LIP_BAND, LIP_BAND * 4f, inward));
+
+		// 밑면 두께를 지층 계단으로 깎음. 층마다 아래로 평평한 선반과 짧고 가파른 턱이 번갈아 생겨 아래서도 층이 보임
+		// 계단 경계는 위치 잡음으로 흔들어 등고선이 구불구불. 두께가 단조라 접히지 않음
+		private static float TerracedThickness(Vector2 point, float thickness, float inward)
+		{
+			float wobble = (Mathf.PerlinNoise(point.x * TERRACE_NOISE_SCALE + 3f, point.y * TERRACE_NOISE_SCALE + 29f) - 0.5f) * TERRACE_WOBBLE_LAYERS;
+			float layers = Mathf.Max(0f, thickness / STRATA_METERS + wobble);
+			float lower = Mathf.Floor(layers);
+			float riser = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - TERRACE_RISER, 1f, layers - lower));
+			float stepped = (lower + riser) * STRATA_METERS;
+			return Mathf.Lerp(thickness, stepped, RimFade(inward));
 		}
 
 		private static void AddOriented(List<int> triangles, Vector3[] points, int a, int b, int c, bool facesUp)
