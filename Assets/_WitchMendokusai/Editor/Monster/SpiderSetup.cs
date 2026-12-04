@@ -34,6 +34,8 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float LEG_THICKNESS_PER_WIDTH = 0.06f;
 		private static readonly float UPPER_PER_WIDTH = 0.8f;
 		private static readonly float LOWER_PER_WIDTH = 0.9f;
+		// 네 다리 번갈이: 두 무리가 반 주기씩 엇갈려 걷고, 땅에 붙은 비율
+		private static readonly float DUTY_FACTOR = 0.6f;
 		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.6f;
 		private static readonly float LIFT_PER_WIDTH = 0.25f;
 		private static readonly Color LEG_COLOR = new Color(0.14f, 0.26f, 0.12f, 1f);
@@ -94,11 +96,11 @@ namespace WitchMendokusai.EditorTools
 					Vector3 direction = new Vector3(sign * Mathf.Sin(radians), 0f, Mathf.Cos(radians));
 					Vector3 hipLocal = (direction * (width * HIP_OUT_PER_WIDTH) + Vector3.up * (width * HIP_HEIGHT_PER_WIDTH)) * inverseScale;
 					Vector3 restLocal = direction * (width * REST_OUT_PER_WIDTH) * inverseScale;
-					legs[pair * 2 + member] = new MonsterSetupKit.LegSpec(thorax, hipLocal, restLocal, $"{(member == 0 ? "L" : "R")}{index}", 1f);
+					legs[pair * 2 + member] = new MonsterSetupKit.LegSpec(thorax, hipLocal, restLocal, $"{(member == 0 ? "L" : "R")}{index}", 1f, pair % 2 == 0 ? 0f : 0.5f);
 				}
 			}
 			Material material = MonsterSetupKit.EnsureDarkMaterial(LEG_MATERIAL, "Spider_Leg", LEG_COLOR);
-			MonsterSetupKit.LegShape shape = new(width * FOOT_SIZE_PER_WIDTH, width * LEG_THICKNESS_PER_WIDTH, width * UPPER_PER_WIDTH, width * LOWER_PER_WIDTH, width * STEP_DISTANCE_PER_WIDTH, width * LIFT_PER_WIDTH);
+			MonsterSetupKit.LegShape shape = new(width * FOOT_SIZE_PER_WIDTH, width * LEG_THICKNESS_PER_WIDTH, width * UPPER_PER_WIDTH, width * LOWER_PER_WIDTH, width * STEP_DISTANCE_PER_WIDTH, width * LIFT_PER_WIDTH, DUTY_FACTOR);
 			MonsterSetupKit.AddLegs(root, legs, shape, material);
 		}
 	}

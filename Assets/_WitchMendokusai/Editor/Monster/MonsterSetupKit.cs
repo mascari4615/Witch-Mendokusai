@@ -44,9 +44,11 @@ namespace WitchMendokusai.EditorTools
 			public readonly Vector3 RestLocal;
 			public readonly string Name;
 			public readonly float Scale;
+			public readonly float Phase;
 
-			public LegSpec(Transform hip, Vector3 hipLocal, Vector3 restLocal, string name, float scale)
+			public LegSpec(Transform hip, Vector3 hipLocal, Vector3 restLocal, string name, float scale, float phase)
 			{
+				Phase = phase;
 				Scale = scale;
 				Hip = hip;
 				HipLocal = hipLocal;
@@ -64,8 +66,9 @@ namespace WitchMendokusai.EditorTools
 			public readonly float LowerLength;
 			public readonly float StepDistance;
 			public readonly float LiftHeight;
+			public readonly float DutyFactor;
 
-			public LegShape(float footSize, float thickness, float upperLength, float lowerLength, float stepDistance, float liftHeight)
+			public LegShape(float footSize, float thickness, float upperLength, float lowerLength, float stepDistance, float liftHeight, float dutyFactor)
 			{
 				FootSize = footSize;
 				Thickness = thickness;
@@ -73,6 +76,7 @@ namespace WitchMendokusai.EditorTools
 				LowerLength = lowerLength;
 				StepDistance = stepDistance;
 				LiftHeight = liftHeight;
+				DutyFactor = dutyFactor;
 			}
 		}
 
@@ -157,6 +161,7 @@ namespace WitchMendokusai.EditorTools
 				leg.FindPropertyRelative("foot").objectReferenceValue = foot;
 				leg.FindPropertyRelative("restLocal").vector3Value = legs[i].RestLocal;
 				leg.FindPropertyRelative("scale").floatValue = legs[i].Scale;
+				leg.FindPropertyRelative("phase").floatValue = legs[i].Phase;
 
 				SerializedProperty limb = limbs.GetArrayElementAtIndex(i);
 				limb.FindPropertyRelative("hip").objectReferenceValue = legs[i].Hip;
@@ -167,6 +172,8 @@ namespace WitchMendokusai.EditorTools
 				limb.FindPropertyRelative("scale").floatValue = legs[i].Scale;
 			}
 			stepperFields.FindProperty("stepDistance").floatValue = shape.StepDistance;
+			stepperFields.FindProperty("usePhaseGate").boolValue = true;
+			stepperFields.FindProperty("dutyFactor").floatValue = shape.DutyFactor;
 			stepperFields.FindProperty("liftHeight").floatValue = shape.LiftHeight;
 			stepperFields.ApplyModifiedPropertiesWithoutUndo();
 			visualFields.FindProperty("upperLength").floatValue = shape.UpperLength;

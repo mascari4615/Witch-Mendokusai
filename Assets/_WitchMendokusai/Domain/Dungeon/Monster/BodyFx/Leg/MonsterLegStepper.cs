@@ -21,6 +21,7 @@ namespace WitchMendokusai
 			[Tooltip("다리가 붙은 몸 쪽 트랜스폼. 쉴 자리 계산의 기준")] public Transform hip;
 			[Tooltip("움직이는 발 트랜스폼")] public Transform foot;
 			[Tooltip("hip 기준 쉴 자리 (로컬). y 는 무시하고 땅에 붙임")] public Vector3 restLocal;
+			[Range(0f, 1f), Tooltip("걸음 주기 안 이 다리의 위상. 쓰는 곳은 위상 걸음 (usePhaseGate)")] public float phase;
 			[Tooltip("다리 크기 배율. 걸음 거리가 이 배로 줄어 작은 다리가 닿지 못할 만큼 멀리 디디지 않음. 0 이면 1")] public float scale;
 
 			public float EffectiveScale => scale > 0f ? scale : 1f;
@@ -33,6 +34,10 @@ namespace WitchMendokusai
 		[SerializeField, Min(1f), Tooltip("쉴 자리에서 걸음 거리의 이 배보다 멀어진 발은 짝이 걷는 중이어도 걸음 (몸이 발을 뒤에 흘리지 않게). 다리가 닿는 거리 안으로 정할 것")] private float urgentStepRatio = 1.5f;
 		[SerializeField, Min(0f), Tooltip("걸음 도중 발이 들리는 높이 (미터)")] private float liftHeight = 0.15f;
 		[SerializeField, Range(0f, 1f), Tooltip("이동 방향으로 앞서 디디는 비율 (stepDistance 기준)")] private float overshootRatio = 0.5f;
+		[SerializeField, Tooltip("켜면 다리마다 위상이 걸음 창일 때만 발을 뗌 (지네 물결, 거미 번갈이). 끄면 멀어진 순서대로, 짝 다리 규칙")] private bool usePhaseGate;
+		[SerializeField, Range(0.3f, 0.9f), Tooltip("한 주기 중 발이 땅에 붙어 있는 비율. 0.5 면 절반 동안 떠 있음")] private float dutyFactor = 0.6f;
+		[SerializeField, Min(0.05f), Tooltip("걸음 주기 하한 (초). 빨리 달려도 이보다 빨리 돌지 않음")] private float minCycleSeconds = 0.2f;
+		[SerializeField, Min(0.05f), Tooltip("걸음 주기 상한 (초). 멈춰 있을 때는 시계가 서므로 이 값은 느리게 걷는 몸에서만 쓰임")] private float maxCycleSeconds = 1.5f;
 		[SerializeField, Tooltip("땅 높이 (월드 y)")] private float groundHeight;
 
 		private Vector3[] planted;
@@ -42,6 +47,8 @@ namespace WitchMendokusai
 		private float[] stepDuration;
 		private bool[] stepping;
 		private Vector3 lastPosition;
+		private float gaitClock;
+		private float gaitStride;
 
 		public int LegCount => legs.Length;
 		public bool IsStepping(int legIndex) => stepping[legIndex];
@@ -76,6 +83,12 @@ namespace WitchMendokusai
 				legs[i].foot.position = planted[i];
 			}
 			lastPosition = transform.position;
+			gaitClock = 0f;
+			// 다리 평균 크기로 한 주기에 몸이 가는 거리를 정함 (가장 작은 다리에 맞추면 주기가 너무 짧아 분주함)
+			float scaleSum = 0f;
+			foreach (Leg leg in legs)
+				scaleSum += leg.EffectiveScale;
+			gaitStride = stepDistance * (1f + overshootRatio) * (scaleSum / legs.Length);
 		}
 
 		private void LateUpdate() => Step(Time.deltaTime);
@@ -86,6 +99,8 @@ namespace WitchMendokusai
 			Vector3 moved = transform.position - lastPosition;
 			lastPosition = transform.position;
 			float speed = deltaTime > 0f ? moved.magnitude / deltaTime : 0f;
+			if (usePhaseGate)
+				gaitClock += speed > 0f ? deltaTime / GaitMath.CyclePeriod(speed, gaitStride, minCycleSeconds, maxCycleSeconds) : 0f;
 			for (int i = 0; i < legs.Length; i++)
 			{
 				if (stepping[i])
@@ -119,18 +134,43 @@ namespace WitchMendokusai
 			return partner < legs.Length ? partner : -1;
 		}
 
+		// 위상 걸음의 문턱: 걸음 창이 시각을 정하므로 발이 쉴 자리에서 조금만 벗어나 있으면 됨 (멈춰 있을 때 제자리 걸음 막이)
+		private static readonly float PHASE_STEP_THRESHOLD_RATIO = 0.2f;
+		// 이 속도 (m/s) 아래는 멈춘 것으로 봄
+		private static readonly float STANDING_SPEED = 0.05f;
+		// 앞서 디디는 거리의 상한 (걸음 거리 배)
+		private static readonly float MAX_LEAD_RATIO = 2f;
+
 		private void TryBeginStep(int legIndex, Vector3 moved, float speed)
 		{
 			Vector3 rest = RestPosition(legIndex);
-			if (FootStepMath.ShouldStep(planted[legIndex], rest, LegStepDistance(legIndex)) == false)
+			float legStep = LegStepDistance(legIndex);
+			float threshold = usePhaseGate ? legStep * PHASE_STEP_THRESHOLD_RATIO : legStep;
+			if (FootStepMath.ShouldStep(planted[legIndex], rest, threshold) == false)
 				return;
-			int partner = PartnerOf(legIndex);
-			bool urgent = FootStepMath.ShouldStep(planted[legIndex], rest, LegStepDistance(legIndex) * urgentStepRatio);
-			if (partner >= 0 && stepping[partner] && urgent == false)
-				return;
-			stepDuration[legIndex] = FootStepMath.StepSeconds(LegStepDistance(legIndex), speed, minStepSeconds, stepSeconds);
+			bool urgent = FootStepMath.ShouldStep(planted[legIndex], rest, legStep * urgentStepRatio);
+			if (usePhaseGate)
+			{
+				// 멈춰 있으면 시계가 서므로 창을 보지 않고 벌어진 발만 쉴 자리로 모음
+				bool standing = speed < STANDING_SPEED;
+				if (urgent == false && standing == false && GaitMath.InSwingWindow(GaitMath.Phase(gaitClock, legs[legIndex].phase), dutyFactor) == false)
+					return;
+				float period = GaitMath.CyclePeriod(speed, gaitStride, minCycleSeconds, maxCycleSeconds);
+				stepDuration[legIndex] = Mathf.Clamp((1f - dutyFactor) * period, minStepSeconds, stepSeconds * 2f);
+				// 땅에 붙어 있는 동안 몸이 가는 거리의 절반만큼 앞서 디뎌, 발이 쉴 자리를 가운데 두고 지나가게 함
+				// 넉백이나 순간이동으로 속도가 튀어도 닿지 못할 만큼 앞서 디디지 않게 막음
+				float lead = Mathf.Min(speed * period * (1f - dutyFactor * 0.5f), legStep * MAX_LEAD_RATIO);
+				stepTo[legIndex] = FootStepMath.Target(rest, moved, lead, 1f);
+			}
+			else
+			{
+				int partner = PartnerOf(legIndex);
+				if (partner >= 0 && stepping[partner] && urgent == false)
+					return;
+				stepDuration[legIndex] = FootStepMath.StepSeconds(legStep, speed, minStepSeconds, stepSeconds);
+				stepTo[legIndex] = FootStepMath.Target(rest, moved, legStep, overshootRatio);
+			}
 			stepFrom[legIndex] = planted[legIndex];
-			stepTo[legIndex] = FootStepMath.Target(rest, moved, LegStepDistance(legIndex), overshootRatio);
 			stepProgress[legIndex] = 0f;
 			stepping[legIndex] = true;
 		}

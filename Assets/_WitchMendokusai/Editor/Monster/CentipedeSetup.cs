@@ -25,7 +25,7 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float TAIL_SCALE = 0.55f;
 		// 마디 간격은 머리 폭의 이 배. 1 보다 작아야 마디가 겹쳐 이어진 몸으로 보임
 		private static readonly float SPACING_PER_WIDTH = 0.6f;
-		private static readonly float WIGGLE_PER_WIDTH = 0.3f;
+		private static readonly float WIGGLE_PER_WIDTH = 0.15f;
 		private static readonly float BEND_DEGREES = 55f;
 		// 다리 치수는 머리 폭 기준 배율. 마디가 작아지면 다리도 같은 비율로 작아짐 (LegSpec 의 Scale)
 		private static readonly float HIP_SIDE_PER_WIDTH = 0.28f;
@@ -36,6 +36,9 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float LEG_SEGMENT_PER_WIDTH = 0.6f;
 		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.38f;
 		private static readonly float LIFT_PER_WIDTH = 0.12f;
+		// 걸음 물결: 인접 마디의 위상 차 (머리에서 꼬리로 퍼짐, 몸 전체에 한 물결 남짓), 땅에 붙은 비율
+		private static readonly float WAVE_PHASE_PER_SEGMENT = 0.13f;
+		private static readonly float DUTY_FACTOR = 0.6f;
 		private static readonly Color LEG_COLOR = new Color(0.16f, 0.3f, 0.12f, 1f);
 
 		[MenuItem("WM/Monster/Build Centipede 3D")]
@@ -116,7 +119,7 @@ namespace WitchMendokusai.EditorTools
 					float sign = side == 0 ? -1f : 1f;
 					Vector3 hipLocal = new Vector3(sign * width * HIP_SIDE_PER_WIDTH, width * HIP_HEIGHT_PER_WIDTH, 0f) * inverseSegmentScale;
 					Vector3 restLocal = new Vector3(sign * width * REST_SIDE_PER_WIDTH, 0f, 0f) * inverseSegmentScale;
-					legs[i * 2 + side] = new MonsterSetupKit.LegSpec(segments[i], hipLocal, restLocal, $"{i}{(side == 0 ? "L" : "R")}", legScale);
+					legs[i * 2 + side] = new MonsterSetupKit.LegSpec(segments[i], hipLocal, restLocal, $"{i}{(side == 0 ? "L" : "R")}", legScale, Mathf.Repeat(i * WAVE_PHASE_PER_SEGMENT + side * 0.5f, 1f));
 				}
 			}
 			// 짝 (0-1, 2-3) 이 대각이 되도록 두 마디 단위로 (왼 앞, 오른 뒤, 오른 앞, 왼 뒤) 로 재배열
@@ -132,7 +135,7 @@ namespace WitchMendokusai.EditorTools
 				legs[i * 2 + 3] = leftBack;
 			}
 			Material material = MonsterSetupKit.EnsureDarkMaterial(FEET_MATERIAL, "Centipede_Foot", LEG_COLOR);
-			MonsterSetupKit.LegShape shape = new(headWidth * FOOT_SIZE_PER_WIDTH, headWidth * LEG_THICKNESS_PER_WIDTH, headWidth * LEG_SEGMENT_PER_WIDTH, headWidth * LEG_SEGMENT_PER_WIDTH, headWidth * STEP_DISTANCE_PER_WIDTH, headWidth * LIFT_PER_WIDTH);
+			MonsterSetupKit.LegShape shape = new(headWidth * FOOT_SIZE_PER_WIDTH, headWidth * LEG_THICKNESS_PER_WIDTH, headWidth * LEG_SEGMENT_PER_WIDTH, headWidth * LEG_SEGMENT_PER_WIDTH, headWidth * STEP_DISTANCE_PER_WIDTH, headWidth * LIFT_PER_WIDTH, DUTY_FACTOR);
 			MonsterSetupKit.AddLegs(root, legs, shape, material);
 		}
 	}
