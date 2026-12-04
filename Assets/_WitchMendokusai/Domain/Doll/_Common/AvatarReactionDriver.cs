@@ -39,6 +39,9 @@ namespace WitchMendokusai
 				if (HasParameter(parameterName) == false)
 					throw new InvalidOperationException($"{name}: 애니메이터 컨트롤러에 파라미터 '{parameterName}' 가 없음");
 			}
+			// 맞은 쪽으로 기우는 몸 반응은 모든 아바타 프리팹이 같이 가져 프리팹마다 달지 않고 여기서 보장
+			if (TryGetComponent(out HitLeanBody _) == false)
+				gameObject.AddComponent<HitLeanBody>();
 		}
 
 		private bool HasParameter(string parameterName)

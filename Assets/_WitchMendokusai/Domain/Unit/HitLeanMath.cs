@@ -5,7 +5,7 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 피격 방향 기울기의 순수 수학. 맞으면 몸 윗부분이 맞은 방향 쪽으로 밀려 기울었다가 스프링으로 돌아옴
 	/// - 상태는 평면 (x, z) 기울기 벡터와 속도. 크기 1 이 최대 기울기
-	/// - 회전은 발 (몸 피벗) 을 축으로 한 월드 기울기. 적용은 MonsterMeshBody 몫
+	/// - 회전은 발 (몸 피벗) 을 축으로 한 월드 기울기. 적용은 MonsterMeshBody 와 HitLeanBody 몫
 	/// </summary>
 	public struct HitLeanState
 	{
