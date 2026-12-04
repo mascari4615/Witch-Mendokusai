@@ -67,5 +67,7 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("Floating 은 위 덩이 수치, 나머지는 Ground 수치로 굽기")] public RorStageKind Kind = RorStageKind.Floating;
 		public RorGround Ground = new();
 		public RorAtmosphereRecipe Atmosphere = new();
+		[Tooltip("랜드마크, 단마다 엄폐물, 장식. 굽기 RorProps")] public RorPropRecipe Props = new();
+		[Tooltip("텔레포터 1개와 상자, 성소 자리. 굽기 RorInteractables")] public RorInteractableRecipe[] Interactables = Array.Empty<RorInteractableRecipe>();
 	}
 }

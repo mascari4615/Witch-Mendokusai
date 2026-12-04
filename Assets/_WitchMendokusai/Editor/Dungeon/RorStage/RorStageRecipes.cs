@@ -51,6 +51,23 @@ namespace WitchMendokusai.EditorTools
 				new Vector2(60f, 40f), new Vector2(80f, 70f), new Vector2(45f, 60f), new Vector2(75f, 30f),
 				new Vector2(10f, 110f), new Vector2(30f, 125f), new Vector2(-5f, 95f), new Vector2(40f, 100f),
 			},
+			// 아래 단 5, 중간 단 4, 위 단 3과 텔레포터. 갈림길 끝과 가장자리 막다른 곳에 섞음
+			Interactables = new[]
+			{
+				new RorInteractableRecipe { Name = "Upper crown teleporter", Kind = RorInteractableKind.Teleporter, Position = new Vector2(8f, 122f) },
+				new RorInteractableRecipe { Name = "Entry scanner", Kind = RorInteractableKind.Scanner, Position = new Vector2(-14f, -10f) },
+				new RorInteractableRecipe { Name = "West meadow edge chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(-30f, 5f) },
+				new RorInteractableRecipe { Name = "South rim chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(25f, -22f) },
+				new RorInteractableRecipe { Name = "Lower ramp foot luck", Kind = RorInteractableKind.LuckShrine, Position = new Vector2(14f, 18f) },
+				new RorInteractableRecipe { Name = "Lower fork spring", Kind = RorInteractableKind.HealSpring, Position = new Vector2(-4f, 30f) },
+				new RorInteractableRecipe { Name = "Middle terrace large chest", Kind = RorInteractableKind.LargeChest, Position = new Vector2(95f, 55f) },
+				new RorInteractableRecipe { Name = "East terrace dead end chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(108f, 72f) },
+				new RorInteractableRecipe { Name = "Middle north blood shrine", Kind = RorInteractableKind.BloodShrine, Position = new Vector2(95f, 85f) },
+				new RorInteractableRecipe { Name = "Middle flat challenge", Kind = RorInteractableKind.Challenge, Position = new Vector2(90f, 30f) },
+				new RorInteractableRecipe { Name = "Crown west hold zone", Kind = RorInteractableKind.HoldZone, Position = new Vector2(-30f, 105f) },
+				new RorInteractableRecipe { Name = "Crown east large chest", Kind = RorInteractableKind.LargeChest, Position = new Vector2(38f, 122f) },
+				new RorInteractableRecipe { Name = "Crown hidden chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(-15f, 118f) },
+			},
 			// 구름바다 위 짙은 노을. 해는 북북동 낮게 (고도 14도) 앞에서 역광. 팔레트 정본 설계 문서 스테이지 1
 			Atmosphere = new RorAtmosphereRecipe
 			{
@@ -121,6 +138,48 @@ namespace WitchMendokusai.EditorTools
 						Additive = true,
 						Flicker = true,
 					},
+				},
+			},
+			// 위 단 무너진 신전 기둥 열과 종탑, 중간 단 깨진 아치와 바위 탑, 하늘의 고리와 부유 바위, 아래 단 단풍 거목
+			Props = new RorPropRecipe
+			{
+				Seed = 1099,
+				StoneColor = new Color(0.90f, 0.84f, 0.75f),
+				AccentColor = new Color(0.89f, 0.34f, 0.25f),
+				WoodColor = new Color(0.48f, 0.35f, 0.28f),
+				PlantColor = new Color(0.61f, 0.72f, 0.35f),
+				DryColor = new Color(0.82f, 0.76f, 0.38f),
+				Landmarks = new[]
+				{
+					new RorLandmark { Name = "Temple pillar west", Shape = RorPropShape.Pillar, Position = new Vector2(-6f, 136f), Size = new Vector3(2.4f, 12f, 2.4f), Tilt = 3f, Yaw = 20f, Seed = 1 },
+					new RorLandmark { Name = "Temple pillar inner west", Shape = RorPropShape.Pillar, Position = new Vector2(8f, 140f), Size = new Vector3(2.4f, 14f, 2.4f), Seed = 2 },
+					new RorLandmark { Name = "Temple pillar inner east", Shape = RorPropShape.Pillar, Position = new Vector2(22f, 141f), Size = new Vector3(2.4f, 8f, 2.4f), Damage = 0.8f, Seed = 3 },
+					new RorLandmark { Name = "Temple pillar east", Shape = RorPropShape.Pillar, Position = new Vector2(36f, 138f), Size = new Vector3(2.4f, 13f, 2.4f), Tilt = 4f, Yaw = 200f, Seed = 4 },
+					new RorLandmark { Name = "Leaning bell tower", Shape = RorPropShape.Pillar, Position = new Vector2(-20f, 130f), Size = new Vector3(8f, 28f, 8f), Tilt = 5f, Yaw = 140f, Damage = 0.3f, Seed = 5 },
+					new RorLandmark { Name = "Broken cathedral arch", Shape = RorPropShape.Arch, Position = new Vector2(88f, 52f), Size = new Vector3(22f, 17f, 2.6f), Yaw = 60f, Damage = 0.35f, SearchRadius = 6f, Seed = 6 },
+					new RorLandmark { Name = "Rock tower", Shape = RorPropShape.Spire, Position = new Vector2(120f, 90f), Size = new Vector3(9f, 32f, 9f), Tilt = 2f, Seed = 7 },
+					new RorLandmark { Name = "Sky stone ring", Shape = RorPropShape.Ring, Position = new Vector2(-50f, 80f), Size = new Vector3(40f, 40f, 3f), Yaw = 35f, Lift = 30f, Seed = 8 },
+					new RorLandmark { Name = "Floating rock west", Shape = RorPropShape.FloatingRock, Position = new Vector2(-100f, -20f), Size = new Vector3(12f, 14f, 11f), Lift = 18f, Seed = 9 },
+					new RorLandmark { Name = "Floating rock east", Shape = RorPropShape.FloatingRock, Position = new Vector2(160f, 90f), Size = new Vector3(10f, 12f, 10f), Lift = 26f, Seed = 10 },
+					new RorLandmark { Name = "Floating rock north", Shape = RorPropShape.FloatingRock, Position = new Vector2(60f, 170f), Size = new Vector3(14f, 16f, 13f), Lift = 40f, Seed = 11 },
+					new RorLandmark { Name = "Red maple", Shape = RorPropShape.Tree, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Position = new Vector2(-40f, 10f), Size = new Vector3(16f, 20f, 16f), Seed = 12 },
+					new RorLandmark { Name = "West chunk pillar", Shape = RorPropShape.Pillar, Position = new Vector2(-112f, 40f), Size = new Vector3(2f, 7f, 2f), Damage = 0.5f, SearchRadius = 5f, Seed = 13 },
+				},
+				Cover = new[]
+				{
+					new RorCoverGroup { Name = "Lower west rocks", Tier = 0, Center = new Vector2(-32f, -2f), Radius = 12f, Count = 4 },
+					new RorCoverGroup { Name = "Lower south walls", Shape = RorPropShape.WallChunk, Tier = 0, Center = new Vector2(14f, -36f), Radius = 10f, Count = 3, WidthRange = new Vector2(2.6f, 4f) },
+					new RorCoverGroup { Name = "Lower southwest rocks", Tier = 0, Center = new Vector2(-12f, -38f), Radius = 10f, Count = 3 },
+					new RorCoverGroup { Name = "Middle pillar stumps", Shape = RorPropShape.Pillar, Tier = 1, Center = new Vector2(96f, 74f), Radius = 12f, Count = 4, WidthRange = new Vector2(1.4f, 2f) },
+					new RorCoverGroup { Name = "Middle east rocks", Tier = 1, Center = new Vector2(100f, 38f), Radius = 12f, Count = 4 },
+					new RorCoverGroup { Name = "Middle south walls", Shape = RorPropShape.WallChunk, Tier = 1, Center = new Vector2(52f, 20f), Radius = 8f, Count = 3, WidthRange = new Vector2(2.6f, 4f) },
+					new RorCoverGroup { Name = "Crown walls", Shape = RorPropShape.WallChunk, Tier = 2, Center = new Vector2(0f, 124f), Radius = 10f, Count = 3, WidthRange = new Vector2(2.6f, 4f) },
+					new RorCoverGroup { Name = "Crown east rocks", Tier = 2, Center = new Vector2(44f, 116f), Radius = 10f, Count = 3 },
+				},
+				Decor = new[]
+				{
+					new RorDecorScatter { Name = "Grass", Count = 90 },
+					new RorDecorScatter { Name = "Pebbles", Shape = RorPropShape.Boulder, Tint = RorPropTint.Stone, Count = 30, HeightRange = new Vector2(0.3f, 0.7f), WidthRange = new Vector2(0.6f, 1.2f), MaxSlope = 0.6f },
 				},
 			},
 		};
