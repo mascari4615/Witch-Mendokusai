@@ -31,6 +31,13 @@ namespace WitchMendokusai.EditorTools
 			Material terrainMaterial = MakeMaterial(TERRAIN_MATERIAL, art + "/Terrain.mat", recipe.StageName + " terrain");
 			terrainMaterial.SetTexture("_Control", control);
 			terrainMaterial.SetVector("_WorldSize", new Vector4(world.x, world.y, world.width, world.height));
+			Texture2D wall = SaveTexture(RorTextures.Wall(recipe.StageName + " wall", recipe.WallLight, recipe.WallDark, recipe.StageId), art + "/Wall.asset");
+			Texture2D grass = SaveTexture(RorTextures.Grass(recipe.StageName + " grass", recipe.GrassLight, recipe.GrassDark, recipe.StageId + 1), art + "/Grass.asset");
+			terrainMaterial.SetTexture("_Wall", wall);
+			terrainMaterial.SetFloat("_WallOn", 1f);
+			terrainMaterial.SetFloat("_WallTile", 6f);
+			terrainMaterial.SetTexture("_L0", grass);
+			terrainMaterial.SetTexture("_L1", grass);
 			EditorUtility.SetDirty(terrainMaterial);
 			Material undersideMaterial = MakeMaterial(ROCK_MATERIAL, art + "/Underside.mat", recipe.StageName + " underside");
 

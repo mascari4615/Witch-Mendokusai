@@ -60,5 +60,9 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("원형 격자 각도 칸 수")] public int Segments = 360;
 		[Tooltip("제어 질감 한 변 (px)")] public int ControlSize = 512;
 		public Vector2[] SpawnPoints = Array.Empty<Vector2>();
+		public Color WallLight = new(0.78f, 0.55f, 0.38f);
+		public Color WallDark = new(0.34f, 0.22f, 0.20f);
+		public Color GrassLight = new(0.62f, 0.66f, 0.30f);
+		public Color GrassDark = new(0.26f, 0.38f, 0.16f);
 	}
 }
