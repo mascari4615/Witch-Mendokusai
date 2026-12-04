@@ -115,6 +115,18 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Smaller_segments_sit_closer_to_the_one_ahead()
+		{
+			// 머리 크기 1, 마지막 마디 0.5: 마지막 간격은 두 마디 크기 평균 (0.75 배)
+			segments[SEGMENT_COUNT - 1].localScale = Vector3.one * 0.5f;
+
+			body.Initialize();
+
+			float lastGap = Vector3.Distance(segments[SEGMENT_COUNT - 1].position, segments[SEGMENT_COUNT - 2].position);
+			Assert.That(lastGap, Is.EqualTo(SPACING * 0.75f).Within(DISTANCE_TOLERANCE));
+		}
+
+		[Test]
 		public void Layout_after_a_teleport_does_not_drag_the_tail_from_the_old_place()
 		{
 			body.Initialize();
