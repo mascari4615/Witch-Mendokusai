@@ -45,6 +45,14 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Step_time_shrinks_as_the_body_speeds_up_within_the_limits()
+		{
+			Assert.That(FootStepMath.StepSeconds(STEP_DISTANCE, 0f, 0.05f, 0.18f), Is.EqualTo(0.18f));
+			Assert.That(FootStepMath.StepSeconds(STEP_DISTANCE, 2f, 0.05f, 0.18f), Is.EqualTo(0.1f).Within(TOLERANCE));
+			Assert.That(FootStepMath.StepSeconds(STEP_DISTANCE, 100f, 0.05f, 0.18f), Is.EqualTo(0.05f));
+		}
+
+		[Test]
 		public void Target_leads_the_rest_position_along_the_flat_move_direction()
 		{
 			Vector3 target = FootStepMath.Target(Vector3.zero, new Vector3(0f, 5f, 3f), STEP_DISTANCE, 0.5f);

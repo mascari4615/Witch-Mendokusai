@@ -95,6 +95,17 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void A_foot_left_far_behind_steps_even_while_its_partner_is_stepping()
+		{
+			stepper.Initialize();
+
+			root.transform.position += Vector3.forward * 5f;
+			stepper.Step(FRAME);
+
+			Assert.That(stepper.IsStepping(0) && stepper.IsStepping(1), Is.True);
+		}
+
+		[Test]
 		public void Replant_after_a_teleport_snaps_the_feet_to_the_new_place()
 		{
 			stepper.Initialize();

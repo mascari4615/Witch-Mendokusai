@@ -6,10 +6,10 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 다리 많은 3D 몸 (지네, 거미) 의 발 디딤. 몸이 움직이면 발은 땅에 붙어 있다가 멀어진 순서대로 한 걸음씩 옮김
 	/// - 계산은 FootStepMath. 이 컴포넌트는 발 상태 (붙음, 걷는 중) 와 트랜스폼 쓰기만 함
-	/// - 짝 다리 (0 과 1, 2 와 3 ...) 가 동시에 떠 있지 않게 해 몸이 늘 땅에 받쳐짐
+	/// - 짝 다리 (0 과 1, 2 와 3 ...) 가 동시에 떠 있지 않게 해 몸이 늘 땅에 받쳐짐 (급한 발은 예외)
 	/// - 붙은 발은 매 걸음 월드 위치를 다시 써서, 발 트랜스폼이 몸의 자식이어도 끌려가지 않음
 	/// - 땅은 평면 (groundHeight 월드 y). 평지 던전이라 지형 레이캐스트는 넣지 않음
-	/// - 걸음 시간은 이동 속도와 무관한 고정값 (stepSeconds). 빠르게 달리는 몸에서는 발이 뒤처질 수 있음 (알려진 한계)
+	/// - 걸음 시간은 몸이 빠를수록 줄어듦 (FootStepMath.StepSeconds). 너무 벌어진 발은 짝이 걷는 중이어도 걸음
 	/// </summary>
 	// 마디 사슬 (실행 순서 100) 이 마디를 옮긴 뒤에 쉴 자리를 읽도록 그 다음
 	[DefaultExecutionOrder(110)]
@@ -25,7 +25,9 @@ namespace WitchMendokusai
 
 		[SerializeField, Tooltip("다리 목록. 짝 다리는 인접한 두 칸 (0-1, 2-3 ...)")] private Leg[] legs;
 		[SerializeField, Min(0.01f), Tooltip("쉴 자리에서 이만큼 멀어지면 걸음을 뗌 (미터)")] private float stepDistance = 0.4f;
-		[SerializeField, Min(0.01f), Tooltip("한 걸음에 걸리는 시간 (초)")] private float stepSeconds = 0.18f;
+		[SerializeField, Min(0.01f), Tooltip("멈춰 있거나 느릴 때 한 걸음에 걸리는 시간 (초)")] private float stepSeconds = 0.18f;
+		[SerializeField, Min(0.01f), Tooltip("빠르게 달릴 때 걸음이 줄어드는 하한 (초). 몸이 빠를수록 stepSeconds 에서 이 값까지 줄임")] private float minStepSeconds = 0.05f;
+		[SerializeField, Min(1f), Tooltip("쉴 자리에서 stepDistance 의 이 배보다 멀어진 발은 짝이 걷는 중이어도 걸음 (몸이 발을 뒤에 흘리지 않게)")] private float urgentStepRatio = 2f;
 		[SerializeField, Min(0f), Tooltip("걸음 도중 발이 들리는 높이 (미터)")] private float liftHeight = 0.15f;
 		[SerializeField, Range(0f, 1f), Tooltip("이동 방향으로 앞서 디디는 비율 (stepDistance 기준)")] private float overshootRatio = 0.5f;
 		[SerializeField, Tooltip("땅 높이 (월드 y)")] private float groundHeight;
@@ -34,6 +36,7 @@ namespace WitchMendokusai
 		private Vector3[] stepFrom;
 		private Vector3[] stepTo;
 		private float[] stepProgress;
+		private float[] stepDuration;
 		private bool[] stepping;
 		private Vector3 lastPosition;
 
@@ -55,6 +58,7 @@ namespace WitchMendokusai
 			stepFrom = new Vector3[count];
 			stepTo = new Vector3[count];
 			stepProgress = new float[count];
+			stepDuration = new float[count];
 			stepping = new bool[count];
 			Replant();
 		}
@@ -78,13 +82,14 @@ namespace WitchMendokusai
 		{
 			Vector3 moved = transform.position - lastPosition;
 			lastPosition = transform.position;
+			float speed = deltaTime > 0f ? moved.magnitude / deltaTime : 0f;
 			for (int i = 0; i < legs.Length; i++)
 			{
 				if (stepping[i])
 					AdvanceStep(i, deltaTime);
 				else
 				{
-					TryBeginStep(i, moved);
+					TryBeginStep(i, moved, speed);
 					// 발이 몸의 자식이어도 땅에 붙은 발은 몸을 따라가지 않게 매번 제자리에 씀
 					if (stepping[i] == false)
 						legs[i].foot.position = planted[i];
@@ -111,14 +116,16 @@ namespace WitchMendokusai
 			return partner < legs.Length ? partner : -1;
 		}
 
-		private void TryBeginStep(int legIndex, Vector3 moved)
+		private void TryBeginStep(int legIndex, Vector3 moved, float speed)
 		{
 			Vector3 rest = RestPosition(legIndex);
 			if (FootStepMath.ShouldStep(planted[legIndex], rest, stepDistance) == false)
 				return;
 			int partner = PartnerOf(legIndex);
-			if (partner >= 0 && stepping[partner])
+			bool urgent = FootStepMath.ShouldStep(planted[legIndex], rest, stepDistance * urgentStepRatio);
+			if (partner >= 0 && stepping[partner] && urgent == false)
 				return;
+			stepDuration[legIndex] = FootStepMath.StepSeconds(stepDistance, speed, minStepSeconds, stepSeconds);
 			stepFrom[legIndex] = planted[legIndex];
 			stepTo[legIndex] = FootStepMath.Target(rest, moved, stepDistance, overshootRatio);
 			stepProgress[legIndex] = 0f;
@@ -127,7 +134,7 @@ namespace WitchMendokusai
 
 		private void AdvanceStep(int legIndex, float deltaTime)
 		{
-			stepProgress[legIndex] = Mathf.Min(1f, stepProgress[legIndex] + deltaTime / stepSeconds);
+			stepProgress[legIndex] = Mathf.Min(1f, stepProgress[legIndex] + deltaTime / stepDuration[legIndex]);
 			legs[legIndex].foot.position = FootStepMath.Evaluate(stepFrom[legIndex], stepTo[legIndex], stepProgress[legIndex], liftHeight);
 			if (stepProgress[legIndex] >= 1f)
 			{

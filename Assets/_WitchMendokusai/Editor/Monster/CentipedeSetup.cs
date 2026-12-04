@@ -21,7 +21,7 @@ namespace WitchMendokusai.EditorTools
 		private const string BODY_PATH = DIR + "Centipede3DBody.prefab";
 		private const string VARIANT_PATH = DIR + "Centipede3D.prefab";
 		private const string SO_PATH = DIR + "MOB_47_들풀지네3D.asset";
-		private const string FEET_MATERIAL = SLIME_DIR + "Slime3D_Detail.mat";
+		private const string FEET_MATERIAL = DIR + "Centipede_Foot.mat";
 		private const int NEW_ID = 47;
 		private const int SEGMENT_COUNT = 10;
 		private const string DISPLAY_NAME = "들풀 지네 3D";
@@ -34,8 +34,8 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float WIGGLE_PER_WIDTH = 0.3f;
 		private static readonly float BEND_DEGREES = 55f;
 		// 발 쉴 자리는 마디 폭의 이 배만큼 옆. 발 크기는 머리 폭의 이 배
-		private static readonly float FOOT_SIDE_PER_WIDTH = 0.65f;
-		private static readonly float FOOT_SIZE_PER_WIDTH = 0.18f;
+		private static readonly float FOOT_SIDE_PER_WIDTH = 0.5f;
+		private static readonly float FOOT_SIZE_PER_WIDTH = 0.3f;
 		private static readonly float STEP_DISTANCE_PER_WIDTH = 0.35f;
 		private static readonly float LIFT_PER_WIDTH = 0.12f;
 
@@ -139,7 +139,7 @@ namespace WitchMendokusai.EditorTools
 		// 마디마다 좌우 발 하나씩. 발은 몸 트랜스폼 자식이 아니라 몸 루트의 자식 (걸음 컴포넌트가 월드 위치를 직접 씀)
 		private static void AddLegs(GameObject root, Transform[] segments, float headWidth)
 		{
-			Material feetMaterial = AssetDatabase.LoadAssetAtPath<Material>(FEET_MATERIAL);
+			Material feetMaterial = EnsureFootMaterial();
 			MonsterLegStepper stepper = root.AddComponent<MonsterLegStepper>();
 			SerializedObject fields = new(stepper);
 			SerializedProperty legs = fields.FindProperty("legs");
@@ -167,6 +167,22 @@ namespace WitchMendokusai.EditorTools
 			fields.FindProperty("stepDistance").floatValue = headWidth * STEP_DISTANCE_PER_WIDTH;
 			fields.FindProperty("liftHeight").floatValue = headWidth * LIFT_PER_WIDTH;
 			fields.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		// 발 재질: 몸보다 짙은 초록. 슬라임 몸 재질의 셰이더를 빌려 같은 조명 모양을 씀 (없으면 기본 재질)
+		private static Material EnsureFootMaterial()
+		{
+			Material foot = AssetDatabase.LoadAssetAtPath<Material>(FEET_MATERIAL);
+			if (foot != null)
+				return foot;
+			Material body = AssetDatabase.LoadAssetAtPath<Material>(SLIME_DIR + "Slime3D_Detail.mat");
+			foot = body != null ? new Material(body) : new Material(Shader.Find("Standard"));
+			foot.name = "Centipede_Foot";
+			foot.color = new Color(0.16f, 0.3f, 0.12f, 1f);
+			if (foot.HasProperty("_BaseColor"))
+				foot.SetColor("_BaseColor", foot.color);
+			AssetDatabase.CreateAsset(foot, FEET_MATERIAL);
+			return foot;
 		}
 
 		// 몬스터 자료 (슬라임 3D 복사) 와 몬스터 베이스 변형 프리팹 (더미 그림을 비움)

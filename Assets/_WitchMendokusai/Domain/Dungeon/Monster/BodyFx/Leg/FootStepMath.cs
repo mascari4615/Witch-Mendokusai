@@ -25,6 +25,17 @@ namespace WitchMendokusai
 			return position;
 		}
 
+		/// <summary>
+		/// 걸음에 걸리는 시간. 몸이 빠를수록 짧게 (한 걸음 사이에 몸이 stepDistance 의 절반쯤 가는 시간), maxSeconds 와 minSeconds 사이로 막음
+		/// 속도 0 이면 maxSeconds
+		/// </summary>
+		public static float StepSeconds(float stepDistance, float speed, float minSeconds, float maxSeconds)
+		{
+			if (speed <= 0f)
+				return maxSeconds;
+			return Mathf.Clamp(stepDistance * 0.5f / speed, minSeconds, maxSeconds);
+		}
+
 		/// <summary> 새 디딤 자리. 쉴 자리에서 이동 방향 (수평) 으로 overshootRatio * stepDistance 만큼 앞서 디뎌 몸이 덜 따라잡히게 함 </summary>
 		public static Vector3 Target(Vector3 rest, Vector3 moveDirection, float stepDistance, float overshootRatio)
 		{
