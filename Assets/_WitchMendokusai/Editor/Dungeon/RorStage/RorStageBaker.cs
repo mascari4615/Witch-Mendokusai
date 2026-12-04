@@ -15,7 +15,8 @@ namespace WitchMendokusai.EditorTools
 		private const string TEMPLATE_STAGE = STAGE_ROOT + "/1098_SluiceRavine/WS_1098_SluiceRavine.asset";
 		private const string TEMPLATE_DUNGEON = DUNGEON_ROOT + "/D_9018_SluiceRavine.asset";
 		private const string TERRAIN_MATERIAL = STAGE_ROOT + "/1003_Forest/Art/Forest_Terrain.mat";
-		private const string ROCK_MATERIAL = STAGE_ROOT + "/1003_Forest/Art/Forest_Rock.mat";
+		private const string TERRAIN_SHADER = STAGE_ROOT + "/RorTerrain.shader";
+		private const float GRASS_SHADE_MIDPOINT = 0.5f;
 
 		public static void Bake(RorStageRecipe recipe)
 		{
@@ -29,17 +30,9 @@ namespace WitchMendokusai.EditorTools
 			Rect world = field.WorldRect(2f);
 			Texture2D control = SaveTexture(RorControlMap.Build(field, world, recipe.ControlSize), art + "/Control.asset");
 			Material terrainMaterial = MakeMaterial(TERRAIN_MATERIAL, art + "/Terrain.mat", recipe.StageName + " terrain");
-			terrainMaterial.SetTexture("_Control", control);
-			terrainMaterial.SetVector("_WorldSize", new Vector4(world.x, world.y, world.width, world.height));
-			Texture2D wall = SaveTexture(RorTextures.Wall(recipe.StageName + " wall", recipe.WallLight, recipe.WallDark, recipe.StageId), art + "/Wall.asset");
-			Texture2D grass = SaveTexture(RorTextures.Grass(recipe.StageName + " grass", recipe.GrassLight, recipe.GrassDark, recipe.StageId + 1), art + "/Grass.asset");
-			terrainMaterial.SetTexture("_Wall", wall);
-			terrainMaterial.SetFloat("_WallOn", 1f);
-			terrainMaterial.SetFloat("_WallTile", 6f);
-			terrainMaterial.SetTexture("_L0", grass);
-			terrainMaterial.SetTexture("_L1", grass);
-			EditorUtility.SetDirty(terrainMaterial);
-			Material undersideMaterial = MakeMaterial(ROCK_MATERIAL, art + "/Underside.mat", recipe.StageName + " underside");
+			ConfigureTerrainMaterial(terrainMaterial, recipe, art, control, world);
+			Material undersideMaterial = MakeMaterial(TERRAIN_MATERIAL, art + "/Underside.mat", recipe.StageName + " underside");
+			ConfigureUndersideMaterial(undersideMaterial, terrainMaterial);
 
 			GameObject root = new("Stage_" + recipe.StageName);
 			try
@@ -70,6 +63,47 @@ namespace WitchMendokusai.EditorTools
 			}
 			Debug.Log($"[{nameof(RorStageBaker)}] {recipe.StageName} 구움: 스테이지 {recipe.StageId}, 던전 {recipe.DungeonId}");
 		}
+
+		// 숲 지형 재질을 복제해 셰이더만 WM/RorTerrain 으로. 이미 구운 재질도 매번 셰이더와 값을 다시 넣음
+		private static void ConfigureTerrainMaterial(Material material, RorStageRecipe recipe, string art, Texture2D control, Rect world)
+		{
+			RorSurfaceRecipe surface = recipe.Surface;
+			material.shader = LoadTerrainShader();
+			material.SetTexture("_Control", control);
+			material.SetVector("_WorldSize", new Vector4(world.x, world.y, world.width, world.height));
+			Texture2D wall = SaveTexture(RorTextures.Wall(recipe.StageName + " wall", recipe, recipe.StageId), art + "/Wall.asset");
+			Texture2D rock = SaveTexture(RorTextures.Rock(recipe.StageName + " rock", recipe, recipe.StageId + 2), art + "/Rock.asset");
+			Texture2D grass = SaveTexture(RorTextures.Grass(recipe.StageName + " grass", recipe.GrassLight, recipe.GrassDark, recipe.StageId + 1), art + "/Grass.asset");
+			Color shadeLight = Color.Lerp(recipe.GrassLight, recipe.GrassDark, GRASS_SHADE_MIDPOINT);
+			Texture2D grassShade = SaveTexture(RorTextures.Grass(recipe.StageName + " grass shade", shadeLight, surface.GrassShade, recipe.StageId + 3), art + "/GrassShade.asset");
+			material.SetTexture("_Wall", wall);
+			material.SetTexture("_L3", rock);
+			material.SetTexture("_L0", grass);
+			material.SetTexture("_L1", grassShade);
+			material.SetFloat("_WallOn", 1f);
+			material.SetFloat("_WallTile", surface.WallTile);
+			material.SetVector("_WallSteep", new Vector4(surface.WallSteep.x, surface.WallSteep.y, 0f, 0f));
+			material.SetFloat("_WallNoise", surface.WallNoise);
+			material.SetFloat("_WallBand", surface.WallBand);
+			material.SetFloat("_AllRock", 0f);
+			material.SetFloat("_Patch", surface.GrassPatch);
+			material.SetColor("_ShadeTint", surface.ShadeTint);
+			EditorUtility.SetDirty(material);
+		}
+
+		// 섬 밑면: 지형 재질과 같은 값에 전체 바위. 벽 질감 옆 투영이 밑면에 수평 지층을 그림
+		private static void ConfigureUndersideMaterial(Material material, Material terrainMaterial)
+		{
+			string name = material.name;
+			material.shader = terrainMaterial.shader;
+			material.CopyPropertiesFromMaterial(terrainMaterial);
+			material.name = name;
+			material.SetFloat("_AllRock", 1f);
+			EditorUtility.SetDirty(material);
+		}
+
+		private static Shader LoadTerrainShader() => AssetDatabase.LoadAssetAtPath<Shader>(TERRAIN_SHADER)
+			?? throw new InvalidOperationException("Missing terrain shader " + TERRAIN_SHADER);
 
 		private static void AddFloatingSurfaces(RorStageRecipe recipe, RorTerrainField field, Transform geometry, Transform scenery, string art,
 			Material terrainMaterial, Material undersideMaterial)

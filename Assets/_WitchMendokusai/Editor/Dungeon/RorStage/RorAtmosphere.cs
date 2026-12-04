@@ -12,7 +12,7 @@ namespace WitchMendokusai.EditorTools
 	public static class RorAtmosphere
 	{
 		private const string STAGE_ROOT = "Assets/_WitchMendokusai/Domain/World/Stage";
-		private const string SKYBOX_SHADER = "WM/SkyboxGradient";
+		private const string SKYBOX_SHADER = "WM/StageSky";
 		private const string CLOUD_SEA_SHADER = "WM/CloudSea";
 		private const string PARTICLE_TEMPLATE = "Assets/_WitchMendokusai/Domain/Doll/_Common/Dust.mat";
 		private const float NOISE_FREQUENCY = 0.25f;
@@ -25,7 +25,7 @@ namespace WitchMendokusai.EditorTools
 
 			Material sky = BuildSkybox(atmosphere, art + "/Sky.mat", recipe.StageName + " sky");
 			if (atmosphere.CloudSea.Enabled)
-				AddCloudSea(group, atmosphere.CloudSea, art + "/CloudSea.mat", recipe.StageName + " cloud sea");
+				AddCloudSea(group, atmosphere, art + "/CloudSea.mat", recipe.StageName + " cloud sea");
 
 			float top = HighestGround(recipe);
 			List<Transform> followers = new();
@@ -54,21 +54,34 @@ namespace WitchMendokusai.EditorTools
 			SunShadowStrength = atmosphere.SunShadowStrength,
 		};
 
-		// 해 원반은 빛 방향의 반대 하늘에 둠
+		// 해 원반은 빛 방향의 반대 하늘. StageAtmosphere 가 씬 해를 같은 각도로 돌림
+		private static Vector4 SunDirection(RorAtmosphereRecipe atmosphere)
+		{
+			Vector3 direction = -(Quaternion.Euler(atmosphere.SunPitch, atmosphere.SunYaw, 0f) * Vector3.forward);
+			return new Vector4(direction.x, direction.y, direction.z, 0f);
+		}
+
+		// 하늘과 구름바다 먼 끝이 같은 값을 받음. 지평선 아래 색이 이어짐
+		private static void SetHorizonAndHalo(Material material, RorAtmosphereRecipe atmosphere)
+		{
+			material.SetColor("_HorizonColor", atmosphere.HorizonColor);
+			material.SetVector("_SunDirection", SunDirection(atmosphere));
+			material.SetColor("_SunHaloColor", atmosphere.SunHaloColor);
+			material.SetFloat("_SunHaloExponent", atmosphere.SunHaloExponent);
+			material.SetFloat("_SunHaloStrength", atmosphere.SunHaloStrength);
+		}
+
 		private static Material BuildSkybox(RorAtmosphereRecipe atmosphere, string path, string name)
 		{
 			Material material = LoadOrCreate(path, () => new Material(FindShader(SKYBOX_SHADER)));
 			material.shader = FindShader(SKYBOX_SHADER);
 			material.name = name;
-			Vector3 sunDirection = -(Quaternion.Euler(atmosphere.SunPitch, atmosphere.SunYaw, 0f) * Vector3.forward);
+			SetHorizonAndHalo(material, atmosphere);
 			material.SetColor("_ZenithColor", atmosphere.ZenithColor);
-			material.SetColor("_HorizonColor", atmosphere.HorizonColor);
-			material.SetColor("_SunDiscColor", atmosphere.SunDiscColor);
-			material.SetVector("_SunDirection", new Vector4(sunDirection.x, sunDirection.y, sunDirection.z, 0f));
-			material.SetFloat("_SunSize", atmosphere.SunSize);
-			material.SetFloat("_SunSoftness", atmosphere.SunSoftness);
 			material.SetFloat("_HorizonExponent", atmosphere.HorizonExponent);
-			material.SetFloat("_StarAlpha", 0f);
+			material.SetColor("_SunDiscColor", atmosphere.SunDiscColor);
+			material.SetFloat("_SunRadius", atmosphere.SunRadius);
+			material.SetFloat("_SunEdge", atmosphere.SunEdge);
 			material.SetColor("_CloudColor", atmosphere.CloudColor);
 			material.SetFloat("_CloudCoverage", atmosphere.CloudCoverage);
 			material.SetFloat("_CloudHeight", atmosphere.CloudHeight);
@@ -78,11 +91,17 @@ namespace WitchMendokusai.EditorTools
 			return material;
 		}
 
-		private static void AddCloudSea(Transform group, RorCloudSea cloudSea, string path, string name)
+		private static void AddCloudSea(Transform group, RorAtmosphereRecipe atmosphere, string path, string name)
 		{
+			RorCloudSea cloudSea = atmosphere.CloudSea;
+			if (cloudSea.HorizonFadeEnd > cloudSea.Size * 0.5f)
+				throw new InvalidOperationException(name + " HorizonFadeEnd " + cloudSea.HorizonFadeEnd + " m is past the plane edge " + cloudSea.Size * 0.5f + " m");
 			Material material = LoadOrCreate(path, () => new Material(FindShader(CLOUD_SEA_SHADER)));
 			material.shader = FindShader(CLOUD_SEA_SHADER);
 			material.name = name;
+			SetHorizonAndHalo(material, atmosphere);
+			material.SetFloat("_HorizonFadeStart", cloudSea.HorizonFadeStart);
+			material.SetFloat("_HorizonFadeEnd", cloudSea.HorizonFadeEnd);
 			material.SetColor("_TopColor", cloudSea.TopColor);
 			material.SetColor("_ShadowColor", cloudSea.ShadowColor);
 			material.SetFloat("_Scale", cloudSea.Scale);

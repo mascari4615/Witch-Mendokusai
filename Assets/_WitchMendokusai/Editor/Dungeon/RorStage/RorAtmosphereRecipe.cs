@@ -11,8 +11,11 @@ namespace WitchMendokusai.EditorTools
 		public Color ZenithColor = new(0.43f, 0.53f, 0.79f);
 		public Color HorizonColor = new(1f, 0.70f, 0.48f);
 		public Color SunDiscColor = new(1f, 0.88f, 0.70f);
-		[Range(0f, 0.5f)] public float SunSize = 0.05f;
-		[Range(0f, 0.5f)] public float SunSoftness = 0.06f;
+		[Range(0f, 10f), Tooltip("해 원반 반지름 (도). 실제 해는 0.27도, 게임 하늘은 1에서 2")] public float SunRadius = 1.5f;
+		[Range(0f, 10f), Tooltip("원반 경계가 하늘로 번지는 폭 (도)")] public float SunEdge = 0.5f;
+		public Color SunHaloColor = new(1f, 0.85f, 0.65f);
+		[Range(1f, 256f), Tooltip("후광 감쇠. 클수록 좁음. 12 는 20도에서 절반")] public float SunHaloExponent = 12f;
+		[Range(0f, 1f), Tooltip("후광 중심 세기")] public float SunHaloStrength = 0.5f;
 		[Range(0.5f, 8f), Tooltip("클수록 지평선 색 띠가 얇음")] public float HorizonExponent = 2.5f;
 		public Color CloudColor = Color.white;
 		[Range(0f, 1f)] public float CloudCoverage = 0.4f;
@@ -39,13 +42,15 @@ namespace WitchMendokusai.EditorTools
 		public RorParticleLayer[] Particles = Array.Empty<RorParticleLayer>();
 	}
 
-	// 섬 아래 넓은 구름 평면. 두 겹 흐름 무늬, 거리 안개와 섞임
+	// 섬 아래 넓은 구름 평면. 두 겹 흐름 무늬, 거리 안개와 섞이고 먼 끝은 하늘 지평선색
 	[Serializable]
 	public sealed class RorCloudSea
 	{
 		public bool Enabled;
 		[Tooltip("구름 윗면 높이 (m)")] public float Height = -30f;
 		[Tooltip("평면 한 변 (m)")] public float Size = 3000f;
+		[Tooltip("지평선색으로 바래기 시작하는 수평 거리 (m)")] public float HorizonFadeStart = 300f;
+		[Tooltip("완전히 지평선색인 수평 거리 (m). 평면 반 변보다 짧아야 끝 직선이 안 보임")] public float HorizonFadeEnd = 1000f;
 		public Color TopColor = new(0.98f, 0.83f, 0.72f);
 		public Color ShadowColor = new(0.77f, 0.60f, 0.66f);
 		[Tooltip("무늬 촘촘함 (1/m)")] public float Scale = 0.012f;

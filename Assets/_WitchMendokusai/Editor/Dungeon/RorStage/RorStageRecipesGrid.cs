@@ -19,10 +19,23 @@ namespace WitchMendokusai.EditorTools
 			StepSoftness = 4.5f,
 			TierWarp = 0.18f,
 			ControlSize = 1024,
-			WallLight = new Color(0.85f, 0.82f, 0.75f),
-			WallDark = new Color(0.61f, 0.59f, 0.52f),
-			GrassLight = new Color(0.55f, 0.80f, 0.36f),
-			GrassDark = new Color(0.31f, 0.60f, 0.29f),
+			// 채도 낮춘 풀과 그늘 풀 얼룩, 이끼 낀 회갈색 이판암. 둘레 산은 가장 가파른 곳만 바위라 풀 산으로 읽힘
+			WallLight = new Color(0.64f, 0.63f, 0.57f),
+			WallDark = new Color(0.35f, 0.34f, 0.30f),
+			GrassLight = new Color(0.56f, 0.68f, 0.37f),
+			GrassDark = new Color(0.33f, 0.47f, 0.25f),
+			Surface = new RorSurfaceRecipe
+			{
+				WallStyle = RorWallStyle.Shale,
+				WallAccent = new Color(0.42f, 0.53f, 0.29f),
+				WallTile = 7f,
+				WallSteep = new Vector2(0.72f, 0.48f),
+				WallNoise = 0.18f,
+				GrassShade = new Color(0.27f, 0.37f, 0.22f),
+				GrassPatch = 0.65f,
+				RockSlope = new Vector2(0.9f, 1.8f),
+				RockSlopeStep = 2.5f,
+			},
 			Tiers = new[]
 			{
 				new RorTier { Name = "Stream meadow", Center = new Vector2(0f, 0f), Bias = 22f, Height = 0f },
@@ -90,8 +103,11 @@ namespace WitchMendokusai.EditorTools
 				ZenithColor = new Color32(0x4E, 0x9B, 0xE8, 0xFF),
 				HorizonColor = new Color32(0xCF, 0xE8, 0xF5, 0xFF),
 				SunDiscColor = new Color32(0xFF, 0xF6, 0xE0, 0xFF),
-				SunSize = 0.04f,
-				SunSoftness = 0.06f,
+				SunRadius = 1.5f,
+				SunEdge = 0.4f,
+				SunHaloColor = new Color32(0xFF, 0xF6, 0xE0, 0xFF),
+				SunHaloExponent = 24f,
+				SunHaloStrength = 0.35f,
 				HorizonExponent = 2.5f,
 				CloudColor = Color.white,
 				CloudCoverage = 0.5f,
@@ -107,8 +123,8 @@ namespace WitchMendokusai.EditorTools
 				AmbientEquator = new Color32(0xE8, 0xEE, 0xDC, 0xFF),
 				AmbientGround = new Color32(0x8A, 0xA6, 0x6A, 0xFF),
 				FogColor = new Color32(0xD9, 0xEC, 0xF2, 0xFF),
-				FogStart = 80f,
-				FogEnd = 320f,
+				FogStart = 160f,
+				FogEnd = 420f,
 				Particles = new[]
 				{
 					new RorParticleLayer
@@ -141,30 +157,29 @@ namespace WitchMendokusai.EditorTools
 					},
 				},
 			},
-			// 고원 선돌 고리, 서쪽 둔덕 큰 돌 아치, 남쪽 외딴 큰 나무, 돌탑 둘, 이끼 바위 군, 하늘의 돌 고리
+			// 고원 선돌 고리와 안쪽 낮은 돌 고리, 서쪽 둔덕 큰 돌 아치, 외딴 큰 나무 셋, 돌탑 둘
+			// 고유 소품: 경사로 옆 울타리 줄, 여러 덩이 덤불 무리, 노랑과 흰 꽃 무리. 뜬 소품은 없음 (뜬 섬 스테이지 전용)
 			Props = new RorPropRecipe
 			{
 				Seed = 1100,
 				StoneColor = new Color(0.85f, 0.82f, 0.75f),
-				AccentColor = new Color(0.44f, 0.63f, 0.35f),
+				AccentColor = new Color(0.98f, 0.83f, 0.28f),
 				WoodColor = new Color(0.45f, 0.33f, 0.22f),
 				PlantColor = new Color(0.42f, 0.70f, 0.32f),
 				DryColor = new Color(0.82f, 0.76f, 0.38f),
 				Landmarks = new[]
 				{
-					new RorLandmark { Name = "Standing stone west", Shape = RorPropShape.Pillar, Position = new Vector2(-2f, 50f), Size = new Vector3(4f, 13f, 3f), Tilt = 3f, Yaw = 10f, SearchRadius = 5f, Seed = 1 },
-					new RorLandmark { Name = "Standing stone southwest", Shape = RorPropShape.Pillar, Position = new Vector2(-1f, 40f), Size = new Vector3(4.5f, 16f, 3.2f), Yaw = 70f, SearchRadius = 5f, Seed = 2 },
-					new RorLandmark { Name = "Standing stone south", Shape = RorPropShape.Pillar, Position = new Vector2(6f, 33f), Size = new Vector3(3.6f, 12f, 3f), Tilt = 6f, Yaw = 130f, SearchRadius = 5f, Seed = 3 },
-					new RorLandmark { Name = "Standing stone east", Shape = RorPropShape.Pillar, Position = new Vector2(27f, 48f), Size = new Vector3(4.2f, 15f, 3.2f), Yaw = 200f, SearchRadius = 5f, Seed = 4 },
-					new RorLandmark { Name = "Standing stone north", Shape = RorPropShape.Pillar, Position = new Vector2(24f, 58f), Size = new Vector3(5f, 18f, 3.6f), Tilt = 2f, Yaw = 250f, SearchRadius = 5f, Seed = 5 },
+					new RorLandmark { Name = "Standing stone west", Shape = RorPropShape.Pillar, Position = new Vector2(-2f, 50f), Size = new Vector3(4f, 13f, 3f), Tilt = 3f, Yaw = 10f, SearchRadius = 6f, Seed = 1 },
+					new RorLandmark { Name = "Standing stone southwest", Shape = RorPropShape.Pillar, Position = new Vector2(-1f, 40f), Size = new Vector3(4.5f, 16f, 3.2f), Yaw = 70f, SearchRadius = 6f, Seed = 2 },
+					new RorLandmark { Name = "Standing stone south", Shape = RorPropShape.Pillar, Position = new Vector2(6f, 33f), Size = new Vector3(3.6f, 12f, 3f), Tilt = 6f, Yaw = 130f, SearchRadius = 6f, Seed = 3 },
+					new RorLandmark { Name = "Standing stone east", Shape = RorPropShape.Pillar, Position = new Vector2(27f, 48f), Size = new Vector3(4.2f, 15f, 3.2f), Yaw = 200f, SearchRadius = 6f, Seed = 4 },
+					new RorLandmark { Name = "Standing stone north", Shape = RorPropShape.Pillar, Position = new Vector2(24f, 58f), Size = new Vector3(5f, 18f, 3.6f), Tilt = 2f, Yaw = 250f, SearchRadius = 6f, Seed = 5 },
 					new RorLandmark { Name = "Downs stone arch", Shape = RorPropShape.Arch, Position = new Vector2(-56f, 52f), Size = new Vector3(26f, 18f, 3.4f), Yaw = -90f, SearchRadius = 6f, Seed = 6 },
-					new RorLandmark { Name = "Lone big tree", Shape = RorPropShape.Tree, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Plant, Position = new Vector2(6f, -22f), Size = new Vector3(16f, 18f, 16f), Seed = 7 },
+					new RorLandmark { Name = "Lone big tree", Shape = RorPropShape.Tree, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Plant, Position = new Vector2(6f, -22f), Size = new Vector3(16f, 18f, 16f), SearchRadius = 12f, Seed = 7 },
+					new RorLandmark { Name = "Lone tree east", Shape = RorPropShape.Tree, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Plant, Position = new Vector2(62f, 52f), Size = new Vector3(12f, 14f, 12f), SearchRadius = 10f, Seed = 10 },
+					new RorLandmark { Name = "Lone tree west", Shape = RorPropShape.Tree, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Plant, Position = new Vector2(-56f, 30f), Size = new Vector3(13f, 15f, 13f), SearchRadius = 12f, Seed = 11 },
 					new RorLandmark { Name = "Plateau cairn", Shape = RorPropShape.Cairn, Position = new Vector2(40f, 30f), Size = new Vector3(3.5f, 7f, 3.5f), Seed = 8 },
 					new RorLandmark { Name = "Downs cairn", Shape = RorPropShape.Cairn, Position = new Vector2(-60f, 24f), Size = new Vector3(3f, 6f, 3f), Seed = 9 },
-					new RorLandmark { Name = "Moss boulder south", Shape = RorPropShape.Boulder, Tint = RorPropTint.Accent, Position = new Vector2(55f, 40f), Size = new Vector3(9f, 7f, 8f), Seed = 10 },
-					new RorLandmark { Name = "Moss boulder east", Shape = RorPropShape.Boulder, Tint = RorPropTint.Accent, Position = new Vector2(62f, 52f), Size = new Vector3(8f, 6f, 7f), Seed = 11 },
-					new RorLandmark { Name = "Moss boulder north", Shape = RorPropShape.Boulder, Tint = RorPropTint.Accent, Position = new Vector2(48f, 58f), Size = new Vector3(7f, 8f, 7f), Seed = 12 },
-					new RorLandmark { Name = "Sky stone ring", Shape = RorPropShape.Ring, Position = new Vector2(50f, 70f), Size = new Vector3(28f, 28f, 2.5f), Yaw = 30f, Lift = 22f, Seed = 13 },
 				},
 				Cover = new[]
 				{
@@ -177,11 +192,20 @@ namespace WitchMendokusai.EditorTools
 					new RorCoverGroup { Name = "Ridge walls", Shape = RorPropShape.WallChunk, Tier = 3, Center = new Vector2(14f, 88f), Radius = 12f, Count = 3, WidthRange = new Vector2(2.6f, 4f) },
 					new RorCoverGroup { Name = "Ridge rocks", Tier = 3, Center = new Vector2(30f, 90f), Radius = 8f, Count = 3 },
 				},
+				Clusters = new[]
+				{
+					new RorPropCluster { Name = "Inner stone circle", Shape = RorPropShape.Pillar, Tint = RorPropTint.Stone, Pattern = RorClusterPattern.Circle, Points = new[] { new Vector2(12f, 46f) }, Radius = 8f, Count = 9, FaceAlong = true, HeightRange = new Vector2(0.9f, 1.4f), WidthRange = new Vector2(0.8f, 1.1f), DepthRatio = 0.7f, MaxRelief = 0.8f },
+					new RorPropCluster { Name = "Plateau ramp fence", Shape = RorPropShape.Fence, Tint = RorPropTint.Wood, Pattern = RorClusterPattern.Line, RampIndex = 0, Spacing = 3.2f, SideOffset = 1.2f, FaceAlong = true, Count = 12, HeightRange = new Vector2(1.1f, 1.3f), WidthRange = new Vector2(3f, 3f), DepthRatio = 0.1f, MaxSlope = 0.5f },
+					new RorPropCluster { Name = "Downs ramp fence", Shape = RorPropShape.Fence, Tint = RorPropTint.Wood, Pattern = RorClusterPattern.Line, RampIndex = 1, Spacing = 3.2f, SideOffset = 1.2f, FaceAlong = true, Count = 10, HeightRange = new Vector2(1.1f, 1.3f), WidthRange = new Vector2(3f, 3f), DepthRatio = 0.1f, MaxSlope = 0.5f },
+					new RorPropCluster { Name = "Bush clumps", Shape = RorPropShape.Bush, Tint = RorPropTint.Plant, Points = new[] { new Vector2(55f, 40f), new Vector2(48f, 58f), new Vector2(-24f, -18f), new Vector2(-40f, 50f) }, Radius = 4f, Count = 3, HeightRange = new Vector2(2f, 3f), WidthRange = new Vector2(3f, 4.5f), DepthRatio = 0.9f, MaxRelief = 1.5f, AlignToGround = 0.3f },
+					new RorPropCluster { Name = "Yellow flowers", Shape = RorPropShape.FlowerPatch, Tint = RorPropTint.Plant, SecondTint = RorPropTint.Accent, Points = new[] { new Vector2(-10f, -16f), new Vector2(30f, -18f), new Vector2(40f, 62f), new Vector2(-50f, 44f) }, Radius = 4f, Count = 6, HeightRange = new Vector2(0.4f, 0.6f), WidthRange = new Vector2(1f, 1.6f), Collide = false, MaxSlope = 0.5f, AlignToGround = 0.5f, Gap = 0.1f },
+					new RorPropCluster { Name = "White flowers", Shape = RorPropShape.FlowerPatch, Tint = RorPropTint.Plant, SecondTint = RorPropTint.Bloom, Points = new[] { new Vector2(-34f, -20f), new Vector2(18f, -18f), new Vector2(56f, 28f), new Vector2(-14f, 62f) }, Radius = 4f, Count = 6, HeightRange = new Vector2(0.4f, 0.6f), WidthRange = new Vector2(1f, 1.6f), Collide = false, MaxSlope = 0.5f, AlignToGround = 0.5f, Gap = 0.1f },
+				},
 				Decor = new[]
 				{
-					new RorDecorScatter { Name = "Grass", Count = 100, HeightRange = new Vector2(0.3f, 0.55f) },
-					new RorDecorScatter { Name = "Dry grass", Tint = RorPropTint.Dry, Count = 40, HeightRange = new Vector2(0.3f, 0.5f) },
-					new RorDecorScatter { Name = "Pebbles", Shape = RorPropShape.Boulder, Tint = RorPropTint.Stone, Count = 25, HeightRange = new Vector2(0.3f, 0.6f), WidthRange = new Vector2(0.6f, 1.1f), MaxSlope = 0.6f },
+					new RorDecorScatter { Name = "Grass", Count = 80, HeightRange = new Vector2(0.3f, 0.55f), ClumpCount = 12, ClumpRadius = 8f },
+					new RorDecorScatter { Name = "Dry grass", Tint = RorPropTint.Dry, Count = 30, HeightRange = new Vector2(0.3f, 0.5f), ClumpCount = 6, ClumpRadius = 6f },
+					new RorDecorScatter { Name = "Pebbles", Shape = RorPropShape.Boulder, Tint = RorPropTint.Stone, Count = 20, HeightRange = new Vector2(0.25f, 0.45f), WidthRange = new Vector2(0.7f, 1.2f), MaxSlope = 0.6f, ClumpCount = 6, ClumpRadius = 5f, AlignToGround = 0.7f },
 				},
 			},
 		};
@@ -199,10 +223,21 @@ namespace WitchMendokusai.EditorTools
 			StepSoftness = 3f,
 			TierWarp = 0.15f,
 			ControlSize = 1024,
-			WallLight = new Color(0.91f, 0.72f, 0.48f),
-			WallDark = new Color(0.56f, 0.35f, 0.23f),
+			// 붉은 사암 수평 지층 띠. 큰 타일과 월드 높이 띠로 반복을 가림, 바위 층 윗면도 같은 사암색
+			WallLight = new Color(0.88f, 0.60f, 0.40f),
+			WallDark = new Color(0.54f, 0.29f, 0.19f),
 			GrassLight = new Color(0.78f, 0.71f, 0.38f),
 			GrassDark = new Color(0.55f, 0.47f, 0.25f),
+			Surface = new RorSurfaceRecipe
+			{
+				WallStyle = RorWallStyle.Banded,
+				WallAccent = new Color(0.94f, 0.80f, 0.60f),
+				WallTile = 15f,
+				WallBand = 0.8f,
+				GrassShade = new Color(0.58f, 0.47f, 0.28f),
+				GrassPatch = 0.3f,
+				RockSlopeStep = 2f,
+			},
 			Tiers = new[]
 			{
 				new RorTier { Name = "Canyon floor", Center = new Vector2(0f, 0f), Bias = 14f, Height = 0f },
@@ -279,14 +314,17 @@ namespace WitchMendokusai.EditorTools
 				FarRingTerrace = 9f,
 				FarRingTerraceSharpness = 0.7f,
 			},
-			// 먼지 낀 붉은 오후. 해 고도 32도. 설계 문서 스테이지 3 팔레트에서 지평선, 안개, 해를 붉은 쪽으로 한 단계
+			// 먼지 낀 붉은 오후. 해 고도 32도. 설계 문서 스테이지 3 팔레트에서 지평선, 안개, 해를 붉은 쪽으로 한 단계, 천정은 먼지 낀 회청
 			Atmosphere = new RorAtmosphereRecipe
 			{
-				ZenithColor = new Color32(0x6F, 0xB2, 0xD9, 0xFF),
+				ZenithColor = new Color32(0x94, 0xA8, 0xB6, 0xFF),
 				HorizonColor = new Color32(0xFF, 0xD2, 0xA6, 0xFF),
 				SunDiscColor = new Color32(0xFF, 0xE8, 0xC8, 0xFF),
-				SunSize = 0.05f,
-				SunSoftness = 0.08f,
+				SunRadius = 1.8f,
+				SunEdge = 0.6f,
+				SunHaloColor = new Color32(0xFF, 0xE2, 0xBC, 0xFF),
+				SunHaloExponent = 8f,
+				SunHaloStrength = 0.5f,
 				HorizonExponent = 2.2f,
 				CloudColor = new Color32(0xFF, 0xE6, 0xCC, 0xFF),
 				CloudCoverage = 0.25f,
@@ -336,12 +374,13 @@ namespace WitchMendokusai.EditorTools
 					},
 				},
 			},
-			// 협곡을 건너는 자연 아치, 바닥에 묻힌 거대 뼈대, 둘레 벽 위 사암 첨탑 다섯, 청 유약 큰 항아리, 마른 나무
+			// 협곡을 건너는 자연 아치, 바닥에 묻힌 거대 뼈대, 둘레 벽 위 사암 첨탑 다섯, 마른 나무
+			// 고유 소품: 붉은 흙빛 항아리 (크기 편차 1.2배 안), 사람 키보다 큰 선인장 무리, 경사로 옆과 아치 발치 마른 덤불
 			Props = new RorPropRecipe
 			{
 				Seed = 1101,
 				StoneColor = new Color(0.91f, 0.72f, 0.48f),
-				AccentColor = new Color(0.24f, 0.50f, 0.71f),
+				AccentColor = new Color(0.68f, 0.36f, 0.24f),
 				WoodColor = new Color(0.96f, 0.91f, 0.85f),
 				PlantColor = new Color(0.42f, 0.60f, 0.33f),
 				DryColor = new Color(0.78f, 0.71f, 0.38f),
@@ -354,7 +393,6 @@ namespace WitchMendokusai.EditorTools
 					new RorLandmark { Name = "Sandstone spire northwest", Shape = RorPropShape.Spire, Position = new Vector2(-30f, 92f), Size = new Vector3(8f, 34f, 8f), Seed = 5 },
 					new RorLandmark { Name = "Sandstone spire north", Shape = RorPropShape.Spire, Position = new Vector2(55f, 96f), Size = new Vector3(9f, 36f, 9f), Seed = 6 },
 					new RorLandmark { Name = "Sandstone spire south", Shape = RorPropShape.Spire, Position = new Vector2(-52f, -14f), Size = new Vector3(6f, 22f, 6f), Tilt = 4f, Yaw = 90f, Seed = 7 },
-					new RorLandmark { Name = "Blue glazed jar", Shape = RorPropShape.Jar, Tint = RorPropTint.Accent, Position = new Vector2(56f, 30f), Size = new Vector3(7f, 9f, 7f), Damage = 0.4f, Seed = 8 },
 					new RorLandmark { Name = "Bench dead tree", Shape = RorPropShape.DeadTree, Tint = RorPropTint.Wood, Position = new Vector2(-52f, 50f), Size = new Vector3(7f, 9f, 7f), Seed = 9 },
 				},
 				Cover = new[]
