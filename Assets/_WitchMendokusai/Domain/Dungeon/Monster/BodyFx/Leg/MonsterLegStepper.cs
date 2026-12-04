@@ -38,6 +38,7 @@ namespace WitchMendokusai
 		[SerializeField, Range(0.3f, 0.9f), Tooltip("한 주기 중 발이 땅에 붙어 있는 비율. 0.5 면 절반 동안 떠 있음")] private float dutyFactor = 0.6f;
 		[SerializeField, Min(0.05f), Tooltip("걸음 주기 하한 (초). 빨리 달려도 이보다 빨리 돌지 않음")] private float minCycleSeconds = 0.2f;
 		[SerializeField, Min(0.05f), Tooltip("걸음 주기 상한 (초). 멈춰 있을 때는 시계가 서므로 이 값은 느리게 걷는 몸에서만 쓰임")] private float maxCycleSeconds = 1.5f;
+		[SerializeField, Min(0f), Tooltip("다리가 닿는 최대 거리 (월드 미터, 다리 크기 배율 전). 몸이 크게 꺾여도 발이 이보다 멀어지지 않게 엉덩이 쪽으로 당김. 0 이면 제한 없음")] private float maxReach;
 		[SerializeField, Tooltip("땅 높이 (월드 y)")] private float groundHeight;
 
 		private Vector3[] planted;
@@ -110,8 +111,13 @@ namespace WitchMendokusai
 					TryBeginStep(i, moved, speed);
 					// 발이 몸의 자식이어도 땅에 붙은 발은 몸을 따라가지 않게 매번 제자리에 씀
 					if (stepping[i] == false)
+					{
+						planted[i] = ClampToReach(i, planted[i]);
 						legs[i].foot.position = planted[i];
+					}
 				}
+				if (stepping[i])
+					legs[i].foot.position = ClampToReach(i, legs[i].foot.position);
 			}
 		}
 
@@ -185,6 +191,10 @@ namespace WitchMendokusai
 				planted[legIndex] = stepTo[legIndex];
 			}
 		}
+
+		// 다리가 닿는 거리 안으로 발을 당김 (몸이 크게 꺾여 뒤쪽 엉덩이가 빨리 움직일 때 다리가 늘어나 보이지 않게)
+		private Vector3 ClampToReach(int legIndex, Vector3 foot)
+			=> FootStepMath.ClampReach(legs[legIndex].hip.position, foot, maxReach * legs[legIndex].EffectiveScale);
 
 		// 이 다리의 걸음 거리 (전체 걸음 거리 x 다리 크기 배율)
 		private float LegStepDistance(int legIndex) => stepDistance * legs[legIndex].EffectiveScale;

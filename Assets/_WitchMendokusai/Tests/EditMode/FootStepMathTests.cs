@@ -67,5 +67,20 @@ namespace WitchMendokusai.Tests
 
 			Assert.That(FootStepMath.Target(rest, Vector3.zero, STEP_DISTANCE, 0.5f), Is.EqualTo(rest));
 		}
+
+		[Test]
+		public void ClampReach_pulls_a_far_foot_in_and_leaves_a_near_one()
+		{
+			Vector3 hip = new Vector3(1f, 0.5f, 0f);
+			Vector3 far = hip + new Vector3(0f, 0f, 3f);
+			Vector3 near = hip + new Vector3(0f, 0f, 0.4f);
+
+			Vector3 clamped = FootStepMath.ClampReach(hip, far, 1f);
+
+			Assert.That(Vector3.Distance(hip, clamped), Is.EqualTo(1f).Within(0.0001f));
+			Assert.That(Vector3.Distance(clamped, hip + Vector3.forward), Is.LessThan(0.0001f));
+			Assert.That(FootStepMath.ClampReach(hip, near, 1f), Is.EqualTo(near));
+			Assert.That(FootStepMath.ClampReach(hip, far, 0f), Is.EqualTo(far));
+		}
 	}
 }

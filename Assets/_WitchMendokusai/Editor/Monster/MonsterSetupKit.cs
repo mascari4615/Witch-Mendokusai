@@ -83,6 +83,7 @@ namespace WitchMendokusai.EditorTools
 		// 다리 굵기 (지름) 에서 뿌리 반지름으로, 끝 반지름은 뿌리의 이 비율
 		private static readonly float LEG_ROOT_RADIUS_PER_THICKNESS = 0.9f;
 		private static readonly float LEG_TIP_RATIO = 0.35f;
+		private static readonly float MAX_REACH_RATIO = 0.7f;
 
 		public static GameObject LoadSlimeBody() => AssetDatabase.LoadAssetAtPath<GameObject>(SLIME_BODY_PREFAB);
 
@@ -176,6 +177,8 @@ namespace WitchMendokusai.EditorTools
 				limb.FindPropertyRelative("scale").floatValue = legs[i].Scale;
 			}
 			stepperFields.FindProperty("stepDistance").floatValue = shape.StepDistance;
+			// 다리 전체 길이의 이 비율까지만 닿게 해 무릎이 늘 조금 굽음
+			stepperFields.FindProperty("maxReach").floatValue = (shape.UpperLength + shape.LowerLength) * MAX_REACH_RATIO;
 			stepperFields.FindProperty("usePhaseGate").boolValue = true;
 			stepperFields.FindProperty("dutyFactor").floatValue = shape.DutyFactor;
 			stepperFields.FindProperty("liftHeight").floatValue = shape.LiftHeight;

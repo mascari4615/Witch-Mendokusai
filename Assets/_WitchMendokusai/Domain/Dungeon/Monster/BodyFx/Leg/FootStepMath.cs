@@ -44,5 +44,15 @@ namespace WitchMendokusai
 				return rest;
 			return rest + flat.normalized * (stepDistance * overshootRatio);
 		}
+
+		/// <summary> 엉덩이에서 maxDistance 보다 멀리 있는 발을 엉덩이 쪽으로 당겨 그 거리에 맞춤. 이미 안이면 그대로. maxDistance 가 0 이하면 제한 없음 </summary>
+		public static Vector3 ClampReach(Vector3 hip, Vector3 foot, float maxDistance)
+		{
+			if (maxDistance <= 0f)
+				return foot;
+			Vector3 offset = foot - hip;
+			float distance = offset.magnitude;
+			return distance <= maxDistance ? foot : hip + offset * (maxDistance / distance);
+		}
 	}
 }
