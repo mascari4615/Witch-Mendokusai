@@ -74,6 +74,7 @@ namespace WitchMendokusai.EditorTools
 		public RorAtmosphereRecipe Atmosphere = new();
 		[Tooltip("랜드마크, 단마다 엄폐물, 장식. 굽기 RorProps")] public RorPropRecipe Props = new();
 		[Tooltip("바닥 피복 풀 덤불과 꽃 군집. 굽기 RorGrass")] public RorGrassRecipe Grass = new();
+		[Tooltip("원경 능선 띠와 먼 대형 구조물. 굽기 RorBackdrop")] public RorBackdropRecipe Backdrop = new();
 		[Tooltip("텔레포터 1개와 상자, 성소 자리. 굽기 RorInteractables")] public RorInteractableRecipe[] Interactables = Array.Empty<RorInteractableRecipe>();
 	}
 }

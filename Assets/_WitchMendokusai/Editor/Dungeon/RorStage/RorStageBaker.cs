@@ -50,6 +50,7 @@ namespace WitchMendokusai.EditorTools
 				ConfigureTerrain(terrain, geometry, recipe, field);
 				RorProps.Populate(scenery, field, recipe, art);
 				RorGrass.Populate(scenery, field, recipe, art);
+				RorBackdrop.Populate(scenery, field, recipe, art);
 				RorInteractables.Place(root.transform, field, recipe);
 				RorAtmosphere.Apply(root.transform, field, recipe);
 				string prefabPath = folder + "/Stage_" + recipe.StageName + ".prefab";

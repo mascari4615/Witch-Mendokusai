@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace WitchMendokusai.EditorTools
+{
+	// 원경 층 설계. 놀이 구역 밖 먼 능선 띠와 먼 대형 구조물, 모두 충돌 없는 장식
+	// 각도는 도, +x 가 0 이고 +z 쪽으로 늘어남. 거리는 Center 에서 잼
+	// 굽기 RorBackdrop 이 능선마다 메시 하나를 짓고 재질은 층마다 하나 (안개색으로 바램이 다름)
+	[Serializable]
+	public sealed class RorBackdropRidge
+	{
+		public string Name = "ridge";
+		[Tooltip("중심에서 능선까지 거리 (m)")] public float Distance = 400f;
+		[Tooltip("능선이 서는 방위 가운데와 폭 (도). 폭 360 이면 한 바퀴")] public Vector2 Arc = new(0f, 360f);
+		[Tooltip("봉우리 높이 최소와 최대 (m, 구름바다 면 기준)")] public Vector2 Height = new(50f, 110f);
+		[Tooltip("밑면 높이 (m). 구름바다보다 낮으면 구름에 잠김")] public float BaseHeight = -60f;
+		[Tooltip("봉우리 잡음 길이 (도). 작을수록 잘고 많음")] public float NoiseDegrees = 9f;
+		[Tooltip("0 보다 크면 높이를 이 수의 계단으로 깎음 (계단식 절벽)")] public int TerraceSteps;
+		[Range(0f, 1f), Tooltip("계단 모서리 부드러움. 0 이 칼날")] public float TerraceSoftness = 0.15f;
+		[Range(0f, 1f), Tooltip("안개색으로 바랜 정도. 멀수록 큼")] public float Haze = 0.4f;
+		[Tooltip("지층 띠 수 (세로)")] public int StrataRows = 9;
+		[Range(0f, 0.6f), Tooltip("지층 띠 명암 흔들림")] public float StrataContrast = 0.22f;
+		public Color RockLight = new(0.78f, 0.66f, 0.84f);
+		public Color RockDark = new(0.52f, 0.40f, 0.62f);
+		[Tooltip("윗면 풀과 이끼 색. 알파 0 이면 없음")] public Color Moss = new(0.60f, 0.70f, 0.42f, 0.6f);
+		[Tooltip("높이 1 m 당 윗단이 바깥으로 물러나는 거리 (m). 0 이면 수직 절벽")] public float Lean = 0.35f;
+		[Tooltip("각도 칸 수")] public int Segments = 220;
+		public int Seed = 1;
+	}
+
+	// 먼 대형 구조물 하나. 꼴은 소품 메시 (아치, 고리, 기둥 등) 를 재사용
+	[Serializable]
+	public sealed class RorBackdropProp
+	{
+		public string Name = "far prop";
+		public RorPropShape Shape = RorPropShape.Arch;
+		[Tooltip("방위 (도)와 중심에서 거리 (m)")] public Vector2 Polar = new(0f, 420f);
+		[Tooltip("폭, 높이, 깊이 (m)")] public Vector3 Size = new(120f, 80f, 16f);
+		[Tooltip("밑 높이 (m, 구름바다 면 기준)")] public float BaseHeight = -40f;
+		[Tooltip("앞면이 중심을 바라본 상태에서 더 돌리는 각도 (도)")] public float Yaw;
+		[Range(0f, 1f)] public float Damage = 0.3f;
+		[Range(0f, 1f), Tooltip("안개색으로 바랜 정도")] public float Haze = 0.5f;
+		public Color Tint = new(0.80f, 0.70f, 0.78f);
+		public int Seed = 1;
+	}
+
+	[Serializable]
+	public sealed class RorBackdropRecipe
+	{
+		[Tooltip("방위와 거리를 재는 중심. 보통 섬 가운데")] public Vector2 Center;
+		[Tooltip("해 방향에 따른 명암 강도")] public float LightStrength = 0.35f;
+		public RorBackdropRidge[] Ridges = Array.Empty<RorBackdropRidge>();
+		public RorBackdropProp[] Props = Array.Empty<RorBackdropProp>();
+	}
+}
