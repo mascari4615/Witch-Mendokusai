@@ -37,6 +37,7 @@ namespace WitchMendokusai.EditorTools
 		public Color FogColor = new(0.9f, 0.85f, 0.8f);
 		[Tooltip("선형 안개 시작 (m)")] public float FogStart = 60f;
 		[Tooltip("선형 안개 끝 (m)")] public float FogEnd = 260f;
+		[Tooltip("메인 카메라 먼 클립 (m). 0 이면 카메라 값 유지. 원경 띠와 구조물이 들어와야 함")] public float CameraFarClip;
 
 		public RorCloudSea CloudSea = new();
 		public RorParticleLayer[] Particles = Array.Empty<RorParticleLayer>();

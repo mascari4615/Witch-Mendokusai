@@ -111,6 +111,7 @@ namespace WitchMendokusai.EditorTools
 				FogColor = new Color32(0xF6, 0xC3, 0xA0, 0xFF),
 				FogStart = 60f,
 				FogEnd = 260f,
+				CameraFarClip = 1000f,
 				CloudSea = new RorCloudSea
 				{
 					Enabled = true,

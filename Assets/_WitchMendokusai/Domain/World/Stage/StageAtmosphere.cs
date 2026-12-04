@@ -12,6 +12,7 @@ namespace WitchMendokusai
 		public Color FogColor = new(0.9f, 0.85f, 0.8f);
 		[Tooltip("선형 안개 시작 (m)")] public float FogStart = 60f;
 		[Tooltip("선형 안개 끝 (m)")] public float FogEnd = 260f;
+		[Tooltip("메인 카메라 먼 클립 (m). 0 이면 카메라 값 유지. 원경 구조물이 이 거리 안이어야 그려짐")] public float CameraFarClip;
 		public Color AmbientSky = new(0.6f, 0.7f, 0.85f);
 		public Color AmbientEquator = new(0.9f, 0.8f, 0.7f);
 		public Color AmbientGround = new(0.6f, 0.5f, 0.45f);
@@ -32,6 +33,8 @@ namespace WitchMendokusai
 
 		private RenderSnapshot snapshot;
 		private SkyDirector pausedSky;
+		private Camera farClipCamera;
+		private float previousFarClip;
 
 		public StageAtmosphereLook Look => look;
 
@@ -57,6 +60,7 @@ namespace WitchMendokusai
 			if (snapshot != null)
 				snapshot.Restore();
 			snapshot = null;
+			RestoreFarClip();
 			if (pausedSky != null && pausedSky.enabled == false)
 				pausedSky.enabled = true;
 			pausedSky = null;
@@ -90,6 +94,7 @@ namespace WitchMendokusai
 			RenderSettings.fogColor = look.FogColor;
 			RenderSettings.fogStartDistance = look.FogStart;
 			RenderSettings.fogEndDistance = look.FogEnd;
+			ApplyFarClip();
 
 			RenderSettings.ambientMode = AmbientMode.Trilight;
 			RenderSettings.ambientSkyColor = look.AmbientSky;
@@ -106,6 +111,24 @@ namespace WitchMendokusai
 				sun.shadowStrength = look.SunShadowStrength;
 			}
 			DynamicGI.UpdateEnvironment();
+		}
+
+		// 먼 클립은 카메라 한 대의 값. 켜질 때 올리고 꺼질 때 원래 값으로
+		private void ApplyFarClip()
+		{
+			Camera mainCamera = Camera.main;
+			if (look.CameraFarClip <= 0f || mainCamera == null)
+				return;
+			farClipCamera = mainCamera;
+			previousFarClip = mainCamera.farClipPlane;
+			mainCamera.farClipPlane = Mathf.Max(previousFarClip, look.CameraFarClip);
+		}
+
+		private void RestoreFarClip()
+		{
+			if (farClipCamera != null)
+				farClipCamera.farClipPlane = previousFarClip;
+			farClipCamera = null;
 		}
 
 		private static Skybox MainCameraSkybox()

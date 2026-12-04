@@ -45,6 +45,7 @@ namespace WitchMendokusai.EditorTools
 			FogColor = atmosphere.FogColor,
 			FogStart = atmosphere.FogStart,
 			FogEnd = atmosphere.FogEnd,
+			CameraFarClip = atmosphere.CameraFarClip,
 			AmbientSky = atmosphere.AmbientSky,
 			AmbientEquator = atmosphere.AmbientEquator,
 			AmbientGround = atmosphere.AmbientGround,
