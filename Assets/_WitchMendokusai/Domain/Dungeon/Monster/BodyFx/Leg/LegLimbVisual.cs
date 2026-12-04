@@ -28,6 +28,9 @@ namespace WitchMendokusai
 		[SerializeField, Min(0.01f), Tooltip("무릎에서 발까지 길이 (월드 미터, 배율 1 기준)")] private float lowerLength = 0.3f;
 		[SerializeField, Min(0.001f), Tooltip("다리 굵기 (월드 미터, 배율 1 기준)")] private float thickness = 0.05f;
 
+		[SerializeField, Min(0f), Tooltip("무릎이 위로 굽는 정도 (굽는 방향의 위 성분)")] private float kneeUpWeight = 1f;
+		[SerializeField, Tooltip("무릎이 몸 앞쪽 (hip 의 forward) 으로 굽는 정도. 위에서 내려다볼 때 꺾임이 보이게 함. 0 이면 위로만")] private float kneeForwardWeight = 0.8f;
+
 		private readonly Vector3[] kneePath = new Vector3[3];
 
 		private void OnEnable()
@@ -48,7 +51,9 @@ namespace WitchMendokusai
 			{
 				Vector3 hipPoint = limb.hip.TransformPoint(limb.hipLocal);
 				Vector3 footPoint = limb.foot.position;
-				Vector3 knee = LegLimbMath.Knee(hipPoint, footPoint, upperLength * limb.scale, lowerLength * limb.scale, Vector3.up);
+				// 위로만 굽으면 위에서 내려다볼 때 다리가 일자 막대로 보임. 몸 앞쪽으로도 굽혀 위에서도 꺾임이 보이게 함
+				Vector3 bendDirection = Vector3.up * kneeUpWeight + limb.hip.forward * kneeForwardWeight;
+				Vector3 knee = LegLimbMath.Knee(hipPoint, footPoint, upperLength * limb.scale, lowerLength * limb.scale, bendDirection);
 				if (limb.tube != null)
 				{
 					kneePath[0] = hipPoint;
