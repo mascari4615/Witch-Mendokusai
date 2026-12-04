@@ -34,6 +34,7 @@ Shader "WM/Wisp Glow"
         _StarGlow ("Star glow", Range(0, 1)) = 0.35
         _StarStrength ("Star on or off (0 hides star and glow)", Range(0, 1)) = 1
         _BrowStrength ("Brows on or off (0 hides them)", Range(0, 1)) = 1
+        [Toggle] _FaceOnly ("Draw only the eyes and brows, as a face overlay on top of other layers (use a later render queue)", Float) = 0
         _FaceShift ("Face centre shift in bulb-radius units (x toward screen right), roll in radians (y)", Vector) = (0, 0, 0, 0)
         [Header(Camera tilt)]
         _TiltAmount ("Tilt the body up toward the screen-up direction (0 upright in the world, 1 upright on screen)", Range(0, 1)) = 0.9
@@ -78,6 +79,7 @@ Shader "WM/Wisp Glow"
             half _StarGlow;
             half _StarStrength;
             half _BrowStrength;
+            half _FaceOnly;
             float4 _FaceShift;
             half _TiltAmount;
             half _FlickerAmount;
@@ -176,6 +178,7 @@ Shader "WM/Wisp Glow"
 
             half4 fragOutline(Varyings input) : SV_Target
             {
+                clip(0.5h - _FaceOnly);
                 half3 color = lerp(_OutlineColor.rgb, half3(1, 1, 1), saturate(_Emission) * _FlashResponse);
                 return half4(color, 1);
             }
@@ -264,6 +267,7 @@ Shader "WM/Wisp Glow"
                 half eye = max(EyeMask(faceFlat, -1), EyeMask(faceFlat, 1));
                 half brow = max(BrowMask(faceFlat, -1), BrowMask(faceFlat, 1)) * _BrowStrength;
                 half faceMark = saturate(eye + brow) * front;
+                clip(_FaceOnly > 0.5h ? faceMark - 0.5h : 1.0h);
 
                 float starDistance = StarDistance((flat - _StarOffset.xy) / _StarSize, 1.0, 0.5) * _StarSize;
                 half star = (1.0h - smoothstep(-0.01h, 0.015h, starDistance)) * front * (1.0h - faceMark) * _StarStrength;

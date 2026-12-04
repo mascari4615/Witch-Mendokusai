@@ -34,6 +34,7 @@ Material:
     - _EdgeMix: 0.5
     - _EdgePower: 1.6
     - _Emission: 0
+    - _FaceOnly: 0
     - _FlashResponse: 1
     - _FlickerAmount: 0.02
     - _FlickerSpeed: 3.5
