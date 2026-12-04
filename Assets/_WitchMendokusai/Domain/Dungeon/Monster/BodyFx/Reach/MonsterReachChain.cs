@@ -9,6 +9,8 @@ namespace WitchMendokusai
 	/// - 목표 (reachTarget) 가 없거나 weight 가 0 이면 애니메이션 자세 그대로. 있으면 weight 만큼 끝이 목표 쪽으로 감
 	/// - 애니메이션이 먼저 쓴 뒤 LateUpdate 에서 덮음. 뼈를 안 돌리는 모델이면 쉴 자세가 곧 기준
 	/// </summary>
+	// 애니메이션과 다른 몸 컴포넌트가 자세를 쓴 뒤에 목표를 향해 덮음
+	[DefaultExecutionOrder(100)]
 	public sealed class MonsterReachChain : MonoBehaviour
 	{
 		[SerializeField, Tooltip("루트부터 끝 순서의 뼈. 각 뼈는 앞 뼈의 자식. 2개 이상")] private Transform[] joints;

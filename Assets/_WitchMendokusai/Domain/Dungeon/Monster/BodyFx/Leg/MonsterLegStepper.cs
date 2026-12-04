@@ -11,6 +11,8 @@ namespace WitchMendokusai
 	/// - 땅은 평면 (groundHeight 월드 y). 평지 던전이라 지형 레이캐스트는 넣지 않음
 	/// - 걸음 시간은 이동 속도와 무관한 고정값 (stepSeconds). 빠르게 달리는 몸에서는 발이 뒤처질 수 있음 (알려진 한계)
 	/// </summary>
+	// 마디 사슬 (실행 순서 100) 이 마디를 옮긴 뒤에 쉴 자리를 읽도록 그 다음
+	[DefaultExecutionOrder(110)]
 	public sealed class MonsterLegStepper : MonoBehaviour
 	{
 		[Serializable]

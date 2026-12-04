@@ -11,6 +11,8 @@ namespace WitchMendokusai
 	/// - 켜질 때 마디를 머리 뒤로 한 줄로 폄 (풀에서 다시 쓸 때 옛 자리에서 끌려오지 않게). 풀이 켠 뒤에 몬스터를 옮긴다면 옮긴 직후 Layout 을 불러야 함
 	/// - 간격은 마디 월드 배율에 비례 (spacingFollowsScale). 굼실거림 폭은 월드 미터라 부모 크기가 바뀌는 몸에서는 폭이 어긋날 수 있음 (알려진 한계)
 	/// </summary>
+	// 몸 루트의 방향과 자리를 쓰는 MonsterMeshBody.LateUpdate 보다 뒤에 돌아야 머리 자리를 한 프레임 늦게 읽지 않음
+	[DefaultExecutionOrder(100)]
 	public sealed class MonsterChainBody : MonoBehaviour
 	{
 		private const float TAU = Mathf.PI * 2f;

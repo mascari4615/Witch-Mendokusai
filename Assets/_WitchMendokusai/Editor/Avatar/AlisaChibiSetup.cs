@@ -26,6 +26,12 @@ namespace WitchMendokusai.EditorTools
 		private const string ENTRY_NAME = "알리사 치비";
 		private const string PONYTAIL_BONE_PREFIX = "Ponytail";
 		private const int PONYTAIL_BONE_COUNT = 5;
+		private const string SKIRT_BONE = "Skirt";
+		private const string SKIRT_TIP = "SkirtTip";
+		// 치마 끝 점이 허리 뼈에서 내려가는 길이 (모델 단위), 스프링 세기와 감쇠. 중력은 치마가 처지지 않게 0
+		private static readonly float SKIRT_TIP_DROP = 0.2f;
+		private static readonly float SKIRT_STIFFNESS = 80f;
+		private static readonly float SKIRT_DAMPING = 8f;
 		private const string CLIP_PREFIX = "Armature|";
 		private const string HEAD_BONE = "Head";
 		private const float HAT_WIDTH_RATIO = 0.36f;
@@ -222,6 +228,35 @@ namespace WitchMendokusai.EditorTools
 			log.Append("ponytail spring bones=" + ponytail.Length + "; ");
 		}
 
+		// 치마는 자식 뼈가 없는 단일 뼈라 허리 아래로 늘어진 끝 점 (SkirtTip) 을 만들어 달고, 뼈를 돌려 치마 통째로 시계추처럼 늦게 따라 흔들리게 함
+		private static void AddSkirtSway(GameObject instance, StringBuilder log)
+		{
+			Transform skirt = FindDeep(instance.transform, SKIRT_BONE);
+			if (skirt == null)
+			{
+				log.Append("skirt bone missing; ");
+				return;
+			}
+			Transform tip = skirt.Find(SKIRT_TIP);
+			if (tip == null)
+			{
+				tip = new GameObject(SKIRT_TIP).transform;
+				tip.SetParent(skirt, false);
+			}
+			tip.position = skirt.position + Vector3.down * SKIRT_TIP_DROP;
+			BoneSpringChain spring = instance.AddComponent<BoneSpringChain>();
+			SerializedObject serialized = new(spring);
+			SerializedProperty bones = serialized.FindProperty("bones");
+			bones.arraySize = 2;
+			bones.GetArrayElementAtIndex(0).objectReferenceValue = skirt;
+			bones.GetArrayElementAtIndex(1).objectReferenceValue = tip;
+			serialized.FindProperty("stiffness").floatValue = SKIRT_STIFFNESS;
+			serialized.FindProperty("damping").floatValue = SKIRT_DAMPING;
+			serialized.FindProperty("gravity").vector3Value = Vector3.zero;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			log.Append("skirt sway tip=" + SKIRT_TIP_DROP + "; ");
+		}
+
 		private static Transform FindDeep(Transform root, string boneName)
 		{
 			if (root.name == boneName)
@@ -266,6 +301,7 @@ namespace WitchMendokusai.EditorTools
 				reactionSerialized.ApplyModifiedPropertiesWithoutUndo();
 
 				AddPonytailSpring(instance, log);
+				AddSkirtSway(instance, log);
 
 				GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, PREFAB_PATH);
 				log.Append("prefab " + PREFAB_PATH + " skins=" + skins.Length + "; ");
