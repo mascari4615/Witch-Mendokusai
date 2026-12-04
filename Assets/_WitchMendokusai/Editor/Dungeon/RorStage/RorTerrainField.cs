@@ -145,7 +145,7 @@ namespace WitchMendokusai.EditorTools
 			float rampWeight = RampWeight(point, out float rampHeight, out float _);
 			height = Mathf.Lerp(height, rampHeight + Undulate(land, point) * 0.2f * entryFade, rampWeight);
 			float mask = Mask(land, point);
-			return height - RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND, mask));
+			return height - RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, 1f, mask / RIM_ROLL_BAND));
 		}
 
 		public float SatelliteTop(int index, Vector2 point)
@@ -153,7 +153,7 @@ namespace WitchMendokusai.EditorTools
 			RorLandmass land = recipe.Satellites[index];
 			float mask = Mask(land, point);
 			return recipe.SatelliteHeights[index] + Undulate(land, point) * 0.6f
-				- RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND, mask));
+				- RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, 1f, mask / RIM_ROLL_BAND));
 		}
 
 		// 어느 덩이든 딛을 수 있는 면의 높이. 없으면 false
@@ -163,7 +163,7 @@ namespace WitchMendokusai.EditorTools
 			if (mask > 0f)
 			{
 				height = MainTop(point);
-				rock = 1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND * 1.4f, mask);
+				rock = 1f - Mathf.SmoothStep(0f, 1f, mask / (RIM_ROLL_BAND * 1.4f));
 				return true;
 			}
 			for (int i = 0; i < recipe.Satellites.Length; i++)
@@ -172,7 +172,7 @@ namespace WitchMendokusai.EditorTools
 				if (satelliteMask <= 0f)
 					continue;
 				height = SatelliteTop(i, point);
-				rock = 1f - Mathf.SmoothStep(0f, RIM_ROLL_BAND * 1.4f, satelliteMask);
+				rock = 1f - Mathf.SmoothStep(0f, 1f, satelliteMask / (RIM_ROLL_BAND * 1.4f));
 				return true;
 			}
 			height = 0f;

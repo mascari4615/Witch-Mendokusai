@@ -35,7 +35,7 @@ namespace WitchMendokusai.EditorTools
 			Ramps = new[]
 			{
 				new RorRamp { Name = "Lower to middle", Width = 8f, Path = new[] { new Vector2(24f, 10f), new Vector2(44f, 32f), new Vector2(58f, 48f) } },
-				new RorRamp { Name = "Middle to upper", Width = 8f, Path = new[] { new Vector2(62f, 70f), new Vector2(46f, 92f), new Vector2(26f, 106f) } },
+				new RorRamp { Name = "Middle to upper", Width = 8f, Path = new[] { new Vector2(70f, 66f), new Vector2(60f, 84f), new Vector2(44f, 90f), new Vector2(34f, 104f), new Vector2(22f, 112f) } },
 				new RorRamp { Name = "Lower to upper", Width = 9f, Path = new[] { new Vector2(-22f, 22f), new Vector2(-30f, 60f), new Vector2(-14f, 98f), new Vector2(8f, 110f) } },
 			},
 			Satellites = new[]
