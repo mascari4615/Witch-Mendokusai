@@ -49,7 +49,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _BodyColor: {r: 1, g: 0.9558824, b: 0.72058827, a: 1}
-    - _EyeColor: {r: 0.10705882, g: 0.06627451, b: 0.045882355, a: 1}
+    - _EyeColor: {r: 0.074117646, g: 0.04588235, b: 0.031764705, a: 1}
     - _EyeOffset: {r: 0.26, g: 0.17, b: 0, a: 0}
     - _EyeRadius: {r: 0.105, g: 0.14, b: 0, a: 0}
     - _FaceShift: {r: 0, g: 0, b: 0, a: 0}

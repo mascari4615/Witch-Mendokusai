@@ -48,8 +48,8 @@ Material:
     - _TotalHeight: 0.39619908
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _BodyColor: {r: 1, g: 0.7676471, b: 0.9558824, a: 1}
-    - _EyeColor: {r: 0.09176471, g: 0.056078434, b: 0.09176471, a: 1}
+    - _BodyColor: {r: 1, g: 0.6901961, b: 0.9411765, a: 1}
+    - _EyeColor: {r: 0.06352941, g: 0.03882353, b: 0.06352941, a: 1}
     - _EyeOffset: {r: 0.26, g: 0.17, b: 0, a: 0}
     - _EyeRadius: {r: 0.15, g: 0.2, b: 0, a: 0}
     - _FaceShift: {r: 0, g: 0, b: 0, a: 0}

@@ -18,6 +18,8 @@ namespace WitchMendokusai
 			new[] { 5, 56 }, new[] { 8, 57 }, new[] { 12, 58 }, new[] { 13, 59 }, new[] { 14, 60 },
 			// 포자버섯, 가시선인장, 주전자, 그림자 잔재, 생크림
 			new[] { 16, 80 }, new[] { 18, 82 }, new[] { 43, 92 }, new[] { 29, 103 }, new[] { 15, 105 },
+			// 위습 셋 (별빛, 마나, 마나 땅): 불꽃 몸 (WispFlame). 3D 몸이 불꽃 정령이라 2D 위습 스프라이트와 모습이 다름
+			new[] { 28, 110 }, new[] { 27, 111 }, new[] { 3, 112 },
 		};
 
 		[MenuItem("WM/Monster/Link 3D Bodies To Originals")]

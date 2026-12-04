@@ -36,6 +36,7 @@ Shader "WM/Wisp Flame"
         _Erode ("Erosion toward the tail tip", Range(0, 2)) = 0.9
         _Bias ("Opacity bias (up fills the shell)", Range(-0.6, 0.8)) = 0.25
         _Soft ("Edge softness", Range(0.02, 0.6)) = 0.18
+        _BottomErode ("Erosion on the underside of the bulb (0 keeps a smooth round belly, up frays it into flame)", Range(0, 2)) = 0
         _EdgeErode ("Extra erosion at the silhouette (breaks the smooth rim)", Range(0, 1.5)) = 0.45
         [Header(View)]
         _CenterAlpha ("Opacity where the shell faces the camera", Range(0, 1)) = 0.12
@@ -89,6 +90,7 @@ Shader "WM/Wisp Flame"
                 half _Ribbon;
                 half _TongueFlicker;
                 half _EdgeErode;
+                half _BottomErode;
                 half _NoiseScale;
                 half _ScrollSpeed;
                 half _Erode;
@@ -243,7 +245,8 @@ Shader "WM/Wisp Flame"
                 }
 
                 // density: noise minus an erosion that grows up the tail, so the tip splits into tongues and the belly stays whole
-                float density = noise - tail * tail * _Erode + _Bias - edge * edge * _EdgeErode;
+                float belly = saturate((_BulbCenterHeight - rest.y) / max(_BulbCenterHeight, 1e-4));
+                float density = noise - tail * tail * _Erode + _Bias - edge * edge * _EdgeErode - belly * belly * _BottomErode;
                 half alpha = smoothstep(0.0h, _Soft, density);
                 half viewAlpha = lerp(_CenterAlpha, 1.0h, pow(edge, _EdgePower));
                 alpha *= viewAlpha * _Opacity;

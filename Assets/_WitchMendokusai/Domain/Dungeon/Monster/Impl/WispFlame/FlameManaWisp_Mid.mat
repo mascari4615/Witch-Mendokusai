@@ -28,17 +28,18 @@ Material:
     - _Bias: 0.28
     - _BobAmount: 0.05
     - _BobSpeed: 2
+    - _BottomErode: 1.5
     - _Brightness: 1.4
     - _BulbCenterHeight: 0.52
     - _CenterAlpha: 0.6
     - _Cull: 2
-    - _EdgeErode: 1.2
+    - _EdgeErode: 1.7
     - _EdgePower: 1.4
     - _Emission: 0
     - _Erode: 0.85
     - _FlashResponse: 1
     - _Inflate: -0.07
-    - _LobeAmount: 0.07
+    - _LobeAmount: 0.12
     - _LobeSpeed: 4
     - _Lobes: 5
     - _NoiseScale: 3.4

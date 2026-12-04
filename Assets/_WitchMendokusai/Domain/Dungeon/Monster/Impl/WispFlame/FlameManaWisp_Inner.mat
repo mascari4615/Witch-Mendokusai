@@ -28,6 +28,7 @@ Material:
     - _Bias: 0.3
     - _BobAmount: 0.05
     - _BobSpeed: 2
+    - _BottomErode: 0
     - _Brightness: 1.6
     - _BulbCenterHeight: 0.52
     - _CenterAlpha: 0.02
