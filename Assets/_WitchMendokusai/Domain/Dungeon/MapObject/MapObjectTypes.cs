@@ -44,6 +44,8 @@ namespace WitchMendokusai
 		RevealMapObjects = 3,
 		// 갇힌 사람을 구함. 열쇠는 DungeonManager.RescueWanted, 알림은 CaptiveRescuedEvent
 		Rescue = 4,
+		// 보스 하나 (Monster, 종류 Boss). 처치하면 쓰러진 자리에 상자 Count 개. 텔레포터 MO_Teleporter. 흐름은 MapObjectBossEffect
+		SpawnBoss = 5,
 	}
 
 	// 효과가 나가는 때. 머무름 (HoldSeconds > 0) 이 없는 오브젝트는 OnActivate 만
@@ -101,9 +103,9 @@ namespace WitchMendokusai
 	{
 		[field: SerializeField] public MapObjectEffectType Type { get; private set; }
 		[field: SerializeField] public MapObjectEffectTiming Timing { get; private set; }
-		[field: SerializeField, Tooltip("SpawnElite 대상. 비우면 사건표의 확정 상자 정예")] public Monster Monster { get; private set; }
+		[field: SerializeField, Tooltip("SpawnElite 대상. 비우면 사건표의 확정 상자 정예. SpawnBoss 는 필수, 종류 Boss")] public Monster Monster { get; private set; }
 		[field: SerializeField, Tooltip("SpawnElite 전용. 처치 시 상자 확정")] public bool GuaranteedChest { get; private set; } = true;
-		[field: SerializeField, Min(1)] public int Count { get; private set; } = 1;
+		[field: SerializeField, Tooltip("개수. SpawnBoss 는 보스 하나, 처치 시 상자 개수"), Min(1)] public int Count { get; private set; } = 1;
 		[field: SerializeField, Tooltip("Heal: 최대 체력 %. RevealMapObjects: 반경 m, 0 이면 판 전체"), Min(0f)] public float Value { get; private set; }
 		[field: SerializeField, Tooltip("꽝 확률 %. 0 이면 항상 나감. 운 성소"), Range(0f, 100f)] public float FailPercent { get; private set; }
 
@@ -142,6 +144,7 @@ namespace WitchMendokusai
 			MapObjectEffectType.Heal => true,
 			MapObjectEffectType.RevealMapObjects => true,
 			MapObjectEffectType.Rescue => true,
+			MapObjectEffectType.SpawnBoss => true,
 			_ => false,
 		};
 

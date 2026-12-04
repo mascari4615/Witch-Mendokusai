@@ -71,6 +71,13 @@ namespace WitchMendokusai
 					errors.Add($"{name}: 효과 {effect.Type} 개수 {effect.Count}");
 				if (effect.Type == MapObjectEffectType.Heal && effect.Value <= 0f)
 					errors.Add($"{name}: 회복 효과 값 {effect.Value}");
+				if (effect.Type == MapObjectEffectType.SpawnBoss)
+				{
+					if (effect.Monster == null)
+						errors.Add($"{name}: 보스 효과에 {nameof(MapObjectEffect.Monster)} 없음");
+					else if (effect.Monster.Type != MonsterType.Boss)
+						errors.Add($"{name}: 보스 효과 대상 {effect.Monster.name} 의 종류가 {effect.Monster.Type}");
+				}
 				if (effect.FailPercent < 0f || effect.FailPercent >= 100f)
 					errors.Add($"{name}: 효과 {effect.Type} 꽝 확률 {effect.FailPercent}");
 				if (effect.Timing == MapObjectEffectTiming.OnHoldComplete && HasHold == false)

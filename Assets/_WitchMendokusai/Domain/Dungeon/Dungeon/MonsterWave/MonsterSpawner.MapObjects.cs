@@ -288,6 +288,7 @@ namespace WitchMendokusai
 				Destroy(site.gameObject);
 			}
 			mapObjectSites.Clear();
+			StopMapObjectBossWatches();
 			mapObjectPositions.Clear();
 			mapObjectPlans.Clear();
 			nextMapObjectPlan = 0;

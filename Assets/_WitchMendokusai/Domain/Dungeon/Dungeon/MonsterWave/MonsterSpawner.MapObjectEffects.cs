@@ -133,6 +133,9 @@ namespace WitchMendokusai
 					bool allowed = WaveDensityRules.AllowedCount(SpawnClass.Priority, CurrentMonsterCount, effect.Count, rules.EnemySoftCap, rules.EnemyHardCap) == effect.Count
 						&& TryMapObjectGround(EliteSpawnPosition(position), settings, out _);
 					return allowed ? null : settings.BusyText;
+				case MapObjectEffectType.SpawnBoss:
+					// 보스는 물결 보스처럼 적 상한과 무관. 설 곳만 봄
+					return TryMapObjectGround(EliteSpawnPosition(position), settings, out _) ? null : settings.BusyText;
 				case MapObjectEffectType.Heal:
 					PlayerObject player = playerProvider.CurrentObject;
 					return player.UnitStat[UnitStatType.HP_CUR] >= player.UnitStat[UnitStatType.HP_MAX] ? settings.HealthFullText : null;
@@ -187,6 +190,9 @@ namespace WitchMendokusai
 					return;
 				case MapObjectEffectType.Rescue:
 					RescueCaptive(site);
+					return;
+				case MapObjectEffectType.SpawnBoss:
+					MapObjectBossEffect.Apply(effect, position, this);
 					return;
 				default:
 					throw new System.InvalidOperationException($"맵 오브젝트 효과 {effect.Type} 처리 없음");
