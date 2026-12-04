@@ -24,6 +24,7 @@ namespace WitchMendokusai
 		private readonly MonsterLogManager manager;
 		private readonly MonsterStampBaker stampBaker;
 		private readonly VisualElement picture;
+		private readonly MonsterBodyView bodyView;
 		private readonly VisualElement stamp;
 		private readonly Label nameLabel;
 		private readonly Label typeLabel;
@@ -32,6 +33,7 @@ namespace WitchMendokusai
 		private readonly Label elitesLabel;
 		private readonly Label defeatsLabel;
 		private readonly VisualElement slots;
+		private Sprite sprite2D;
 
 		public MonsterLogPage(MonsterLogManager manager, MonsterStampBaker stampBaker, Texture2D glowTexture)
 		{
@@ -43,6 +45,9 @@ namespace WitchMendokusai
 			VisualElement glow = AchievementElements.Part(left, "wm-discovery-page__glow");
 			glow.style.backgroundImage = new StyleBackground(glowTexture);
 			picture = AchievementElements.Part(left, "wm-discovery-page__picture");
+			bodyView = new MonsterBodyView();
+			bodyView.Showing3DChanged += OnShowing3DChanged;
+			picture.Add(bodyView);
 			VisualElement rings = MenuStage.CreateWhereRings();
 			left.Add(rings);
 			// 장소 고리 위에 겹쳐야 해서 그림이 아니라 고리에 붙임
@@ -57,6 +62,14 @@ namespace WitchMendokusai
 			defeatsLabel = AddNumber(numbers, "쓰러진 횟수");
 
 			slots = AchievementElements.Part(this, "wm-discovery-page__slots");
+		}
+
+		// 3D 가 보이는 동안은 배경 스프라이트를 치워 몸 뒤에 겹쳐 보이지 않게 함
+		private void OnShowing3DChanged(bool showing3D)
+		{
+			picture.style.backgroundImage = showing3D || sprite2D == null
+				? new StyleBackground(StyleKeyword.None)
+				: new StyleBackground(sprite2D);
 		}
 
 		private static Label AddNumber(VisualElement parent, string caption)
@@ -74,9 +87,12 @@ namespace WitchMendokusai
 			IReadOnlyList<int> targets = manager.TargetsOf(monster);
 			MonsterLogRecord record = manager.Book.Find(monster.ID);
 
-			picture.style.backgroundImage = new StyleBackground(monster.Sprite);
+			sprite2D = monster.Sprite;
 			picture.EnableInClassList("wm-discovery-page__picture--locked", met == false);
 			picture.style.unityBackgroundImageTintColor = met ? new StyleColor(monster.Tint) : new StyleColor(StyleKeyword.Null);
+			// 못 만난 종은 3D 가 아니라 검은 실루엣. 설정이 2D 이거나 3D 몸이 없는 종도 스프라이트만
+			GameObject resolvedBody = MonsterViewSettings.ResolveBody(monster.BodyPrefab3D);
+			bodyView.Bind(DiscoveryPreviewRules.CanShow3D(met, resolvedBody) ? resolvedBody : null);
 			nameLabel.text = met ? monster.Name : DiscoveryScreenCard.HIDDEN_NAME;
 			typeLabel.text = MonsterDiscoveryCategory.TypeLabelOf(monster);
 			DiscoveryScreenCard.FillPips(pips, stage, targets.Count);
