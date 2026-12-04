@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 30284bfe5bd403f4a94529bd768db142, type: 3}
-  m_Name: MOB_24_고대자동인형
+  m_Name: "MOB_24_\uACE0\uB300\uC790\uB3D9\uC778\uD615"
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 24
-  <Name>k__BackingField: "고대 자동인형"
+  <Name>k__BackingField: "\uACE0\uB300 \uC790\uB3D9\uC778\uD615"
   <Description>k__BackingField: 
   <Sprite>k__BackingField: {fileID: 21300000, guid: 4b2b066dffa54aacb5dcba29bdb8a3e7, type: 3}
   <Sprites>k__BackingField:
@@ -39,5 +39,15 @@ MonoBehaviour:
   - <DataSO>k__BackingField: {fileID: 11400000, guid: fa1e42f560679c74eb12d34c2b39de1f, type: 2}
     <Percentage>k__BackingField: 0.5
   <Attack>k__BackingField: {fileID: 11400000, guid: 98d726923eaf432b93485802585f2874, type: 2}
+  <HitInvincibleSeconds>k__BackingField: -1
+  <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <KeepsTintAsElite>k__BackingField: 0
   <Remains>k__BackingField: {fileID: 11400000, guid: e9009759b03fea140b38dce86c34a3a0, type: 2}
+  <BodyFx>k__BackingField: {fileID: 0}
+  <Grudge>k__BackingField:
+    <DollId>k__BackingField: -1
+    <SpeedPercent>k__BackingField: 0
+    <DamagePercent>k__BackingField: 0
   <Temperament>k__BackingField: {fileID: 11400000, guid: fbcea63d2ed54b56b46a398c1cb4b063, type: 2}
+  <Affixes>k__BackingField: []
+  <BodyPrefab3D>k__BackingField: {fileID: 6030237253838611135, guid: 1b86dee3812c62d4bbc0bc700922dae0, type: 3}
