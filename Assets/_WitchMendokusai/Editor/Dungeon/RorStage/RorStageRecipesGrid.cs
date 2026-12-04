@@ -67,6 +67,63 @@ namespace WitchMendokusai.EditorTools
 				},
 				FarRingPeak = 70f,
 			},
+			// 맑은 오후 따뜻한 빛. 해 고도 48도. 팔레트 정본 설계 문서 스테이지 2
+			Atmosphere = new RorAtmosphereRecipe
+			{
+				ZenithColor = new Color32(0x4E, 0x9B, 0xE8, 0xFF),
+				HorizonColor = new Color32(0xCF, 0xE8, 0xF5, 0xFF),
+				SunDiscColor = new Color32(0xFF, 0xF6, 0xE0, 0xFF),
+				SunSize = 0.04f,
+				SunSoftness = 0.06f,
+				HorizonExponent = 2.5f,
+				CloudColor = Color.white,
+				CloudCoverage = 0.5f,
+				CloudHeight = 0.05f,
+				CloudScale = 4f,
+				CloudSpeed = 0.03f,
+				SunPitch = 48f,
+				SunYaw = 150f,
+				SunColor = new Color32(0xFF, 0xF1, 0xCF, 0xFF),
+				SunIntensity = 1.5f,
+				SunShadowStrength = 0.5f,
+				AmbientSky = new Color32(0x9C, 0xC8, 0xF2, 0xFF),
+				AmbientEquator = new Color32(0xE8, 0xEE, 0xDC, 0xFF),
+				AmbientGround = new Color32(0x8A, 0xA6, 0x6A, 0xFF),
+				FogColor = new Color32(0xD9, 0xEC, 0xF2, 0xFF),
+				FogStart = 80f,
+				FogEnd = 320f,
+				Particles = new[]
+				{
+					new RorParticleLayer
+					{
+						Name = "Pollen",
+						Color = new Color32(0xFF, 0xE7, 0xA8, 0xE6),
+						ColorAlternate = new Color32(0xFF, 0xFF, 0xFF, 0xB3),
+						Size = new Vector2(0.05f, 0.1f),
+						Lifetime = new Vector2(6f, 10f),
+						MaxParticles = 500,
+						HeightBand = new Vector2(0.3f, 6f),
+						FollowSize = 50f,
+						Velocity = new Vector3(0.8f, 0.1f, 0.3f),
+						Wander = 0.4f,
+					},
+					new RorParticleLayer
+					{
+						Name = "Fireflies",
+						Color = new Color32(0xFF, 0xF0, 0xA0, 0xFF),
+						ColorAlternate = new Color32(0xE8, 0xFF, 0x9A, 0xFF),
+						Size = new Vector2(0.1f, 0.18f),
+						Lifetime = new Vector2(5f, 9f),
+						MaxParticles = 120,
+						HeightBand = new Vector2(0.3f, 2.5f),
+						FollowSize = 45f,
+						Velocity = new Vector3(0f, 0.1f, 0f),
+						Wander = 0.7f,
+						Additive = true,
+						Flicker = true,
+					},
+				},
+			},
 		};
 
 		public static RorStageRecipe Canyon() => new()
@@ -145,6 +202,63 @@ namespace WitchMendokusai.EditorTools
 				FarRingPeak = 80f,
 				FarRingTerrace = 9f,
 				FarRingTerraceSharpness = 0.7f,
+			},
+			// 먼지 낀 붉은 오후. 해 고도 32도. 설계 문서 스테이지 3 팔레트에서 지평선, 안개, 해를 붉은 쪽으로 한 단계
+			Atmosphere = new RorAtmosphereRecipe
+			{
+				ZenithColor = new Color32(0x6F, 0xB2, 0xD9, 0xFF),
+				HorizonColor = new Color32(0xFF, 0xD2, 0xA6, 0xFF),
+				SunDiscColor = new Color32(0xFF, 0xE8, 0xC8, 0xFF),
+				SunSize = 0.05f,
+				SunSoftness = 0.08f,
+				HorizonExponent = 2.2f,
+				CloudColor = new Color32(0xFF, 0xE6, 0xCC, 0xFF),
+				CloudCoverage = 0.25f,
+				CloudHeight = 0.08f,
+				CloudScale = 5f,
+				CloudSpeed = 0.04f,
+				SunPitch = 32f,
+				SunYaw = 240f,
+				SunColor = new Color32(0xFF, 0xD6, 0xA6, 0xFF),
+				SunIntensity = 1.45f,
+				SunShadowStrength = 0.55f,
+				AmbientSky = new Color32(0xA9, 0xD0, 0xE8, 0xFF),
+				AmbientEquator = new Color32(0xF2, 0xC9, 0x9A, 0xFF),
+				AmbientGround = new Color32(0xB0, 0x7A, 0x55, 0xFF),
+				FogColor = new Color32(0xED, 0xBE, 0x94, 0xFF),
+				FogStart = 50f,
+				FogEnd = 240f,
+				Particles = new[]
+				{
+					new RorParticleLayer
+					{
+						Name = "Dust",
+						Color = new Color32(0xE8, 0xC8, 0x90, 0x73),
+						ColorAlternate = new Color32(0xD9, 0xA8, 0x78, 0x4D),
+						Size = new Vector2(0.25f, 0.6f),
+						Lifetime = new Vector2(5f, 9f),
+						MaxParticles = 450,
+						HeightBand = new Vector2(0.3f, 8f),
+						FollowSize = 55f,
+						Velocity = new Vector3(2.2f, 0.05f, 0.6f),
+						Wander = 0.6f,
+					},
+					new RorParticleLayer
+					{
+						Name = "Embers",
+						Color = new Color32(0xFF, 0xB3, 0x47, 0xFF),
+						ColorAlternate = new Color32(0xFF, 0x7A, 0x3A, 0xFF),
+						Size = new Vector2(0.05f, 0.1f),
+						Lifetime = new Vector2(3f, 6f),
+						MaxParticles = 90,
+						HeightBand = new Vector2(0.3f, 5f),
+						FollowSize = 45f,
+						Velocity = new Vector3(0.6f, 0.8f, 0.2f),
+						Wander = 1f,
+						Additive = true,
+						Flicker = true,
+					},
+				},
 			},
 		};
 

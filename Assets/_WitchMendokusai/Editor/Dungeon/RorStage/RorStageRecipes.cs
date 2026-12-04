@@ -51,6 +51,78 @@ namespace WitchMendokusai.EditorTools
 				new Vector2(60f, 40f), new Vector2(80f, 70f), new Vector2(45f, 60f), new Vector2(75f, 30f),
 				new Vector2(10f, 110f), new Vector2(30f, 125f), new Vector2(-5f, 95f), new Vector2(40f, 100f),
 			},
+			// 구름바다 위 짙은 노을. 해는 북북동 낮게 (고도 14도) 앞에서 역광. 팔레트 정본 설계 문서 스테이지 1
+			Atmosphere = new RorAtmosphereRecipe
+			{
+				ZenithColor = new Color32(0x6F, 0x86, 0xC9, 0xFF),
+				HorizonColor = new Color32(0xFF, 0xB2, 0x7A, 0xFF),
+				SunDiscColor = new Color32(0xFF, 0xE4, 0xB8, 0xFF),
+				SunSize = 0.07f,
+				SunSoftness = 0.1f,
+				HorizonExponent = 3.2f,
+				CloudColor = new Color32(0xF7, 0xB9, 0xA0, 0xFF),
+				CloudCoverage = 0.45f,
+				CloudHeight = 0.02f,
+				CloudScale = 3f,
+				CloudSpeed = 0.02f,
+				SunPitch = 14f,
+				SunYaw = 200f,
+				SunColor = new Color32(0xFF, 0xD9, 0xA0, 0xFF),
+				SunIntensity = 1.35f,
+				SunShadowStrength = 0.55f,
+				AmbientSky = new Color32(0x8F, 0xA2, 0xD8, 0xFF),
+				AmbientEquator = new Color32(0xF2, 0xB4, 0x93, 0xFF),
+				AmbientGround = new Color32(0xB4, 0x8A, 0x9C, 0xFF),
+				FogColor = new Color32(0xF6, 0xC3, 0xA0, 0xFF),
+				FogStart = 60f,
+				FogEnd = 260f,
+				CloudSea = new RorCloudSea
+				{
+					Enabled = true,
+					Height = -30f,
+					Size = 3000f,
+					TopColor = new Color32(0xFB, 0xD6, 0xBC, 0xFF),
+					ShadowColor = new Color32(0xC4, 0x9A, 0xA8, 0xFF),
+					Scale = 0.012f,
+					FlowA = new Vector2(0.4f, 0.1f),
+					FlowB = new Vector2(0.9f, -0.2f),
+					Threshold = 0.45f,
+					Softness = 0.2f,
+				},
+				Particles = new[]
+				{
+					new RorParticleLayer
+					{
+						Name = "CloudWisps",
+						Color = new Color32(0xFF, 0xE1, 0xCC, 0x59),
+						ColorAlternate = new Color32(0xF2, 0xB8, 0xA8, 0x40),
+						Size = new Vector2(10f, 22f),
+						Lifetime = new Vector2(14f, 22f),
+						MaxParticles = 260,
+						HeightBand = new Vector2(-34f, -8f),
+						AboveTiers = false,
+						FollowCamera = false,
+						Margin = 40f,
+						Velocity = new Vector3(0.6f, 0.05f, 0.2f),
+						Wander = 0.3f,
+					},
+					new RorParticleLayer
+					{
+						Name = "Fireflies",
+						Color = new Color32(0xFF, 0xD2, 0x7A, 0xFF),
+						ColorAlternate = new Color32(0xFF, 0xB4, 0x5A, 0xFF),
+						Size = new Vector2(0.12f, 0.22f),
+						Lifetime = new Vector2(5f, 9f),
+						MaxParticles = 300,
+						HeightBand = new Vector2(0.5f, 4f),
+						FollowSize = 50f,
+						Velocity = new Vector3(0f, 0.15f, 0f),
+						Wander = 0.8f,
+						Additive = true,
+						Flicker = true,
+					},
+				},
+			},
 		};
 
 		[MenuItem("WM/Dungeon/Bake Roost Stage")]
