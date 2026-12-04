@@ -34,14 +34,14 @@ namespace WitchMendokusai
 			return bodyExtent * HALF / (Mathf.Tan(halfFieldOfView) * Mathf.Max(MIN_DIVISOR, fillRatio));
 		}
 
-		/// <summary>켜진 렌더러 전체의 월드 범위. 입자는 범위를 부풀려서 뺌. 잴 것이 없으면 false.</summary>
+		/// <summary>켜진 메시 렌더러 전체의 월드 범위. 입자, VFX, 선 같은 효과 렌더러는 범위가 몸보다 훨씬 부풀어 있어서 뺌. 잴 것이 없으면 false.</summary>
 		public static bool TryMeasure(GameObject root, out Bounds bounds)
 		{
 			bounds = new Bounds(root.transform.position, Vector3.zero);
 			bool found = false;
 			foreach (Renderer bodyRenderer in root.GetComponentsInChildren<Renderer>())
 			{
-				if (bodyRenderer.enabled == false || bodyRenderer is ParticleSystemRenderer)
+				if (bodyRenderer.enabled == false || IsBodyMesh(bodyRenderer) == false)
 				{
 					continue;
 				}
@@ -57,5 +57,7 @@ namespace WitchMendokusai
 			}
 			return found;
 		}
+
+		private static bool IsBodyMesh(Renderer bodyRenderer) => bodyRenderer is MeshRenderer || bodyRenderer is SkinnedMeshRenderer;
 	}
 }

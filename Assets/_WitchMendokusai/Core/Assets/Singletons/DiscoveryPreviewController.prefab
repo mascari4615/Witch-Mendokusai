@@ -45,3 +45,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   dontDestroyOnLoad: 1
+  bodyBaseFill: 0.88
+  bodyMinFill: 0.7
+  bodyMaxFill: 0.95

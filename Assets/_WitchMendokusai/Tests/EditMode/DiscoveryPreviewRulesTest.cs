@@ -82,13 +82,16 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Measure_skips_disabled_renderers_and_particles()
+		public void Measure_skips_disabled_renderers_and_effect_renderers()
 		{
 			body = GameObject.CreatePrimitive(PrimitiveType.Cube);
 			body.GetComponent<MeshRenderer>().enabled = false;
 			GameObject sparks = new GameObject("Sparks");
 			sparks.transform.SetParent(body.transform, false);
 			sparks.AddComponent<ParticleSystem>();
+			GameObject streak = new GameObject("Streak");
+			streak.transform.SetParent(body.transform, false);
+			streak.AddComponent<LineRenderer>();
 
 			Assert.That(DiscoveryPreviewRules.TryMeasure(body, out Bounds _), Is.False);
 		}
