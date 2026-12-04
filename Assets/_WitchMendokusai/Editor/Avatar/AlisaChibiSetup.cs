@@ -24,6 +24,8 @@ namespace WitchMendokusai.EditorTools
 		private const string MODELS_ASSET = "Assets/_WitchMendokusai/Domain/Doll/_Common/Resources/PlayerAvatarModels.asset";
 		private const string ENTRY_ID = "alisa_chibi";
 		private const string ENTRY_NAME = "알리사 치비";
+		private const string PONYTAIL_BONE_PREFIX = "Ponytail";
+		private const int PONYTAIL_BONE_COUNT = 5;
 		private const string CLIP_PREFIX = "Armature|";
 		private const string HEAD_BONE = "Head";
 		private const float HAT_WIDTH_RATIO = 0.36f;
@@ -195,6 +197,44 @@ namespace WitchMendokusai.EditorTools
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 		}
 
+		// 포니테일 뼈 5개 (Ponytail1..5, 루트부터 끝) 에 스프링 흔들림을 붙임. 뼈가 없으면 알림만 남기고 건너뜀 (모델 교체 대비)
+		private static void AddPonytailSpring(GameObject instance, StringBuilder log)
+		{
+			Transform[] ponytail = new Transform[PONYTAIL_BONE_COUNT];
+			for (int i = 0; i < PONYTAIL_BONE_COUNT; i++)
+			{
+				ponytail[i] = FindDeep(instance.transform, PONYTAIL_BONE_PREFIX + (i + 1));
+				if (ponytail[i] == null)
+				{
+					log.Append("ponytail bone missing: " + PONYTAIL_BONE_PREFIX + (i + 1) + "; ");
+					return;
+				}
+			}
+			BoneSpringChain spring = instance.GetComponent<BoneSpringChain>();
+			if (spring == null)
+				spring = instance.AddComponent<BoneSpringChain>();
+			SerializedObject serialized = new(spring);
+			SerializedProperty bones = serialized.FindProperty("bones");
+			bones.arraySize = ponytail.Length;
+			for (int i = 0; i < ponytail.Length; i++)
+				bones.GetArrayElementAtIndex(i).objectReferenceValue = ponytail[i];
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			log.Append("ponytail spring bones=" + ponytail.Length + "; ");
+		}
+
+		private static Transform FindDeep(Transform root, string boneName)
+		{
+			if (root.name == boneName)
+				return root;
+			foreach (Transform child in root)
+			{
+				Transform found = FindDeep(child, boneName);
+				if (found != null)
+					return found;
+			}
+			return null;
+		}
+
 		private static GameObject BuildPrefab(AnimatorController controller, StringBuilder log)
 		{
 			GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(FBX_PATH);
@@ -224,6 +264,8 @@ namespace WitchMendokusai.EditorTools
 				reactionSerialized.FindProperty("animator").objectReferenceValue = animator;
 				reactionSerialized.FindProperty("face").objectReferenceValue = face;
 				reactionSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+				AddPonytailSpring(instance, log);
 
 				GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, PREFAB_PATH);
 				log.Append("prefab " + PREFAB_PATH + " skins=" + skins.Length + "; ");
