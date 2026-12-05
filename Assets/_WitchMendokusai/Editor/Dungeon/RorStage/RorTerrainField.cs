@@ -178,6 +178,14 @@ namespace WitchMendokusai.EditorTools
 				float distance = Vector2.Distance(point, new Vector2(pad.x, pad.y));
 				fade = Mathf.Min(fade, Mathf.SmoothStep(0f, 1f, (distance - pad.z) / Mathf.Max(0.01f, pad.z)));
 			}
+			if (recipe.InteractablePadRadius > 0f)
+			{
+				for (int i = 0; i < recipe.Interactables.Length; i++)
+				{
+					float distance = Vector2.Distance(point, recipe.Interactables[i].Position);
+					fade = Mathf.Min(fade, Mathf.SmoothStep(0f, 1f, (distance - recipe.InteractablePadRadius) / recipe.InteractablePadRadius));
+				}
+			}
 			return fade;
 		}
 
