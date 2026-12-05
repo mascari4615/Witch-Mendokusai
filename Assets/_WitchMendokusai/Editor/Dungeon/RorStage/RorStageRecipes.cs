@@ -10,7 +10,7 @@ namespace WitchMendokusai.EditorTools
 		// 진입 (0, 0) 이 낮은 고리 위에 오도록 고리 반지름은 광장 가운데에서 원점까지 거리
 		private static readonly float RoostRingRadius = ROOST_CENTER.magnitude;
 		private static readonly float RoostEntryAngle = Mathf.Atan2(-ROOST_CENTER.y, -ROOST_CENTER.x) * Mathf.Rad2Deg;
-		private const float ROOST_LEDGE_RADIUS = 78f;
+		private static readonly float ROOST_LEDGE_RADIUS = 78f;
 
 		private static Vector2 RoostPolar(float radius, float degrees)
 		{
