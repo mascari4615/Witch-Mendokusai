@@ -64,6 +64,15 @@ namespace WitchMendokusai.EditorTools
 				new RorFeature { Name = "Rock dome west", Center = new Vector2(-72f, 70f), Radii = new Vector2(30f, 22f), Angle = 20f, Height = 24f, Edge = 0.4f, TopNoise = 1.4f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 72 },
 				new RorFeature { Name = "Rock dome east", Center = new Vector2(138f, 52f), Radii = new Vector2(30f, 24f), Angle = -30f, Height = 27f, Edge = 0.4f, TopNoise = 1.4f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 73 },
 				new RorFeature { Name = "Rock dome south", Center = new Vector2(-34f, -38f), Radii = new Vector2(24f, 16f), Angle = 10f, Height = 16f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 74 },
+				new RorFeature { Name = "Boulder wall west", Center = new Vector2(-28f, 16f), Radii = new Vector2(15f, 5f), Angle = 80f, Height = 9f, Edge = 0.35f, TopNoise = 1.0f, OutlineWarp = 0.35f, Rock = 0.9f, Seed = 81 },
+				new RorFeature { Name = "Outcrop east", Center = new Vector2(32f, 12f), Radii = new Vector2(12f, 8f), Angle = -20f, Height = 12f, Edge = 0.35f, TopNoise = 1.2f, OutlineWarp = 0.35f, Rock = 0.9f, Seed = 82 },
+				new RorFeature { Name = "Gate ridge west", Center = new Vector2(-32f, 54f), Radii = new Vector2(24f, 6f), Angle = 28f, Height = 13f, Edge = 0.3f, TopNoise = 1.2f, OutlineWarp = 0.35f, Rock = 0.9f, Seed = 83 },
+				new RorFeature { Name = "Gate ridge east", Center = new Vector2(40f, 48f), Radii = new Vector2(22f, 6f), Angle = -30f, Height = 14f, Edge = 0.3f, TopNoise = 1.2f, OutlineWarp = 0.35f, Rock = 0.9f, Seed = 84 },
+				new RorFeature { Name = "Sunken basin", Center = new Vector2(2f, 32f), Radii = new Vector2(20f, 12f), Angle = 10f, Height = -5.5f, Edge = 0.8f, TopNoise = 0.3f, Seed = 85 },
+				new RorFeature { Name = "Stack mid", Center = new Vector2(8f, 74f), Radii = new Vector2(9f, 7f), Angle = 15f, Height = 16f, Edge = 0.3f, TopNoise = 1.4f, OutlineWarp = 0.4f, Rock = 0.95f, Seed = 86 },
+				new RorFeature { Name = "Stack west", Center = new Vector2(-54f, 38f), Radii = new Vector2(8f, 6f), Angle = -25f, Height = 15f, Edge = 0.3f, TopNoise = 1.4f, OutlineWarp = 0.4f, Rock = 0.95f, Seed = 87 },
+				new RorFeature { Name = "Stack east", Center = new Vector2(62f, 30f), Radii = new Vector2(8f, 6f), Angle = 40f, Height = 14f, Edge = 0.3f, TopNoise = 1.4f, OutlineWarp = 0.4f, Rock = 0.95f, Seed = 88 },
+				new RorFeature { Name = "Creek channel", Center = new Vector2(-14f, 92f), Radii = new Vector2(30f, 4f), Angle = 15f, Height = -4f, Edge = 0.7f, TopNoise = 0.2f, OutlineWarp = 0.3f, Seed = 89 },
 			},
 			// 평평 자리: 텔레포터 둘레 (기복과 특징이 꺼짐)
 			FlatPads = new[] { new Vector3(8f, 122f, 10f) },
@@ -227,10 +236,9 @@ namespace WitchMendokusai.EditorTools
 					},
 					Masses = new[]
 						{
-							new RorBackdropMass { Name = "Frame masses", Distance = new Vector2(135f, 18f), Arc = new Vector2(90f, 360f), Count = 14, Height = new Vector2(40f, 90f), Width = new Vector2(16f, 34f), BaseHeight = -60f, Sides = 7, Rows = 9, Roughness = 0.24f, Taper = 0.32f, Bulge = 0.14f, StrataContrast = 0.28f, Haze = 0.04f, RockLight = new Color(0.52f, 0.40f, 0.58f), RockDark = new Color(0.30f, 0.22f, 0.40f), TopBreak = 0.22f, Ledge = 0.07f, RowJitter = 0.06f, Seed = 80 },
-							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(290f, 30f), Arc = new Vector2(90f, 360f), Count = 7, Height = new Vector2(70f, 140f), Width = new Vector2(28f, 55f), BaseHeight = -60f, Haze = 0.18f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, TopBreak = 0.22f, Ledge = 0.07f, RowJitter = 0.06f, Seed = 81 },
-							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(450f, 60f), Arc = new Vector2(90f, 360f), Count = 12, Height = new Vector2(110f, 210f), Width = new Vector2(40f, 80f), BaseHeight = -80f, Haze = 0.38f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, TopBreak = 0.22f, Ledge = 0.07f, RowJitter = 0.06f, Seed = 82 },
-							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(680f, 90f), Arc = new Vector2(90f, 360f), Count = 18, Height = new Vector2(160f, 300f), Width = new Vector2(55f, 110f), BaseHeight = -100f, Haze = 0.58f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, TopBreak = 0.22f, Ledge = 0.07f, RowJitter = 0.06f, Seed = 83 },
+							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(290f, 30f), Arc = new Vector2(90f, 360f), Count = 7, Height = new Vector2(70f, 140f), Width = new Vector2(28f, 55f), BaseHeight = -60f, Haze = 0.18f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, Seed = 81 },
+							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(450f, 60f), Arc = new Vector2(90f, 360f), Count = 12, Height = new Vector2(110f, 210f), Width = new Vector2(40f, 80f), BaseHeight = -80f, Haze = 0.38f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, Seed = 82 },
+							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(680f, 90f), Arc = new Vector2(90f, 360f), Count = 18, Height = new Vector2(160f, 300f), Width = new Vector2(55f, 110f), BaseHeight = -100f, Haze = 0.58f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, Seed = 83 },
 						},
 						Falls = new[]
 					{
