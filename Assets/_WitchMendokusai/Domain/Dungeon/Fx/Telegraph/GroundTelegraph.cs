@@ -11,6 +11,7 @@ namespace WitchMendokusai
 	/// - 끝: 진행도 1 이 되는 순간 번쩍이고 겉모습의 FlashSeconds 동안 사라짐
 	/// - Turn 이 있으면 매 프레임 Direction 에서 그만큼 돌림 (따라 도는 조준). 없으면 방향은 재생 시작 값으로 고정
 	/// - Follow 가 있으면 그 자리를 따라가고, Follow 가 꺼지거나 없어지면 바로 치움 (시전자 사망)
+	/// - 판은 늘 시전자 발밑 바닥 (SpawnSites.TryFloorBelow) 에 놓음. 공중에서 시전해도 허공에 뜨지 않고 아래 바닥에 그려짐 (사용자 2026-12-05)
 	/// - 판은 실행기의 Rent, Return 으로 재사용. 값은 MaterialPropertyBlock (재질 에셋은 하나를 같이 씀)
 	/// 모양 (원, 띠) 은 파생 클래스, 색과 굵기와 채움 방식은 겉모습 에셋 (TelegraphStyle) 이 정함
 	/// </summary>
@@ -77,6 +78,7 @@ namespace WitchMendokusai
 
 		[Header("놓기")]
 		[SerializeField, Tooltip("바닥에서 띄우는 높이. 바닥과 겹쳐 깜빡이면 올림")] private float liftHeight = 0.03f;
+		[SerializeField, Min(0f), Tooltip("발밑 바닥을 찾을 때 시전 자리 위에서 시작하는 높이. 발이 바닥에 닿은 몸도 바닥을 놓치지 않게")] private float groundProbeLift = 0.25f;
 		[SerializeField, Min(1), Tooltip("동시에 띄울 수 있는 판 수. 넘으면 새 예고는 생략")] private int maxConcurrentPlates = 24;
 		[SerializeField, Tooltip("Seconds 를 안 넘겼을 때 차오르는 시간 (초)")] private float defaultSeconds = 1f;
 
@@ -122,7 +124,7 @@ namespace WitchMendokusai
 			plateRenderer.sharedMaterial = style.Material;
 
 			bool hasFollow = context.Follow != null;
-			float groundHeight = context.Position.y + liftHeight;
+			float groundHeight = ResolveGroundHeight(hasFollow ? context.Follow.position : context.Position, context.Position.y + liftHeight);
 			Vector2 halfSize = GetShapeHalfSize(context);
 			Vector3 centerOffset = GetCenterOffset(context, direction);
 			// 판은 번짐, 반짝이는 점, 충격파와 그 빛이 다 들어갈 만큼 모양보다 큼
@@ -142,6 +144,8 @@ namespace WitchMendokusai
 					yield break;
 
 				centerOffset = TurnPlate(plate, context, direction, centerOffset, elapsed);
+				if (hasFollow)
+					groundHeight = ResolveGroundHeight(context.Follow.position, groundHeight);
 				PlacePlate(plate, context, hasFollow, groundHeight, centerOffset);
 				float appear = style.AppearSeconds > 0f ? Mathf.Clamp01(elapsed / style.AppearSeconds) : 1f;
 				// 등장: 가장자리가 그려지면서 작은 크기에서 제 크기로 (끝이 느려지는 곡선)
@@ -163,6 +167,8 @@ namespace WitchMendokusai
 					yield break;
 
 				centerOffset = TurnPlate(plate, context, direction, centerOffset, chargeSeconds + elapsed);
+				if (hasFollow)
+					groundHeight = ResolveGroundHeight(context.Follow.position, groundHeight);
 				PlacePlate(plate, context, hasFollow, groundHeight, centerOffset);
 				float fade = elapsed / style.FlashSeconds;
 				plate.transform.localScale = fullScale;
@@ -183,6 +189,10 @@ namespace WitchMendokusai
 			plate.transform.rotation = Quaternion.LookRotation(turned, Vector3.up);
 			return GetCenterOffset(context, turned);
 		}
+
+		// 시전 자리 발밑 바닥 높이 (판 높이). 바닥을 못 찾으면 받은 기본 높이
+		private float ResolveGroundHeight(Vector3 origin, float fallbackHeight)
+			=> SpawnSites.TryFloorBelow(origin + Vector3.up * groundProbeLift, out SpawnSite floor) ? floor.Ground.y + liftHeight : fallbackHeight;
 
 		private static Vector3 GetSoundPosition(CombatFxContext context, bool hasFollow) => hasFollow ? context.Follow.position : context.Position;
 

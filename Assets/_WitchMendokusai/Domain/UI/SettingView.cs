@@ -132,6 +132,8 @@ namespace WitchMendokusai
 			// 위 가운데 아이콘 탭, 양끝에 탭 넘김 키 (Q, E). 폰과 손가락 조작에서는 키 칸을 숨김
 			tabBar = new VisualElement();
 			tabBar.AddToClassList("wm-setting-tabs");
+			// 탭 줄은 가로 전체를 덮는 자리라 빈 곳이 닫기 버튼 클릭을 가로챔. 자식 탭만 받게 함
+			tabBar.pickingMode = PickingMode.Ignore;
 			stage.Add(tabBar);
 			tabBar.Add(CreateTabKeyCap("Q"));
 

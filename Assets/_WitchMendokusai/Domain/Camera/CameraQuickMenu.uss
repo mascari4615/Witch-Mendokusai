@@ -1,0 +1,65 @@
+/* 카메라 시점 퀵 메뉴. Tab 꾹 동안 화면 가운데에 동그란 칸 셋. 중심은 화면 전체 중앙 */
+.wm-camera-menu {
+    --wm-camera-menu-bg: rgba(18, 18, 24, 0.82);
+    --wm-camera-menu-bg-active: rgb(240, 240, 242);
+    --wm-camera-menu-text: rgb(232, 232, 236);
+    --wm-camera-menu-text-active: rgb(20, 20, 26);
+    --wm-camera-menu-border: rgba(255, 255, 255, 0.35);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.wm-camera-menu--visible {
+    display: flex;
+}
+
+.wm-camera-menu__title {
+    position: absolute;
+    left: -160px;
+    top: -34px;
+    width: 320px;
+    height: 68px;
+    color: var(--wm-camera-menu-text);
+    font-size: 26px;
+    -unity-text-align: middle-center;
+}
+
+.wm-camera-menu__hint {
+    position: absolute;
+    left: -260px;
+    top: 220px;
+    width: 520px;
+    color: rgb(200, 200, 206);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.wm-camera-menu__item {
+    position: absolute;
+    width: 132px;
+    height: 132px;
+    margin: 0;
+    padding: 0;
+    border-radius: 66px;
+    border-width: 2px;
+    border-color: var(--wm-camera-menu-border);
+    background-color: var(--wm-camera-menu-bg);
+    color: var(--wm-camera-menu-text);
+    font-size: 26px;
+    -unity-text-align: middle-center;
+}
+
+.wm-camera-menu__item--current {
+    border-color: rgb(255, 214, 120);
+    border-width: 4px;
+}
+
+.wm-camera-menu__item--active {
+    background-color: var(--wm-camera-menu-bg-active);
+    color: var(--wm-camera-menu-text-active);
+}

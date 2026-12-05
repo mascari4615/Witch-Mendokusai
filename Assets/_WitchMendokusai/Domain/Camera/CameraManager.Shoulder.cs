@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	// 전투 시야 (어깨 너머 자유 시점). 기본은 전투 상태 (CombatViewState, 스킬 사용 뒤 유지 시간) 동안만 어깨 시점, 전투가 끝나면 평소 시점으로 복귀. 설정 (ShoulderEngage) 으로 늘 켜기, 전투 중 좌클릭 누름 동안만 선택
+	// 전투 시야 (어깨 너머 자유 시점). 사용자가 카메라 퀵 메뉴 (CameraViewPreset) 에서 고르면 켜지고, 전투 상태로 자동 전환하지 않음 (사용자 2026-12-05)
 	// - 평소 시점과의 차이는 MCamera 외부 구동 (BeginDriven, ApplyDriven) 으로 씀. 궤도 설정 (OrbitCameraProfile) 은 다른 주인의 것이라 안 씀
 	// - 훑기, 이동, 탐험, 실내 (궤도 설정), 자유 위치 카메라가 쥔 동안은 즉시 양보. 대화 샷과 외부 임대는 부드럽게 나옴
 	// - 터치 모드, 고정 시점 (PointAndClick), 1인칭, 쿼터뷰 스타일 (설정) 은 평소 시점 그대로
@@ -18,7 +18,6 @@ namespace WitchMendokusai
 
 		private CombatViewState combatState;
 		private CombatViewStyle combatStyle;
-		private ShoulderEngage shoulderEngage;
 		private ShoulderSide shoulderSide;
 		private int shoulderOffsetStep;
 		private PlayerObject combatPlayer;
@@ -67,7 +66,6 @@ namespace WitchMendokusai
 		private void LoadCombatViewSettings()
 		{
 			combatStyle = CombatViewSettings.Style;
-			shoulderEngage = CombatViewSettings.Engage;
 			shoulderSide = CombatViewSettings.Side;
 			shoulderOffsetStep = CombatViewSettings.OffsetStep;
 		}
@@ -117,21 +115,8 @@ namespace WitchMendokusai
 				return;
 			}
 
-			// 전투 중 좌클릭 누름은 전투 행동의 연속. 누른 시간만큼 전투 유지
-			bool isHoldingAim = isCursorLockedForLook && inputManager.IsMouseLeftButtonPressed;
-			if (combatState.IsActive && isHoldingAim)
-				combatState.NotifyAction(Time.time);
-
-			// 어깨 시점을 쓰는 때 (설정). 기본은 전투 중 (스킬 사용, 피격, 처치 뒤 유지 시간), 평소는 원래 시점 (사용자 2026-12-03)
-			// 전투 중 좌클릭 누름 모드는 전투 중 누름 동안만, 늘 모드는 전투와 좌클릭 없이 기준 시점
-			bool engaged = shoulderEngage switch
-			{
-				ShoulderEngage.Always => true,
-				ShoulderEngage.HoldAttack => combatState.IsActive && isHoldingAim,
-				_ => combatState.IsActive,
-			};
-			shoulderWanted = engaged
-				&& combatStyle == CombatViewStyle.Shoulder
+			// 어깨 시점은 사용자가 스타일을 어깨 너머로 골랐을 때 늘 켜짐
+			shoulderWanted = combatStyle == CombatViewStyle.Shoulder
 				&& IsDialogueFocused == false
 				&& IsExternallyControlled == false;
 

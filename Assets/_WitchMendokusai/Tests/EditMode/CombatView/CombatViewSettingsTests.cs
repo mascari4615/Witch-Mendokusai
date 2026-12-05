@@ -24,20 +24,11 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Defaults_are_shoulder_style_center_side_middle_offset()
+		public void Defaults_are_quarter_style_center_side_middle_offset()
 		{
-			Assert.AreEqual(CombatViewStyle.Shoulder, CombatViewSettings.DEFAULT_STYLE);
+			Assert.AreEqual(CombatViewStyle.Quarter, CombatViewSettings.DEFAULT_STYLE);
 			Assert.AreEqual(ShoulderSide.Center, CombatViewSettings.DEFAULT_SIDE);
 			Assert.AreEqual(1, CombatViewSettings.DEFAULT_OFFSET_STEP);
-		}
-
-		[Test]
-		public void Engage_defaults_to_in_combat_and_unknown_numbers_fall_back()
-		{
-			Assert.AreEqual(ShoulderEngage.InCombat, CombatViewSettings.DEFAULT_ENGAGE);
-			Assert.AreEqual(ShoulderEngage.HoldAttack, CombatViewSettings.DecodeEngage((int)ShoulderEngage.HoldAttack));
-			Assert.AreEqual(ShoulderEngage.Always, CombatViewSettings.DecodeEngage((int)ShoulderEngage.Always));
-			Assert.AreEqual(ShoulderEngage.InCombat, CombatViewSettings.DecodeEngage(-7));
 		}
 
 		[Test]

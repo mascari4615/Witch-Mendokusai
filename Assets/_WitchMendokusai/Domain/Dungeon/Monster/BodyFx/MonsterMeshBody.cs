@@ -300,6 +300,18 @@ namespace WitchMendokusai
 			return forward.sqrMagnitude < 0.000001f ? transform.eulerAngles.y : Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
 		}
 
+		// 바라볼 방향. 자기가 가려는 방향 (AI 이동 명령) 이 정본이라 넉백, 폭발, 중력에 밀려도 돌지 않음.
+		// 이동 명령 길이 없는 몸 (UnitMovement 없음) 만 실제 자리 변화로 대신함
+		private Vector3 FacingDirection(Vector3 displacement, float speed)
+		{
+			UnitMovement movement = owner != null ? owner.UnitMovement : null;
+			if (movement == null)
+				return speed > moveSpeedThreshold ? displacement : Vector3.zero;
+			Vector3 intent = movement.MoveDirectionWorld;
+			intent.y = 0f;
+			return intent;
+		}
+
 		// 이동 방향을 보고 평면 속도를 돌려줌. 이동은 여러 길 (힘, 직접 옮김) 이라 자리 변화로 잼
 		private float UpdateFacing(float deltaTime)
 		{
@@ -310,9 +322,10 @@ namespace WitchMendokusai
 			if (deltaTime <= 0f)
 				return 0f;
 			float speed = delta.magnitude / deltaTime;
-			if (speed > moveSpeedThreshold)
+			Vector3 facingDirection = FacingDirection(delta, speed);
+			if (facingDirection.sqrMagnitude > 0.000001f)
 			{
-				float targetYaw = Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg;
+				float targetYaw = Mathf.Atan2(facingDirection.x, facingDirection.z) * Mathf.Rad2Deg;
 				yaw = Mathf.MoveTowardsAngle(yaw, targetYaw, turnDegreesPerSecond * deltaTime);
 			}
 			hitLean.Step(deltaTime, hitLeanStiffness, hitLeanDamping);

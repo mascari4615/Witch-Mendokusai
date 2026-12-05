@@ -15,6 +15,10 @@ namespace WitchMendokusai
 		public Vector2 MoveInput { get; private set; }
 		// 키로 창 칸을 고르는 동안 방향 키가 캐릭터를 움직이지 않게 막음
 		public bool IsMoveSuppressed { get; set; }
+		// 방향 키를 메뉴가 쓰는 동안 (카메라 퀵 메뉴). 캐릭터는 안 움직이고 RawMoveInput 만 읽힘. IsMoveSuppressed 는 창 이동이 따로 쥐므로 겹치지 않게 분리
+		public bool IsMoveCaptured { get; set; }
+		// 막기 전 방향 키 값 (WASD, 스틱). 메뉴가 칸을 고르는 데 읽음
+		public Vector2 RawMoveInput { get; private set; }
 		public float CameraRotateInput { get; private set; }
 		// TASK-WM-163 — MouseLook 모드 시야 회전용 마우스 델타 (픽셀/프레임).
 		// 캡슐화 경계(InputManager) 내부에서 Mouse.current 직접 read — UpdateMoveInput 패턴과 동일.
@@ -47,18 +51,14 @@ namespace WitchMendokusai
 				GameConditionBridge.IsGameConditionAny(conditions))
 			{
 				MoveInput = Vector2.zero;
-				return;
-			}
-
-			if (IsMoveSuppressed)
-			{
-				MoveInput = Vector2.zero;
+				RawMoveInput = Vector2.zero;
 				return;
 			}
 
 			Vector2 deviceInput = inputActionAsset["Player/Move"].ReadValue<Vector2>();
 			Vector2 touchInput = new(JoystickBridge.GetX(), JoystickBridge.GetY());
-			MoveInput = Vector2.ClampMagnitude(deviceInput.sqrMagnitude >= touchInput.sqrMagnitude ? deviceInput : touchInput, 1f);
+			RawMoveInput = Vector2.ClampMagnitude(deviceInput.sqrMagnitude >= touchInput.sqrMagnitude ? deviceInput : touchInput, 1f);
+			MoveInput = IsMoveSuppressed || IsMoveCaptured ? Vector2.zero : RawMoveInput;
 		}
 
 		private void UpdateCameraRotateInput()

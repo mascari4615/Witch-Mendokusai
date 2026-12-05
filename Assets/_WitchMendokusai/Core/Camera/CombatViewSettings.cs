@@ -23,19 +23,8 @@ namespace WitchMendokusai
 	}
 
 	/// <summary>
-	/// 어깨 시점을 언제 쓰는지. 저장값은 정수라 번호 변경 금지
-	/// Always: 마우스 시선 자유 시점이면 늘 기준 시점 (전투 상태와 무관). HoldAttack: 전투 중 좌클릭 누름 동안만
-	/// InCombat: 전투 중 (스킬 사용, 피격, 처치 뒤 유지 시간) 에만. 평소엔 원래 시점
-	/// </summary>
-	public enum ShoulderEngage
-	{
-		Always = 0,
-		HoldAttack = 1,
-		InCombat = 2,
-	}
-
-	/// <summary>
 	/// 전투 시야 설정. 스타일 (어깨 너머, 쿼터뷰), 어깨 방향 (중앙, 오른쪽, 왼쪽), 어깨 오프셋 단계.
+	/// 스타일은 사용자가 고를 때만 바뀜 (전투 상태로 자동 전환 없음, 사용자 2026-12-05). 고르는 쪽은 카메라 퀵 메뉴 (CameraViewPreset)
 	/// 값은 PlayerPrefs, 고르는 화면은 설정 창의 환경설정 탭 (SettingView.CombatView).
 	/// 읽는 쪽은 매 프레임 PlayerPrefs 를 읽지 않도록 값을 캐시하고 Changed 로 갱신. 쓰기는 바로 저장
 	/// </summary>
@@ -44,16 +33,12 @@ namespace WitchMendokusai
 		private const string STYLE_KEY = "WM.CombatView.Style";
 		private const string SIDE_KEY = "WM.CombatView.Side";
 		private const string OFFSET_STEP_KEY = "WM.CombatView.OffsetStep";
-		private const string ENGAGE_KEY = "WM.CombatView.Engage";
 
-		/// <summary> 고른 적 없을 때의 스타일. 어깨 너머 </summary>
-		public const CombatViewStyle DEFAULT_STYLE = CombatViewStyle.Shoulder;
+		/// <summary> 고른 적 없을 때의 스타일. 쿼터뷰 (어깨 시점은 사용자가 고를 때만) </summary>
+		public const CombatViewStyle DEFAULT_STYLE = CombatViewStyle.Quarter;
 
 		/// <summary> 고른 적 없을 때의 어깨 방향. 중앙 (기준 시점의 어깨 x 는 0) </summary>
 		public const ShoulderSide DEFAULT_SIDE = ShoulderSide.Center;
-
-		/// <summary> 고른 적 없을 때의 어깨 시점 사용 때. 전투 중만 (평소는 원래 시점. 사용자 2026-12-03) </summary>
-		public const ShoulderEngage DEFAULT_ENGAGE = ShoulderEngage.InCombat;
 
 		/// <summary> 어깨 오프셋 단계 수. 실제 미터 값은 ShoulderViewProfile.OffsetChoices </summary>
 		public const int OFFSET_STEP_COUNT = 3;
@@ -84,16 +69,6 @@ namespace WitchMendokusai
 			}
 		}
 
-		public static ShoulderEngage Engage
-		{
-			get => LoadEngage(ENGAGE_KEY);
-			set
-			{
-				SaveEngage(ENGAGE_KEY, value);
-				Changed();
-			}
-		}
-
 		public static int OffsetStep
 		{
 			get => LoadOffsetStep(OFFSET_STEP_KEY);
@@ -111,9 +86,6 @@ namespace WitchMendokusai
 		public static ShoulderSide LoadSide(string key)
 			=> DecodeSide(PlayerPrefs.GetInt(key, (int)DEFAULT_SIDE));
 
-		public static ShoulderEngage LoadEngage(string key)
-			=> DecodeEngage(PlayerPrefs.GetInt(key, (int)DEFAULT_ENGAGE));
-
 		public static int LoadOffsetStep(string key)
 			=> DecodeOffsetStep(PlayerPrefs.GetInt(key, DEFAULT_OFFSET_STEP));
 
@@ -127,12 +99,6 @@ namespace WitchMendokusai
 		public static void SaveSide(string key, ShoulderSide side)
 		{
 			PlayerPrefs.SetInt(key, (int)side);
-			PlayerPrefs.Save();
-		}
-
-		public static void SaveEngage(string key, ShoulderEngage engage)
-		{
-			PlayerPrefs.SetInt(key, (int)engage);
 			PlayerPrefs.Save();
 		}
 
@@ -153,12 +119,6 @@ namespace WitchMendokusai
 			: stored == (int)ShoulderSide.Left ? ShoulderSide.Left
 			: stored == (int)ShoulderSide.Center ? ShoulderSide.Center
 			: DEFAULT_SIDE;
-
-		public static ShoulderEngage DecodeEngage(int stored)
-			=> stored == (int)ShoulderEngage.HoldAttack ? ShoulderEngage.HoldAttack
-			: stored == (int)ShoulderEngage.Always ? ShoulderEngage.Always
-			: stored == (int)ShoulderEngage.InCombat ? ShoulderEngage.InCombat
-			: DEFAULT_ENGAGE;
 
 		/// <summary> 범위 밖 단계 (옛 빌드, 손으로 고친 값) 는 기본 단계 </summary>
 		public static int DecodeOffsetStep(int stored)

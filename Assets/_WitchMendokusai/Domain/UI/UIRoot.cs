@@ -36,6 +36,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("폰 조작 버튼 그림")] private MobileControlIcons mobileControlIcons;
 		[SerializeField, Tooltip("상호작용 표시 모양")] private StyleSheet interactPromptStyle;
 		[SerializeField, Tooltip("전투 시야 크로스헤어 모양")] private StyleSheet combatCrosshairStyle;
+		[SerializeField, Tooltip("카메라 시점 퀵 메뉴 (Tab 꾹) 모양")] private StyleSheet cameraQuickMenuStyle;
 		[SerializeField, Tooltip("NPC 머리 위 퀘스트 표식과 발밑 이름표")] private NPCNameplateSettings npcNameplateSettings;
 		[SerializeField, Tooltip("전체 메뉴 (ESC) 모양과 수치")] private FullMenuSettings fullMenuSettings;
 		[field: SerializeField, Tooltip("업적 전체 화면 모양과 수치. 업적 화면은 씬 view 라 UIManager 가 넘겨 줌")] public AchievementScreenSettings AchievementSettings { get; private set; }
@@ -143,6 +144,8 @@ namespace WitchMendokusai
 			gameObject.AddComponent<InteractPromptView>().Style = interactPromptStyle;
 			// 전투 시야 (어깨 시점, 마우스 잠금) 의 화면 중앙 크로스헤어
 			gameObject.AddComponent<CombatCrosshairView>().Style = combatCrosshairStyle;
+			// Tab 꾹 동안 화면 가운데에 뜨는 카메라 시점 퀵 메뉴 (자유, 탑뷰, TPS)
+			gameObject.AddComponent<CameraQuickMenuView>().Style = cameraQuickMenuStyle;
 			// 마을 NPC 머리 위 퀘스트 표식과 발밑 이름표 (옛 SpriteRenderer 표식 대체, 2026-11-23)
 			gameObject.AddComponent<NPCNameplateView>().Settings = npcNameplateSettings;
 			CapturePermanentComponents();
