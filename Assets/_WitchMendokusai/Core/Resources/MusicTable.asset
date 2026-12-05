@@ -16,24 +16,35 @@ MonoBehaviour:
   - state: 0
     eventPath: event:/BGM/Title Calm
     loop: 1
+    extraEventPaths: []
   - state: 1
     eventPath: event:/BGM/Title Calm
     loop: 1
+    extraEventPaths:
+    - event:/BGM/Pool/Lofi Jazz Workshop
   - state: 2
     eventPath: event:/BGM/World Shop
     loop: 1
+    extraEventPaths:
+    - event:/BGM/Pool/Bossa Vibraphone
   - state: 3
     eventPath: event:/BGM/Dungeon Grasslands
     loop: 1
+    extraEventPaths:
+    - event:/BGM/Pool/Cyberpunk Lounge
+    - event:/BGM/Pool/Chillhop Neon
   - state: 4
     eventPath: event:/BGM/Boss Witches
     loop: 1
+    extraEventPaths: []
   - state: 5
     eventPath: 
     loop: 0
+    extraEventPaths: []
   - state: 6
     eventPath: 
     loop: 0
+    extraEventPaths: []
   scenes:
   - sceneName: Intro
     state: 0

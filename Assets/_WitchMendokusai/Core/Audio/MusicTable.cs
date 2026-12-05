@@ -15,9 +15,32 @@ namespace WitchMendokusai
 			[SerializeField, Tooltip("FMOD 음악 이벤트 경로. 비우면 음악을 멈추고 조용히 둠 (승패 징글 뒤 등)")] private string eventPath = string.Empty;
 			[SerializeField, Tooltip("곡이 끝나면 처음부터 다시")] private bool loop = true;
 
+			[SerializeField, Tooltip("같은 상태의 곡 풀에 더할 FMOD 음악 이벤트 경로. 위 경로가 풀의 첫 곡이고 여기는 나머지. 곡이 바뀔 때 풀에서 하나를 고름")] private List<string> extraEventPaths = new();
+
 			public MusicState State => state;
 			public string EventPath => eventPath;
 			public bool Loop => loop;
+			public IReadOnlyList<string> ExtraEventPaths => extraEventPaths;
+
+			// 이 상태에서 고를 수 있는 곡 전체. 기본 경로가 첫 곡, 빈 문자열 제외. 모두 비면 빈 풀 (조용히 둠)
+			public IReadOnlyList<string> PoolEventPaths
+			{
+				get
+				{
+					List<string> pool = new();
+					if (string.IsNullOrEmpty(eventPath) == false)
+						pool.Add(eventPath);
+					if (extraEventPaths != null)
+					{
+						foreach (string extraPath in extraEventPaths)
+						{
+							if (string.IsNullOrEmpty(extraPath) == false)
+								pool.Add(extraPath);
+						}
+					}
+					return pool;
+				}
+			}
 		}
 
 		[Serializable]

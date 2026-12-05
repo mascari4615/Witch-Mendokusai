@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
@@ -28,6 +29,8 @@ namespace WitchMendokusai
 		private EventInstance ambientEvent;
 		private MusicTable musicTable;
 		private MusicTable.Entry currentMusic;
+		private IReadOnlyList<string> currentPool = System.Array.Empty<string>(); // 지금 상태의 곡 풀 (상태 진입 때 한 번 만듦)
+		private string currentEventPath; // 현재 재생 곡 경로 (풀에서 고른 결과)
 		private MusicState musicState;
 		private bool hasMusicState;
 		private bool audioReady; // FMOD 뱅크 로드 성공 여부. false 면 모든 오디오 no-op(부팅·게임 계속, 무음).
@@ -160,9 +163,9 @@ namespace WitchMendokusai
 				return;
 
 			bgmEvent.getPlaybackState(out PLAYBACK_STATE playbackState);
-			bool hasEventPath = string.IsNullOrEmpty(currentMusic.EventPath) == false;
+			bool hasEventPath = currentPool.Count > 0;
 			if (MusicFlow.ShouldRestart(currentMusic.Loop, hasEventPath, playbackState == PLAYBACK_STATE.STOPPED))
-				StartMusicEvent(currentMusic.EventPath);
+				StartMusicEvent(PickNextTrack());
 		}
 
 		// 일시정지면 전투 버스를 pausedCombatDb 로, 풀리면 0 dB 로. 일시정지 중 timeScale 이 0 에 가까워 실시간으로 셈
@@ -183,6 +186,8 @@ namespace WitchMendokusai
 			if (audioReady == false)
 				return;
 			currentMusic = null;
+			currentPool = System.Array.Empty<string>();
+			currentEventPath = null;
 			hasMusicState = false;
 			bgmEvent.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);
 			bgmEvent.release();
@@ -200,15 +205,19 @@ namespace WitchMendokusai
 				Debug.LogWarning($"[AudioManager] {nameof(MusicTable)} 에 {state} 항목이 없음, 음악 유지");
 				return;
 			}
-			string previousPath = currentMusic != null ? currentMusic.EventPath : null;
 			musicState = state;
 			hasMusicState = true;
 			currentMusic = entry;
-			// 같은 곡이면 이어서 틀기. 멈춰 있었으면 Update 의 반복이 다시 틀어 줌
-			if (MusicFlow.IsSameTrack(previousPath, entry.EventPath))
+			currentPool = entry.PoolEventPaths;
+			// 지금 곡이 새 상태의 풀에 있으면 이어서 틀기. 멈춰 있었으면 Update 의 반복이 다시 틀어 줌
+			if (MusicFlow.IsInPool(currentPool, currentEventPath))
 				return;
-			StartMusicEvent(entry.EventPath);
+			StartMusicEvent(PickNextTrack());
 		}
+
+		// 풀에서 직전 곡이 아닌 곡 하나. 난수는 여기서만 부르고 고르는 규칙은 MusicFlow
+		private string PickNextTrack()
+			=> MusicFlow.PickTrack(currentPool, currentEventPath, Random.value);
 
 		public static void RequestMusic(MusicState state)
 		{
@@ -268,6 +277,7 @@ namespace WitchMendokusai
 		{
 			bgmEvent.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);
 			bgmEvent.release();
+			currentEventPath = eventPath;
 			if (string.IsNullOrEmpty(eventPath))
 				return;
 			try
@@ -279,6 +289,7 @@ namespace WitchMendokusai
 			{
 				Debug.LogWarning($"[AudioManager] FMOD event not found: '{eventPath}', music skip");
 				currentMusic = null;
+				currentEventPath = null;
 				// 같은 상태를 다시 요청하면 다시 시도하게 (뱅크가 늦게 올라오는 경우)
 				hasMusicState = false;
 			}
