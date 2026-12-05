@@ -18,7 +18,7 @@ namespace WitchMendokusai.EditorTools
 		public static void Populate(Transform scenery, IRorStageField field, RorStageRecipe recipe, string artFolder)
 		{
 			RorBackdropRecipe backdrop = recipe.Backdrop;
-			if (backdrop.Ridges.Length == 0 && backdrop.Props.Length == 0)
+			if (backdrop.Ridges.Length == 0 && backdrop.Props.Length == 0 && backdrop.Forests.Length == 0 && backdrop.Falls.Length == 0)
 				return;
 
 			string folder = EnsureFolder(artFolder, BACKDROP_FOLDER);
@@ -45,6 +45,22 @@ namespace WitchMendokusai.EditorTools
 				Vector3 toCenter = new(backdrop.Center.x - position.x, 0f, backdrop.Center.y - position.z);
 				Quaternion rotation = Quaternion.LookRotation(toCenter) * Quaternion.Euler(0f, prop.Yaw, 0f);
 				AddPart(root, prop.Name, mesh, material, position, rotation);
+			}
+			foreach (RorBackdropForest forest in backdrop.Forests)
+			{
+				string meshName = "Forest_" + forest.Name;
+				Mesh mesh = SaveMesh(BuildForest(backdrop, forest, meshName), folder + "/" + meshName + ".asset");
+				usedMeshes.Add(meshName);
+				Material material = BackdropMaterial(folder + "/" + meshName + ".mat", recipe, Color.white, forest.Haze, lightDirection, backdrop.LightStrength);
+				AddPart(root, forest.Name, mesh, material, Vector3.zero, Quaternion.identity);
+			}
+			foreach (RorBackdropFall fall in backdrop.Falls)
+			{
+				string meshName = "Fall_" + fall.Name;
+				Mesh mesh = SaveMesh(BuildFall(backdrop, fall, meshName), folder + "/" + meshName + ".asset");
+				usedMeshes.Add(meshName);
+				Material material = BackdropMaterial(folder + "/" + meshName + ".mat", recipe, Color.white, fall.Haze, lightDirection, 0f);
+				AddPart(root, fall.Name, mesh, material, Vector3.zero, Quaternion.identity);
 			}
 			RemoveStaleMeshes(folder, usedMeshes);
 		}
@@ -81,6 +97,105 @@ namespace WitchMendokusai.EditorTools
 					int a = column * (rows + 1) + row;
 					int b = a + 1;
 					int c = a + rows + 1;
+					int d = c + 1;
+					indices.AddRange(new[] { a, c, b, b, c, d });
+				}
+			}
+			Mesh mesh = new() { name = name, indexFormat = IndexFormat.UInt32 };
+			mesh.SetVertices(positions);
+			mesh.SetColors(colors);
+			mesh.SetTriangles(indices, 0);
+			mesh.RecalculateNormals();
+			mesh.RecalculateBounds();
+			return mesh;
+		}
+
+		// 원뿔 단을 쌓은 침엽수 여러 그루를 한 메시로. 뿌리는 어둡고 끝은 밝은 정점 색
+		private static Mesh BuildForest(RorBackdropRecipe backdrop, RorBackdropForest forest, string name)
+		{
+			System.Random random = new(forest.Seed);
+			List<Vector3> positions = new();
+			List<Color32> colors = new();
+			List<int> indices = new();
+			int sides = Mathf.Max(3, forest.Sides);
+			int tiers = Mathf.Max(1, forest.Tiers);
+			float arcStart = forest.Arc.x - forest.Arc.y * 0.5f;
+			for (int tree = 0; tree < forest.Count; tree++)
+			{
+				float degrees = arcStart + forest.Arc.y * (float)random.NextDouble();
+				float radians = degrees * Mathf.Deg2Rad;
+				float distance = forest.Distance.x + forest.Distance.y * ((float)random.NextDouble() * 2f - 1f);
+				float height = Mathf.Lerp(forest.Height.x, forest.Height.y, (float)random.NextDouble());
+				float radius = height * forest.WidthRatio * 0.5f;
+				Vector3 root = new(backdrop.Center.x + Mathf.Cos(radians) * distance, forest.BaseHeight, backdrop.Center.y + Mathf.Sin(radians) * distance);
+				float tierHeight = height / (tiers + 0.5f);
+				float turn = (float)random.NextDouble() * Mathf.PI;
+				for (int tier = 0; tier < tiers; tier++)
+				{
+					float level = tier / (float)tiers;
+					float baseY = root.y + height * level * 0.92f;
+					float ringRadius = radius * (1f - level * 0.78f) * (0.85f + 0.3f * (float)random.NextDouble());
+					float apexY = baseY + tierHeight * 2.1f;
+					int start = positions.Count;
+					for (int side = 0; side < sides; side++)
+					{
+						float around = turn + side * Mathf.PI * 2f / sides;
+						float wobble = 0.8f + 0.4f * (float)random.NextDouble();
+						positions.Add(new Vector3(root.x + Mathf.Cos(around) * ringRadius * wobble, baseY, root.z + Mathf.Sin(around) * ringRadius * wobble));
+						colors.Add(PineColor(forest, level, 0f));
+					}
+					positions.Add(new Vector3(root.x, apexY, root.z));
+					colors.Add(PineColor(forest, level, 1f));
+					for (int side = 0; side < sides; side++)
+						indices.AddRange(new[] { start + side, start + sides, start + (side + 1) % sides });
+				}
+			}
+			Mesh mesh = new() { name = name, indexFormat = IndexFormat.UInt32 };
+			mesh.SetVertices(positions);
+			mesh.SetColors(colors);
+			mesh.SetTriangles(indices, 0);
+			mesh.RecalculateNormals();
+			mesh.RecalculateBounds();
+			return mesh;
+		}
+
+		private static Color32 PineColor(RorBackdropForest forest, float level, float tip)
+			=> Color.Lerp(forest.RootColor, forest.TipColor, Mathf.Clamp01(level * 0.6f + tip * 0.4f));
+
+		// 위가 좁고 아래가 넓은 세로 띠. 위는 밝고 아래는 물보라색으로 퍼짐
+		private static Mesh BuildFall(RorBackdropRecipe backdrop, RorBackdropFall fall, string name)
+		{
+			const int ACROSS = 6;
+			const int DOWN = 12;
+			float radians = fall.Polar.x * Mathf.Deg2Rad;
+			Vector3 center = new(backdrop.Center.x + Mathf.Cos(radians) * fall.Polar.y, 0f, backdrop.Center.y + Mathf.Sin(radians) * fall.Polar.y);
+			Vector3 tangent = new(-Mathf.Sin(radians), 0f, Mathf.Cos(radians));
+			List<Vector3> positions = new();
+			List<Color32> colors = new();
+			List<int> indices = new();
+			System.Random random = new(fall.Seed);
+			for (int row = 0; row <= DOWN; row++)
+			{
+				float v = row / (float)DOWN;
+				float y = Mathf.Lerp(fall.Heights.x, fall.Heights.y, v);
+				float width = Mathf.Lerp(fall.Width.x, fall.Width.y, v);
+				for (int column = 0; column <= ACROSS; column++)
+				{
+					float u = column / (float)ACROSS - 0.5f;
+					float sway = ((float)random.NextDouble() - 0.5f) * width * 0.08f;
+					positions.Add(center + tangent * (u * width + sway) + Vector3.up * y);
+					float edge = 1f - Mathf.Abs(u) * 1.2f;
+					Color color = Color.Lerp(fall.TopColor, fall.BottomColor, v);
+					colors.Add(new Color(color.r * edge, color.g * edge, color.b * edge));
+				}
+			}
+			for (int row = 0; row < DOWN; row++)
+			{
+				for (int column = 0; column < ACROSS; column++)
+				{
+					int a = row * (ACROSS + 1) + column;
+					int b = a + 1;
+					int c = a + ACROSS + 1;
 					int d = c + 1;
 					indices.AddRange(new[] { a, c, b, b, c, d });
 				}

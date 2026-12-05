@@ -44,6 +44,39 @@ namespace WitchMendokusai.EditorTools
 		public int Seed = 1;
 	}
 
+	// 먼 침엽수 숲 한 줄. 원뿔 단을 쌓은 나무 여러 그루를 메시 하나로 합침
+	[Serializable]
+	public sealed class RorBackdropForest
+	{
+		public string Name = "forest";
+		[Tooltip("중심에서 숲 줄까지 거리 (m)와 앞뒤로 흩어지는 폭 (m)")] public Vector2 Distance = new(320f, 40f);
+		[Tooltip("방위 가운데와 폭 (도)")] public Vector2 Arc = new(90f, 120f);
+		public int Count = 40;
+		[Tooltip("나무 높이 최소와 최대 (m)")] public Vector2 Height = new(90f, 160f);
+		[Tooltip("폭 / 높이")] public float WidthRatio = 0.22f;
+		[Tooltip("원뿔 단 수")] public int Tiers = 6;
+		[Tooltip("원뿔 둘레 변 수")] public int Sides = 7;
+		[Tooltip("뿌리 높이 (m, 구름바다 면 기준)")] public float BaseHeight = 20f;
+		[Range(0f, 1f), Tooltip("안개색으로 바랜 정도")] public float Haze = 0.6f;
+		public Color RootColor = new(0.34f, 0.20f, 0.26f);
+		public Color TipColor = new(0.60f, 0.36f, 0.36f);
+		public int Seed = 1;
+	}
+
+	// 먼 절벽을 흘러내리는 폭포 띠 하나
+	[Serializable]
+	public sealed class RorBackdropFall
+	{
+		public string Name = "fall";
+		[Tooltip("방위 (도)와 중심에서 거리 (m)")] public Vector2 Polar = new(60f, 236f);
+		[Tooltip("위 폭, 아래 폭 (m)")] public Vector2 Width = new(10f, 24f);
+		[Tooltip("꼭대기와 바닥 높이 (m, 구름바다 면 기준)")] public Vector2 Heights = new(60f, -30f);
+		[Range(0f, 1f), Tooltip("안개색으로 바랜 정도")] public float Haze = 0.3f;
+		public Color TopColor = new(1.00f, 0.94f, 0.88f);
+		public Color BottomColor = new(1.00f, 0.84f, 0.76f);
+		public int Seed = 1;
+	}
+
 	[Serializable]
 	public sealed class RorBackdropRecipe
 	{
@@ -51,5 +84,7 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("해 방향에 따른 명암 강도")] public float LightStrength = 0.35f;
 		public RorBackdropRidge[] Ridges = Array.Empty<RorBackdropRidge>();
 		public RorBackdropProp[] Props = Array.Empty<RorBackdropProp>();
+		public RorBackdropForest[] Forests = Array.Empty<RorBackdropForest>();
+		public RorBackdropFall[] Falls = Array.Empty<RorBackdropFall>();
 	}
 }
