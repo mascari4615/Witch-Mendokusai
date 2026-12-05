@@ -161,6 +161,39 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Budget_dungeon_does_not_list_leftover_timetable_waves()
+		{
+			Monster monster = NewMonster(MonsterCategory.Basic);
+			Dungeon dungeon = NewDungeon(DungeonSpawnMode.Budget, null, 600);
+			dungeon.MonsterWaves = new List<MonsterWave> { new MonsterWave { Monsters = new[] { monster }, StartTime = 0f, EndTime = 90f } };
+
+			Assert.IsEmpty(dungeon.Appearances());
+		}
+
+		[Test]
+		public void Roster_entry_of_a_category_with_zero_weight_never_appears()
+		{
+			Monster mini = NewMonster(MonsterCategory.Mini);
+			MonsterRoster roster = NewRoster((mini, 1f, 0));
+			SerializedObject serialized = new(roster);
+			serialized.FindProperty("<MiniWeight>k__BackingField").floatValue = 0f;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			Dungeon dungeon = NewDungeon(DungeonSpawnMode.Budget, roster, 600);
+
+			Assert.IsEmpty(dungeon.Appearances());
+		}
+
+		[Test]
+		public void Entries_that_start_after_the_dungeon_ends_never_appear()
+		{
+			Monster late = NewMonster(MonsterCategory.Basic);
+			Monster lateBoss = NewMonster(MonsterCategory.Champion, MonsterType.Boss);
+			Dungeon dungeon = NewDungeon(DungeonSpawnMode.Budget, NewRoster((late, 1f, 10), (lateBoss, 1f, 0)), 600, 700f);
+
+			Assert.IsEmpty(dungeon.Appearances());
+		}
+
+		[Test]
 		public void Budget_dungeon_without_a_roster_lists_nothing()
 		{
 			Dungeon dungeon = NewDungeon(DungeonSpawnMode.Budget, null, 600);

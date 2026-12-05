@@ -42,7 +42,8 @@ namespace WitchMendokusai
 		// 보여 주기 위한 목록이라 빈 칸은 건너뜀. 자산 오류는 입장 검사 (ValidateWaves) 몫
 		public IEnumerable<DungeonAppearance> Appearances()
 		{
-			if (MonsterWaves != null)
+			// 시간표 웨이브는 시간표 방식일 때만 나감 (MonsterSpawner.InitWaves 와 같은 조건). 예산 던전에 남은 웨이브는 안 나오므로 안 보임
+			if (SpawnMode == DungeonSpawnMode.Timetable && MonsterWaves != null)
 			{
 				foreach (MonsterWave wave in MonsterWaves)
 				{
@@ -91,15 +92,22 @@ namespace WitchMendokusai
 			if (SpawnMode != DungeonSpawnMode.Budget || Roster == null)
 				yield break;
 
-			float endSeconds = TimeBySecond > 0 ? TimeBySecond : OPEN_ENDED_SECONDS;
+			bool hasEndTime = TimeBySecond > 0;
+			float endSeconds = hasEndTime ? TimeBySecond : OPEN_ENDED_SECONDS;
 			IReadOnlyList<float> slotSeconds = SpawnBudget.BossSlotSeconds;
+			CategoryWeights categoryWeights = Roster.CategoryWeights;
 			foreach (MonsterRosterEntry entry in Roster.Entries)
 			{
 				if (entry.Monster == null || entry.Weight <= 0f)
 					continue;
-				if (entry.Monster.EffectiveCategory != MonsterCategory.Champion || slotSeconds.Count == 0)
+				MonsterCategory category = entry.Monster.EffectiveCategory;
+				if (category != MonsterCategory.Champion || slotSeconds.Count == 0)
 				{
-					yield return new DungeonAppearance(entry.Monster, entry.MinMinute * SECONDS_PER_MINUTE, endSeconds, DungeonAppearanceKind.Roster);
+					// 분류 가중치가 0 이하면 추첨이 그 분류를 안 뽑음 (RosterRules.Pick)
+					float start = entry.MinMinute * SECONDS_PER_MINUTE;
+					if (categoryWeights.Of(category) <= 0f || (hasEndTime && start >= endSeconds))
+						continue;
+					yield return new DungeonAppearance(entry.Monster, start, endSeconds, DungeonAppearanceKind.Roster);
 					continue;
 				}
 
@@ -107,6 +115,8 @@ namespace WitchMendokusai
 				float first = float.MaxValue;
 				foreach (float slot in slotSeconds)
 				{
+					if (hasEndTime && slot >= endSeconds)
+						continue;
 					if (RosterRules.IsAvailable(entry.ToCandidate(), Mathf.FloorToInt(slot / SECONDS_PER_MINUTE)) && slot < first)
 						first = slot;
 				}
