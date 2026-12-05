@@ -39,7 +39,7 @@ namespace WitchMendokusai
 			}
 
 			SpawnBudgetProfile profile = curDungeon.SpawnBudget;
-			curDungeon.Roster.RequireBudgetReady(profile.CreditCap);
+			curDungeon.Roster.RequireBudgetReady(profile.CreditCap, profile.BossSlotSeconds.Count > 0);
 			curDungeon.Roster.RequireBossSlotsReady(profile.BossSlotSeconds);
 			// 검사를 다 마친 뒤에 필드를 채움. 중간에 던지면 반쯤 채워진 감독관이 남지 않음
 			List<EliteTierCandidate> tierCandidates = new();

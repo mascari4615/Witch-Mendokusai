@@ -64,7 +64,8 @@ namespace WitchMendokusai
 		}
 
 		// 예산 방식으로 돌리기 전 검사. 값이 없거나 상한보다 큰 칸이 있으면 영영 못 사거나 공짜가 되어 던전 설정이 거짓이 됨
-		public void RequireBudgetReady(float creditCap)
+		// bossesAreSlotted 면 보스급은 슬롯이 따로 내므로 값을 읽지 않아 검사에서 뺌
+		public void RequireBudgetReady(float creditCap, bool bossesAreSlotted)
 		{
 			if (Entries.Count == 0)
 			{
@@ -76,7 +77,7 @@ namespace WitchMendokusai
 				{
 					throw new InvalidOperationException($"{name}: 로스터 칸에 몬스터가 비어 있음");
 				}
-				if (entry.Weight <= 0f)
+				if (entry.Weight <= 0f || (bossesAreSlotted && entry.Monster.EffectiveCategory == MonsterCategory.Champion))
 				{
 					continue;
 				}
