@@ -74,18 +74,20 @@ namespace WitchMendokusai.Tests
 			Call(reaction, "HandleHealthChanged", 5, 10);
 			Assert.That(reaction.GetType().GetField("isDead", INSTANCE).GetValue(reaction), Is.EqualTo(false));
 			Call(face, "LateUpdate");
-			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Hurt), "피격 덮개 시간 안에는 부활해도 덮개 우선");
+			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Neutral), "부활하면 피격 표정을 끊고 평소 표정");
 		}
 
 		[Test]
-		public void Death_shows_sad_and_a_win_after_death_changes_nothing()
+		public void Death_shows_sad_even_right_after_a_win_and_a_win_after_death_changes_nothing()
 		{
 			AvatarFaceVectorDriver face = instance.GetComponent<AvatarFaceVectorDriver>();
 			AvatarReactionDriver reaction = instance.GetComponent<AvatarReactionDriver>();
 			Call(face, "Awake");
 			Call(reaction, "Awake");
+			Call(reaction, "HandleReaction", AvatarReaction.Win);
+			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Joy));
 			Call(reaction, "HandleDied");
-			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Sad));
+			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Sad), "승리 직후 죽어도 바로 Sad");
 			Call(reaction, "HandleReaction", AvatarReaction.Win);
 			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Sad), "죽은 뒤 승리 반응은 무시");
 		}

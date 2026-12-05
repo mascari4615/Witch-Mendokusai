@@ -30,6 +30,13 @@ namespace WitchMendokusai
 				activeExpression = expression;
 		}
 
+		/// <summary> 덮어쓰는 중인 표정을 바로 끊고 평소 표정으로. 죽음과 부활처럼 남은 덮개 시간을 기다리면 안 되는 때 </summary>
+		public void CancelFlash()
+		{
+			flashUntil = 0f;
+			activeExpression = baseExpression;
+		}
+
 		/// <summary> 정해진 시간만 표정을 덮어씀. 끝나면 평소 표정 </summary>
 		public void Flash(AvatarExpression expression, float seconds)
 		{

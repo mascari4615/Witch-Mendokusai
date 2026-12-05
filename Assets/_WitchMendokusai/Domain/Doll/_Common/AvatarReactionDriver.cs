@@ -90,6 +90,8 @@ namespace WitchMendokusai
 		{
 			isDead = true;
 			animator.SetBool(deadBool, true);
+			// 승리나 피격 표정이 덮고 있으면 남은 시간 동안 죽은 얼굴이 웃어 보임. 죽는 순간 끊음
+			face.CancelFlash();
 			face.SetBaseExpression(deadExpression);
 		}
 
@@ -100,6 +102,7 @@ namespace WitchMendokusai
 				return;
 			isDead = false;
 			animator.SetBool(deadBool, false);
+			face.CancelFlash();
 			face.SetBaseExpression(AvatarExpression.Neutral);
 		}
 
