@@ -92,6 +92,30 @@ Shader "WM/RorTerrain"
                 return cs[0] * w.x + cs[1] * w.y + cs[2] * w.z;
             }
 
+            // 반복 안 보이게: 칸마다 다른 이동 (회전 없음, 수평 지층 유지) 으로 네 칸 표본을 부드럽게 섞고, 느린 큰 잡음으로 두 배율을 섞음
+            float4 SampleNoRepeat(Texture2D t, float2 uv)
+            {
+                float2 dx = ddx(uv), dy = ddy(uv);
+                float2 cell = floor(uv); float2 f = frac(uv);
+                float2 w = f * f * (3.0 - 2.0 * f);
+                float4 c00 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell), dx, dy);
+                float4 c10 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell + float2(1, 0)), dx, dy);
+                float4 c01 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell + float2(0, 1)), dx, dy);
+                float4 c11 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell + float2(1, 1)), dx, dy);
+                float4 near = lerp(lerp(c00, c10, w.x), lerp(c01, c11, w.x), w.y);
+                float2 uv2 = uv * 0.37 + 0.21;
+                float2 dx2 = dx * 0.37, dy2 = dy * 0.37;
+                float2 cell2 = floor(uv2); float2 f2 = frac(uv2);
+                float2 w2 = f2 * f2 * (3.0 - 2.0 * f2);
+                float4 d00 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + 7.0), dx2, dy2);
+                float4 d10 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + float2(8, 7)), dx2, dy2);
+                float4 d01 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + float2(7, 8)), dx2, dy2);
+                float4 d11 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + float2(8, 8)), dx2, dy2);
+                float4 big = lerp(lerp(d00, d10, w2.x), lerp(d01, d11, w2.x), w2.y);
+                float mixer = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, uv * 0.031 + 0.4, 0).r;
+                return lerp(near, big, smoothstep(0.3, 0.7, mixer) * 0.55);
+            }
+
             float4 Layer(Texture2D t, float2 xz, float tile, float far)
             {
                 float2 uv = xz / tile;
@@ -106,8 +130,8 @@ Shader "WM/RorTerrain"
             {
                 float3 tw = pow(abs(n), 4.0);
                 tw /= max(dot(tw, 1), 1e-4);
-                float4 side = SAMPLE_TEXTURE2D(_Wall, sampler_L0, float2(p.z, p.y) / _WallTile) * tw.x
-                    + SAMPLE_TEXTURE2D(_Wall, sampler_L0, float2(p.x, p.y) / _WallTile) * tw.z;
+                float4 side = SampleNoRepeat(_Wall, float2(p.z, p.y) / _WallTile) * tw.x
+                    + SampleNoRepeat(_Wall, float2(p.x, p.y) / _WallTile) * tw.z;
                 float4 top = Layer(_L3, p.xz, _Tiles.w, far);
                 float4 rock = side + top * tw.y;
                 // 월드 높이를 따라 굵은 명도 띠. 질감 한 장 반복을 가림
