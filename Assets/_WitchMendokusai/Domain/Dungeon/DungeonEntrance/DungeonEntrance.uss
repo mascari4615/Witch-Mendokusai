@@ -340,13 +340,10 @@
     flex-grow: 0;
 }
 
-/* 출현 적 줄 구조. 색과 크기는 테마 USS */
-.wm-dungeon-foes {
-    flex-direction: row;
-}
-
+/* 출현 적 줄 구조. 색과 크기는 테마 USS. 줄 자체는 가로 ScrollView 라 칸이 많으면 스크롤. 칸은 줄어들지 않음 */
 .wm-dungeon-foes__foe {
     align-items: center;
+    flex-shrink: 0;
 }
 
 .wm-dungeon-foes__pic {

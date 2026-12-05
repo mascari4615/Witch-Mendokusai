@@ -5,10 +5,10 @@ using UnityEngine.UIElements;
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 입장 창 "출현 적" 줄. 웨이브와 사건표의 몬스터를 처음 나오는 시각 순으로, 보스와 정예는 표시
-	/// 칸에 마우스를 올리면 몬스터 툴팁
+	/// 입장 창 "출현 적" 줄. 던전에 나오는 몬스터를 처음 나오는 시각 순으로, 보스는 맨 뒤.
+	/// 칸이 줄 너비를 넘으면 가로로 스크롤. 칸에 마우스를 올리면 몬스터 툴팁
 	/// </summary>
-	public class UIDungeonFoesToolkit : VisualElement
+	public class UIDungeonFoesToolkit : ScrollView
 	{
 		public const string USS_CLASS = "wm-dungeon-foes";
 		private const string USS_FOE = USS_CLASS + "__foe";
@@ -18,7 +18,6 @@ namespace WitchMendokusai
 		private const string USS_NAME = USS_CLASS + "__name";
 		private const string USS_TIME = USS_CLASS + "__time";
 		private const string USS_BOSS = USS_FOE + "--boss";
-		private const int MAX_FOES = 4;
 		private const float SECONDS_PER_MINUTE = 60f;
 
 		private readonly struct FoeEntry
@@ -43,7 +42,7 @@ namespace WitchMendokusai
 		private readonly List<FoeEntry> entries = new();
 		private readonly SlotData tooltipData = new();
 
-		public UIDungeonFoesToolkit()
+		public UIDungeonFoesToolkit() : base(ScrollViewMode.Horizontal)
 		{
 			AddToClassList(USS_CLASS);
 		}
@@ -92,14 +91,6 @@ namespace WitchMendokusai
 				int bossOrder = (left.Monster.Type == MonsterType.Boss).CompareTo(right.Monster.Type == MonsterType.Boss);
 				return bossOrder != 0 ? bossOrder : left.FirstSeconds.CompareTo(right.FirstSeconds);
 			});
-			if (entries.Count > MAX_FOES)
-			{
-				int bossIndex = entries.FindIndex(entry => entry.Monster.Type == MonsterType.Boss);
-				FoeEntry? boss = bossIndex >= 0 ? entries[bossIndex] : null;
-				entries.RemoveRange(MAX_FOES, entries.Count - MAX_FOES);
-				if (boss.HasValue && entries.Contains(boss.Value) == false)
-					entries[MAX_FOES - 1] = boss.Value;
-			}
 		}
 
 		private static void Remember(Dictionary<Monster, FoeEntry> firstSeen, Monster monster, float seconds, bool isElite)
