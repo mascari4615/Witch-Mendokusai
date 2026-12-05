@@ -65,6 +65,8 @@ namespace WitchMendokusai.EditorTools
 				new RorFeature { Name = "Rock dome east", Center = new Vector2(138f, 52f), Radii = new Vector2(30f, 24f), Angle = -30f, Height = 27f, Edge = 0.4f, TopNoise = 1.4f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 73 },
 				new RorFeature { Name = "Rock dome south", Center = new Vector2(-34f, -38f), Radii = new Vector2(24f, 16f), Angle = 10f, Height = 16f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 74 },
 			},
+			// 평평 자리: 텔레포터 둘레 (기복과 특징이 꺼짐)
+			FlatPads = new[] { new Vector3(8f, 122f, 10f) },
 			Ramps = new[]
 			{
 				new RorRamp { Name = "Lower to middle", Width = 8f, Path = new[] { new Vector2(24f, 10f), new Vector2(44f, 32f), new Vector2(58f, 48f) } },
@@ -87,7 +89,7 @@ namespace WitchMendokusai.EditorTools
 			// 아래 단 5, 중간 단 4, 위 단 3과 텔레포터. 갈림길 끝과 가장자리 막다른 곳에 섞음
 			Interactables = new[]
 			{
-				new RorInteractableRecipe { Name = "Upper crown teleporter", Kind = RorInteractableKind.Teleporter, Position = new Vector2(40f, 108f) },
+				new RorInteractableRecipe { Name = "Upper crown teleporter", Kind = RorInteractableKind.Teleporter, Position = new Vector2(8f, 122f) },
 				new RorInteractableRecipe { Name = "Entry scanner", Kind = RorInteractableKind.Scanner, Position = new Vector2(-14f, -10f) },
 				new RorInteractableRecipe { Name = "West meadow edge chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(-30f, 5f) },
 				new RorInteractableRecipe { Name = "South rim chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(25f, -22f) },
@@ -277,7 +279,7 @@ namespace WitchMendokusai.EditorTools
 				{
 					new RorPropCluster { Name = "Lower ramp banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Line, RampIndex = 0, Spacing = 9f, BothSides = true, FaceAlong = true, Count = 8, HeightRange = new Vector2(4f, 5f), WidthRange = new Vector2(1.3f, 1.6f), MaxSlope = 0.6f, MaxRelief = 2f },
 					new RorPropCluster { Name = "Crown ramp banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Line, RampIndex = 1, Spacing = 10f, BothSides = true, FaceAlong = true, Count = 8, HeightRange = new Vector2(4f, 5f), WidthRange = new Vector2(1.3f, 1.6f), MaxSlope = 0.6f, MaxRelief = 2f },
-					new RorPropCluster { Name = "Teleporter banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Circle, Points = new[] { new Vector2(40f, 108f) }, Radius = 9f, Count = 6, FaceAlong = true, HeightRange = new Vector2(5f, 5.5f), WidthRange = new Vector2(1.5f, 1.7f), MaxSlope = 0.6f, MaxRelief = 2f },
+					new RorPropCluster { Name = "Teleporter banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Circle, Points = new[] { new Vector2(8f, 122f) }, Radius = 9f, Count = 6, FaceAlong = true, HeightRange = new Vector2(5f, 5.5f), WidthRange = new Vector2(1.5f, 1.7f), MaxSlope = 0.6f, MaxRelief = 2f },
 				},
 				Decor = new[]
 				{
