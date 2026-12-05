@@ -213,8 +213,8 @@ namespace WitchMendokusai.EditorTools
 					},
 					Forests = new[]
 					{
-						new RorBackdropForest { Name = "Near pines", Distance = new Vector2(300f, 30f), Arc = new Vector2(90f, 360f), Count = 130, Height = new Vector2(110f, 170f), BaseHeight = 20f, Haze = 0.55f, RootColor = new Color(0.36f, 0.21f, 0.28f), TipColor = new Color(0.60f, 0.36f, 0.38f), Seed = 31 },
-						new RorBackdropForest { Name = "Far pines", Distance = new Vector2(440f, 40f), Arc = new Vector2(90f, 360f), Count = 150, Height = new Vector2(140f, 220f), BaseHeight = 20f, Haze = 0.76f, RootColor = new Color(0.50f, 0.32f, 0.36f), TipColor = new Color(0.72f, 0.48f, 0.46f), Seed = 32 },
+						new RorBackdropForest { Name = "Near pines", Distance = new Vector2(300f, 30f), Arc = new Vector2(90f, 360f), Count = 80, Height = new Vector2(150f, 210f), BaseHeight = -40f, Haze = 0.55f, RootColor = new Color(0.36f, 0.21f, 0.28f), TipColor = new Color(0.60f, 0.36f, 0.38f), Seed = 31 },
+						new RorBackdropForest { Name = "Far pines", Distance = new Vector2(440f, 40f), Arc = new Vector2(90f, 360f), Count = 120, Height = new Vector2(180f, 260f), BaseHeight = -40f, Haze = 0.76f, RootColor = new Color(0.50f, 0.32f, 0.36f), TipColor = new Color(0.72f, 0.48f, 0.46f), Seed = 32 },
 					},
 					Falls = new[]
 					{
