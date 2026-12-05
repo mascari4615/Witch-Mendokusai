@@ -213,9 +213,10 @@ namespace WitchMendokusai.EditorTools
 					},
 					Forests = new[]
 					{
-						new RorBackdropForest { Name = "Near pines", Distance = new Vector2(300f, 30f), Arc = new Vector2(90f, 360f), Count = 46, Height = new Vector2(90f, 150f), BaseHeight = -40f, Haze = 0.40f, RootColor = new Color(0.30f, 0.17f, 0.26f), TipColor = new Color(0.52f, 0.30f, 0.34f), Seed = 31 },
-						new RorBackdropForest { Name = "Mid pines", Distance = new Vector2(380f, 40f), Arc = new Vector2(90f, 360f), Count = 70, Height = new Vector2(110f, 180f), BaseHeight = -40f, Haze = 0.66f, RootColor = new Color(0.42f, 0.26f, 0.32f), TipColor = new Color(0.64f, 0.40f, 0.42f), Seed = 33 },
-						new RorBackdropForest { Name = "Far pines", Distance = new Vector2(470f, 40f), Arc = new Vector2(90f, 360f), Count = 90, Height = new Vector2(130f, 210f), BaseHeight = -40f, Haze = 0.86f, RootColor = new Color(0.56f, 0.38f, 0.40f), TipColor = new Color(0.76f, 0.54f, 0.50f), Seed = 32 },
+						new RorBackdropForest { Name = "Row A", Distance = new Vector2(260f, 25f), Arc = new Vector2(90f, 360f), Count = 160, Height = new Vector2(60f, 110f), BaseHeight = -40f, Haze = 0.30f, RootColor = new Color(0.28f, 0.16f, 0.25f), TipColor = new Color(0.48f, 0.28f, 0.32f), Seed = 31 },
+						new RorBackdropForest { Name = "Row B", Distance = new Vector2(320f, 35f), Arc = new Vector2(90f, 360f), Count = 200, Height = new Vector2(80f, 140f), BaseHeight = -40f, Haze = 0.50f, RootColor = new Color(0.36f, 0.21f, 0.29f), TipColor = new Color(0.58f, 0.35f, 0.37f), Seed = 33 },
+						new RorBackdropForest { Name = "Row C", Distance = new Vector2(400f, 40f), Arc = new Vector2(90f, 360f), Count = 240, Height = new Vector2(100f, 170f), BaseHeight = -40f, Haze = 0.66f, RootColor = new Color(0.44f, 0.27f, 0.33f), TipColor = new Color(0.66f, 0.42f, 0.43f), Seed = 34 },
+						new RorBackdropForest { Name = "Row D", Distance = new Vector2(500f, 40f), Arc = new Vector2(90f, 360f), Count = 280, Height = new Vector2(130f, 210f), BaseHeight = -40f, Haze = 0.82f, RootColor = new Color(0.54f, 0.36f, 0.39f), TipColor = new Color(0.75f, 0.52f, 0.49f), Seed = 32 },
 					},
 					Falls = new[]
 					{
