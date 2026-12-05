@@ -7,31 +7,14 @@ namespace WitchMendokusai.EditorTools
 	public static class RorStageRecipes
 	{
 		private static readonly Vector2 ROOST_CENTER = new(22f, 40f);
-		// 진입 (0, 0) 이 낮은 고리 위에 오도록 고리 반지름은 광장 가운데에서 원점까지 거리
+		// 엄폐 바위 무리 자리 계산용: 진입에서 바닥 가운데까지 거리
 		private static readonly float RoostRingRadius = ROOST_CENTER.magnitude;
-		private static readonly float RoostEntryAngle = Mathf.Atan2(-ROOST_CENTER.y, -ROOST_CENTER.x) * Mathf.Rad2Deg;
-		private static readonly float ROOST_LEDGE_RADIUS = 78f;
 
 		private static Vector2 RoostPolar(float radius, float degrees)
 		{
 			float radians = degrees * Mathf.Deg2Rad;
 			return ROOST_CENTER + new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * radius;
 		}
-
-		private static RorRoutePoint[] RoostArc(float radius, float fromDegrees, float toDegrees, float height, float stepDegrees)
-		{
-			int steps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(toDegrees - fromDegrees) / stepDegrees));
-			RorRoutePoint[] points = new RorRoutePoint[steps + 1];
-			for (int i = 0; i <= steps; i++)
-				points[i] = new RorRoutePoint(RoostPolar(radius, Mathf.Lerp(fromDegrees, toDegrees, i / (float)steps)), height);
-			return points;
-		}
-
-		private static RorRoutePoint[] RoostLine(float fromRadius, float fromHeight, float toRadius, float toHeight, float degrees) => new[]
-		{
-			new RorRoutePoint(RoostPolar(fromRadius, degrees), fromHeight),
-			new RorRoutePoint(RoostPolar(toRadius, degrees), toHeight),
-		};
 
 		public static RorStageRecipe Roost() => new()
 		{
@@ -58,9 +41,8 @@ namespace WitchMendokusai.EditorTools
 				GrassPatch = 0.35f,
 				ShadeTint = new Color(1.40f, 1.22f, 1.30f),
 			},
-			// 좁은 길 구조 (사용자 승인 2026-12-05, 길 좁게). 가운데 광장, 그 둘레 낮은 길 고리, 바깥 절벽 위 높은 길 둘, 비탈 넷으로 이음
-			// 길 밖은 MassHeight 로 솟아 절벽. 낮은 바닥 0, 높은 길 8, 질량 14
-			MassHeight = 14f,
+			// 열린 바닥 위에 높낮이가 얹힌 구조 (사용자 정정 2026-12-06, RoR2 는 미궁이 아니라 열린 땅의 높낮이)
+			// 단 셋: 넓은 바닥 0, 북동 높은 터 8, 서쪽 낮은 터 5. 능선은 틈을 둔 바위 특징, 비탈은 폭 넓게
 			StepSoftness = 1.6f,
 			Segments = 720,
 			Main = new RorLandmass
@@ -76,24 +58,26 @@ namespace WitchMendokusai.EditorTools
 			},
 			Tiers = new[]
 			{
-				new RorTier { Name = "Low route", Center = ROOST_CENTER, Height = 0f },
-				new RorTier { Name = "High route", Center = RoostPolar(ROOST_LEDGE_RADIUS, 90f), Height = 8f },
+				new RorTier { Name = "Open floor", Center = new Vector2(22f, 30f), Bias = 40f, Height = 0f },
+				new RorTier { Name = "High terrace", Center = new Vector2(88f, 94f), Bias = 14f, Height = 8f },
+				new RorTier { Name = "West shelf", Center = new Vector2(-48f, 62f), Bias = 8f, Height = 5f },
 			},
-			Routes = new[]
+			Features = new[]
 			{
-				new RorRoute { Name = "Plaza", Width = 36f, Points = new[] { new RorRoutePoint(ROOST_CENTER, 0f) } },
-				new RorRoute { Name = "Low ring", Points = RoostArc(RoostRingRadius, RoostEntryAngle, RoostEntryAngle + 360f, 0f, 12f) },
-				new RorRoute { Name = "Spoke to entry", Points = RoostLine(0f, 0f, RoostRingRadius, 0f, RoostEntryAngle) },
-				new RorRoute { Name = "Spoke north east", Points = RoostLine(0f, 0f, RoostRingRadius, 0f, RoostEntryAngle - 180f) },
-				new RorRoute { Name = "High north", Points = RoostArc(ROOST_LEDGE_RADIUS, 15f, 165f, 8f, 10f) },
-				new RorRoute { Name = "High south", Points = RoostArc(ROOST_LEDGE_RADIUS, 195f, 345f, 8f, 10f) },
-				new RorRoute { Name = "Ramp north east", Ramp = true, Points = RoostLine(RoostRingRadius, 0f, ROOST_LEDGE_RADIUS, 8f, 15f) },
-				new RorRoute { Name = "Ramp north west", Ramp = true, Points = RoostLine(RoostRingRadius, 0f, ROOST_LEDGE_RADIUS, 8f, 165f) },
-				new RorRoute { Name = "Ramp south west", Ramp = true, Points = RoostLine(RoostRingRadius, 0f, ROOST_LEDGE_RADIUS, 8f, 195f) },
-				new RorRoute { Name = "Ramp south east", Ramp = true, Points = RoostLine(RoostRingRadius, 0f, ROOST_LEDGE_RADIUS, 8f, 345f) },
-				new RorRoute { Name = "Teleporter room", Width = 16f, Points = new[] { new RorRoutePoint(RoostPolar(ROOST_LEDGE_RADIUS, 120f), 8f) } },
+				new RorFeature { Name = "Ridge west", Center = new Vector2(14f, 104f), Radii = new Vector2(17f, 6f), Angle = 12f, Height = 6f, Edge = 0.35f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 21 },
+				new RorFeature { Name = "Ridge mid", Center = new Vector2(46f, 88f), Radii = new Vector2(13f, 6f), Angle = -25f, Height = 6f, Edge = 0.35f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 22 },
+				new RorFeature { Name = "Floor mound south", Center = new Vector2(30f, 4f), Radii = new Vector2(18f, 13f), Angle = 15f, Height = 3f, Edge = 1f, TopNoise = 0.5f, OutlineWarp = 0.35f, Seed = 23 },
+				new RorFeature { Name = "Floor swell east", Center = new Vector2(66f, 30f), Radii = new Vector2(20f, 12f), Angle = 35f, Height = 3.5f, Edge = 1f, TopNoise = 0.5f, OutlineWarp = 0.35f, Seed = 24 },
+				new RorFeature { Name = "Floor hollow", Center = new Vector2(10f, 50f), Radii = new Vector2(16f, 11f), Angle = 20f, Height = -2.5f, Edge = 1f, TopNoise = 0.3f, Seed = 25 },
+				new RorFeature { Name = "Rock dome far west", Center = new Vector2(-84f, 40f), Radii = new Vector2(20f, 16f), Angle = 20f, Height = 14f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 26 },
+				new RorFeature { Name = "Rock dome south east", Center = new Vector2(96f, -8f), Radii = new Vector2(22f, 14f), Angle = -20f, Height = 12f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 27 },
 			},
-			FlatPads = new[] { new Vector3(RoostPolar(ROOST_LEDGE_RADIUS, 120f).x, RoostPolar(ROOST_LEDGE_RADIUS, 120f).y, 8f) },
+			Ramps = new[]
+			{
+				new RorRamp { Name = "Floor to high terrace", Width = 20f, Path = new[] { new Vector2(48f, 50f), new Vector2(66f, 68f), new Vector2(82f, 88f) } },
+				new RorRamp { Name = "Floor to west shelf", Width = 16f, Path = new[] { new Vector2(-6f, 44f), new Vector2(-28f, 56f), new Vector2(-46f, 62f) } },
+			},
+			FlatPads = new[] { new Vector3(88f, 94f, 10f) },
 			Satellites = new[]
 			{
 				new RorLandmass { Name = "Roost west chunk", Center = new Vector2(-146f, 40f), Radii = new Vector2(16f, 13f), Keel = 14f, Lip = 2f, Undulation = 0.8f, Seed = 11 },
@@ -103,26 +87,26 @@ namespace WitchMendokusai.EditorTools
 			SatelliteHeights = new[] { 6f, 15f, 30f },
 			SpawnPoints = new[]
 			{
-				RoostPolar(RoostRingRadius, 270f), RoostPolar(RoostRingRadius, 330f), RoostPolar(RoostRingRadius, 40f), RoostPolar(RoostRingRadius, 110f),
-				RoostPolar(RoostRingRadius, 180f), RoostPolar(8f, 0f), RoostPolar(10f, 120f), RoostPolar(10f, 240f),
-				RoostPolar(ROOST_LEDGE_RADIUS, 90f), RoostPolar(ROOST_LEDGE_RADIUS, 135f), RoostPolar(ROOST_LEDGE_RADIUS, 240f), RoostPolar(ROOST_LEDGE_RADIUS, 300f),
+				new Vector2(0f, 22f), new Vector2(40f, 16f), new Vector2(58f, 44f), new Vector2(14f, 66f),
+				new Vector2(-18f, 30f), new Vector2(36f, 52f), new Vector2(72f, 14f), new Vector2(26f, 86f),
+				new Vector2(82f, 100f), new Vector2(100f, 82f), new Vector2(92f, 112f), new Vector2(-44f, 66f),
 			},
-			// 상자와 성소는 가장자리, 높은 길 끝, 길 끝 쉼터에. 텔레포터는 높은 길 쉼터
+			// 상자와 성소는 터 가장자리, 능선 틈, 낮은 터 끝에. 텔레포터는 높은 터
 			Interactables = new[]
 			{
-				new RorInteractableRecipe { Name = "High room teleporter", Kind = RorInteractableKind.Teleporter, Position = RoostPolar(ROOST_LEDGE_RADIUS, 120f) },
-				new RorInteractableRecipe { Name = "Entry scanner", Kind = RorInteractableKind.Scanner, Position = RoostPolar(RoostRingRadius, RoostEntryAngle + 15f) },
-				new RorInteractableRecipe { Name = "Ring south chest", Kind = RorInteractableKind.SmallChest, Position = RoostPolar(RoostRingRadius, 300f) },
-				new RorInteractableRecipe { Name = "Ring north chest", Kind = RorInteractableKind.SmallChest, Position = RoostPolar(RoostRingRadius, 95f) },
-				new RorInteractableRecipe { Name = "High south end chest", Kind = RorInteractableKind.SmallChest, Position = RoostPolar(ROOST_LEDGE_RADIUS, 330f) },
-				new RorInteractableRecipe { Name = "High north end chest", Kind = RorInteractableKind.SmallChest, Position = RoostPolar(ROOST_LEDGE_RADIUS, 40f) },
-				new RorInteractableRecipe { Name = "Spoke luck shrine", Kind = RorInteractableKind.LuckShrine, Position = RoostPolar(30f, RoostEntryAngle - 180f) },
-				new RorInteractableRecipe { Name = "Plaza heal spring", Kind = RorInteractableKind.HealSpring, Position = RoostPolar(11f, 150f) },
-				new RorInteractableRecipe { Name = "High south large chest", Kind = RorInteractableKind.LargeChest, Position = RoostPolar(ROOST_LEDGE_RADIUS, 270f) },
-				new RorInteractableRecipe { Name = "High north large chest", Kind = RorInteractableKind.LargeChest, Position = RoostPolar(ROOST_LEDGE_RADIUS, 70f) },
-				new RorInteractableRecipe { Name = "High north blood shrine", Kind = RorInteractableKind.BloodShrine, Position = RoostPolar(ROOST_LEDGE_RADIUS, 150f) },
-				new RorInteractableRecipe { Name = "Plaza challenge", Kind = RorInteractableKind.Challenge, Position = RoostPolar(8f, 300f) },
-				new RorInteractableRecipe { Name = "High south hold zone", Kind = RorInteractableKind.HoldZone, Position = RoostPolar(ROOST_LEDGE_RADIUS, 220f) },
+				new RorInteractableRecipe { Name = "High terrace teleporter", Kind = RorInteractableKind.Teleporter, Position = new Vector2(88f, 94f) },
+				new RorInteractableRecipe { Name = "Entry scanner", Kind = RorInteractableKind.Scanner, Position = new Vector2(14f, 14f) },
+				new RorInteractableRecipe { Name = "Floor south chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(34f, -2f) },
+				new RorInteractableRecipe { Name = "Ridge gap chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(30f, 100f) },
+				new RorInteractableRecipe { Name = "West shelf end chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(-58f, 74f) },
+				new RorInteractableRecipe { Name = "High terrace edge chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(104f, 108f) },
+				new RorInteractableRecipe { Name = "Floor luck shrine", Kind = RorInteractableKind.LuckShrine, Position = new Vector2(42f, 28f) },
+				new RorInteractableRecipe { Name = "Floor heal spring", Kind = RorInteractableKind.HealSpring, Position = new Vector2(20f, 62f) },
+				new RorInteractableRecipe { Name = "West shelf large chest", Kind = RorInteractableKind.LargeChest, Position = new Vector2(-50f, 52f) },
+				new RorInteractableRecipe { Name = "High terrace large chest", Kind = RorInteractableKind.LargeChest, Position = new Vector2(104f, 84f) },
+				new RorInteractableRecipe { Name = "High terrace blood shrine", Kind = RorInteractableKind.BloodShrine, Position = new Vector2(76f, 108f) },
+				new RorInteractableRecipe { Name = "Floor challenge", Kind = RorInteractableKind.Challenge, Position = new Vector2(52f, 8f) },
+				new RorInteractableRecipe { Name = "Floor east hold zone", Kind = RorInteractableKind.HoldZone, Position = new Vector2(76f, 40f) },
 			},
 			// 구름바다 위 짙은 노을. 해는 북북동 낮게 (고도 14도) 앞에서 역광. 팔레트 정본 설계 문서 스테이지 1, 천정은 보라 갈림을 줄인 한 단계 밝은 청
 			Atmosphere = new RorAtmosphereRecipe
@@ -290,13 +274,13 @@ namespace WitchMendokusai.EditorTools
 					new RorCoverGroup { Name = "Plaza rocks", Tier = 0, Center = ROOST_CENTER, Radius = 14f, Count = 4 },
 					new RorCoverGroup { Name = "Ring east rocks", Tier = 0, Center = RoostPolar(RoostRingRadius, 30f), Radius = 8f, Count = 3 },
 					new RorCoverGroup { Name = "Ring south walls", Shape = RorPropShape.WallChunk, Tier = 0, Center = RoostPolar(RoostRingRadius, 270f), Radius = 8f, Count = 3, WidthRange = new Vector2(2.6f, 4f) },
-					new RorCoverGroup { Name = "High north rocks", Tier = 1, Center = RoostPolar(ROOST_LEDGE_RADIUS, 90f), Radius = 8f, Count = 3 },
-					new RorCoverGroup { Name = "High south rocks", Tier = 1, Center = RoostPolar(ROOST_LEDGE_RADIUS, 270f), Radius = 8f, Count = 3 },
-					new RorCoverGroup { Name = "High pillar stumps", Shape = RorPropShape.Pillar, Tier = 1, Center = RoostPolar(ROOST_LEDGE_RADIUS, 135f), Radius = 8f, Count = 3, WidthRange = new Vector2(1.4f, 2f) },
+					new RorCoverGroup { Name = "High north rocks", Tier = 1, Center = new Vector2(88f, 104f), Radius = 8f, Count = 3 },
+					new RorCoverGroup { Name = "High south rocks", Tier = 1, Center = new Vector2(100f, 88f), Radius = 8f, Count = 3 },
+					new RorCoverGroup { Name = "High pillar stumps", Shape = RorPropShape.Pillar, Tier = 1, Center = new Vector2(76f, 96f), Radius = 8f, Count = 3, WidthRange = new Vector2(1.4f, 2f) },
 				},
 				Clusters = new[]
 				{
-					new RorPropCluster { Name = "Teleporter banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Circle, Points = new[] { RoostPolar(ROOST_LEDGE_RADIUS, 120f) }, Radius = 5.5f, Count = 6, FaceAlong = true, HeightRange = new Vector2(5f, 5.5f), WidthRange = new Vector2(1.5f, 1.7f), MaxSlope = 0.6f, MaxRelief = 2f },
+					new RorPropCluster { Name = "Teleporter banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Circle, Points = new[] { new Vector2(88f, 94f) }, Radius = 5.5f, Count = 6, FaceAlong = true, HeightRange = new Vector2(5f, 5.5f), WidthRange = new Vector2(1.5f, 1.7f), MaxSlope = 0.6f, MaxRelief = 2f },
 				},
 				Decor = new[]
 				{
