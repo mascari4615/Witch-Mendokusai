@@ -215,7 +215,7 @@ namespace WitchMendokusai.EditorTools
 					},
 					Falls = new[]
 					{
-						new RorBackdropFall { Name = "Cliff waterfall", Polar = new Vector2(82f, 236f), Width = new Vector2(9f, 22f), Heights = new Vector2(125f, -30f), Haze = 0.3f, Seed = 41 },
+						new RorBackdropFall { Name = "Cliff waterfall", Polar = new Vector2(82f, 236f), Width = new Vector2(26f, 52f), Heights = new Vector2(92f, -30f), Haze = 0.5f, TopColor = new Color(0.98f, 0.88f, 0.84f), BottomColor = new Color(0.98f, 0.80f, 0.74f), Seed = 41 },
 					},
 			},
 			Props = new RorPropRecipe
