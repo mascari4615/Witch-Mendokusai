@@ -1,0 +1,120 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &349266330194646758
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_Name
+      value: RingChibiRig
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 811539329faaf254e98f6ab4840f0386, type: 2}
+    - target: {fileID: 5866666021909216657, guid: a575993616062de429f85bf4bf624857, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a575993616062de429f85bf4bf624857, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5612764492230973158}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a575993616062de429f85bf4bf624857, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 873493855542792222}
+  m_SourcePrefab: {fileID: 100100000, guid: a575993616062de429f85bf4bf624857, type: 3}
+--- !u!1 &583706746855140279 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a575993616062de429f85bf4bf624857, type: 3}
+  m_PrefabInstance: {fileID: 349266330194646758}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5612764492230973158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583706746855140279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d1c2f0a7b3e4c98a6e1d4b2f7a90c35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarFaceStatic
+  blinkIntervalMinSeconds: 2.5
+  blinkIntervalMaxSeconds: 5
+  blinkDurationSeconds: 0.14
+--- !u!114 &873493855542792222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583706746855140279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4b8447bf41adb41b9eef37d858b1eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarReactionDriver
+  animator: {fileID: 6175070922735692663}
+  face: {fileID: 5612764492230973158}
+  hitTrigger: HIT
+  deadBool: DEAD
+  winTrigger: WIN
+  hitExpression: 4
+  hitExpressionSeconds: 0.6
+  deadExpression: 6
+  winExpression: 2
+  winExpressionSeconds: 4
+--- !u!95 &6175070922735692663 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: a575993616062de429f85bf4bf624857, type: 3}
+  m_PrefabInstance: {fileID: 349266330194646758}
+  m_PrefabAsset: {fileID: 0}

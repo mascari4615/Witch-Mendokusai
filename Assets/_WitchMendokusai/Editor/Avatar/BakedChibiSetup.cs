@@ -1,0 +1,188 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace WitchMendokusai.EditorTools
+{
+	/// <summary>
+	/// 얼굴이 몸 텍스처에 구워진 치비 리그 (뼈 22, 동작 8종) 를 에디터로 가져옴. 욘, 링, 검댕이 (표정 부품은 아직 없음)
+	/// 캐릭터마다 다른 것은 CHARACTERS 한 줄뿐: 모델 파일, 텍스처, 등록 이름. 모델, 재질 (URP Unlit + 텍스처), 컨트롤러, 프리팹, PlayerAvatarModels 등록까지 한 번. 다시 돌려도 같은 결과 (멱등)
+	/// 프리팹은 Animator, 구운 얼굴 (AvatarFaceStatic), 반응 구동자 (피격, 사망, 승리 몸 동작). 표정 부품이 생긴 캐릭터는 TimetoChibiSetup 꼴로 옮김
+	/// </summary>
+	public static class BakedChibiSetup
+	{
+		private sealed class Character
+		{
+			public string Key;
+			public string DisplayName;
+			public string Folder;
+			public string Prefix;
+		}
+
+		private const string ROOT = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/";
+		private const string MODELS_ASSET = "Assets/_WitchMendokusai/Domain/Doll/_Common/Resources/PlayerAvatarModels.asset";
+		private const string CLIP_PREFIX = "Armature|";
+		private const string HEAD_BONE = "Head";
+		private const string BODY_SHADER_NAME = "Universal Render Pipeline/Unlit";
+		private const float HAT_WIDTH_RATIO = 0.36f;
+		private const float HAT_SINK_RATIO = 0.03f;
+		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };
+
+		// Prefix 는 파일 이름 앞 (yon 이면 YonChibiRig.fbx, yon_basecolor.jpg). 모델 파일 이름은 Folder 안에 이미 있어야 함
+		private static readonly Character[] CHARACTERS =
+		{
+			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Folder = ROOT + "Yon/", Prefix = "yon" },
+			new Character { Key = "ring_chibi", DisplayName = "링 치비", Folder = ROOT + "Ring/", Prefix = "ring" },
+			new Character { Key = "geomdaengi_chibi", DisplayName = "검댕이 치비", Folder = ROOT + "Geomdaengi/", Prefix = "geomdaengi" },
+		};
+
+		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring, Geomdaengi)")]
+		private static void RunFromMenu() => Debug.Log(RunAll());
+
+		public static string RunAll()
+		{
+			StringBuilder log = new();
+			AssetDatabase.Refresh();
+			foreach (Character character in CHARACTERS)
+				Run(character, log);
+			AssetDatabase.SaveAssets();
+			return log.ToString();
+		}
+
+		private static string FbxPath(Character character) => character.Folder + char.ToUpper(character.Prefix[0]) + character.Prefix.Substring(1) + "ChibiRig.fbx";
+		private static string TexturePath(Character character) => character.Folder + character.Prefix + "_basecolor.jpg";
+
+		private static void Run(Character character, StringBuilder log)
+		{
+			log.Append("[" + character.Key + "] ");
+			ImportTexture(character, log);
+			Material body = EnsureBodyMaterial(character, log);
+			ImportModel(character, body, log);
+			string controllerPath = character.Folder + character.Prefix + "ChibiRig.controller";
+			AnimatorController controller = AvatarSetupCommon.BuildController(controllerPath, FbxPath(character), log);
+			GameObject prefab = BuildPrefab(character, controller, log);
+			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, character.Key, character.DisplayName, prefab, HEAD_BONE, HAT_WIDTH_RATIO, HAT_SINK_RATIO, log);
+			AssetDatabase.SaveAssets();
+			AssetDatabase.ImportAsset(character.Folder + Path.GetFileNameWithoutExtension(FbxPath(character)) + ".prefab", ImportAssetOptions.ForceUpdate);
+		}
+
+		// 색 그림이라 sRGB. 구운 얼굴이 눈에 띄는 모델이라 2048 그대로 두되 압축은 허용
+		private static void ImportTexture(Character character, StringBuilder log)
+		{
+			TextureImporter importer = AssetImporter.GetAtPath(TexturePath(character)) as TextureImporter;
+			if (importer == null)
+				throw new InvalidOperationException("텍스처가 없음: " + TexturePath(character));
+			importer.textureType = TextureImporterType.Default;
+			importer.sRGBTexture = true;
+			importer.alphaSource = TextureImporterAlphaSource.None;
+			importer.mipmapEnabled = true;
+			importer.wrapMode = TextureWrapMode.Clamp;
+			importer.filterMode = FilterMode.Bilinear;
+			importer.textureCompression = TextureImporterCompression.Compressed;
+			importer.maxTextureSize = 2048;
+			importer.SaveAndReimport();
+			log.Append("texture; ");
+		}
+
+		private static Material EnsureBodyMaterial(Character character, StringBuilder log)
+		{
+			string path = character.Folder + "Materials/" + char.ToUpper(character.Prefix[0]) + character.Prefix.Substring(1) + "_Body.mat";
+			Shader shader = Shader.Find(BODY_SHADER_NAME);
+			if (shader == null)
+				throw new InvalidOperationException("셰이더를 못 찾음: " + BODY_SHADER_NAME);
+			Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+			if (material == null)
+			{
+				Directory.CreateDirectory(Path.GetDirectoryName(path));
+				material = new Material(shader);
+				AssetDatabase.CreateAsset(material, path);
+			}
+			else
+				material.shader = shader;
+			material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath(character)));
+			EditorUtility.SetDirty(material);
+			AssetDatabase.SaveAssets();
+			log.Append("material; ");
+			return material;
+		}
+
+		private static void ImportModel(Character character, Material body, StringBuilder log)
+		{
+			string fbxPath = FbxPath(character);
+			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(fbxPath);
+			if (importer == null)
+				throw new InvalidOperationException("모델이 없음: " + fbxPath);
+			importer.globalScale = 1f;
+			importer.useFileScale = true;
+			importer.importCameras = false;
+			importer.importLights = false;
+			importer.importBlendShapes = false;
+			importer.optimizeGameObjects = false;
+			importer.preserveHierarchy = true;
+			importer.bakeAxisConversion = false;
+			importer.animationType = ModelImporterAnimationType.Generic;
+			importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+			importer.importAnimation = true;
+			importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+			importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+			importer.SearchAndRemapMaterials(ModelImporterMaterialName.BasedOnMaterialName, ModelImporterMaterialSearch.Local);
+			int mapped = 0;
+			foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(fbxPath))
+			{
+				if (asset is not Material embedded)
+					continue;
+				AssetImporter.SourceAssetIdentifier source = new(typeof(Material), embedded.name);
+				importer.RemoveRemap(source);
+				importer.AddRemap(source, body);
+				mapped++;
+			}
+			log.Append("materials=" + mapped + "; ");
+			importer.SaveAndReimport();
+			AvatarSetupCommon.NameClips(importer, CLIP_PREFIX, LOOPING_CLIPS, log);
+			importer.SaveAndReimport();
+		}
+
+		private static GameObject BuildPrefab(Character character, AnimatorController controller, StringBuilder log)
+		{
+			string fbxPath = FbxPath(character);
+			string prefabName = Path.GetFileNameWithoutExtension(fbxPath);
+			string prefabPath = character.Folder + prefabName + ".prefab";
+			GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+			try
+			{
+				instance.name = prefabName;
+				Animator animator = instance.GetComponent<Animator>();
+				if (animator == null)
+					animator = instance.AddComponent<Animator>();
+				animator.runtimeAnimatorController = controller;
+				animator.avatar = AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<Avatar>().First();
+				animator.applyRootMotion = false;
+				animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				if (instance.GetComponentsInChildren<Transform>(true).Any(node => node.name == HEAD_BONE) == false)
+					throw new InvalidOperationException("FBX 에 머리뼈가 없음: " + HEAD_BONE);
+				AvatarFaceStatic face = instance.GetComponent<AvatarFaceStatic>();
+				if (face == null)
+					face = instance.AddComponent<AvatarFaceStatic>();
+				AvatarReactionDriver reaction = instance.GetComponent<AvatarReactionDriver>();
+				if (reaction == null)
+					reaction = instance.AddComponent<AvatarReactionDriver>();
+				SerializedObject reactionSerialized = new(reaction);
+				reactionSerialized.FindProperty("animator").objectReferenceValue = animator;
+				reactionSerialized.FindProperty("face").objectReferenceValue = face;
+				reactionSerialized.ApplyModifiedPropertiesWithoutUndo();
+				GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+				log.Append("prefab " + prefabPath + "; ");
+				return saved;
+			}
+			finally
+			{
+				UnityEngine.Object.DestroyImmediate(instance);
+			}
+		}
+	}
+}

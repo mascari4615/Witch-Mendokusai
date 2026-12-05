@@ -67,3 +67,30 @@ MonoBehaviour:
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
     <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: yon_chibi
+    <DisplayName>k__BackingField: "\uC698 \uCE58\uBE44"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 4359881228698136552, guid: ac2a48032c8061e4282c89de5ae6ee2e, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: ring_chibi
+    <DisplayName>k__BackingField: "\uB9C1 \uCE58\uBE44"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 583706746855140279, guid: 83cfa4058672d684baec5b3f8f080cba, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: geomdaengi_chibi
+    <DisplayName>k__BackingField: "\uAC80\uB315\uC774 \uCE58\uBE44"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 1892563659748825127, guid: 5e0aca5cd2943dd41acd36f04f2bbc7c, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03

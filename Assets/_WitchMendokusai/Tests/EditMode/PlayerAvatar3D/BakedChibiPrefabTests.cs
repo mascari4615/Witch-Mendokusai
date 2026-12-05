@@ -1,0 +1,103 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace WitchMendokusai.Tests
+{
+	// 얼굴이 몸 텍스처에 구워진 치비 셋 (욘, 링, 검댕이) 의 프리팹이 플레이어 아바타로 쓸 수 있게 이어졌는지 구조로 확인.
+	// 화면에 어떻게 보이는지는 시험이 아니라 Play 에서 정면, 뒤, 옆 그림으로 확인
+	public class BakedChibiPrefabTests
+	{
+		private const string MODEL_ROOT = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/";
+		private const string HEAD_NAME = "Head";
+		private static readonly string[] PARAMETERS = { "MOVE", "RUN", "CHANNELING", "DEAD", "HIT", "WIN", "SLASH" };
+		private static readonly string[] STATES = { "Idle", "Walk", "Run", "Cast", "Slash", "Hit", "Victory", "Defeat" };
+
+		private static readonly object[] CASES =
+		{
+			new object[] { "yon_chibi", "Yon/YonChibiRig.prefab" },
+			new object[] { "ring_chibi", "Ring/RingChibiRig.prefab" },
+			new object[] { "geomdaengi_chibi", "Geomdaengi/GeomdaengiChibiRig.prefab" },
+		};
+
+		private static GameObject LoadPrefab(string relativePath) => AssetDatabase.LoadAssetAtPath<GameObject>(MODEL_ROOT + relativePath);
+
+		[TestCaseSource(nameof(CASES))]
+		public void The_model_list_points_at_the_prefab_with_the_head_bone(string entryId, string relativePath)
+		{
+			PlayerAvatarModels.Entry found = PlayerAvatarModels.Load().Entries.FirstOrDefault(entry => entry.Id == entryId);
+			Assert.That(found, Is.Not.Null, entryId);
+			Assert.That(found.Prefab, Is.SameAs(LoadPrefab(relativePath)));
+			Assert.That(found.HeadBoneName, Is.EqualTo(HEAD_NAME));
+			Assert.That(found.Prefab.GetComponentsInChildren<Transform>(true).Any(node => node.name == HEAD_NAME), Is.True, "머리뼈");
+		}
+
+		[TestCaseSource(nameof(CASES))]
+		public void The_controller_has_the_shared_parameters_and_all_eight_motions(string entryId, string relativePath)
+		{
+			Animator animator = LoadPrefab(relativePath).GetComponent<Animator>();
+			Assert.That(animator, Is.Not.Null, entryId);
+			AnimatorController controller = (AnimatorController)animator.runtimeAnimatorController;
+			Assert.That(controller, Is.Not.Null, entryId);
+			foreach (string parameter in PARAMETERS)
+				Assert.That(controller.parameters.Any(item => item.name == parameter), Is.True, entryId + " " + parameter);
+			foreach (string stateName in STATES)
+			{
+				ChildAnimatorState state = controller.layers[0].stateMachine.states.FirstOrDefault(item => item.state.name == stateName);
+				Assert.That(state.state, Is.Not.Null, entryId + " " + stateName);
+				Assert.That(state.state.motion, Is.Not.Null, entryId + " " + stateName + " 동작");
+			}
+			Assert.That(animator.avatar, Is.Not.Null, entryId);
+			Assert.That(animator.applyRootMotion, Is.False);
+		}
+
+		[TestCaseSource(nameof(CASES))]
+		public void The_reaction_driver_is_wired_to_the_animator_and_the_baked_face(string entryId, string relativePath)
+		{
+			GameObject prefab = LoadPrefab(relativePath);
+			AvatarReactionDriver reaction = prefab.GetComponent<AvatarReactionDriver>();
+			Assert.That(reaction, Is.Not.Null, entryId);
+			SerializedObject serialized = new(reaction);
+			Assert.That(serialized.FindProperty("animator").objectReferenceValue, Is.SameAs(prefab.GetComponent<Animator>()));
+			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFaceStatic>()));
+		}
+
+		[TestCaseSource(nameof(CASES))]
+		public void Every_renderer_uses_an_unlit_material_with_the_base_color_texture(string entryId, string relativePath)
+		{
+			Renderer[] renderers = LoadPrefab(relativePath).GetComponentsInChildren<Renderer>(true);
+			Assert.That(renderers, Is.Not.Empty, entryId);
+			foreach (Renderer renderer in renderers)
+			{
+				foreach (Material material in renderer.sharedMaterials)
+				{
+					Assert.That(material, Is.Not.Null, entryId + " " + renderer.name);
+					Assert.That(material.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit"), entryId);
+					Assert.That(material.GetTexture("_BaseMap"), Is.Not.Null, entryId + " 텍스처");
+				}
+			}
+		}
+
+		[Test]
+		public void A_static_face_remembers_the_expression_without_changing_anything_on_screen()
+		{
+			GameObject host = new("StaticFaceHost");
+			try
+			{
+				AvatarFaceStatic face = host.AddComponent<AvatarFaceStatic>();
+				face.SetBaseExpression(AvatarExpression.Happy);
+				Assert.That(face.Current, Is.EqualTo(AvatarExpression.Happy));
+				face.Flash(AvatarExpression.Hurt, 0.5f);
+				Assert.That(face.Current, Is.EqualTo(AvatarExpression.Hurt));
+				face.CancelFlash();
+				Assert.That(face.Current, Is.EqualTo(AvatarExpression.Happy));
+			}
+			finally
+			{
+				Object.DestroyImmediate(host);
+			}
+		}
+	}
+}
