@@ -38,7 +38,7 @@ namespace WitchMendokusai.EditorTools
 				OutlineWarp = 0.22f,
 				Keel = 38f,
 				Lip = 3.6f,
-				Undulation = 2.4f,
+				Undulation = 3.4f,
 				Seed = 3,
 			},
 			Tiers = new[]
@@ -61,6 +61,9 @@ namespace WitchMendokusai.EditorTools
 				new RorFeature { Name = "Meadow spine", Center = new Vector2(-62f, -4f), Radii = new Vector2(26f, 7f), Angle = 70f, Height = 10f, Edge = 0.4f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.75f, Seed = 69 },
 				new RorFeature { Name = "Meadow rise east", Center = new Vector2(66f, 4f), Radii = new Vector2(20f, 14f), Angle = 10f, Height = 7f, Edge = 0.9f, TopNoise = 0.5f, Seed = 70 },
 				new RorFeature { Name = "Terrace hollow", Center = new Vector2(80f, 60f), Radii = new Vector2(16f, 11f), Angle = 20f, Height = -3.5f, Edge = 0.9f, TopNoise = 0.2f, Seed = 71 },
+				new RorFeature { Name = "Rock dome west", Center = new Vector2(-72f, 70f), Radii = new Vector2(30f, 22f), Angle = 20f, Height = 24f, Edge = 0.4f, TopNoise = 1.4f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 72 },
+				new RorFeature { Name = "Rock dome east", Center = new Vector2(138f, 52f), Radii = new Vector2(30f, 24f), Angle = -30f, Height = 27f, Edge = 0.4f, TopNoise = 1.4f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 73 },
+				new RorFeature { Name = "Rock dome south", Center = new Vector2(-34f, -38f), Radii = new Vector2(24f, 16f), Angle = 10f, Height = 16f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 74 },
 			},
 			Ramps = new[]
 			{
@@ -215,12 +218,13 @@ namespace WitchMendokusai.EditorTools
 					},
 					Props = new[]
 					{
+						new RorBackdropProp { Name = "Near arch", Shape = RorPropShape.Arch, Polar = new Vector2(98f, 175f), Size = new Vector3(150f, 110f, 30f), BaseHeight = -45f, Haze = 0.5f, Tint = new Color(0.78f, 0.58f, 0.60f), Damage = 0.2f, Seed = 75 },
 						new RorBackdropProp { Name = "Great arch", Shape = RorPropShape.Arch, Polar = new Vector2(100f, 540f), Size = new Vector3(400f, 300f, 46f), BaseHeight = -70f, Haze = 0.84f, Tint = new Color(0.86f, 0.66f, 0.66f), Damage = 0.2f, Seed = 21 },
 						new RorBackdropProp { Name = "Back arch", Shape = RorPropShape.Arch, Polar = new Vector2(265f, 520f), Size = new Vector3(300f, 230f, 40f), BaseHeight = -60f, Haze = 0.7f, Tint = new Color(0.86f, 0.66f, 0.66f), Damage = 0.3f, Seed = 51 },
 						new RorBackdropProp { Name = "Stack south", Shape = RorPropShape.Spire, Polar = new Vector2(215f, 400f), Size = new Vector3(70f, 240f, 70f), BaseHeight = -50f, Haze = 0.66f, Tint = new Color(0.84f, 0.64f, 0.66f), Seed = 52 },
 						new RorBackdropProp { Name = "Stack southeast", Shape = RorPropShape.Spire, Polar = new Vector2(320f, 430f), Size = new Vector3(60f, 220f, 60f), BaseHeight = -50f, Haze = 0.68f, Tint = new Color(0.84f, 0.64f, 0.68f), Seed = 53 },
-						new RorBackdropProp { Name = "Stack west", Shape = RorPropShape.Spire, Polar = new Vector2(135f, 380f), Size = new Vector3(60f, 210f, 60f), BaseHeight = -50f, Haze = 0.76f, Tint = new Color(0.84f, 0.64f, 0.66f), Seed = 22 },
-						new RorBackdropProp { Name = "Stack east", Shape = RorPropShape.Spire, Polar = new Vector2(62f, 420f), Size = new Vector3(70f, 250f, 70f), BaseHeight = -50f, Haze = 0.80f, Tint = new Color(0.84f, 0.64f, 0.68f), Seed = 23 },
+						new RorBackdropProp { Name = "Stack west", Shape = RorPropShape.Spire, Polar = new Vector2(135f, 210f), Size = new Vector3(60f, 170f, 60f), BaseHeight = -50f, Haze = 0.76f, Tint = new Color(0.84f, 0.64f, 0.66f), Seed = 22 },
+						new RorBackdropProp { Name = "Stack east", Shape = RorPropShape.Spire, Polar = new Vector2(62f, 230f), Size = new Vector3(70f, 180f, 70f), BaseHeight = -50f, Haze = 0.80f, Tint = new Color(0.84f, 0.64f, 0.68f), Seed = 23 },
 						new RorBackdropProp { Name = "Sun ring", Shape = RorPropShape.Ring, Polar = new Vector2(75f, 640f), Size = new Vector3(280f, 280f, 24f), BaseHeight = 90f, Haze = 0.6f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.35f, Seed = 24 },
 						new RorBackdropProp { Name = "Ring pillar a", Shape = RorPropShape.Pillar, Polar = new Vector2(70f, 625f), Size = new Vector3(22f, 240f, 22f), BaseHeight = -20f, Haze = 0.6f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.3f, Seed = 25 },
 						new RorBackdropProp { Name = "Ring pillar b", Shape = RorPropShape.Pillar, Polar = new Vector2(80f, 635f), Size = new Vector3(20f, 300f, 20f), BaseHeight = -20f, Haze = 0.6f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.15f, Seed = 26 },
