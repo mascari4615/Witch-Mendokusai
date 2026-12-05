@@ -22,9 +22,9 @@ namespace WitchMendokusai
 	public enum DungeonSpawnMode
 	{
 		// 시간표 웨이브 (MonsterWaves) 와 사건표 (EventTable)
-		Timetable,
+		Timetable = 0,
 		// 크레딧 예산 감독관. 로스터 (Roster) 에서 골라 예산만큼 내보냄
-		Budget,
+		Budget = 1,
 	}
 
 	// Json.NET 전용 저장 DTO — Unity 직렬화 대상이 아니라 [Serializable] 을 달지 않는다(GameData 주석 참조).
