@@ -1,0 +1,56 @@
+/* 퀵 메뉴. Tab 꾹 동안 화면 가운데에 안쪽 고리 (상위 메뉴) 와 바깥 고리 (고른 상위 메뉴의 하위 항목). 중심은 화면 전체 중앙 */
+.wm-quick-menu {
+    --wm-quick-menu-bg: rgba(18, 18, 24, 0.82);
+    --wm-quick-menu-bg-active: rgb(240, 240, 242);
+    --wm-quick-menu-text: rgb(232, 232, 236);
+    --wm-quick-menu-text-active: rgb(20, 20, 26);
+    --wm-quick-menu-border: rgba(255, 255, 255, 0.35);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+.wm-quick-menu--visible {
+    display: flex;
+}
+
+.wm-quick-menu__hint {
+    position: absolute;
+    left: -300px;
+    top: 230px;
+    width: 600px;
+    color: rgb(200, 200, 206);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.wm-quick-menu__item {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border-width: 2px;
+    border-color: var(--wm-quick-menu-border);
+    background-color: var(--wm-quick-menu-bg);
+    color: var(--wm-quick-menu-text);
+    font-size: 24px;
+    -unity-text-align: middle-center;
+}
+
+.wm-quick-menu__item--category {
+    font-size: 22px;
+    background-color: rgba(40, 40, 52, 0.9);
+}
+
+.wm-quick-menu__item--current {
+    border-color: rgb(255, 214, 120);
+    border-width: 4px;
+}
+
+.wm-quick-menu__item--active {
+    background-color: var(--wm-quick-menu-bg-active);
+    color: var(--wm-quick-menu-text-active);
+}
