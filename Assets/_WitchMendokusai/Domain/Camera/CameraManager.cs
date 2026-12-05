@@ -225,12 +225,12 @@ namespace WitchMendokusai
 			{
 				yaw += Time.deltaTime * yawKeySpeed * inputManager.CameraRotateInput;
 
-				// PointAndClick = Q/E 부드럽게 (기존 느낌). pitch 는 0 으로 복귀(vcam baked 각도 유지).
+				// PointAndClick (탑뷰) = Q/E 부드럽게 (기존 느낌). pitch 는 탑뷰 각도로 복귀 (던전은 vcam baked 각도 그대로, 그 밖은 던전과 같은 각도)
 				if (pitchPivot != null)
 				{
 					Vector3 currentAngles = pitchPivot.eulerAngles;
 					float nextYaw = Mathf.LerpAngle(currentAngles.y, yaw, 1f - Mathf.Exp(-Time.deltaTime * pointClickYawSmooth));
-					float nextPitch = Mathf.LerpAngle(currentAngles.x, 0f, 1f - Mathf.Exp(-Time.deltaTime * pitchSmooth));
+					float nextPitch = Mathf.LerpAngle(currentAngles.x, TopDownPitchOffset(), 1f - Mathf.Exp(-Time.deltaTime * pitchSmooth));
 					pitchPivot.rotation = Quaternion.Euler(nextPitch, nextYaw, 0f);
 				}
 			}
@@ -243,6 +243,15 @@ namespace WitchMendokusai
 					headAnchor.position + Vector3.up * firstPersonEyeHeight,
 					Quaternion.Euler(pitch, yaw, 0f));
 			}
+		}
+
+		// 탑뷰의 기울기 보정 (도). 탑뷰는 던전 카메라 기본 각도 (기본 40도, 개발자 창에서 바꾼 값 포함) 로 통일해 던전 밖 (일반 카메라 baked 25도) 에서도 같은 내려다봄.
+		// 던전 카메라는 0 (baked 그대로). 훑기 같은 궤도 설정이 쥔 카메라는 그쪽 각도라 보정 없음
+		private float TopDownPitchOffset()
+		{
+			if (curCamera == null || curCamera.OrbitProfile != null)
+				return 0f;
+			return DungeonCamera.BasePitch - curCamera.BasePitch;
 		}
 
 		public void SetControlMode(CameraControlMode mode)
