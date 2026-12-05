@@ -227,9 +227,9 @@ namespace WitchMendokusai.EditorTools
 					},
 					Masses = new[]
 						{
-							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(190f, 30f), Arc = new Vector2(90f, 360f), Count = 9, Height = new Vector2(90f, 170f), Width = new Vector2(50f, 90f), BaseHeight = -60f, Haze = 0.10f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Seed = 81 },
-							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(330f, 50f), Arc = new Vector2(90f, 360f), Count = 15, Height = new Vector2(150f, 280f), Width = new Vector2(70f, 130f), BaseHeight = -80f, Haze = 0.28f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Seed = 82 },
-							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(520f, 80f), Arc = new Vector2(90f, 360f), Count = 22, Height = new Vector2(220f, 380f), Width = new Vector2(90f, 170f), BaseHeight = -100f, Haze = 0.48f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Seed = 83 },
+							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(290f, 30f), Arc = new Vector2(90f, 360f), Count = 7, Height = new Vector2(70f, 140f), Width = new Vector2(28f, 55f), BaseHeight = -60f, Haze = 0.18f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Seed = 81 },
+							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(450f, 60f), Arc = new Vector2(90f, 360f), Count = 12, Height = new Vector2(110f, 210f), Width = new Vector2(40f, 80f), BaseHeight = -80f, Haze = 0.38f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Seed = 82 },
+							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(680f, 90f), Arc = new Vector2(90f, 360f), Count = 18, Height = new Vector2(160f, 300f), Width = new Vector2(55f, 110f), BaseHeight = -100f, Haze = 0.58f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Seed = 83 },
 						},
 						Falls = new[]
 					{
