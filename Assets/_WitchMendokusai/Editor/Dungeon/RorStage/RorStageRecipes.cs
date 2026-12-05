@@ -227,9 +227,10 @@ namespace WitchMendokusai.EditorTools
 					},
 					Masses = new[]
 						{
-							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(290f, 30f), Arc = new Vector2(90f, 360f), Count = 7, Height = new Vector2(70f, 140f), Width = new Vector2(28f, 55f), BaseHeight = -60f, Haze = 0.18f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Seed = 81 },
-							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(450f, 60f), Arc = new Vector2(90f, 360f), Count = 12, Height = new Vector2(110f, 210f), Width = new Vector2(40f, 80f), BaseHeight = -80f, Haze = 0.38f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Seed = 82 },
-							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(680f, 90f), Arc = new Vector2(90f, 360f), Count = 18, Height = new Vector2(160f, 300f), Width = new Vector2(55f, 110f), BaseHeight = -100f, Haze = 0.58f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Seed = 83 },
+							new RorBackdropMass { Name = "Frame masses", Distance = new Vector2(135f, 18f), Arc = new Vector2(90f, 360f), Count = 14, Height = new Vector2(55f, 120f), Width = new Vector2(22f, 48f), BaseHeight = -60f, Sides = 7, Rows = 9, Roughness = 0.24f, Taper = 0.32f, Bulge = 0.14f, StrataContrast = 0.28f, Haze = 0.04f, RockLight = new Color(0.52f, 0.40f, 0.58f), RockDark = new Color(0.30f, 0.22f, 0.40f), Seed = 80 },
+							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(290f, 30f), Arc = new Vector2(90f, 360f), Count = 7, Height = new Vector2(70f, 140f), Width = new Vector2(28f, 55f), BaseHeight = -60f, Haze = 0.18f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, Seed = 81 },
+							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(450f, 60f), Arc = new Vector2(90f, 360f), Count = 12, Height = new Vector2(110f, 210f), Width = new Vector2(40f, 80f), BaseHeight = -80f, Haze = 0.38f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, Seed = 82 },
+							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(680f, 90f), Arc = new Vector2(90f, 360f), Count = 18, Height = new Vector2(160f, 300f), Width = new Vector2(55f, 110f), BaseHeight = -100f, Haze = 0.58f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Sides = 8, Rows = 8, Roughness = 0.2f, Taper = 0.28f, Bulge = 0.12f, StrataContrast = 0.22f, Seed = 83 },
 						},
 						Falls = new[]
 					{
