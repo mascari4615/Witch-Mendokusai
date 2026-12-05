@@ -36,6 +36,19 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void The_visible_bend_goes_sideways_of_the_leg_so_it_shows_from_above()
+		{
+			// 다리가 옆으로 뻗으면 몸 앞쪽 (z) 으로, 앞으로 뻗으면 몸 바깥쪽 (x) 으로 굽음
+			Vector3 sideways = LegLimbMath.VisibleBend(Vector3.zero, new Vector3(1f, -0.3f, 0f), Vector3.forward, Vector3.right, 1f, 0.8f);
+			Assert.That(sideways.z, Is.EqualTo(0.8f).Within(EPSILON));
+			Assert.That(sideways.y, Is.EqualTo(1f).Within(EPSILON));
+
+			Vector3 forwardLeg = LegLimbMath.VisibleBend(Vector3.zero, new Vector3(0f, -0.3f, 1f), Vector3.forward, Vector3.right, 1f, 0.8f);
+			Assert.That(forwardLeg.x, Is.EqualTo(0.8f).Within(EPSILON));
+			Assert.That(forwardLeg.y, Is.EqualTo(1f).Within(EPSILON));
+		}
+
+		[Test]
 		public void A_knee_that_already_bows_enough_is_left_alone()
 		{
 			Vector3 hip = Vector3.zero;

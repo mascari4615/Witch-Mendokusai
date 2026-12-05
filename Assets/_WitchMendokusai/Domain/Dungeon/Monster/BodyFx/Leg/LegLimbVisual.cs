@@ -29,7 +29,7 @@ namespace WitchMendokusai
 		[SerializeField, Min(0.001f), Tooltip("다리 굵기 (월드 미터, 배율 1 기준)")] private float thickness = 0.05f;
 
 		[SerializeField, Min(0f), Tooltip("무릎이 위로 굽는 정도 (굽는 방향의 위 성분)")] private float kneeUpWeight = 1f;
-		[SerializeField, Tooltip("무릎이 몸 앞쪽 (hip 의 forward) 으로 굽는 정도. 위에서 내려다볼 때 꺾임이 보이게 함. 0 이면 위로만")] private float kneeForwardWeight = 0.8f;
+		[SerializeField, Tooltip("무릎이 다리 축에 수직인 수평 방향 (월드 앞쪽, 카메라에서 먼 쪽) 으로 굽는 정도. 카메라가 뒤에서 비스듬히 내려다볼 때 위 굽힘과 겹치지 않고 꺾임이 보이게 함. 0 이면 위로만")] private float kneeForwardWeight = 0.8f;
 
 		[SerializeField, Range(0f, 0.5f), Tooltip("관 다리가 엉덩이와 발을 잇는 선에서 최소한 이 비율 (거리 기준) 만큼은 휨. 다리가 펴져도 일자 막대로 보이지 않게. 막대 다리에는 안 쓰임")] private float minBowRatio = 0.22f;
 
@@ -54,7 +54,8 @@ namespace WitchMendokusai
 				Vector3 hipPoint = limb.hip.TransformPoint(limb.hipLocal);
 				Vector3 footPoint = limb.foot.position;
 				// 위로만 굽으면 위에서 내려다볼 때 다리가 일자 막대로 보임. 몸 앞쪽으로도 굽혀 위에서도 꺾임이 보이게 함
-				Vector3 bendDirection = Vector3.up * kneeUpWeight + limb.hip.forward * kneeForwardWeight;
+				Vector3 outward = Vector3.ProjectOnPlane(hipPoint - limb.hip.position, Vector3.up);
+				Vector3 bendDirection = LegLimbMath.VisibleBend(hipPoint, footPoint, Vector3.forward, outward, kneeUpWeight, kneeForwardWeight);
 				Vector3 knee = LegLimbMath.Knee(hipPoint, footPoint, upperLength * limb.scale, lowerLength * limb.scale, bendDirection);
 				if (limb.tube != null)
 				{

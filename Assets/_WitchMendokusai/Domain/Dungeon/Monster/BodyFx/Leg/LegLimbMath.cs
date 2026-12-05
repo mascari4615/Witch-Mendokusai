@@ -56,6 +56,25 @@ namespace WitchMendokusai
 			return middle + axis * Vector3.Dot(offset, axis) + direction * wanted;
 		}
 
+		/// <summary>
+		/// 위에서 내려다봐도 굽어 보이는 무릎 방향: 위 성분 (up) 에 다리 축에 수직인 수평 방향 (side) 을 더함.
+		/// 수평 방향은 forward (월드 앞쪽, 카메라에서 먼 쪽. 카메라 방향과 겹치면 위 굽힘과 상쇄되어 일자로 보임) 쪽으로 고르고, 수직이 forward 와 거의 직각이면 몸 바깥쪽 (outward) 으로 고름
+		/// </summary>
+		public static Vector3 VisibleBend(Vector3 hip, Vector3 foot, Vector3 forward, Vector3 outward, float upWeight, float sideWeight)
+		{
+			Vector3 flatAxis = Vector3.ProjectOnPlane(foot - hip, Vector3.up);
+			Vector3 side = Vector3.Cross(Vector3.up, flatAxis);
+			if (side.sqrMagnitude < MIN_SQUARE_LENGTH)
+				return Vector3.up * upWeight;
+			side.Normalize();
+			float towardForward = Vector3.Dot(side, forward);
+			float sign = Mathf.Abs(towardForward) > SIDE_PICK_THRESHOLD ? Mathf.Sign(towardForward) : (Vector3.Dot(side, outward) >= 0f ? 1f : -1f);
+			return Vector3.up * upWeight + side * (sign * sideWeight);
+		}
+
+		// 수직 방향이 앞쪽과 이 정도보다 덜 나란하면 앞쪽 대신 바깥쪽으로 고름 (조정값 아님, 부호가 떨리지 않게 하는 문턱)
+		private static readonly float SIDE_PICK_THRESHOLD = 0.2f;
+
 		// 다리 축에 수직인 굽는 방향 (단위). 굽는 방향이 축과 나란하면 아무 수직 방향
 		private static Vector3 BendAxis(Vector3 axis, Vector3 bendDirection)
 		{
