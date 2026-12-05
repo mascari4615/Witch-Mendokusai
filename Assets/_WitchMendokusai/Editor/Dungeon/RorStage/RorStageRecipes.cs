@@ -22,10 +22,11 @@ namespace WitchMendokusai.EditorTools
 			GrassDark = new Color(0.38f, 0.54f, 0.26f),
 			Surface = new RorSurfaceRecipe
 			{
-				WallStyle = RorWallStyle.Banded,
+				WallStyle = RorWallStyle.Blocks,
 				WallAccent = new Color(0.30f, 0.24f, 0.36f),
 				WallTile = 12f,
-				WallBand = 0.2f,
+				WallBand = 0f,
+				WallNoise = 0.25f,
 				GrassShade = new Color(0.40f, 0.35f, 0.45f),
 				GrassPatch = 0.35f,
 				ShadeTint = new Color(1.40f, 1.22f, 1.30f),
