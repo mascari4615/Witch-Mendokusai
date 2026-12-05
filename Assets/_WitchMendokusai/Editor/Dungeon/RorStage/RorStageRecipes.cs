@@ -15,20 +15,20 @@ namespace WitchMendokusai.EditorTools
 			DisplayName = "노을 능선 (시험)",
 			DungeonName = "노을 능선 (시험)",
 			DungeonDescription = "구름바다 위에 뜬 세 단의 섬을 달리며 생존하세요.",
-			// 노을빛 지형: 라벤더 회백 판석 지층, 따뜻한 연두 풀, 보랏빛 그늘
-			WallLight = new Color(1.00f, 0.94f, 0.96f),
-			WallDark = new Color(0.78f, 0.72f, 0.82f),
+			// 노을빛 지형: 살구빛 사암 수평 지층 띠, 따뜻한 연두 풀, 옅은 그늘
+			WallLight = new Color(0.96f, 0.72f, 0.56f),
+			WallDark = new Color(0.66f, 0.40f, 0.34f),
 			GrassLight = new Color(0.66f, 0.78f, 0.36f),
 			GrassDark = new Color(0.38f, 0.54f, 0.26f),
 			Surface = new RorSurfaceRecipe
 			{
-				WallStyle = RorWallStyle.Slab,
-				WallAccent = new Color(0.33f, 0.28f, 0.40f),
-				WallTile = 9f,
-				WallBand = 0.35f,
+				WallStyle = RorWallStyle.Banded,
+				WallAccent = new Color(0.99f, 0.84f, 0.64f),
+				WallTile = 15f,
+				WallBand = 0.8f,
 				GrassShade = new Color(0.40f, 0.35f, 0.45f),
 				GrassPatch = 0.35f,
-				ShadeTint = new Color(1.40f, 1.22f, 1.30f),
+				ShadeTint = new Color(1.15f, 1.05f, 1.05f),
 			},
 			Main = new RorLandmass
 			{
