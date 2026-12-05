@@ -46,53 +46,37 @@ namespace WitchMendokusai
 		private static Dictionary<Monster, List<(float Start, float End)>> CollectSpans(Dungeon dungeon)
 		{
 			Dictionary<Monster, List<(float Start, float End)>> spans = new(BY_ID);
-			foreach (MonsterWave wave in dungeon.MonsterWaves)
+			// 사건으로만 나오는 종은 시간대가 없어 AddEventMonsters 가 따로 다룸
+			foreach (DungeonAppearance appearance in dungeon.Appearances())
 			{
-				// 한 번 나오는 웨이브 (보스) 는 나오는 그 시각만
-				AddSpans(spans, wave.Monsters, wave.StartTime, wave.Once ? wave.StartTime : wave.EndTime);
-			}
-			foreach (WavePatternSlot slot in dungeon.WavePatterns)
-			{
-				AddSpans(spans, slot.Pattern != null ? slot.Pattern.SpawnedMonsters : null, slot.StartTime, slot.StartTime);
+				if (appearance.Kind != DungeonAppearanceKind.Event)
+				{
+					AddSpan(spans, appearance.Monster, appearance.StartSeconds, appearance.EndSeconds);
+				}
 			}
 			return spans;
 		}
 
-		// 빈 칸은 건너뜀. 던전 자산 오류는 입장 검사 (Dungeon.ValidateWaves) 몫이고, 여기서 던지면 들어가지 않을 던전 하나가 세이브 로드를 막음
-		private static void AddSpans(Dictionary<Monster, List<(float Start, float End)>> spans, IReadOnlyList<Monster> monsters, float start, float end)
+		// 빈 칸은 Dungeon.Appearances 가 건너뜀. 던전 자산 오류는 입장 검사 (Dungeon.ValidateWaves) 몫이고, 여기서 던지면 들어가지 않을 던전 하나가 세이브 로드를 막음
+		private static void AddSpan(Dictionary<Monster, List<(float Start, float End)>> spans, Monster monster, float start, float end)
 		{
-			if (monsters == null)
+			if (spans.TryGetValue(monster, out List<(float Start, float End)> list) == false)
 			{
-				return;
+				list = new List<(float Start, float End)>();
+				spans[monster] = list;
 			}
-			foreach (Monster monster in monsters)
-			{
-				if (monster == null)
-				{
-					continue;
-				}
-				if (spans.TryGetValue(monster, out List<(float Start, float End)> list) == false)
-				{
-					list = new List<(float Start, float End)>();
-					spans[monster] = list;
-				}
-				list.Add((start, end));
-			}
+			list.Add((start, end));
 		}
 
 		// 사건 (정예, 무리) 으로만 나오는 종. 웨이브에도 나오면 시간대는 웨이브 것
 		private static void AddEventMonsters(Dungeon dungeon, Dictionary<Monster, List<(float Start, float End)>> spans, Dictionary<Monster, List<MonsterHabitat>> result)
 		{
-			if (dungeon.EventTable == null)
-			{
-				return;
-			}
 			HashSet<Monster> added = new(BY_ID);
-			foreach (SurvivalEventEntry entry in dungeon.EventTable.Events)
+			foreach (DungeonAppearance appearance in dungeon.Appearances())
 			{
-				if (entry.Monster != null && spans.ContainsKey(entry.Monster) == false && added.Add(entry.Monster))
+				if (appearance.Kind == DungeonAppearanceKind.Event && spans.ContainsKey(appearance.Monster) == false && added.Add(appearance.Monster))
 				{
-					GetOrAdd(result, entry.Monster).Add(new MonsterHabitat(dungeon, false, 0f, 0f));
+					GetOrAdd(result, appearance.Monster).Add(new MonsterHabitat(dungeon, false, 0f, 0f));
 				}
 			}
 		}

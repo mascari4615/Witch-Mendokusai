@@ -11,6 +11,8 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0f), Tooltip("같은 분류 안의 상대 가중치. 0 이면 안 나옴")] public float Weight { get; private set; } = 1f;
 		[field: SerializeField, Min(0), Tooltip("던전 경과 분. 이 분이 지나야 후보에 오름")] public int MinMinute { get; private set; }
 		[field: SerializeField, Min(0f), Tooltip("예산 방식에서 한 마리 값 (크레딧). 시간표 방식에서는 안 읽음. 임시값 (AI)")] public float Cost { get; private set; }
+
+		public RosterCandidate ToCandidate() => new RosterCandidate(Monster.EffectiveCategory, Weight, MinMinute);
 	}
 
 	// 던전 하나가 이번 판에 쓸 수 있는 몬스터 목록. 분류 (잡몹, 중간, 보스급) 가중치로 먼저 분류를 뽑고 그 안에서 종을 뽑음
@@ -48,7 +50,7 @@ namespace WitchMendokusai
 				{
 					throw new InvalidOperationException($"{name}: 로스터 칸에 몬스터가 비어 있음");
 				}
-				candidates.Add(new RosterCandidate(entry.Monster.EffectiveCategory, entry.Weight, entry.MinMinute));
+				candidates.Add(entry.ToCandidate());
 			}
 			return candidates;
 		}

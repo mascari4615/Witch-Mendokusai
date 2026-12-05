@@ -78,21 +78,11 @@ namespace WitchMendokusai
 			entries.Clear();
 			Dictionary<Monster, FoeEntry> firstSeen = new();
 
-			if (dungeon.MonsterWaves != null)
+			foreach (DungeonAppearance appearance in dungeon.Appearances())
 			{
-				foreach (MonsterWave wave in dungeon.MonsterWaves)
-				{
-					if (wave.Monsters == null)
-						continue;
-					foreach (Monster monster in wave.Monsters)
-						Remember(firstSeen, monster, wave.StartTime, false);
-				}
-			}
-
-			if (dungeon.EventTable != null)
-			{
-				foreach (SurvivalEventEntry survivalEvent in dungeon.EventTable.Events)
-					Remember(firstSeen, survivalEvent.Monster, survivalEvent.Time, survivalEvent.Type == SurvivalEventType.Elite);
+				// 웨이브 패턴이 부르는 종은 이 목록에 넣지 않던 기존 동작을 그대로 둠 (도감 서식지에는 들어감)
+				if (appearance.Kind != DungeonAppearanceKind.Pattern)
+					Remember(firstSeen, appearance.Monster, appearance.StartSeconds, appearance.IsElite);
 			}
 
 			entries.AddRange(firstSeen.Values);
