@@ -40,6 +40,31 @@ namespace WitchMendokusai.EditorTools
 		public float Width = 8f;
 	}
 
+	// 길 한 가닥의 점. Height 는 그 점 아래 바닥 높이
+	[Serializable]
+	public sealed class RorRoutePoint
+	{
+		public Vector2 Position;
+		public float Height;
+
+		public RorRoutePoint(Vector2 position, float height)
+		{
+			Position = position;
+			Height = height;
+		}
+	}
+
+	// 좁은 길 하나. 점 하나면 그 점이 가운데인 둥근 방 (광장, 쉼터). 둘 이상이면 꺾은선 길
+	// 길 둘레만 파이고 나머지는 질량 높이로 솟아 절벽이 됨. 점마다 높이가 달라 경사 길도 같은 자료
+	[Serializable]
+	public sealed class RorRoute
+	{
+		public string Name = "route";
+		public RorRoutePoint[] Points = Array.Empty<RorRoutePoint>();
+		[Tooltip("길 폭 (m). 점 하나면 지름")] public float Width = 6f;
+		[Tooltip("참이면 RampWeight 에 읽혀 흙길 질감이 입혀지고 소품과 설치물이 비킴")] public bool Ramp;
+	}
+
 	// 단 위에 솟거나 꺼지는 타원 지형 특징. 양수 Height 는 언덕이나 바위 능선, 음수는 웅덩이
 	// 경사로 길 (RorRamp) 위에서는 약해져 길이 막히지 않음. 런타임 던전 생성기가 같은 자료를 채울 수 있게 순수 수치만 둠
 	[Serializable]
@@ -70,6 +95,8 @@ namespace WitchMendokusai.EditorTools
 		public RorLandmass Main = new();
 		public RorTier[] Tiers = Array.Empty<RorTier>();
 		public RorRamp[] Ramps = Array.Empty<RorRamp>();
+		[Tooltip("좁은 길들. 비어 있으면 단과 경사로 방식, 있으면 길만 파고 나머지는 MassHeight 로 솟음")] public RorRoute[] Routes = Array.Empty<RorRoute>();
+		[Tooltip("길 밖 질량 높이 (m). 길 바닥과의 차이가 절벽 높이")] public float MassHeight = 14f;
 		[Tooltip("단 위 언덕, 바위 능선, 웅덩이. 높이 함수에 더해짐")] public RorFeature[] Features = Array.Empty<RorFeature>();
 		[Tooltip("단 사이 절벽이 서는 폭의 절반 (m). 작을수록 가파름")] public float StepSoftness = 1.8f;
 		[Tooltip("단 경계가 일그러지는 정도")] public float TierWarp = 0.28f;

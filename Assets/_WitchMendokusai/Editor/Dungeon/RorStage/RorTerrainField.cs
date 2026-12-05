@@ -8,11 +8,13 @@ namespace WitchMendokusai.EditorTools
 	{
 		private const float RIM_ROLL_BAND = 0.07f;
 		private const float RIM_ROLL_DROP = 0.9f;
+		private const float ROUTE_FLOOR_UNDULATION = 0.15f;
 
 		private readonly RorStageRecipe recipe;
 		private readonly float[] rampFromHeights;
 		private readonly float[] rampToHeights;
 		private readonly float[] rampLengths;
+		private readonly float[] routeLengths;
 
 		public RorStageRecipe Recipe => recipe;
 
@@ -22,6 +24,14 @@ namespace WitchMendokusai.EditorTools
 			rampFromHeights = new float[recipe.Ramps.Length];
 			rampToHeights = new float[recipe.Ramps.Length];
 			rampLengths = new float[recipe.Ramps.Length];
+			routeLengths = new float[recipe.Routes.Length];
+			for (int i = 0; i < recipe.Routes.Length; i++)
+			{
+				RorRoutePoint[] points = recipe.Routes[i].Points;
+				for (int j = 1; j < points.Length; j++)
+					routeLengths[i] += Vector2.Distance(points[j - 1].Position, points[j].Position);
+				routeLengths[i] = Mathf.Max(routeLengths[i], 0.01f);
+			}
 			for (int i = 0; i < recipe.Ramps.Length; i++)
 			{
 				Vector2[] path = recipe.Ramps[i].Path;
@@ -93,6 +103,8 @@ namespace WitchMendokusai.EditorTools
 		// 가장 영향이 센 경사 하나. 경사 높이, 가중치 (1 은 길 한가운데), 길 위 위치 (0~1)
 		public float RampWeight(Vector2 point, out float rampHeight, out float along)
 		{
+			if (recipe.Routes.Length > 0)
+				return RouteSample(point, true, out rampHeight, out along);
 			float bestWeight = 0f;
 			rampHeight = 0f;
 			along = 0f;
@@ -126,6 +138,72 @@ namespace WitchMendokusai.EditorTools
 				}
 			}
 			return bestWeight;
+		}
+
+		// 길들이 한 점에 미치는 영향. 반환은 가장 센 길의 가중치 (1 은 길 안, 0 은 절벽 밖), floor 는 가중 평균 바닥 높이
+		// 길 폭의 절반 밖으로 StepSoftness 두 배 폭에 걸쳐 꺼져 절벽이 서고, 길이 만나는 곳은 바닥이 섞여 이어짐
+		private float RouteSample(Vector2 point, bool rampOnly, out float floor, out float along)
+		{
+			float strongest = 0f;
+			float weightSum = 0f;
+			float heightSum = 0f;
+			floor = 0f;
+			along = 0f;
+			for (int i = 0; i < recipe.Routes.Length; i++)
+			{
+				RorRoute route = recipe.Routes[i];
+				if (rampOnly && route.Ramp == false)
+					continue;
+				RorRoutePoint[] points = route.Points;
+				float nearest = float.PositiveInfinity;
+				float nearestHeight = 0f;
+				float nearestAlong = 0f;
+				if (points.Length == 1)
+				{
+					nearest = Vector2.Distance(point, points[0].Position);
+					nearestHeight = points[0].Height;
+				}
+				float travelled = 0f;
+				for (int j = 1; j < points.Length; j++)
+				{
+					Vector2 from = points[j - 1].Position;
+					Vector2 segment = points[j].Position - from;
+					float length = segment.magnitude;
+					float fraction = length > 0.0001f ? Mathf.Clamp01(Vector2.Dot(point - from, segment) / (length * length)) : 0f;
+					float distance = (point - (from + segment * fraction)).magnitude;
+					if (distance < nearest)
+					{
+						nearest = distance;
+						nearestHeight = Mathf.Lerp(points[j - 1].Height, points[j].Height, fraction);
+						nearestAlong = travelled + length * fraction;
+					}
+					travelled += length;
+				}
+				float half = route.Width * 0.5f;
+				float weight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(half, half + recipe.StepSoftness * 2f, nearest));
+				if (weight <= 0f)
+					continue;
+				weightSum += weight;
+				heightSum += weight * nearestHeight;
+				if (weight > strongest)
+				{
+					strongest = weight;
+					along = nearestAlong / routeLengths[i];
+				}
+			}
+			if (weightSum > 0f)
+				floor = heightSum / weightSum;
+			return strongest;
+		}
+
+		// 길 방식 윗면. 길 밖은 질량 높이에 굴곡, 길 안은 평평한 바닥에 약한 굴곡
+		private float RouteTop(Vector2 point, RorLandmass land, float entryFade)
+		{
+			float weight = RouteSample(point, false, out float floor, out float _);
+			float undulation = Undulate(land, point);
+			float mass = recipe.MassHeight + undulation;
+			float ground = floor + undulation * ROUTE_FLOOR_UNDULATION * entryFade;
+			return Mathf.Lerp(mass, ground, weight);
 		}
 
 		private static float Undulate(RorLandmass land, Vector2 point)
@@ -194,10 +272,18 @@ namespace WitchMendokusai.EditorTools
 		{
 			RorLandmass land = recipe.Main;
 			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / recipe.EntryFlatRadius) * PadFade(point);
-			float rampWeight = RampWeight(point, out float rampHeight, out float _);
-			float height = TierHeight(point) + Undulate(land, point) * entryFade
-				+ FeatureOffset(point, out float _) * entryFade * (1f - rampWeight);
-			height = Mathf.Lerp(height, rampHeight + Undulate(land, point) * 0.2f * entryFade, rampWeight);
+			float height;
+			if (recipe.Routes.Length > 0)
+			{
+				height = RouteTop(point, land, entryFade);
+			}
+			else
+			{
+				float rampWeight = RampWeight(point, out float rampHeight, out float _);
+				height = TierHeight(point) + Undulate(land, point) * entryFade
+					+ FeatureOffset(point, out float _) * entryFade * (1f - rampWeight);
+				height = Mathf.Lerp(height, rampHeight + Undulate(land, point) * 0.2f * entryFade, rampWeight);
+			}
 			float mask = Mask(land, point);
 			return height - RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, 1f, mask / RIM_ROLL_BAND));
 		}
