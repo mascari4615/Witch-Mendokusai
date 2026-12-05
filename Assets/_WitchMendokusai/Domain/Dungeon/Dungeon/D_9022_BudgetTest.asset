@@ -53,3 +53,50 @@ MonoBehaviour:
     <CreditCap>k__BackingField: 200
     <StartCredits>k__BackingField: 20
     <MaxSpawnsPerPoll>k__BackingField: 3
+    <RegularWeight>k__BackingField: 84
+    <EliteTiers>k__BackingField:
+      - <Name>k__BackingField: Yellow
+        <CostMultiplier>k__BackingField: 3
+        <MinMinute>k__BackingField: 0
+        <Weight>k__BackingField: 10
+        <Profile>k__BackingField:
+          <HealthMultiplier>k__BackingField: 4
+          <ScaleMultiplier>k__BackingField: 1.4
+          <Tint>k__BackingField: {r: 1, g: 0.85, b: 0.3, a: 1}
+          <HpBarScale>k__BackingField: 3
+          <HpBarThickness>k__BackingField: 2.5
+          <ExpValue>k__BackingField: 40
+          <DropHeal>k__BackingField: 1
+          <DropMagnet>k__BackingField: 1
+        <ExtraAffixes>k__BackingField: []
+      - <Name>k__BackingField: Red
+        <CostMultiplier>k__BackingField: 5
+        <MinMinute>k__BackingField: 1
+        <Weight>k__BackingField: 4
+        <Profile>k__BackingField:
+          <HealthMultiplier>k__BackingField: 8
+          <ScaleMultiplier>k__BackingField: 1.6
+          <Tint>k__BackingField: {r: 1, g: 0.35, b: 0.3, a: 1}
+          <HpBarScale>k__BackingField: 3
+          <HpBarThickness>k__BackingField: 2.5
+          <ExpValue>k__BackingField: 80
+          <DropHeal>k__BackingField: 1
+          <DropMagnet>k__BackingField: 1
+        <ExtraAffixes>k__BackingField:
+        - {fileID: 11400000, guid: 14ff1fd239484f619f697f3c7f7c59f3, type: 2}
+      - <Name>k__BackingField: Purple
+        <CostMultiplier>k__BackingField: 8
+        <MinMinute>k__BackingField: 2
+        <Weight>k__BackingField: 2
+        <Profile>k__BackingField:
+          <HealthMultiplier>k__BackingField: 12
+          <ScaleMultiplier>k__BackingField: 1.8
+          <Tint>k__BackingField: {r: 0.7, g: 0.4, b: 1, a: 1}
+          <HpBarScale>k__BackingField: 3
+          <HpBarThickness>k__BackingField: 2.5
+          <ExpValue>k__BackingField: 150
+          <DropHeal>k__BackingField: 1
+          <DropMagnet>k__BackingField: 1
+        <ExtraAffixes>k__BackingField:
+        - {fileID: 11400000, guid: f6c2d4ea00024ffaa37e75f444f043e3, type: 2}
+        - {fileID: 11400000, guid: 654824ade952471fbcfbc237fb482ad6, type: 2}

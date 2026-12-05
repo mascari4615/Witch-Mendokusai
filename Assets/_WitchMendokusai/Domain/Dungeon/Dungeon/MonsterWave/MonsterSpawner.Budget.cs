@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -11,6 +12,10 @@ namespace WitchMendokusai
 		private BudgetDirector budgetDirector;
 		private MonsterRoster budgetRoster;
 		private int budgetMaxSpawnsPerPoll;
+		private SpawnBudgetProfile budgetProfile;
+		private readonly List<EliteTierCandidate> budgetTierCandidates = new();
+		// 감독관이 쥔 뽑기의 정예 층. 쥐는 동안 바뀌지 않음 (새 뽑기를 할 때만 다시 정함)
+		private int budgetHeldTier = EliteTierRules.REGULAR;
 
 		public float BudgetCredits => budgetDirector == null ? 0f : budgetDirector.Credits;
 
@@ -30,9 +35,31 @@ namespace WitchMendokusai
 
 			SpawnBudgetProfile profile = curDungeon.SpawnBudget;
 			curDungeon.Roster.RequireBudgetReady(profile.CreditCap);
+			// 검사를 다 마친 뒤에 필드를 채움. 중간에 던지면 반쯤 채워진 감독관이 남지 않음
+			List<EliteTierCandidate> tierCandidates = new();
+			foreach (EliteTier tier in profile.EliteTiers)
+			{
+				if (tier == null)
+				{
+					throw new InvalidOperationException($"{curDungeon.name}: 정예 층 목록에 빈 칸이 있음");
+				}
+				foreach (MonsterAffix affix in tier.ExtraAffixes)
+				{
+					if (affix == null)
+					{
+						throw new InvalidOperationException($"{curDungeon.name}: 정예 층 {tier.Name} 의 특징에 빈 칸이 있음");
+					}
+				}
+				tierCandidates.Add(tier.ToCandidate());
+			}
+
 			budgetRoster = curDungeon.Roster;
 			budgetDirector = new BudgetDirector(profile.ToSettings());
 			budgetMaxSpawnsPerPoll = profile.MaxSpawnsPerPoll;
+			budgetProfile = profile;
+			budgetHeldTier = EliteTierRules.REGULAR;
+			budgetTierCandidates.Clear();
+			budgetTierCandidates.AddRange(tierCandidates);
 		}
 
 		private void UpdateBudget()
@@ -53,8 +80,8 @@ namespace WitchMendokusai
 			for (int purchase = 0; purchase < budgetMaxSpawnsPerPoll; purchase++)
 			{
 				int bought = budgetDirector.Poll(
-					() => budgetRoster.PickIndex(minute, Random.value, Random.value),
-					index => budgetRoster.Entries[index].Cost,
+					() => PickBudgetEntry(minute),
+					index => EliteTierRules.Cost(budgetRoster.Entries[index].Cost, HeldTierCostMultiplier()),
 					index => HasRoomFor(budgetRoster.Entries[index].Monster, rules));
 				if (bought == BudgetDirector.NONE)
 				{
@@ -64,15 +91,36 @@ namespace WitchMendokusai
 				MonsterRosterEntry entry = budgetRoster.Entries[bought];
 				// 보스급은 상한 예외이고 설 곳이 없어도 대체 자리에 냄 (시간표 방식의 보스 웨이브와 같음)
 				// SpawnMonster 는 설 곳이 없으면 첫 대기 전에 끝나므로, 대기 중 수가 안 늘었으면 못 낸 것
+				EliteTier elite = budgetHeldTier == EliteTierRules.REGULAR ? null : budgetProfile.EliteTiers[budgetHeldTier];
 				int pendingBefore = pendingSpawns;
-				StartCoroutine(SpawnMonster(entry.Monster, spawnDelay, difficulty, IsChampion(entry.Monster)));
+				StartCoroutine(SpawnMonster(entry.Monster, spawnDelay, difficulty, IsChampion(entry.Monster), elite));
 				if (pendingSpawns <= pendingBefore)
 				{
-					budgetDirector.Refund(entry.Cost);
+					budgetDirector.Refund(EliteTierRules.Cost(entry.Cost, HeldTierCostMultiplier()));
 					return;
 				}
 			}
 		}
+
+		// 새로 뽑기: 종을 뽑고, 정예가 될 수 있는 종 (보스급 아님) 이면 층도 뽑음
+		private int PickBudgetEntry(int minute)
+		{
+			int index = budgetRoster.PickIndex(minute, Random.value, Random.value);
+			budgetHeldTier = EliteTierRules.REGULAR;
+			if (index == RosterRules.NONE)
+			{
+				return BudgetDirector.NONE;
+			}
+
+			MonsterRosterEntry entry = budgetRoster.Entries[index];
+			if (IsChampion(entry.Monster) == false)
+			{
+				budgetHeldTier = EliteTierRules.Pick(budgetTierCandidates, budgetProfile.RegularWeight, minute, entry.Cost, budgetProfile.CreditCap, Random.value);
+			}
+			return index;
+		}
+
+		private float HeldTierCostMultiplier() => budgetHeldTier == EliteTierRules.REGULAR ? 1f : budgetProfile.EliteTiers[budgetHeldTier].CostMultiplier;
 
 		private static bool IsChampion(Monster monster) => monster.EffectiveCategory == MonsterCategory.Champion;
 

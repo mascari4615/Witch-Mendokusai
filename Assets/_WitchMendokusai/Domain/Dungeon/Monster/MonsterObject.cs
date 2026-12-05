@@ -40,6 +40,11 @@ namespace WitchMendokusai
 		private GameLogic gameLogic;
 		private EliteProfile eliteProfile;
 		private bool eliteGuaranteedChest;
+		// 나올 때 몬스터 자산의 특징에 더해 붙는 특징 (예산 방식의 정예 층). 켜지기 전에 정하고 꺼지면 비움
+		public IReadOnlyList<MonsterAffix> ExtraAffixes { get; private set; }
+
+		public void SetExtraAffixes(IReadOnlyList<MonsterAffix> extraAffixes) => ExtraAffixes = extraAffixes;
+
 		private DungeonThreatEffect threat = DungeonThreatEffect.Identity;
 		private HpBarView hpBarView;
 		private Animator spriteAnimator;
@@ -270,6 +275,7 @@ namespace WitchMendokusai
 			ShowShadows();
 			hpBar.gameObject.SetActive(false);
 			ClearElite();
+			ExtraAffixes = null;
 			threat = DungeonThreatEffect.Identity;
 
 			Health.OnTakeDamage -= HandleDamageEffects;

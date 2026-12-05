@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -12,6 +13,9 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(1f), Tooltip("쌓아 둘 수 있는 크레딧 상한. 로스터에서 가장 비싼 칸보다 커야 함")] public float CreditCap { get; private set; } = 200f;
 		[field: SerializeField, Min(0f), Tooltip("시작 크레딧")] public float StartCredits { get; private set; } = 20f;
 		[field: SerializeField, Min(1), Tooltip("한 번 살필 때 최대 몇 마리까지 사는지")] public int MaxSpawnsPerPoll { get; private set; } = 3;
+
+		[field: SerializeField, Min(0f), Tooltip("정예가 아닌 일반으로 나올 상대 가중치. 정예 층 가중치와 비교됨. 임시값 (AI)")] public float RegularWeight { get; private set; } = 84f;
+		[field: SerializeField, Tooltip("정예 층 목록. 비우면 정예 없음. 잡몹과 미니만 정예가 되고 보스급은 안 됨")] public List<EliteTier> EliteTiers { get; private set; } = new();
 
 		public BudgetSettings ToSettings() => new BudgetSettings(IncomePerSecond, IncomeGrowthPerMinute, CreditCap, StartCredits);
 	}

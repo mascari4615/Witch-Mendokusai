@@ -16,7 +16,7 @@ namespace WitchMendokusai
 
 		public static void Attach(MonsterObject monsterObject)
 		{
-			IReadOnlyList<MonsterAffix> list = monsterObject.UnitData.Affixes;
+			IReadOnlyList<MonsterAffix> list = WithExtra(monsterObject.UnitData.Affixes, monsterObject.ExtraAffixes);
 			bool hasAffix = list != null && list.Count > 0;
 			if (monsterObject.TryGetComponent(out MonsterAffixDriver driver) == false)
 			{
@@ -25,6 +25,18 @@ namespace WitchMendokusai
 				driver = monsterObject.gameObject.AddComponent<MonsterAffixDriver>();
 			}
 			driver.Begin(monsterObject, hasAffix ? list : null);
+		}
+
+		// 정예 층이 더하는 특징이 없으면 자산 목록을 그대로 씀 (목록을 새로 만들지 않음)
+		private static IReadOnlyList<MonsterAffix> WithExtra(IReadOnlyList<MonsterAffix> assetAffixes, IReadOnlyList<MonsterAffix> extraAffixes)
+		{
+			if (extraAffixes == null || extraAffixes.Count == 0)
+				return assetAffixes;
+			List<MonsterAffix> combined = new List<MonsterAffix>();
+			if (assetAffixes != null)
+				combined.AddRange(assetAffixes);
+			combined.AddRange(extraAffixes);
+			return combined;
 		}
 
 		/// <summary>몸 색을 누가 새로 정한 뒤 (정예) 특징 색을 다시 곱함</summary>
