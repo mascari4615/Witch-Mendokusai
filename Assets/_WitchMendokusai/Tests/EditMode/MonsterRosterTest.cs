@@ -165,6 +165,22 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void ScaleMultiplierOf_applies_only_to_mini_monsters()
+		{
+			Monster basic = NewMonster(MonsterCategory.Basic);
+			Monster mini = NewMonster(MonsterCategory.Mini);
+			Monster boss = NewMonster(MonsterCategory.Basic, MonsterType.Boss);
+			MonsterRoster roster = NewRoster(1f, (basic, 1f, 0, 2f), (mini, 1f, 0, 25f));
+			SerializedObject serialized = new(roster);
+			serialized.FindProperty("<MiniScaleMultiplier>k__BackingField").floatValue = 1.4f;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+
+			Assert.AreEqual(1f, roster.ScaleMultiplierOf(basic), 0.0001f);
+			Assert.AreEqual(1.4f, roster.ScaleMultiplierOf(mini), 0.0001f);
+			Assert.AreEqual(1f, roster.ScaleMultiplierOf(boss), 0.0001f);
+		}
+
+		[Test]
 		public void HealthMultiplierOf_applies_only_to_mini_monsters()
 		{
 			Monster basic = NewMonster(MonsterCategory.Basic);

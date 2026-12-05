@@ -41,6 +41,8 @@ namespace WitchMendokusai
 		private EliteProfile eliteProfile;
 		// 나올 때 정해진 체력 배율 (중간 분류). 처음 켜질 때 Start 의 Init 이 체력을 다시 깔므로 기억해 두고 다시 적용
 		private float spawnHealthMultiplier = 1f;
+		// 나올 때 정해진 몸 크기 배율 (중간 분류). 정예 크기 배율과 곱해짐
+		private float spawnScaleMultiplier = 1f;
 		private bool eliteGuaranteedChest;
 		// 나올 때 몬스터 자산의 특징에 더해 붙는 특징 (예산 방식의 정예 층). 켜지기 전에 정하고 꺼지면 비움
 		public IReadOnlyList<MonsterAffix> ExtraAffixes { get; private set; }
@@ -51,6 +53,15 @@ namespace WitchMendokusai
 			if (multiplier > 1f)
 				ScaleHealth(multiplier);
 		}
+
+		public void SetSpawnScaleMultiplier(float multiplier)
+		{
+			spawnScaleMultiplier = multiplier;
+			ApplyBodyScale();
+		}
+
+		// 몸 크기 = 나올 때 배율 x 정예 배율. 어느 쪽이 바뀌어도 같은 식으로 다시 정함
+		private void ApplyBodyScale() => Health.SetScaleMultiplier(spawnScaleMultiplier * (eliteProfile != null ? eliteProfile.ScaleMultiplier : 1f));
 
 		public void SetExtraAffixes(IReadOnlyList<MonsterAffix> extraAffixes) => ExtraAffixes = extraAffixes;
 
@@ -249,7 +260,7 @@ namespace WitchMendokusai
 			eliteProfile = profile;
 			eliteGuaranteedChest = guaranteedChest;
 			ApplyEliteHealth();
-			Health.SetScaleMultiplier(profile.ScaleMultiplier);
+			ApplyBodyScale();
 			// 변종 색 위에 정예 색을 곱함. 정예 돌진, 정예 장판도 종류가 보이게
 			SpriteRenderer.color = UnitData.KeepsTintAsElite ? UnitData.Tint : UnitData.Tint * profile.Tint;
 			MonsterAffixDriver.ReapplyTint(this);
@@ -277,7 +288,7 @@ namespace WitchMendokusai
 				return;
 			eliteProfile = null;
 			eliteGuaranteedChest = false;
-			Health.SetScaleMultiplier(1f);
+			ApplyBodyScale();
 			SpriteRenderer.color = UnitData.Tint;
 			if (SurvivalFeel.Instance != null)
 				SurvivalFeel.Instance.UnregisterElite(this);
@@ -297,6 +308,11 @@ namespace WitchMendokusai
 			ClearElite();
 			ExtraAffixes = null;
 			spawnHealthMultiplier = 1f;
+			if (spawnScaleMultiplier != 1f)
+			{
+				spawnScaleMultiplier = 1f;
+				ApplyBodyScale();
+			}
 			threat = DungeonThreatEffect.Identity;
 
 			Health.OnTakeDamage -= HandleDamageEffects;

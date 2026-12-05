@@ -338,7 +338,7 @@ namespace WitchMendokusai
 		}
 
 		// mustSpawn: 보스와 1회 웨이브. 설 곳이 없어도 대체 자리에 냄 (웨이브가 지워지고 보스 처치를 기다리는 판이 있음)
-		private IEnumerator SpawnMonster(Monster monster, float spawnDelay, DungeonDifficulty difficulty, bool mustSpawn, EliteTier elite = null, float healthMultiplier = 1f)
+		private IEnumerator SpawnMonster(Monster monster, float spawnDelay, DungeonDifficulty difficulty, bool mustSpawn, EliteTier elite = null, float healthMultiplier = 1f, float scaleMultiplier = 1f)
 		{
 			// 자리는 생성 정책 (DungeonThreatPolicy). 기존 기본은 이동 중 앞 ±30도, 멈추면 둘레. 도망가지마 맞서싸워 - KarmoDDrine 2025-12-27
 			// 높이와 층은 공급자가. 몇 번 골라도 설 곳이 없으면 주기 생성은 이번 한 마리를 건너뜀 (다음 틱에 보충)
@@ -370,6 +370,7 @@ namespace WitchMendokusai
 			monsterObject.SetActive(true);
 			// 중간 분류 체력 배율은 정예 배율보다 먼저. 둘은 곱해짐
 			monsterObjectComponent.SetSpawnHealthMultiplier(healthMultiplier);
+			monsterObjectComponent.SetSpawnScaleMultiplier(scaleMultiplier);
 			if (elite != null)
 				monsterObjectComponent.MakeElite(elite.Profile, false);
 		}

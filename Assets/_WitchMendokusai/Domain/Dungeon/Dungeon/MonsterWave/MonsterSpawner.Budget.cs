@@ -26,6 +26,8 @@ namespace WitchMendokusai
 		// 소환, 분열, 부술 물체처럼 스포너 밖에서 나오는 몸도 같은 규칙을 따르게 하려고 열어 둠
 		public float SpawnHealthMultiplierOf(Monster monster) => budgetRoster == null ? 1f : budgetRoster.HealthMultiplierOf(monster);
 
+		public float SpawnScaleMultiplierOf(Monster monster) => budgetRoster == null ? 1f : budgetRoster.ScaleMultiplierOf(monster);
+
 		// 시간표 방식이면 감독관을 비움. 예산 방식인데 설정이 틀리면 던전 설정이 거짓이 되므로 바로 멈춤
 		private void InitBudget(Dungeon curDungeon)
 		{
@@ -136,7 +138,7 @@ namespace WitchMendokusai
 				// SpawnMonster 는 설 곳이 없으면 첫 대기 전에 끝나므로, 대기 중 수가 안 늘었으면 못 낸 것
 				EliteTier elite = budgetHeldTier == EliteTierRules.REGULAR ? null : budgetProfile.EliteTiers[budgetHeldTier];
 				int pendingBefore = pendingSpawns;
-				StartCoroutine(SpawnMonster(entry.Monster, spawnDelay, difficulty, IsChampion(entry.Monster), elite, budgetRoster.HealthMultiplierOf(entry.Monster)));
+				StartCoroutine(SpawnMonster(entry.Monster, spawnDelay, difficulty, IsChampion(entry.Monster), elite, budgetRoster.HealthMultiplierOf(entry.Monster), budgetRoster.ScaleMultiplierOf(entry.Monster)));
 				if (pendingSpawns <= pendingBefore)
 				{
 					budgetDirector.Refund(EliteTierRules.Cost(entry.Cost, HeldTierCostMultiplier()));

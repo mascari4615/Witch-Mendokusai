@@ -16,6 +16,7 @@ MonoBehaviour:
   <MiniWeight>k__BackingField: 3
   <ChampionWeight>k__BackingField: 5
   <MiniHealthMultiplier>k__BackingField: 10
+  <MiniScaleMultiplier>k__BackingField: 1.4
   <Entries>k__BackingField:
   - <Monster>k__BackingField: {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
     <Weight>k__BackingField: 3
