@@ -53,7 +53,7 @@ namespace WitchMendokusai.EditorTools
 				OutlineWarp = 0.15f,
 				Keel = 38f,
 				Lip = 3.6f,
-				Undulation = 1.6f,
+				Undulation = 3f,
 				Seed = 3,
 			},
 			Tiers = new[]
@@ -66,9 +66,13 @@ namespace WitchMendokusai.EditorTools
 			Features = new[]
 			{
 				new RorFeature { Name = "Ridge west", Center = new Vector2(14f, 104f), Radii = new Vector2(17f, 6f), Angle = 12f, Height = 6f, Edge = 0.35f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 21 },
-				new RorFeature { Name = "Ridge mid", Center = new Vector2(46f, 88f), Radii = new Vector2(13f, 6f), Angle = -25f, Height = 6f, Edge = 0.35f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 22 },
+				new RorFeature { Name = "Ridge mid", Center = new Vector2(38f, 92f), Radii = new Vector2(13f, 6f), Angle = 15f, Height = 6f, Edge = 0.35f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 22 },
 				new RorFeature { Name = "Floor mound south", Center = new Vector2(30f, 4f), Radii = new Vector2(18f, 13f), Angle = 15f, Height = 3f, Edge = 1f, TopNoise = 0.5f, OutlineWarp = 0.35f, Seed = 23 },
 				new RorFeature { Name = "Floor swell east", Center = new Vector2(66f, 30f), Radii = new Vector2(20f, 12f), Angle = 35f, Height = 3.5f, Edge = 1f, TopNoise = 0.5f, OutlineWarp = 0.35f, Seed = 24 },
+				new RorFeature { Name = "Floor mound west", Center = new Vector2(-12f, 18f), Radii = new Vector2(20f, 13f), Angle = 25f, Height = 4.5f, Edge = 1f, TopNoise = 0.6f, OutlineWarp = 0.35f, Seed = 28 },
+				new RorFeature { Name = "Floor mound center", Center = new Vector2(48f, 62f), Radii = new Vector2(15f, 11f), Angle = -30f, Height = 4f, Edge = 1f, TopNoise = 0.6f, OutlineWarp = 0.35f, Seed = 29 },
+				new RorFeature { Name = "Floor mound east", Center = new Vector2(92f, 30f), Radii = new Vector2(18f, 12f), Angle = 10f, Height = 5f, Edge = 1f, TopNoise = 0.6f, OutlineWarp = 0.35f, Seed = 30 },
+				new RorFeature { Name = "Floor mound north", Center = new Vector2(4f, 84f), Radii = new Vector2(14f, 10f), Angle = 40f, Height = 4f, Edge = 1f, TopNoise = 0.6f, OutlineWarp = 0.35f, Seed = 31 },
 				new RorFeature { Name = "Floor hollow", Center = new Vector2(10f, 50f), Radii = new Vector2(16f, 11f), Angle = 20f, Height = -2.5f, Edge = 1f, TopNoise = 0.3f, Seed = 25 },
 				new RorFeature { Name = "Rock dome far west", Center = new Vector2(-84f, 40f), Radii = new Vector2(20f, 16f), Angle = 20f, Height = 14f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 26 },
 				new RorFeature { Name = "Rock dome south east", Center = new Vector2(96f, -8f), Radii = new Vector2(22f, 14f), Angle = -20f, Height = 12f, Edge = 0.4f, TopNoise = 1.2f, OutlineWarp = 0.3f, Rock = 0.9f, Seed = 27 },
@@ -253,6 +257,15 @@ namespace WitchMendokusai.EditorTools
 				Landmarks = new[]
 				{
 					new RorLandmark { Name = "Plaza broken arch", Shape = RorPropShape.Arch, Position = ROOST_CENTER, Size = new Vector3(22f, 17f, 2.6f), Yaw = 60f, Damage = 0.5f, SearchRadius = 6f, Seed = 6 },
+					new RorLandmark { Name = "Ridge gap arch", Shape = RorPropShape.Arch, Position = new Vector2(26f, 98f), Size = new Vector3(20f, 14f, 3f), Yaw = 100f, Damage = 0.3f, SearchRadius = 8f, Seed = 41 },
+					new RorLandmark { Name = "Big boulder a", Shape = RorPropShape.Boulder, Position = new Vector2(10f, 28f), Size = new Vector3(8f, 6f, 7f), SearchRadius = 8f, Seed = 42 },
+					new RorLandmark { Name = "Big boulder b", Shape = RorPropShape.Boulder, Position = new Vector2(54f, 44f), Size = new Vector3(9f, 7f, 8f), SearchRadius = 8f, Seed = 43 },
+					new RorLandmark { Name = "Big boulder c", Shape = RorPropShape.Boulder, Position = new Vector2(34f, 72f), Size = new Vector3(7f, 6f, 7f), SearchRadius = 8f, Seed = 44 },
+					new RorLandmark { Name = "Big boulder d", Shape = RorPropShape.Boulder, Position = new Vector2(-6f, 58f), Size = new Vector3(8f, 6f, 8f), SearchRadius = 8f, Seed = 45 },
+					new RorLandmark { Name = "Big boulder e", Shape = RorPropShape.Boulder, Position = new Vector2(100f, 62f), Size = new Vector3(9f, 7f, 8f), SearchRadius = 8f, Seed = 46 },
+					new RorLandmark { Name = "Big boulder f", Shape = RorPropShape.Boulder, Position = new Vector2(62f, 12f), Size = new Vector3(7f, 5f, 7f), SearchRadius = 8f, Seed = 47 },
+					new RorLandmark { Name = "Big boulder g", Shape = RorPropShape.Boulder, Position = new Vector2(96f, 112f), Size = new Vector3(8f, 6f, 7f), SearchRadius = 8f, Seed = 48 },
+					new RorLandmark { Name = "Big boulder h", Shape = RorPropShape.Boulder, Position = new Vector2(-52f, 50f), Size = new Vector3(8f, 6f, 8f), SearchRadius = 8f, Seed = 49 },
 					new RorLandmark { Name = "Rim pillar a", Shape = RorPropShape.Pillar, Position = RoostPolar(108f, 100f), Size = new Vector3(2.4f, 12f, 2.4f), Tilt = 3f, Yaw = 20f, Seed = 1 },
 					new RorLandmark { Name = "Rim pillar b", Shape = RorPropShape.Pillar, Position = RoostPolar(106f, 90f), Size = new Vector3(2.4f, 14f, 2.4f), Seed = 2 },
 					new RorLandmark { Name = "Rim pillar c", Shape = RorPropShape.Pillar, Position = RoostPolar(108f, 80f), Size = new Vector3(2.4f, 8f, 2.4f), Damage = 0.8f, Seed = 3 },
