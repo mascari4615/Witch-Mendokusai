@@ -50,14 +50,17 @@ namespace WitchMendokusai.EditorTools
 			// 지형 특징: 아래 단 언덕과 웅덩이, 가운데 단 바위 능선, 위 단 바위 능선. 경사로 위에서는 약해짐
 			Features = new[]
 			{
-				new RorFeature { Name = "Meadow knoll west", Center = new Vector2(-42f, 30f), Radii = new Vector2(20f, 15f), Angle = 20f, Height = 5.5f, Edge = 1f, TopNoise = 0.5f, Seed = 61 },
-				new RorFeature { Name = "Meadow knoll south", Center = new Vector2(34f, -26f), Radii = new Vector2(22f, 16f), Angle = -15f, Height = 4.5f, Edge = 1f, TopNoise = 0.5f, Seed = 62 },
-				new RorFeature { Name = "Meadow hollow", Center = new Vector2(-8f, 52f), Radii = new Vector2(18f, 13f), Angle = 35f, Height = -2.8f, Edge = 0.9f, TopNoise = 0.2f, Seed = 63 },
-				new RorFeature { Name = "Terrace spine", Center = new Vector2(104f, 34f), Radii = new Vector2(34f, 7f), Angle = 40f, Height = 8f, Edge = 0.35f, TopNoise = 0.9f, OutlineWarp = 0.3f, Rock = 0.8f, Seed = 64 },
-				new RorFeature { Name = "Terrace crest", Center = new Vector2(112f, 78f), Radii = new Vector2(28f, 6f), Angle = 100f, Height = 9f, Edge = 0.35f, TopNoise = 0.9f, OutlineWarp = 0.3f, Rock = 0.8f, Seed = 65 },
-				new RorFeature { Name = "Terrace knoll", Center = new Vector2(84f, 92f), Radii = new Vector2(20f, 15f), Angle = 0f, Height = 6f, Edge = 0.8f, TopNoise = 0.6f, Seed = 66 },
-				new RorFeature { Name = "Crown wall east", Center = new Vector2(58f, 138f), Radii = new Vector2(34f, 7f), Angle = 8f, Height = 10f, Edge = 0.35f, TopNoise = 1.0f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 67 },
-				new RorFeature { Name = "Crown knoll west", Center = new Vector2(-14f, 128f), Radii = new Vector2(20f, 14f), Angle = -20f, Height = 6.5f, Edge = 0.8f, TopNoise = 0.6f, Seed = 68 },
+				new RorFeature { Name = "Meadow knoll west", Center = new Vector2(-42f, 30f), Radii = new Vector2(26f, 19f), Angle = 20f, Height = 9f, Edge = 1f, TopNoise = 0.5f, Seed = 61 },
+				new RorFeature { Name = "Meadow knoll south", Center = new Vector2(34f, -26f), Radii = new Vector2(28f, 20f), Angle = -15f, Height = 8f, Edge = 1f, TopNoise = 0.5f, Seed = 62 },
+				new RorFeature { Name = "Meadow hollow", Center = new Vector2(-8f, 52f), Radii = new Vector2(18f, 13f), Angle = 35f, Height = -4.5f, Edge = 0.9f, TopNoise = 0.2f, Seed = 63 },
+				new RorFeature { Name = "Terrace spine", Center = new Vector2(104f, 34f), Radii = new Vector2(38f, 9f), Angle = 40f, Height = 13f, Edge = 0.35f, TopNoise = 0.9f, OutlineWarp = 0.3f, Rock = 0.8f, Seed = 64 },
+				new RorFeature { Name = "Terrace crest", Center = new Vector2(112f, 78f), Radii = new Vector2(32f, 8f), Angle = 100f, Height = 14f, Edge = 0.35f, TopNoise = 0.9f, OutlineWarp = 0.3f, Rock = 0.8f, Seed = 65 },
+				new RorFeature { Name = "Terrace knoll", Center = new Vector2(84f, 92f), Radii = new Vector2(24f, 18f), Angle = 0f, Height = 9f, Edge = 0.8f, TopNoise = 0.6f, Seed = 66 },
+				new RorFeature { Name = "Crown wall east", Center = new Vector2(58f, 138f), Radii = new Vector2(38f, 9f), Angle = 8f, Height = 15f, Edge = 0.35f, TopNoise = 1.0f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 67 },
+				new RorFeature { Name = "Crown knoll west", Center = new Vector2(-14f, 128f), Radii = new Vector2(24f, 18f), Angle = -20f, Height = 10f, Edge = 0.8f, TopNoise = 0.6f, Seed = 68 },
+				new RorFeature { Name = "Meadow spine", Center = new Vector2(-62f, -4f), Radii = new Vector2(26f, 7f), Angle = 70f, Height = 10f, Edge = 0.4f, TopNoise = 0.8f, OutlineWarp = 0.3f, Rock = 0.75f, Seed = 69 },
+				new RorFeature { Name = "Meadow rise east", Center = new Vector2(66f, 4f), Radii = new Vector2(20f, 14f), Angle = 10f, Height = 7f, Edge = 0.9f, TopNoise = 0.5f, Seed = 70 },
+				new RorFeature { Name = "Terrace hollow", Center = new Vector2(80f, 60f), Radii = new Vector2(16f, 11f), Angle = 20f, Height = -3.5f, Edge = 0.9f, TopNoise = 0.2f, Seed = 71 },
 			},
 			Ramps = new[]
 			{
@@ -227,8 +230,8 @@ namespace WitchMendokusai.EditorTools
 					{
 						new RorBackdropForest { Name = "Row A", Distance = new Vector2(260f, 25f), Arc = new Vector2(90f, 360f), Count = 160, Height = new Vector2(60f, 110f), BaseHeight = -40f, Haze = 0.30f, RootColor = new Color(0.28f, 0.16f, 0.25f), TipColor = new Color(0.48f, 0.28f, 0.32f), Seed = 31 },
 						new RorBackdropForest { Name = "Row B", Distance = new Vector2(320f, 35f), Arc = new Vector2(90f, 360f), Count = 200, Height = new Vector2(80f, 140f), BaseHeight = -40f, Haze = 0.50f, RootColor = new Color(0.36f, 0.21f, 0.29f), TipColor = new Color(0.58f, 0.35f, 0.37f), Seed = 33 },
-						new RorBackdropForest { Name = "Row C", Distance = new Vector2(400f, 40f), Arc = new Vector2(90f, 360f), Count = 240, Height = new Vector2(140f, 230f), BaseHeight = -40f, Haze = 0.66f, RootColor = new Color(0.44f, 0.27f, 0.33f), TipColor = new Color(0.66f, 0.42f, 0.43f), Seed = 34 },
-						new RorBackdropForest { Name = "Row D", Distance = new Vector2(500f, 40f), Arc = new Vector2(90f, 360f), Count = 280, Height = new Vector2(190f, 300f), BaseHeight = -40f, Haze = 0.82f, RootColor = new Color(0.54f, 0.36f, 0.39f), TipColor = new Color(0.75f, 0.52f, 0.49f), Seed = 32 },
+						new RorBackdropForest { Name = "Row C", Distance = new Vector2(400f, 40f), Arc = new Vector2(90f, 360f), Count = 240, Height = new Vector2(110f, 180f), BaseHeight = -40f, Haze = 0.66f, RootColor = new Color(0.44f, 0.27f, 0.33f), TipColor = new Color(0.66f, 0.42f, 0.43f), Seed = 34 },
+						new RorBackdropForest { Name = "Row D", Distance = new Vector2(500f, 40f), Arc = new Vector2(90f, 360f), Count = 280, Height = new Vector2(150f, 230f), BaseHeight = -40f, Haze = 0.82f, RootColor = new Color(0.54f, 0.36f, 0.39f), TipColor = new Color(0.75f, 0.52f, 0.49f), Seed = 32 },
 					},
 					Falls = new[]
 					{
