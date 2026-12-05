@@ -49,13 +49,14 @@ namespace WitchMendokusai
 		/// <summary> 모든 다리를 지금 발 위치에 맞춰 놓음 </summary>
 		public void Place()
 		{
+			Vector3 awayFromCamera = AwayFromCamera();
 			foreach (Limb limb in limbs)
 			{
 				Vector3 hipPoint = limb.hip.TransformPoint(limb.hipLocal);
 				Vector3 footPoint = limb.foot.position;
 				// 위로만 굽으면 위에서 내려다볼 때 다리가 일자 막대로 보임. 몸 앞쪽으로도 굽혀 위에서도 꺾임이 보이게 함
 				Vector3 outward = Vector3.ProjectOnPlane(hipPoint - limb.hip.position, Vector3.up);
-				Vector3 bendDirection = LegLimbMath.VisibleBend(hipPoint, footPoint, Vector3.forward, outward, kneeUpWeight, kneeForwardWeight);
+				Vector3 bendDirection = LegLimbMath.VisibleBend(hipPoint, footPoint, awayFromCamera, outward, kneeUpWeight, kneeForwardWeight);
 				Vector3 knee = LegLimbMath.Knee(hipPoint, footPoint, upperLength * limb.scale, lowerLength * limb.scale, bendDirection);
 				if (limb.tube != null)
 				{
@@ -83,6 +84,19 @@ namespace WitchMendokusai
 			bar.rotation = Quaternion.FromToRotation(Vector3.up, delta / length);
 			bar.localScale = new Vector3(barThickness, length * 0.5f, barThickness) / parentScale;
 		}
+
+		// 카메라 시선의 수평 성분 (카메라에서 먼 쪽). 카메라가 돌아도 무릎이 위 굽힘과 겹쳐 일자로 보이지 않게. 카메라가 없으면 월드 앞쪽
+		private static Vector3 AwayFromCamera()
+		{
+			Camera view = Camera.main;
+			if (view == null)
+				return Vector3.forward;
+			Vector3 flat = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up);
+			return flat.sqrMagnitude > FLAT_VIEW_MIN_SQUARE ? flat.normalized : Vector3.forward;
+		}
+
+		// 카메라가 거의 수직으로 내려다보면 수평 시선이 없어 월드 앞쪽으로 대체 (조정값 아님)
+		private static readonly float FLAT_VIEW_MIN_SQUARE = 0.0001f;
 
 		private bool IsValid()
 		{
