@@ -10,6 +10,7 @@ namespace WitchMendokusai
 		[field: SerializeField] public Monster Monster { get; private set; }
 		[field: SerializeField, Min(0f), Tooltip("같은 분류 안의 상대 가중치. 0 이면 안 나옴")] public float Weight { get; private set; } = 1f;
 		[field: SerializeField, Min(0), Tooltip("던전 경과 분. 이 분이 지나야 후보에 오름")] public int MinMinute { get; private set; }
+		[field: SerializeField, Min(0f), Tooltip("예산 방식에서 한 마리 값 (크레딧). 시간표 방식에서는 안 읽음. 임시값 (AI)")] public float Cost { get; private set; }
 	}
 
 	// 던전 하나가 이번 판에 쓸 수 있는 몬스터 목록. 분류 (잡몹, 중간, 보스급) 가중치로 먼저 분류를 뽑고 그 안에서 종을 뽑음
@@ -24,8 +25,8 @@ namespace WitchMendokusai
 
 		public CategoryWeights CategoryWeights => new CategoryWeights(BasicWeight, MiniWeight, ChampionWeight);
 
-		// 고를 것이 없으면 null. 무작위 값 (0 이상 1 미만) 은 호출 쪽이 줌
-		public Monster Pick(int minute, float categoryRoll, float entryRoll)
+		// 고른 칸의 번호. 고를 것이 없으면 RosterRules.NONE
+		public int PickIndex(int minute, float categoryRoll, float entryRoll)
 		{
 			List<RosterCandidate> candidates = new List<RosterCandidate>(Entries.Count);
 			foreach (MonsterRosterEntry entry in Entries)
@@ -37,8 +38,31 @@ namespace WitchMendokusai
 				candidates.Add(new RosterCandidate(entry.Monster.EffectiveCategory, entry.Weight, entry.MinMinute));
 			}
 
-			int picked = RosterRules.Pick(candidates, CategoryWeights, minute, categoryRoll, entryRoll);
-			return picked == RosterRules.NONE ? null : Entries[picked].Monster;
+			return RosterRules.Pick(candidates, CategoryWeights, minute, categoryRoll, entryRoll);
+		}
+
+		// 예산 방식으로 돌리기 전 검사. 값이 없거나 상한보다 큰 칸이 있으면 영영 못 사거나 공짜가 되어 던전 설정이 거짓이 됨
+		public void RequireBudgetReady(float creditCap)
+		{
+			if (Entries.Count == 0)
+			{
+				throw new InvalidOperationException($"{name}: 예산 방식인데 로스터가 비어 있음");
+			}
+			foreach (MonsterRosterEntry entry in Entries)
+			{
+				if (entry.Monster == null)
+				{
+					throw new InvalidOperationException($"{name}: 로스터 칸에 몬스터가 비어 있음");
+				}
+				if (entry.Weight <= 0f)
+				{
+					continue;
+				}
+				if (entry.Cost <= 0f || entry.Cost > creditCap)
+				{
+					throw new InvalidOperationException($"{name}: {entry.Monster.name} 값 {entry.Cost} 은 0 초과 상한 {creditCap} 이하여야 함");
+				}
+			}
 		}
 	}
 }

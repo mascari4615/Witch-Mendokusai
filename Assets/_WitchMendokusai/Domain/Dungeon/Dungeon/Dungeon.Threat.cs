@@ -23,6 +23,17 @@ namespace WitchMendokusai
 					ValidateAffixes(monster, errors);
 				}
 			}
+			if (SpawnMode == DungeonSpawnMode.Budget && Roster != null)
+			{
+				foreach (MonsterRosterEntry entry in Roster.Entries)
+				{
+					if (entry.Monster == null)
+						continue;
+					if (entry.Monster.Attack != null)
+						entry.Monster.Attack.Validate(entry.Monster, errors);
+					ValidateAffixes(entry.Monster, errors);
+				}
+			}
 			if (errors.Count > 0)
 				throw new System.InvalidOperationException($"{name} 위협 설정 오류: {string.Join(", ", errors)}");
 		}
