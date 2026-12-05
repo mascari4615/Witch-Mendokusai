@@ -87,6 +87,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Dungeon
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 510ed97377024c2896bc534286497b9b
+    m_Address: Dungeon/9024
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Dungeon
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca77cc01107d4d8baa9c261f8f569672
     m_Address: Dungeon/9000
     m_ReadOnly: 0
