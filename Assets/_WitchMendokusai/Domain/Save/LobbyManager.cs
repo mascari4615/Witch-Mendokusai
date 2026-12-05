@@ -114,7 +114,8 @@ namespace WitchMendokusai
 
 		private void Init()
 		{
-			BuildMultiplayerButton();
+			SyncMultiplayerButton();
+			DevContent.Changed += SyncMultiplayerButton;
 			startButton.GetComponentInChildren<TextMeshProUGUI>().text = "시작하기";
 			startButton.onClick.AddListener(StartGame);
 			settingButton.onClick.AddListener(ToggleSettings);
@@ -124,12 +125,21 @@ namespace WitchMendokusai
 		}
 
 		// 시작 버튼 복제로 같은 모양 유지, 격자 배치라 씬 수정 없이 옆에 놓임
-		private void BuildMultiplayerButton()
+		private Button multiplayerButton;
+
+		private void SyncMultiplayerButton()
 		{
-			// 데모 릴리스 빌드는 멀티 미노출 (사용자 2026-11-12)
-			if (DevContent.IsEnabled(DevFeature.Multiplayer) == false)
+			// 데모 릴리스 빌드는 멀티 미노출 (사용자 2026-11-12). 개발 기능을 설정에서 켜고 끄면 바로 만들고 지움
+			bool shouldShow = DevContent.IsEnabled(DevFeature.Multiplayer);
+			if (shouldShow == (multiplayerButton != null))
 				return;
-			Button multiplayerButton = Instantiate(startButton, startButton.transform.parent);
+			if (shouldShow == false)
+			{
+				Destroy(multiplayerButton.gameObject);
+				multiplayerButton = null;
+				return;
+			}
+			multiplayerButton = Instantiate(startButton, startButton.transform.parent);
 			multiplayerButton.name = "[Button] Multiplayer";
 			multiplayerButton.transform.SetSiblingIndex(startButton.transform.GetSiblingIndex() + 1);
 			multiplayerButton.GetComponentInChildren<TextMeshProUGUI>().text = "멀티";
@@ -144,6 +154,7 @@ namespace WitchMendokusai
 
 		private void OnDisable()
 		{
+			DevContent.Changed -= SyncMultiplayerButton;
 			Instance = null;
 		}
 

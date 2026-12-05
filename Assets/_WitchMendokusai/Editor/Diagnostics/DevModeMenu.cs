@@ -14,7 +14,7 @@ namespace WitchMendokusai.EditorTools
 		{
 			bool next = DevContent.StoredChoice == false;
 			DevContent.StoredChoice = next;
-			Debug.Log($"[DEV] 에디터 개발 모드 저장값 = {(next ? "ON" : "OFF")} (Play 를 다시 시작하면 적용)");
+			Debug.Log($"[DEV] 에디터 개발 모드 저장값 = {(next ? "ON" : "OFF")} (바로 적용)");
 		}
 
 		[MenuItem("WM/Dev/Dev Mode - Toggle", true)]

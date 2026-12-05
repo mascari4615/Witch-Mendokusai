@@ -15,6 +15,9 @@ namespace WitchMendokusai
 
 		public void ReactAvatar(AvatarReaction reaction) => OnAvatarReaction(reaction);
 
+		/// <summary> 표현이나 3D 모델이 바뀐 직후 (설정을 바꿔 그 자리에서 다시 입을 때). 모델에 붙은 것 (모자) 을 새 모델에 다시 붙이는 쪽이 받음 </summary>
+		public event Action OnAvatarApplied = delegate { };
+
 		/// <summary> 3D 모델이 보이는 표현인지. 투기장 인형 (표현이 프리팹에 고정) 은 false </summary>
 		public bool IsAvatar3D => body3D != null;
 

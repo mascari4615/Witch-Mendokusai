@@ -95,6 +95,8 @@ namespace WitchMendokusai
 
 			BuildStage(frame.Content);
 			IsOpen = false;
+			SyncSpellAvailability();
+			DevContent.Changed += SyncSpellAvailability;
 
 			inputManager.RegisterInputEvent(InputEventType.MagicBookToggle, InputEventResponseType.Performed, Toggle);
 		}
@@ -106,6 +108,7 @@ namespace WitchMendokusai
 			{
 				return;
 			}
+			DevContent.Changed -= SyncSpellAvailability;
 			if (IsOpen && TimeManager.TryGetExistingInstance(out TimeManager existingTimeManager))
 			{
 				existingTimeManager.Resume(pauseKey);

@@ -63,7 +63,10 @@ namespace WitchMendokusai
 
 			Instance = this;
 			WorldDoor.Register(this);
+			DevContent.Changed += SyncGatherableBinder;
 		}
+
+		private void OnDestroy() => DevContent.Changed -= SyncGatherableBinder;
 
 		/// <summary>싱글 입장. 이미 내 안의 세계면 그대로.</summary>
 		public void EnterSolo()
@@ -219,9 +222,20 @@ namespace WitchMendokusai
 				gameObject.AddComponent<WorldDollBinder>();
 
 			// 주울 것도 같이 — 안 보이면 게임 창에서는 아무것도 못 줍는다(웹 창만 노는 세계가 된다).
-			// 단, 그래픽 없는 임시 네모라 릴리스 빌드에서는 안 띄움 (2026-11-16 데모 플레이 피드백)
-			if (DevContent.IsEnabled(DevFeature.Multiplayer) && GetComponent<WorldGatherableBinder>() == null)
+			SyncGatherableBinder();
+		}
+
+		// 그래픽 없는 임시 네모라 릴리스 빌드에서는 안 띄움 (2026-11-16 데모 플레이 피드백). 세계에 들어가 있는 동안 설정이 바뀌면 바로 붙이고 뗌
+		private void SyncGatherableBinder()
+		{
+			if (Current == null)
+				return;
+			WorldGatherableBinder binder = GetComponent<WorldGatherableBinder>();
+			bool shouldHave = DevContent.IsEnabled(DevFeature.Multiplayer);
+			if (shouldHave && binder == null)
 				gameObject.AddComponent<WorldGatherableBinder>();
+			else if (shouldHave == false && binder != null)
+				Destroy(binder);
 		}
 
 		/// <summary>들어가 있을 때 지우면 나갈 때 지금 세계를 다시 적으므로 못 지운다.</summary>

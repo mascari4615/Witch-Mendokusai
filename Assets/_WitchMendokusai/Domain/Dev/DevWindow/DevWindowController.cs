@@ -80,13 +80,32 @@ namespace WitchMendokusai
 			Instance = this;
 		}
 
+		private bool isDevActive;
+		private VisualElement badge;
+
 		private void Start()
 		{
 			BuildWindow();
 			RegisterBuiltins();
-			// 개발 모드 꺼짐은 배지와 단축키를 걸지 않는다. 창은 만들어 두되 열 길이 없음
-			if (DevContent.IsEnabled(DevFeature.DevWindow) == false)
+			// 개발 모드 꺼짐은 배지와 단축키를 걸지 않는다. 창은 만들어 두되 열 길이 없음. 설정에서 켜고 끄면 바로 걸고 뗌
+			DevContent.Changed += SyncDevAvailability;
+			SyncDevAvailability();
+		}
+
+		private void SyncDevAvailability()
+		{
+			bool shouldBeActive = DevContent.IsEnabled(DevFeature.DevWindow);
+			if (shouldBeActive == isDevActive)
 				return;
+			isDevActive = shouldBeActive;
+			if (shouldBeActive)
+				ActivateDev();
+			else
+				DeactivateDev();
+		}
+
+		private void ActivateDev()
+		{
 			BuildBadge();
 			Showcase.Bind();
 			view.RebuildSidebar(DevModeRegistry.Instance.Modes);
@@ -101,6 +120,17 @@ namespace WitchMendokusai
 			inputManager.RegisterInputEvent(InputEventType.DevWindowToggle, InputEventResponseType.Performed, OnToggle);
 		}
 
+		private void DeactivateDev()
+		{
+			window.Close();
+			badge.RemoveFromHierarchy();
+			badge = null;
+			Showcase.Unbind();
+			view.OnModeSelected -= OnModeSelected;
+			view.CommandLine.OnSubmit -= OnCommandSubmit;
+			inputManager.UnregisterInputEvent(InputEventType.DevWindowToggle, InputEventResponseType.Performed, OnToggle);
+		}
+
 		private void Update()
 		{
 			if (Showcase != null)
@@ -109,6 +139,7 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			DevContent.Changed -= SyncDevAvailability;
 			// 등록 안 한 콜백 해제도 무시라 릴리스 빌드에서도 안전
 			if (Showcase != null)
 				Showcase.Unbind();
@@ -145,7 +176,7 @@ namespace WitchMendokusai
 
 		private void BuildBadge()
 		{
-			VisualElement badge = new() { name = "DevBadge", tooltip = WINDOW_TITLE };
+			badge = new() { name = "DevBadge", tooltip = WINDOW_TITLE };
 			badge.style.position = Position.Absolute;
 			badge.style.top = badgeMargin;
 			badge.style.right = badgeMargin;

@@ -112,6 +112,12 @@ namespace WitchMendokusai
 
 		public void Bind()
 		{
+			// 개발 분류가 꺼져 지금 보던 분류가 사라졌으면 첫 분류로
+			bool isCurrentListed = false;
+			foreach (IEntryProvider provider in providers)
+				isCurrentListed |= provider == CurrentProvider;
+			if (isCurrentListed == false)
+				CurrentProvider = providers[0];
 			BuildCategories();
 			BuildFilters();
 			BuildGrid();

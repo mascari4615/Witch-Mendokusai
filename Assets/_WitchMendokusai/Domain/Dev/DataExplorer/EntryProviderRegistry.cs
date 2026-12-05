@@ -17,6 +17,8 @@ namespace WitchMendokusai
 			providers.Add(provider);
 		}
 
+		public void Remove(IEntryProvider provider) => providers.Remove(provider);
+
 		public IEntryProvider FindById(string id)
 		{
 			for (int i = 0; i < providers.Count; i++)

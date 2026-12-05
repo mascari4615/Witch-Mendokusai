@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace WitchMendokusai
 {
 	// 환경설정 탭의 개발자 묶음. 개발자 모드 (마스터) 는 개별 기능 목록을 보이게 하는 스위치이고, 기능은 목록에서 하나씩 켬 (DevContent, DevFeature)
-	// 모두 저장만 하고 이번 실행은 그대로, 다음 실행부터 적용
+	// 바꾸면 바로 적용 (DevContent 가 저장하고 판정이 달라지면 Changed 를 울림. 켜진 기능을 쓰는 화면들이 그 신호로 다시 맞춤)
 	// 마스터를 켜는 순간 저장된 기능은 모두 꺼짐으로 시작. 명령줄이나 환경변수로 켜진 마스터와 기능은 토글을 잠가 둠 (DevContent.IsForcedByFlag, IsFeatureForcedByFlag)
 	public partial class SettingView
 	{
@@ -12,7 +12,6 @@ namespace WitchMendokusai
 		private const string DEVELOPER_FORCED_TEXT = "실행 옵션으로 켜짐";
 
 		private readonly Dictionary<DevFeature, Toggle> developerFeatureToggles = new();
-		private Label developerPendingNote;
 		private Label developerForcedFeaturesNote;
 		private VisualElement developerFeatureList;
 
@@ -32,17 +31,14 @@ namespace WitchMendokusai
 				toggle.parent.AddToClassList(ROW_DISABLED_CLASS);
 			}
 
-			parent.Add(CreateNote("켜면 아래 기능 목록이 나타납니다. 개발 중인 기능은 목록에서 하나씩 켜야 보입니다. 바꾼 뒤 게임을 다시 실행하면 적용됩니다."));
+			parent.Add(CreateNote("켜면 아래 기능 목록이 나타납니다. 개발 중인 기능은 목록에서 하나씩 켜야 보입니다. 바꾸면 바로 적용됩니다."));
 			if (isForced)
 				parent.Add(CreateNote($"실행 옵션 ({DevContent.COMMAND_LINE_FLAG} 또는 {DevContent.ENVIRONMENT_VARIABLE}) 으로 켜져 있어 여기서 끌 수 없습니다."));
 
 			developerForcedFeaturesNote = CreateNote(DescribeForcedFeatures());
 			parent.Add(developerForcedFeaturesNote);
 			BuildDeveloperFeatureList(parent);
-			developerPendingNote = CreateNote(string.Empty);
-			parent.Add(developerPendingNote);
 			RefreshDeveloperList(isForced || DevContent.StoredChoice);
-			RefreshDeveloperPendingNote();
 		}
 
 		private static Label CreateNote(string text)
@@ -90,7 +86,6 @@ namespace WitchMendokusai
 		private void OnDeveloperFeatureChanged(DevFeature feature, bool isOn)
 		{
 			DevContent.SetStoredFeature(feature, isOn);
-			RefreshDeveloperPendingNote();
 		}
 
 		// 켤 때만 확인을 받음. 토글은 확인을 받을 때까지 꺼진 채로 되돌려 둠 (CreateToggle 이 콜백 뒤에 글자를 쓰므로 한 틱 미룸)
@@ -100,18 +95,17 @@ namespace WitchMendokusai
 			{
 				DevContent.StoredChoice = false;
 				RefreshDeveloperList(false);
-				RefreshDeveloperPendingNote();
 				return;
 			}
 			toggle.schedule.Execute(() => SyncToggle(toggle, false, DescribeOnOff));
-			AskConfirm("개발자 모드를 켤까요?", "개발 기능 목록이 나타나고, 켠 기능에 따라 세이브에 개발용 아이템이 남을 수 있습니다. 기능은 모두 꺼진 채로 시작하고, 다음 실행부터 적용됩니다.", "켜기", () =>
+			AskConfirm("개발자 모드를 켤까요?", "개발 기능 목록이 나타나고, 켠 기능에 따라 세이브에 개발용 아이템이 남을 수 있습니다. 기능은 모두 꺼진 채로 시작합니다.", "켜기", () =>
 			{
-				DevContent.StoredChoice = true;
+				// 개별을 먼저 꺼 둔 뒤 마스터를 켬. 반대로 하면 이전에 켜 둔 기능이 잠깐 켜졌다 꺼져 화면들이 두 번 다시 맞춤
 				DevContent.ClearStoredFeatures();
+				DevContent.StoredChoice = true;
 				SyncToggle(toggle, true, DescribeOnOff);
 				SyncDeveloperFeatureToggles();
 				RefreshDeveloperList(true);
-				RefreshDeveloperPendingNote();
 			});
 		}
 
@@ -130,14 +124,6 @@ namespace WitchMendokusai
 			developerFeatureList.style.display = isMasterOn ? DisplayStyle.Flex : DisplayStyle.None;
 			bool showForcedNote = isMasterOn == false && string.IsNullOrEmpty(developerForcedFeaturesNote.text) == false;
 			developerForcedFeaturesNote.style.display = showForcedNote ? DisplayStyle.Flex : DisplayStyle.None;
-		}
-
-		// 저장값 기준의 다음 실행 판정이 이번 실행과 다를 때만 다음 실행에 바뀐다고 알림
-		private void RefreshDeveloperPendingNote()
-		{
-			bool isPending = DevContent.HasPendingChange();
-			developerPendingNote.text = isPending ? "저장한 변경은 다음 실행부터 적용됩니다." : string.Empty;
-			developerPendingNote.style.display = isPending ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 	}
 }

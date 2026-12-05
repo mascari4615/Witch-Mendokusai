@@ -73,7 +73,7 @@ namespace WitchMendokusai
 			avatar?.SetSelfVisible(visible);
 		}
 
-		// 표현 (3D 모델 또는 2D 그림) 은 이 플레이어가 처음 Init 될 때 한 번만 고름. 설정을 바꿔도 다음 플레이어 생성부터 적용
+		// 표현 (3D 모델 또는 2D 그림) 은 처음 Init 될 때 고르고, 설정이 바뀌면 (HandleAvatarSettingsChanged) 그 자리에서 다시 고름
 		private bool isAvatarApplied;
 		private bool isSelfVisible = true;
 		private PlayerAvatar avatar;
@@ -90,13 +90,30 @@ namespace WitchMendokusai
 				return;
 			}
 
+			avatar = rotation.Avatar;
+			ApplyAvatar();
+		}
+
+		// 지금 설정 (표현과 고른 모델) 대로 입힘. 이미 그 모습이면 아무것도 안 함
+		private void ApplyAvatar()
+		{
 			bool use3D = PlayerAvatarSettings.Use3D;
 			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsEnabled(DevFeature.PlayerModels), PlayerAvatarSettings.ModelId);
-			avatar = rotation.Avatar;
+			if (avatar.IsShowing(use3D, model))
+				return;
 			avatar.Apply(use3D, model);
 			avatar.SetSelfVisible(isSelfVisible);
 			GetComponentInChildren<DollAnimator>(true).ShowRepresentation(use3D, avatar.ModelAnimator);
 			BindBodyColors();
+			OnAvatarApplied();
+		}
+
+		// 표현이나 모델 선택, 개발 모드 (모델 고르기 허용) 가 바뀜. 입기 전이거나 투기장 인형 (avatar 없음) 이면 할 일 없음
+		private void HandleAvatarSettingsChanged()
+		{
+			if (avatar == null)
+				return;
+			ApplyAvatar();
 		}
 
 		/// <summary> 머리 그림을 바꾸고 바꾸기 전 그림을 돌려줌 (등 뒤 시점의 뒷모습) </summary>
@@ -238,6 +255,8 @@ namespace WitchMendokusai
 			base.OnEnable();
 			Health.OnTakeDamage += HandleDamageEffects;
 			Health.OnDied += HandleDeathEffects;
+			PlayerAvatarSettings.Changed += HandleAvatarSettingsChanged;
+			DevContent.Changed += HandleAvatarSettingsChanged;
 		}
 
 		protected override void OnDisable()
@@ -245,6 +264,8 @@ namespace WitchMendokusai
 			base.OnDisable();
 			Health.OnTakeDamage -= HandleDamageEffects;
 			Health.OnDied -= HandleDeathEffects;
+			PlayerAvatarSettings.Changed -= HandleAvatarSettingsChanged;
+			DevContent.Changed -= HandleAvatarSettingsChanged;
 			// 꺼질 때 코루틴이 멈추므로 몸 색이 번쩍인 채 남지 않게
 			ReleaseBodyFlash();
 			invincibleRoutine = null;

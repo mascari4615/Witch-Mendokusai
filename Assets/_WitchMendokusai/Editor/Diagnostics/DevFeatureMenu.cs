@@ -81,7 +81,7 @@ namespace WitchMendokusai.EditorTools
 			bool next = DevContent.GetStoredFeature(feature) == false;
 			DevContent.SetStoredFeature(feature, next);
 			string masterNote = DevContent.StoredChoice ? string.Empty : " (개발자 모드가 꺼져 있어 켜도 동작하지 않음. WM/Dev/Dev Mode - Toggle)";
-			Debug.Log($"[DEV] 에디터 개발 기능 {feature} 저장값 {(next ? "ON" : "OFF")} (Play 를 다시 시작하면 적용){masterNote}");
+			Debug.Log($"[DEV] 에디터 개발 기능 {feature} 저장값 {(next ? "ON" : "OFF")} (바로 적용){masterNote}");
 		}
 
 		private static bool ValidateChecked(DevFeature feature)

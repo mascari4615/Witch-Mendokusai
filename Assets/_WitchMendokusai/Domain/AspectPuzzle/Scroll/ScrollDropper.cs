@@ -24,10 +24,7 @@ namespace WitchMendokusai
 
 		public void Start()
 		{
-			if (DevContent.IsEnabled(DevFeature.ScrollDrop) == false)
-			{
-				return;
-			}
+			// 켜졌는지는 처치마다 읽음 (설정에서 켜고 끄면 바로 적용)
 			EventBusBridge.Subscribe<MonsterKilledEvent>(OnMonsterKilled);
 			subscribed = true;
 		}
@@ -43,6 +40,10 @@ namespace WitchMendokusai
 
 		private void OnMonsterKilled(MonsterKilledEvent killed)
 		{
+			if (DevContent.IsEnabled(DevFeature.ScrollDrop) == false)
+			{
+				return;
+			}
 			ScrollTableSO table = resourceManager.Scrolls;
 			ScrollDropChances chances = new(table.EliteDropPercent, table.BossDropPercent, table.PaperShare);
 			bool isBoss = killed.Monster.Type == MonsterType.Boss;

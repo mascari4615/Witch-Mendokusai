@@ -24,12 +24,9 @@ namespace WitchMendokusai
 
 		private bool IsSpellPanelShown => spellPanel != null && spellPanel.ClassListContains(USS_SPELL_SHOWN);
 
+		// 버튼과 판은 늘 만들어 두고 보임만 개발 기능에 맞춤 (설정에서 켜고 끄면 바로 적용)
 		private void BuildSpellButton(VisualElement top)
 		{
-			if (DevContent.IsEnabled(DevFeature.MagicBookSpells) == false)
-			{
-				return;
-			}
 			spellButton = new(ToggleSpellPanel) { text = SPELL_BUTTON };
 			spellButton.AddToClassList("wm-mb-arena");
 			spellButton.AddToClassList("wm-mb-spell-button");
@@ -37,13 +34,17 @@ namespace WitchMendokusai
 			top.Add(spellButton);
 		}
 
+		private void SyncSpellAvailability()
+		{
+			bool isAvailable = DevContent.IsEnabled(DevFeature.MagicBookSpells);
+			spellButton.style.display = isAvailable ? DisplayStyle.Flex : DisplayStyle.None;
+			if (isAvailable == false)
+				HideSpellPanel();
+		}
+
 		// 하늘 위에 뜨는 판. 위 줄 아래에 놓여 위 줄 버튼은 그대로 눌림
 		private void BuildSpellPanel()
 		{
-			if (DevContent.IsEnabled(DevFeature.MagicBookSpells) == false)
-			{
-				return;
-			}
 			spellPanel = Part(stage, "wm-mb-spells");
 			// 마법이 많거나 설명이 길면 판 안에서 굴림
 			spellList = new ScrollView(ScrollViewMode.Vertical);

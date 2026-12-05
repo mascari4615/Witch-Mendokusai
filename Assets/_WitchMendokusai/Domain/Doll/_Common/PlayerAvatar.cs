@@ -42,6 +42,10 @@ namespace WitchMendokusai
 			modelParent = builtInModel.parent;
 		}
 
+		/// <summary> 지금 이 표현과 모델이 이미 보이는지. 3D 면 같은 모델 Id 일 때만 true, 2D 면 모델은 상관없음. Apply 전에는 false </summary>
+		public bool IsShowing(bool use3D, PlayerAvatarModels.Entry modelEntry)
+			=> model != null && Is3D == use3D && (use3D == false || model.Id == modelEntry.Id);
+
 		/// <summary> Apply 로 3D 를 골랐는지. Apply 전에는 false </summary>
 		public bool Is3D { get; private set; }
 

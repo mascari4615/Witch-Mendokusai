@@ -194,6 +194,9 @@ namespace WitchMendokusai
 		// 얼음처럼 그림 움직임을 멈추는 종류가 하나라도 걸렸으면 정지
 		internal void SetAnimationStopped(bool stopped)
 		{
+			// 설정을 바꿔 3D 모델이 갈아 끼워졌으면 새 모델의 Animator 로 이어 받음
+			if (animatorSearched)
+				AdoptSwappedModelAnimator();
 			if (stopped == animatorStopped)
 				return;
 			if (animatorSearched == false)
@@ -212,6 +215,20 @@ namespace WitchMendokusai
 				animatorSpeed = SetSpeed(animator, stopped, animatorSpeed);
 			if (modelAnimator != null)
 				modelAnimatorSpeed = SetSpeed(modelAnimator, stopped, modelAnimatorSpeed);
+		}
+
+		private void AdoptSwappedModelAnimator()
+		{
+			Animator current = Unit != null && Unit.Body3D != null ? Unit.Body3D.ModelAnimator : null;
+			if (current == animator)
+				current = null;
+			if (current == modelAnimator)
+				return;
+			modelAnimator = current;
+			modelAnimatorSpeed = 1f;
+			// 멈춘 채 갈아 끼웠으면 새 모델도 같이 멈춤
+			if (animatorStopped && modelAnimator != null)
+				modelAnimatorSpeed = SetSpeed(modelAnimator, true, modelAnimatorSpeed);
 		}
 
 		// 멈출 때 지금 속도를 기억하고 0 으로, 풀 때 기억한 속도로. 반환값은 다음에 기억할 속도

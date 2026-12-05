@@ -81,6 +81,7 @@ namespace WitchMendokusai
 			uiRoot = GetComponent<UIRoot>();
 			EventBusBridge.Subscribe<PlayerObjectBoundEvent>(OnPlayerObjectBound);
 			EventBusBridge.Subscribe<PlayerDespawnedEvent>(OnPlayerDespawned);
+			DevContent.Changed += RefreshPlayerModelRow;
 		}
 
 		private void Start()
@@ -103,6 +104,7 @@ namespace WitchMendokusai
 		{
 			EventBusBridge.Unsubscribe<PlayerObjectBoundEvent>(OnPlayerObjectBound);
 			EventBusBridge.Unsubscribe<PlayerDespawnedEvent>(OnPlayerDespawned);
+			DevContent.Changed -= RefreshPlayerModelRow;
 			KeybindRegistry.OnChanged -= RefreshKeyRows;
 			inputManager?.CancelRebind();
 

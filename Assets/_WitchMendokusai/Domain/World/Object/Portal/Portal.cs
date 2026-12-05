@@ -22,11 +22,20 @@ namespace WitchMendokusai
 			this.stageManager = stageManager;
 		}
 
+		// 개발 전용 스테이지로 가는 포털은 개발 기능이 꺼져 있으면 숨김. 숨은 포털도 설정이 바뀌면 다시 보이도록 Awake 에서 구독
+		private bool IsHiddenByDevFeature => TargetStage != null && TargetStage.DevOnly && DevContent.IsEnabled(DevFeature.DevStages) == false;
+
+		private void Awake() => DevContent.Changed += SyncDevVisibility;
+
+		private void OnDestroy() => DevContent.Changed -= SyncDevVisibility;
+
 		private void OnEnable()
 		{
-			if (TargetStage != null && TargetStage.DevOnly && DevContent.IsEnabled(DevFeature.DevStages) == false)
+			if (IsHiddenByDevFeature)
 				gameObject.SetActive(false);
 		}
+
+		private void SyncDevVisibility() => gameObject.SetActive(IsHiddenByDevFeature == false);
 
 		public void OnTriggerEnter(Collider other)
 		{

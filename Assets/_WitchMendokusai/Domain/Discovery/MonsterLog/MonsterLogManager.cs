@@ -42,17 +42,13 @@ namespace WitchMendokusai
 			Rules.ValidateTargets();
 			Book = new MonsterLogBook(slice.Records);
 
-			List<Dungeon> dungeons = new();
-			SOHelper.ForEach<Dungeon>(dungeon => dungeons.Add(dungeon));
-			habitats = MonsterHabitats.Collect(dungeons, DevContent.IsEnabled(DevFeature.DiscoveryDev));
-			catalog.Clear();
-			catalog.AddRange(habitats.Keys);
-			catalog.Sort(Compare);
+			CollectHabitats();
 
 			if (subscribed == false)
 			{
 				EventBusBridge.Subscribe<MonsterKilledEvent>(OnMonsterKilled);
 				EventBusBridge.Subscribe<PlayerDefeatedEvent>(OnPlayerDefeated);
+				DevContent.Changed += OnDevContentChanged;
 				subscribed = true;
 			}
 			Changed();
@@ -64,8 +60,28 @@ namespace WitchMendokusai
 			{
 				EventBusBridge.Unsubscribe<MonsterKilledEvent>(OnMonsterKilled);
 				EventBusBridge.Unsubscribe<PlayerDefeatedEvent>(OnPlayerDefeated);
+				DevContent.Changed -= OnDevContentChanged;
 				subscribed = false;
 			}
+		}
+
+		// 던전 목록으로 도감에 실리는 종과 사는 곳을 다시 모음. 개발 기능 DiscoveryDev 가 켜지면 개발 던전의 종도 실림
+		private void CollectHabitats()
+		{
+			List<Dungeon> dungeons = new();
+			SOHelper.ForEach<Dungeon>(dungeon => dungeons.Add(dungeon));
+			habitats = MonsterHabitats.Collect(dungeons, DevContent.IsEnabled(DevFeature.DiscoveryDev));
+			catalog.Clear();
+			catalog.AddRange(habitats.Keys);
+			catalog.Sort(Compare);
+		}
+
+		private void OnDevContentChanged()
+		{
+			if (Book == null)
+				return;
+			CollectHabitats();
+			Changed();
 		}
 
 		/// <summary>이 종의 단계 목표. 흔한 종, 드문 종, 보스 표가 따로</summary>

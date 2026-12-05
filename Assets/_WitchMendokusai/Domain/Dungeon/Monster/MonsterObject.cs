@@ -98,9 +98,10 @@ namespace WitchMendokusai
 			SpriteRenderer.color = UnitData.Tint;
 			ApplySpriteVariant();
 			// 3D 몸. 자료가 비거나 설정이 2D 면 2D 몸 그대로 (붙어 있던 3D 몸은 끔)
-			meshBody = MonsterMeshBody.Apply(meshBody, MonsterViewSettings.ResolveBody(UnitData.BodyPrefab3D), SpriteRenderer);
+			ApplyMeshBody();
 			ApplyBodyFx();
 			MonsterAffixDriver.Attach(this);
+			MonsterViewSettings.Changed += ApplyMeshBody;
 			ObjectBufferManager.AddObject(ObjectType.Monster, gameObject);
 			hpBar.localScale = Vector3.one;
 			HpBarView.SetRatio(1f);
@@ -124,6 +125,10 @@ namespace WitchMendokusai
 			if (eliteProfile != null)
 				ApplyEliteHealth();
 		}
+
+		// 나올 때와 몬스터 표현 설정이 바뀔 때 (나와 있는 몬스터가 그 자리에서 몸을 바꿔 끼움)
+		private void ApplyMeshBody()
+			=> meshBody = MonsterMeshBody.Apply(meshBody, MonsterViewSettings.ResolveBody(UnitData.BodyPrefab3D), SpriteRenderer);
 
 		// 생김새 변종: 자료의 Sprites 에 그림이 있으면 나올 때마다 하나를 고름.
 		// 프레임 애니메이션이 그림을 덮어쓰므로 변종이 있으면 애니메이터를 끄고, 움직임은 재질 셰이더의 젤 출렁임이 맡음
@@ -281,6 +286,7 @@ namespace WitchMendokusai
 		protected override void OnDisable()
 		{
 			base.OnDisable();
+			MonsterViewSettings.Changed -= ApplyMeshBody;
 			GroundGenerator.UnregisterAnchor(UnitMovement);
 			ObjectBufferManager.RemoveObject(ObjectType.Monster, gameObject);
 			StopAllCoroutines();

@@ -57,6 +57,32 @@ namespace WitchMendokusai.Tests
 			Assert.IsTrue(PlayerAvatarSettings.Use3D);
 		}
 
+		// 바꾸면 바로 적용: 값이 달라질 때만 Changed 가 한 번 울려 플레이어가 그 자리에서 모습을 다시 입음
+		[Test]
+		public void Changing_a_choice_raises_Changed_once_and_saving_the_same_value_does_not()
+		{
+			int raised = 0;
+			System.Action onChanged = () => raised++;
+			PlayerAvatarSettings.Changed += onChanged;
+			try
+			{
+				PlayerAvatarSettings.Use3D = true;
+				Assert.AreEqual(0, raised, "기본값과 같은 값은 안 울림");
+				PlayerAvatarSettings.Use3D = false;
+				Assert.AreEqual(1, raised);
+				PlayerAvatarSettings.Use3D = false;
+				Assert.AreEqual(1, raised);
+				PlayerAvatarSettings.ModelId = "timeto_chibi";
+				Assert.AreEqual(2, raised);
+				PlayerAvatarSettings.ModelId = "timeto_chibi";
+				Assert.AreEqual(2, raised);
+			}
+			finally
+			{
+				PlayerAvatarSettings.Changed -= onChanged;
+			}
+		}
+
 		[Test]
 		public void Model_choice_only_counts_in_dev_mode()
 		{

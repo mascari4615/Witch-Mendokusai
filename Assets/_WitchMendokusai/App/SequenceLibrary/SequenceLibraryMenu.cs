@@ -25,19 +25,42 @@ namespace WitchMendokusai.SequenceLibrary
         public bool IsOpen { get { return opened; } }
         public ContentScenePlayer Player { get { return stage == null ? null : stage.Player; } }
 
+        private static bool isDataReady;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Register()
         {
             BootObserver.OnPhaseEntered -= OnBootPhase;
             BootObserver.OnPhaseEntered += OnBootPhase;
+            DevContent.Changed -= SyncWithDevContent;
+            DevContent.Changed += SyncWithDevContent;
+            SceneManager.sceneLoaded -= OnAnySceneLoaded;
+            SceneManager.sceneLoaded += OnAnySceneLoaded;
             instance = null;
+            isDataReady = false;
         }
 
         private static void OnBootPhase(BootPhase phase)
         {
-            // 개발용 보관함. 릴리스 로비에 표시 금지 (사용자 2026-11-04)
-            if (DevContent.IsEnabled(DevFeature.SequenceLibrary) == false) return;
-            if (phase != BootPhase.DataReady || instance != null || SceneManager.GetActiveScene().name != "Lobby") return;
+            if (phase == BootPhase.DataReady) isDataReady = true;
+            SyncWithDevContent();
+        }
+
+        private static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode) => SyncWithDevContent();
+
+        // 개발용 보관함. 릴리스 로비에 표시 금지 (사용자 2026-11-04). 설정에서 개발 기능을 켜고 끄면 바로 만들고 지움
+        private static void SyncWithDevContent()
+        {
+            if (DevContent.IsEnabled(DevFeature.SequenceLibrary) == false)
+            {
+                if (instance != null)
+                {
+                    Destroy(instance.gameObject);
+                    instance = null;
+                }
+                return;
+            }
+            if (isDataReady == false || instance != null || SceneManager.GetActiveScene().name != "Lobby") return;
             LifetimeScope scope = LifetimeScope.Find<RootLifetimeScope>();
             GameObject host = new GameObject("Sequence library");
             instance = host.AddComponent<SequenceLibraryMenu>();

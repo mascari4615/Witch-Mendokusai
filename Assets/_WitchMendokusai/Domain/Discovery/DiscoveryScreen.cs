@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -126,13 +127,29 @@ namespace WitchMendokusai
 			DiscoveryUnlocks.Register(new PlantSpecimenUnlockSource());
 
 			Providers.Register(new MonsterDiscoveryCategory(monsterLog, settings));
-			// 잠금 기록이 없거나 데모에서 안 쓰는 분류는 개발 빌드에만
-			if (DevContent.IsEnabled(DevFeature.DiscoveryDev))
+			SyncDevCategories();
+		}
+
+		// 잠금 기록이 없거나 데모에서 안 쓰는 분류는 개발 기능이 켜졌을 때만. 화면을 열 때마다 맞춤 (설정에서 바꾸면 다음에 열 때 바로 적용)
+		private readonly List<IEntryProvider> devCategories = new();
+
+		private void SyncDevCategories()
+		{
+			bool shouldShow = DevContent.IsEnabled(DevFeature.DiscoveryDev);
+			if (shouldShow == (devCategories.Count > 0))
+				return;
+			if (shouldShow)
 			{
-				Providers.Register(new PlantDiscoveryCategory());
-				Providers.Register(new ItemDiscoveryCategory());
-				Providers.Register(new BlockDiscoveryCategory());
+				devCategories.Add(new PlantDiscoveryCategory());
+				devCategories.Add(new ItemDiscoveryCategory());
+				devCategories.Add(new BlockDiscoveryCategory());
+				foreach (IEntryProvider category in devCategories)
+					Providers.Register(category);
+				return;
 			}
+			foreach (IEntryProvider category in devCategories)
+				Providers.Remove(category);
+			devCategories.Clear();
 		}
 
 		private void BuildScreen()
@@ -207,6 +224,7 @@ namespace WitchMendokusai
 			}
 			IsOpen = true;
 			CloseOthers();
+			SyncDevCategories();
 			listPage.Activate();
 			ShowList();
 			UiSfx.Play(UiSfxEvent.WindowOpen);

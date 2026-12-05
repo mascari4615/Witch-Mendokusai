@@ -42,6 +42,30 @@ namespace WitchMendokusai.Tests
 			Assert.IsTrue(MonsterViewSettings.Use3D);
 		}
 
+		// 바꾸면 바로 적용: 값이 달라질 때만 Changed 가 한 번 울려 나와 있는 몬스터가 그 자리에서 몸을 바꿔 끼움
+		[Test]
+		public void Changing_the_choice_raises_Changed_once_and_saving_the_same_value_does_not()
+		{
+			int raised = 0;
+			System.Action onChanged = () => raised++;
+			MonsterViewSettings.Changed += onChanged;
+			try
+			{
+				MonsterViewSettings.Use3D = true;
+				Assert.AreEqual(0, raised, "기본값과 같은 값은 안 울림");
+				MonsterViewSettings.Use3D = false;
+				Assert.AreEqual(1, raised);
+				MonsterViewSettings.Use3D = false;
+				Assert.AreEqual(1, raised);
+				MonsterViewSettings.Use3D = true;
+				Assert.AreEqual(2, raised);
+			}
+			finally
+			{
+				MonsterViewSettings.Changed -= onChanged;
+			}
+		}
+
 		[Test]
 		public void Resolve_gives_the_body_only_in_3D_and_falls_back_to_2D_without_one()
 		{

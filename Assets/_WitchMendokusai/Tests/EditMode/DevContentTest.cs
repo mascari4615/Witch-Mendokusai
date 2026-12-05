@@ -10,8 +10,88 @@ namespace WitchMendokusai.Tests
 	// 실제 PlayerPrefs 와 명령줄은 건드리지 않음. 판정 규칙 (Resolve, ResolveFeature, HasFlag, ParseFeatures) 과 시험용 override 만 봄
 	public class DevContentTest
 	{
+		private bool savedMasterChoice;
+		private bool[] savedFeatureChoices;
+
+		// 저장값을 바꾸는 시험이 있어 사용자의 실제 저장값을 기억했다가 되돌림
+		[SetUp]
+		public void RememberStoredChoices()
+		{
+			savedMasterChoice = DevContent.StoredChoice;
+			savedFeatureChoices = new bool[DevContent.AllFeatures.Count];
+			for (int index = 0; index < savedFeatureChoices.Length; index++)
+				savedFeatureChoices[index] = DevContent.GetStoredFeature(DevContent.AllFeatures[index]);
+		}
+
 		[TearDown]
-		public void ResetOverride() => DevContent.OverrideForTest(null, null);
+		public void ResetOverride()
+		{
+			DevContent.OverrideForTest(null, null);
+			for (int index = 0; index < savedFeatureChoices.Length; index++)
+				DevContent.SetStoredFeature(DevContent.AllFeatures[index], savedFeatureChoices[index]);
+			DevContent.StoredChoice = savedMasterChoice;
+		}
+
+		// 설정에서 바꾸면 다시 실행하지 않아도 바로 적용되고, 판정이 달라질 때만 Changed 가 한 번 울림
+		[Test]
+		public void StoredChoicesApplyImmediatelyAndRaiseChangedOnlyWhenTheResultChanges()
+		{
+			if (DevContent.IsForcedByFlag || DevContent.IsFeatureForcedByFlag(DevFeature.HotbarKeys))
+				Assert.Ignore("실행 옵션으로 켜진 실행은 저장값으로 못 바꿈");
+			DevContent.OverrideForTest(null, null);
+			DevContent.ClearStoredFeatures();
+			DevContent.StoredChoice = false;
+			int raised = 0;
+			Action onChanged = () => raised++;
+			DevContent.Changed += onChanged;
+			try
+			{
+				DevContent.SetStoredFeature(DevFeature.HotbarKeys, true);
+				Assert.AreEqual(0, raised, "마스터가 꺼져 있으면 기능을 켜 둬도 판정은 그대로");
+				Assert.IsFalse(DevContent.IsEnabled(DevFeature.HotbarKeys));
+
+				DevContent.StoredChoice = true;
+				Assert.AreEqual(1, raised);
+				Assert.IsTrue(DevContent.IsMasterOn);
+				Assert.IsTrue(DevContent.IsEnabled(DevFeature.HotbarKeys), "마스터를 켜는 순간 저장해 둔 기능이 바로 켜짐");
+				Assert.IsTrue(KeybindRegistry.IsEnabledInThisBuild(InputEventType.HotbarSlot1), "키 거름도 다시 실행 없이 따라감");
+
+				DevContent.StoredChoice = true;
+				DevContent.SetStoredFeature(DevFeature.HotbarKeys, true);
+				Assert.AreEqual(1, raised, "같은 값을 다시 저장하면 안 울림");
+
+				DevContent.SetStoredFeature(DevFeature.HotbarKeys, false);
+				Assert.AreEqual(2, raised);
+				Assert.IsFalse(DevContent.IsEnabled(DevFeature.HotbarKeys));
+				Assert.IsFalse(KeybindRegistry.IsEnabledInThisBuild(InputEventType.HotbarSlot1));
+
+				DevContent.SetStoredFeature(DevFeature.HotbarKeys, true);
+				DevContent.StoredChoice = false;
+				Assert.AreEqual(4, raised, "마스터를 끄면 켜 둔 기능도 바로 꺼짐");
+				Assert.IsFalse(DevContent.IsEnabled(DevFeature.HotbarKeys));
+			}
+			finally
+			{
+				DevContent.Changed -= onChanged;
+			}
+		}
+
+		[Test]
+		public void OverrideForTestRaisesChanged()
+		{
+			int raised = 0;
+			Action onChanged = () => raised++;
+			DevContent.Changed += onChanged;
+			try
+			{
+				DevContent.OverrideForTest(true, new[] { DevFeature.DevStages });
+				Assert.AreEqual(1, raised);
+			}
+			finally
+			{
+				DevContent.Changed -= onChanged;
+			}
+		}
 
 		// 마스터와 기능은 override 만 따라감. 에디터에서 실제 판정은 저장값에 달려 있어 덮어써야 두 쪽을 모두 시험함
 		[Test]

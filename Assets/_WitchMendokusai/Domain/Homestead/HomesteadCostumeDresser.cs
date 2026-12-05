@@ -34,6 +34,8 @@ namespace WitchMendokusai
 		{
 			sim.Changed -= Refresh;
 			EventBusBridge.Unsubscribe<PlayerObjectBoundEvent>(OnBound);
+			if (player != null)
+				player.OnAvatarApplied -= Refresh;
 			if (hat != null)
 				UnityEngine.Object.Destroy(hat.gameObject);
 		}
@@ -42,7 +44,11 @@ namespace WitchMendokusai
 
 		private void Dress(PlayerObject target)
 		{
+			// 설정을 바꿔 모델이 갈아 끼워지면 모자를 새 모델의 머리 뼈에 다시 붙임
+			if (player != null)
+				player.OnAvatarApplied -= Refresh;
 			player = target;
+			player.OnAvatarApplied += Refresh;
 			shownHat = string.Empty;
 			shownOutfit = string.Empty;
 			Refresh();
