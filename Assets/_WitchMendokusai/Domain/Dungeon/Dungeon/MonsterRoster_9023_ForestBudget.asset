@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0df80162be4143eb86b42a983a358b22, type: 3}
+  m_Name: MonsterRoster_9023_ForestBudget
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.MonsterRoster
+  <BasicWeight>k__BackingField: 70
+  <MiniWeight>k__BackingField: 25
+  <ChampionWeight>k__BackingField: 5
+  <MiniHealthMultiplier>k__BackingField: 1
+  <MiniScaleMultiplier>k__BackingField: 1
+  <Entries>k__BackingField:
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 4f25ead5ae81f4645a28cf31239e5a74, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 0
+    <Cost>k__BackingField: 2
+  - <Monster>k__BackingField: {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 0
+    <Cost>k__BackingField: 2
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 473eb54ca0151684ca8411fd1914123f, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 1
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: bbe0583fb36c49c7b7b3bd45af8fdd94, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 1
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: ab24c2555a737204a9520c2fcf5da203, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 2
+    <Cost>k__BackingField: 5
+  - <Monster>k__BackingField: {fileID: 11400000, guid: c6db0cbafde144a6bc4ffca716da44fb, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 2
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 5ebfe6165c9041a2ac22d05bc68ba5fe, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 2
+    <Cost>k__BackingField: 5
+  - <Monster>k__BackingField: {fileID: 11400000, guid: ba81b4cedffb421abe18329dd80d7ee5, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 2
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 474bbf1a7d124067a6da9006b53af87a, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 2
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 25abc5db2f2b4df48a690bde1dca3df7, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 2
+    <Cost>k__BackingField: 3
+  - <Monster>k__BackingField: {fileID: 11400000, guid: ab005c86dd7da954680b3ab4602b255b, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 3
+    <Cost>k__BackingField: 6
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 3a798427415847758aa2714e6d47837d, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 3
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: efd01aa3488c358488a9c5b03a759d41, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 3
+    <Cost>k__BackingField: 2
+  - <Monster>k__BackingField: {fileID: 11400000, guid: e7e6851b6110468099e7abd941ee9644, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 4
+    <Cost>k__BackingField: 8
+  - <Monster>k__BackingField: {fileID: 11400000, guid: ee1282ae3f9e4b30ad48b5bfd5f57ad1, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 4
+    <Cost>k__BackingField: 4
+  - <Monster>k__BackingField: {fileID: 11400000, guid: ba0d0ca203d10ee4c8882ef82f118415, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 5
+    <Cost>k__BackingField: 2
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 44760449275eb004db761ffc958fcd85, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 5
+    <Cost>k__BackingField: 8
+  - <Monster>k__BackingField: {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 6
+    <Cost>k__BackingField: 2
+  - <Monster>k__BackingField: {fileID: 11400000, guid: 2ceb99060a689664cac66fc04dc07a75, type: 2}
+    <Weight>k__BackingField: 1
+    <MinMinute>k__BackingField: 9
+    <Cost>k__BackingField: 150
