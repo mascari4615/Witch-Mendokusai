@@ -16,6 +16,9 @@ namespace WitchMendokusai
 		private readonly List<EliteTierCandidate> budgetTierCandidates = new();
 		// 감독관이 쥔 뽑기의 정예 층. 쥐는 동안 바뀌지 않음 (새 뽑기를 할 때만 다시 정함)
 		private int budgetHeldTier = EliteTierRules.REGULAR;
+		// 보스 슬롯. 슬롯이 있으면 보스급은 크레딧으로 안 사고 슬롯 시각에 따로 내보냄. 슬롯마다 보스는 시작할 때 정함
+		private BossSlotSchedule budgetBossSlots;
+		private Monster[] budgetSlotBosses = Array.Empty<Monster>();
 
 		public float BudgetCredits => budgetDirector == null ? 0f : budgetDirector.Credits;
 
@@ -24,6 +27,8 @@ namespace WitchMendokusai
 		{
 			budgetDirector = null;
 			budgetRoster = null;
+			budgetBossSlots = null;
+			budgetSlotBosses = Array.Empty<Monster>();
 			if (curDungeon.SpawnMode != DungeonSpawnMode.Budget)
 			{
 				return;
@@ -35,6 +40,7 @@ namespace WitchMendokusai
 
 			SpawnBudgetProfile profile = curDungeon.SpawnBudget;
 			curDungeon.Roster.RequireBudgetReady(profile.CreditCap);
+			curDungeon.Roster.RequireBossSlotsReady(profile.BossSlotSeconds);
 			// 검사를 다 마친 뒤에 필드를 채움. 중간에 던지면 반쯤 채워진 감독관이 남지 않음
 			List<EliteTierCandidate> tierCandidates = new();
 			foreach (EliteTier tier in profile.EliteTiers)
@@ -53,13 +59,46 @@ namespace WitchMendokusai
 				tierCandidates.Add(tier.ToCandidate());
 			}
 
+			BossSlotSchedule bossSlots = new BossSlotSchedule(profile.BossSlotSeconds);
+			Monster[] slotBosses = new Monster[bossSlots.Count];
+			for (int slotIndex = 0; slotIndex < slotBosses.Length; slotIndex++)
+			{
+				int slotMinute = Mathf.FloorToInt(bossSlots.SecondsOf(slotIndex) / 60f);
+				slotBosses[slotIndex] = curDungeon.Roster.Entries[curDungeon.Roster.PickChampionIndex(slotMinute, Random.value)].Monster;
+			}
+
 			budgetRoster = curDungeon.Roster;
+			budgetBossSlots = bossSlots;
+			budgetSlotBosses = slotBosses;
 			budgetDirector = new BudgetDirector(profile.ToSettings());
 			budgetMaxSpawnsPerPoll = profile.MaxSpawnsPerPoll;
 			budgetProfile = profile;
 			budgetHeldTier = EliteTierRules.REGULAR;
 			budgetTierCandidates.Clear();
 			budgetTierCandidates.AddRange(tierCandidates);
+		}
+
+		// 보스 슬롯의 예고와 등장. 숨 고르기 패턴이나 크레딧과 상관없이 시각대로 감 (보스는 시간표 보스 웨이브와 같은 약속)
+		private void UpdateBossSlots()
+		{
+			if (budgetBossSlots == null)
+			{
+				return;
+			}
+
+			float elapsed = (float)dungeonManager.Context.ElapsedTime.TotalSeconds;
+			int announced = budgetBossSlots.NextAnnounce(elapsed, bossAnnounceLeadSeconds);
+			if (announced != BossSlotSchedule.NONE)
+			{
+				float startTime = budgetBossSlots.SecondsOf(announced);
+				EventBusBridge.Publish(new BossAnnouncedEvent { Monster = budgetSlotBosses[announced], StartTime = startTime, LeadSeconds = startTime - elapsed });
+			}
+
+			int spawned = budgetBossSlots.NextSpawn(elapsed);
+			if (spawned != BossSlotSchedule.NONE)
+			{
+				StartCoroutine(SpawnMonster(budgetSlotBosses[spawned], spawnDelay, dungeonManager.Context.CurDifficulty, true));
+			}
 		}
 
 		private void UpdateBudget()
@@ -105,7 +144,7 @@ namespace WitchMendokusai
 		// 새로 뽑기: 종을 뽑고, 정예가 될 수 있는 종 (보스급 아님) 이면 층도 뽑음
 		private int PickBudgetEntry(int minute)
 		{
-			int index = budgetRoster.PickIndex(minute, Random.value, Random.value);
+			int index = budgetRoster.PickIndex(minute, Random.value, Random.value, budgetBossSlots.Count == 0);
 			budgetHeldTier = EliteTierRules.REGULAR;
 			if (index == RosterRules.NONE)
 			{

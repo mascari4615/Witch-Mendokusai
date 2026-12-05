@@ -17,6 +17,8 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0f), Tooltip("정예가 아닌 일반으로 나올 상대 가중치. 정예 층 가중치와 비교됨. 임시값 (AI)")] public float RegularWeight { get; private set; } = 84f;
 		[field: SerializeField, Tooltip("정예 층 목록. 비우면 정예 없음. 잡몹과 미니만 정예가 되고 보스급은 안 됨")] public List<EliteTier> EliteTiers { get; private set; } = new();
 
+		[field: SerializeField, Min(0f), Tooltip("보스 슬롯 시각 (경과 초). 비우면 슬롯 없음. 슬롯이 있으면 보스급은 크레딧으로 안 사고 슬롯 시각에 내보냄. 임시값 (AI)")] public List<float> BossSlotSeconds { get; private set; } = new();
+
 		public BudgetSettings ToSettings() => new BudgetSettings(IncomePerSecond, IncomeGrowthPerMinute, CreditCap, StartCredits);
 	}
 }

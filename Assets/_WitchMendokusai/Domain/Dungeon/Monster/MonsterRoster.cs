@@ -26,7 +26,17 @@ namespace WitchMendokusai
 		public CategoryWeights CategoryWeights => new CategoryWeights(BasicWeight, MiniWeight, ChampionWeight);
 
 		// 고른 칸의 번호. 고를 것이 없으면 RosterRules.NONE
-		public int PickIndex(int minute, float categoryRoll, float entryRoll)
+		// includeChampions 가 false 면 보스급은 뽑기에서 뺌 (보스 슬롯이 따로 내는 던전)
+		public int PickIndex(int minute, float categoryRoll, float entryRoll, bool includeChampions = true)
+		{
+			CategoryWeights weights = includeChampions ? CategoryWeights : new CategoryWeights(BasicWeight, MiniWeight, 0f);
+			return RosterRules.Pick(BuildCandidates(), weights, minute, categoryRoll, entryRoll);
+		}
+
+		// 보스급 칸만 뽑음. 보스 슬롯이 이번에 내보낼 보스를 정할 때 씀
+		public int PickChampionIndex(int minute, float entryRoll) => RosterRules.Pick(BuildCandidates(), new CategoryWeights(0f, 0f, 1f), minute, 0f, entryRoll);
+
+		private List<RosterCandidate> BuildCandidates()
 		{
 			List<RosterCandidate> candidates = new List<RosterCandidate>(Entries.Count);
 			foreach (MonsterRosterEntry entry in Entries)
@@ -37,8 +47,20 @@ namespace WitchMendokusai
 				}
 				candidates.Add(new RosterCandidate(entry.Monster.EffectiveCategory, entry.Weight, entry.MinMinute));
 			}
+			return candidates;
+		}
 
-			return RosterRules.Pick(candidates, CategoryWeights, minute, categoryRoll, entryRoll);
+		// 보스 슬롯마다 그 시각에 고를 수 있는 보스급 칸이 있어야 함. 없으면 슬롯이 조용히 비어 던전 설정이 거짓이 됨
+		public void RequireBossSlotsReady(IReadOnlyList<float> slotSeconds)
+		{
+			for (int slotIndex = 0; slotIndex < slotSeconds.Count; slotIndex++)
+			{
+				int minute = (int)(slotSeconds[slotIndex] / 60f);
+				if (PickChampionIndex(minute, 0f) == RosterRules.NONE)
+				{
+					throw new InvalidOperationException($"{name}: 보스 슬롯 {slotIndex} ({slotSeconds[slotIndex]}초, {minute}분) 에 고를 수 있는 보스급 칸이 없음");
+				}
+			}
 		}
 
 		// 예산 방식으로 돌리기 전 검사. 값이 없거나 상한보다 큰 칸이 있으면 영영 못 사거나 공짜가 되어 던전 설정이 거짓이 됨

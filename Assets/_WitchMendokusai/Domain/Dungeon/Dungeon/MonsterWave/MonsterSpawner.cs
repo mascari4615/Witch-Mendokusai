@@ -108,6 +108,7 @@ namespace WitchMendokusai
 			for (int i = waves.Count - 1; i >= 0; i--)
 				UpdateWave(i);
 			UpdateBudget();
+			UpdateBossSlots();
 			UpdateEvents();
 			UpdateBossAnnounces();
 			UpdateMapObjects();

@@ -54,6 +54,9 @@ MonoBehaviour:
     <StartCredits>k__BackingField: 20
     <MaxSpawnsPerPoll>k__BackingField: 3
     <RegularWeight>k__BackingField: 84
+    <BossSlotSeconds>k__BackingField:
+    - 120
+    - 240
     <EliteTiers>k__BackingField:
       - <Name>k__BackingField: Yellow
         <CostMultiplier>k__BackingField: 3
