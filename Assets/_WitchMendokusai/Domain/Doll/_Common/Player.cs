@@ -85,7 +85,6 @@ namespace WitchMendokusai
 			EventBusBridge.Subscribe<PlayerSkillUseRequestedEvent>(OnSkillUseRequested);
 			EventBusBridge.Subscribe<PlayerSprintChangedEvent>(OnSprintChanged);
 			EventBusBridge.Subscribe<PlayerCrouchChangedEvent>(OnCrouchChanged);
-			EventBusBridge.Subscribe<PlayerAutoAimToggledEvent>(OnAutoAimToggled);
 			EventBusBridge.Subscribe<PlayerInteractRequestedEvent>(OnInteractRequested);
 			EventBusBridge.Subscribe<CameraPerspectiveChangedEvent>(OnCameraPerspectiveChanged);
 		}
@@ -113,7 +112,6 @@ namespace WitchMendokusai
 			EventBusBridge.Unsubscribe<PlayerSkillUseRequestedEvent>(OnSkillUseRequested);
 			EventBusBridge.Unsubscribe<PlayerSprintChangedEvent>(OnSprintChanged);
 			EventBusBridge.Unsubscribe<PlayerCrouchChangedEvent>(OnCrouchChanged);
-			EventBusBridge.Unsubscribe<PlayerAutoAimToggledEvent>(OnAutoAimToggled);
 			EventBusBridge.Unsubscribe<PlayerInteractRequestedEvent>(OnInteractRequested);
 			EventBusBridge.Unsubscribe<CameraPerspectiveChangedEvent>(OnCameraPerspectiveChanged);
 		}
@@ -141,7 +139,6 @@ namespace WitchMendokusai
 		private void OnSkillUseRequested(PlayerSkillUseRequestedEvent evt) => TryUseSkill(evt.SkillIndex);
 		private void OnSprintChanged(PlayerSprintChangedEvent evt) => sprintInput.SetPressed(evt.IsSprinting);
 		private void OnCrouchChanged(PlayerCrouchChangedEvent evt) => SetCrouching(evt.IsCrouching);
-		private void OnAutoAimToggled(PlayerAutoAimToggledEvent evt) => SetAutoAim(IsAutoAim == false);
 		private void OnInteractRequested(PlayerInteractRequestedEvent evt) => TryInteract();
 		private void OnCameraPerspectiveChanged(CameraPerspectiveChangedEvent evt) => Object.SetSelfVisible(evt.IsFirstPerson == false);
 
@@ -149,7 +146,7 @@ namespace WitchMendokusai
 		{
 			// 최근접 대상 탐색은 프레임당 한 번, 조준 위치와 방향은 그 결과로 계산
 			GameObject nearestTarget = aim.GetNearestTarget();
-			// 마우스 조준, 조준 모드 (Y) 를 켜면 가장 가까운 적. 클릭 공격 복구와 함께 되살림 (사용자 2026-11-21)
+			// 마우스 조준, 자동 공격 (퀵 메뉴) 을 켜면 가장 가까운 적. 클릭 공격 복구와 함께 되살림 (사용자 2026-11-21)
 			// 손가락 모드는 마우스 자리가 마지막 터치 (공격 버튼 자리) 라서 가장 가까운 적, 없으면 바라보는 방향
 			// 전투 시야 (어깨 시점, 마우스 잠금) 는 화면 중앙 조준점. 출처 선택 규칙은 PlayerAim.ChooseSource
 			Vector3 lookDirection = inputManager.IsTouchMode ? Object.UnitMovement.LookDirection : Vector3.zero;
@@ -210,6 +207,8 @@ namespace WitchMendokusai
 		{
 			Object.UnitMovement.StopJump();
 		}
+
+		public void ToggleAutoAim() => SetAutoAim(IsAutoAim == false);
 
 		public void SetAutoAim(bool isAutoAim)
 		{

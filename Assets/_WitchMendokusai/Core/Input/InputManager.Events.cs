@@ -18,7 +18,6 @@ namespace WitchMendokusai
 			{ InputEventType.Jump, InputMapType.Player },
 			{ InputEventType.Click0, InputMapType.Player },
 			{ InputEventType.Click1, InputMapType.Player },
-			{ InputEventType.ChangeMode, InputMapType.Player },
 			{ InputEventType.Scroll, InputMapType.Player },
 			{ InputEventType.Sprint, InputMapType.Player },
 			{ InputEventType.Crouch, InputMapType.Player },

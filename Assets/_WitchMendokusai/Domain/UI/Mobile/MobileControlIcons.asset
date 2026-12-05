@@ -21,8 +21,6 @@ MonoBehaviour:
     Icon: {fileID: 2800000, guid: 862f00bf63474ea69a52f067a8abeb6d, type: 3}
   - EventType: 6
     Icon: {fileID: 2800000, guid: b1c4444c99a5bd44888ddfaa2d69d83d, type: 3}
-  - EventType: 4
-    Icon: {fileID: 2800000, guid: 9de3daea73568c941a7d2347a0981336, type: 3}
   - EventType: 19
     Icon: {fileID: 2800000, guid: cdcf999897f4f1a41adcfb0fa15f8ba2, type: 3}
   - EventType: 1
@@ -51,6 +49,7 @@ MonoBehaviour:
     Icon: {fileID: 2800000, guid: 6a36a6e4f72453a4d85e928f0b886ede, type: 3}
   - EventType: 22
     Icon: {fileID: 2800000, guid: 9dd58b05ac201334fb38de094708b62a, type: 3}
+  <AutoAim>k__BackingField: {fileID: 2800000, guid: 9de3daea73568c941a7d2347a0981336, type: 3}
   <WindowMenu>k__BackingField: {fileID: 2800000, guid: b351a1bc9ffd063458764e557be92dbd, type: 3}
   <LayoutEdit>k__BackingField: {fileID: 2800000, guid: 7c171f19fe6b13b4c9ee90681a83eb02, type: 3}
   <LayoutDone>k__BackingField: {fileID: 2800000, guid: ed7000f8ec5a5be4bb80e0e4438b18f9, type: 3}

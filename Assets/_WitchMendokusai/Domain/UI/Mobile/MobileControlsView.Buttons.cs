@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -185,9 +186,8 @@ namespace WitchMendokusai
 			topRow.Add(MakeHoldButton("보조", InputEventType.Click1, actionButtonSize * 0.8f));
 			sprintButton = MakeHoldButton("뛰기", InputEventType.Sprint, actionButtonSize * 0.8f);
 			topRow.Add(sprintButton);
-			// 조준 모드도 키 하나(Y)에만 있었다 — 폰에선 조준으로 바꿀 방법이 0 이었다.
-			// 누르는 순간 「바꿔라」가 나가는 종류라 이 버튼으로 그대로 된다(떼는 것은 아무도 안 듣는다).
-			topRow.Add(MakeHoldButton("조준", InputEventType.ChangeMode, actionButtonSize * 0.8f));
+			// 자동 공격과 수동 공격 전환 (PC 는 퀵 메뉴, 폰은 이 버튼)
+			topRow.Add(MakeCommandButton("조준", Icons.AutoAim, ToggleAutoAim, actionButtonSize * 0.8f));
 			column.Add(topRow);
 
 			// 말걸기는 가끔 뜨는 버튼. 묶음 배치에 끼우면 나타날 때마다 다른 버튼이 밀림 (2026-11-17 실기 "기존 버튼이 움직이는 경우는 본 적이 없어")
@@ -420,6 +420,42 @@ namespace WitchMendokusai
 			//   계속 뛰는 식이다. 권한을 잃는 순간을 뗀 것으로 친다.
 			button.RegisterCallback<PointerCaptureOutEvent>(_ => ReleaseHeld(inputEventType, button));
 
+			return button;
+		}
+
+		private static void ToggleAutoAim()
+		{
+			if (PlayerProvider.TryGetExistingInstance(out PlayerProvider provider) && provider.HasPlayer)
+				provider.Current.ToggleAutoAim();
+		}
+
+		/// <summary>
+		/// 키 이벤트 없는 명령용 둥근 버튼 (눌린 상태 유지 없이 누르는 순간 한 번 실행)
+		/// </summary>
+		private VisualElement MakeCommandButton(string label, Texture2D icon, Action command, float rawSize)
+		{
+			float size = TouchFriendly(rawSize);
+			Label button = new Label { name = "MobileButton_" + label };
+			button.style.width = size;
+			button.style.height = size;
+			button.style.marginLeft = 10;
+			button.style.marginTop = 10;
+			button.style.borderTopLeftRadius = size;
+			button.style.borderTopRightRadius = size;
+			button.style.borderBottomLeftRadius = size;
+			button.style.borderBottomRightRadius = size;
+			button.style.backgroundColor = new Color(0.1f, 0.12f, 0.17f, 0.55f);
+			SetBorder(button, new Color(0.75f, 0.8f, 0.9f, 0.4f), 2f);
+			button.style.color = new Color(0.93f, 0.95f, 0.99f, 1f);
+			button.style.unityTextAlign = TextAnchor.MiddleCenter;
+			button.pickingMode = PickingMode.Position;
+			ApplyIcon(button, icon, label);
+
+			button.RegisterCallback<PointerDownEvent>(evt =>
+			{
+				command();
+				evt.StopPropagation();
+			});
 			return button;
 		}
 

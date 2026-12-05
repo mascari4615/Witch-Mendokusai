@@ -57,7 +57,7 @@ namespace WitchMendokusai
 						),
 						#endregion
 
-						// 플레이어 이벤트(Space/Jump/Click0/Click1/Sprint/Crouch/ChangeMode/BuildModeToggle/Submit)
+						// 플레이어 이벤트(Space/Jump/Click0/Click1/Sprint/Crouch/BuildModeToggle/Submit)
 						// = 의도적으로 미등록 → 관전 중 전투·상호작용 입력 무효 (strategyEvents 가 매 스왑 clear 됨).
 					};
 

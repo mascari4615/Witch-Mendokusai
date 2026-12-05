@@ -26,10 +26,9 @@ namespace WitchMendokusai
 		Click0,
 		[InputEvent("전투", "보조 공격", "<Mouse>/rightButton")]
 		Click1,
-		[InputEvent("전투", "조준 모드 전환", "<Keyboard>/y", DevFeature = DevFeature.AimToggleKeys)]
-		ChangeMode,
+		// 번호 4 는 삭제한 조준 모드 전환 (Y 키). 이 열거형은 에셋에 정수로 저장되므로 뒤 번호가 밀리지 않게 고정하고 4 는 재사용 금지. 자동 공격과 수동 공격은 퀵 메뉴 (QuickMenuCatalog)
 		[InputEvent("월드", "스크롤", "<Mouse>/scroll")]
-		Scroll,
+		Scroll = 5,
 		[InputEvent("이동", "달리기", "<Keyboard>/ctrl")]
 		Sprint,
 		[InputEvent("이동", "앉기", "<Keyboard>/c")]

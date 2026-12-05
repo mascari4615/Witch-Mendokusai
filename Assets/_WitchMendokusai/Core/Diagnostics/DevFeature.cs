@@ -28,7 +28,5 @@ namespace WitchMendokusai
 		BuildKeys = 9,
 		// 솥 지도 N, 큰 지도 T, 카메라 F5, F6
 		ViewKeys = 10,
-		// 조준 모드 전환 Y. 앉기 C 는 일반 키 (2026-12-02 개발 기능에서 뺌)
-		AimToggleKeys = 11,
 	}
 }

@@ -28,10 +28,6 @@ namespace WitchMendokusai
 		public bool IsCrouching;
 	}
 
-	public struct PlayerAutoAimToggledEvent
-	{
-	}
-
 	public struct PlayerInteractRequestedEvent
 	{
 	}

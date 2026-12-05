@@ -76,12 +76,6 @@ namespace WitchMendokusai.EditorTools
 		[MenuItem(FEATURES_MENU + nameof(DevFeature.ViewKeys), true)]
 		private static bool ValidateViewKeys() => ValidateChecked(DevFeature.ViewKeys);
 
-		[MenuItem(FEATURES_MENU + nameof(DevFeature.AimToggleKeys))]
-		private static void ToggleAimToggleKeys() => Toggle(DevFeature.AimToggleKeys);
-
-		[MenuItem(FEATURES_MENU + nameof(DevFeature.AimToggleKeys), true)]
-		private static bool ValidateAimToggleKeys() => ValidateChecked(DevFeature.AimToggleKeys);
-
 		private static void Toggle(DevFeature feature)
 		{
 			bool next = DevContent.GetStoredFeature(feature) == false;

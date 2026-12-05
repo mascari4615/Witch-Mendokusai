@@ -81,13 +81,6 @@ namespace WitchMendokusai
 						),
 
 						new(
-							InputEventType.ChangeMode,
-							InputEventResponseType.Performed,
-							() => EventBusBridge.Publish(new PlayerAutoAimToggledEvent()),
-							() => CanExecute(InputEventType.ChangeMode)
-						),
-
-						new(
 							InputEventType.Barrage,
 							InputEventResponseType.Performed,
 							() => EventBusBridge.Publish(new PlayerBarrageRequestedEvent()),
@@ -198,7 +191,6 @@ namespace WitchMendokusai
 					GameConditionType.IsSpectating
 				}
 			},
-			{ InputEventType.ChangeMode, new[] { GameConditionType.IsTyping } },
 			{ InputEventType.Barrage, new[] { GameConditionType.IsTyping, GameConditionType.IsPaused, GameConditionType.IsDied, GameConditionType.IsViewingUI, GameConditionType.IsInTransition } },
 			{
 				InputEventType.BuildModeToggle,

@@ -19,6 +19,7 @@ namespace WitchMendokusai
 		}
 
 		[SerializeField] private List<Entry> entries = new();
+		[field: SerializeField] public Texture2D AutoAim { get; private set; }
 		[field: SerializeField] public Texture2D WindowMenu { get; private set; }
 		[field: SerializeField] public Texture2D LayoutEdit { get; private set; }
 		[field: SerializeField] public Texture2D LayoutDone { get; private set; }

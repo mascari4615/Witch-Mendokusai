@@ -70,15 +70,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "ChangeMode",
-                    "type": "Button",
-                    "id": "b5fa9941-4a8f-4f3d-bb99-873b6c204325",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "Barrage",
                     "type": "Button",
                     "id": "61715ed9-9c9e-5773-b5ce-5e41e406297c",
@@ -463,17 +454,6 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Click1",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "41f48614-7d5a-428d-bec7-b69b1761f4bb",
-                    "path": "<Keyboard>/y",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ChangeMode",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

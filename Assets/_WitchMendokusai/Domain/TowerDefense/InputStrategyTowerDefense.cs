@@ -178,7 +178,7 @@ namespace WitchMendokusai
 						),
 						#endregion
 
-						// 플레이어 이벤트(Space/Jump/Sprint/Crouch/ChangeMode/BuildModeToggle/Submit) = 의도적 미등록
+						// 플레이어 이벤트(Space/Jump/Sprint/Crouch/BuildModeToggle/Submit) 은 의도적으로 등록하지 않음
 						// — 이 모드엔 플레이어 캐릭터가 없다(Arena 관전과 동형 원칙).
 					};
 
