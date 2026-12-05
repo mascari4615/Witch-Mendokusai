@@ -135,13 +135,47 @@ namespace WitchMendokusai.EditorTools
 			return land.Undulation * (broad + fine * 0.45f);
 		}
 
+		// 지형 특징 하나의 높이 기여와 바위 비율. 윤곽 밖은 0
+		private static float FeatureHeight(RorFeature feature, Vector2 point, out float rock)
+		{
+			float radians = feature.Angle * Mathf.Deg2Rad;
+			float cosine = Mathf.Cos(radians);
+			float sine = Mathf.Sin(radians);
+			Vector2 offset = point - feature.Center;
+			float along = (offset.x * cosine + offset.y * sine) / feature.Radii.x;
+			float across = (-offset.x * sine + offset.y * cosine) / feature.Radii.y;
+			float warp = 1f + feature.OutlineWarp * (Mathf.PerlinNoise(point.x * 0.06f + feature.Seed * 7.3f, point.y * 0.06f + feature.Seed * 3.7f) * 2f - 1f);
+			float inside = 1f - Mathf.Sqrt(along * along + across * across) * warp;
+			rock = 0f;
+			if (inside <= 0f)
+				return 0f;
+			float profile = Mathf.SmoothStep(0f, 1f, inside / feature.Edge);
+			float rough = (Mathf.PerlinNoise(point.x * 0.17f + feature.Seed * 1.9f, point.y * 0.17f + feature.Seed * 5.3f) * 2f - 1f) * feature.TopNoise;
+			rock = feature.Rock * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.5f, inside) * 0.4f + profile * 0.6f);
+			return (feature.Height + rough) * profile;
+		}
+
+		// 모든 특징의 높이 합과 가장 센 바위 비율
+		public float FeatureOffset(Vector2 point, out float rock)
+		{
+			float total = 0f;
+			rock = 0f;
+			for (int i = 0; i < recipe.Features.Length; i++)
+			{
+				total += FeatureHeight(recipe.Features[i], point, out float featureRock);
+				rock = Mathf.Max(rock, featureRock);
+			}
+			return total;
+		}
+
 		// 주 덩이 윗면. 윤곽 밖에서도 값을 돌려주며 호출한 쪽이 Mask 로 거름
 		public float MainTop(Vector2 point)
 		{
 			RorLandmass land = recipe.Main;
 			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / recipe.EntryFlatRadius);
-			float height = TierHeight(point) + Undulate(land, point) * entryFade;
 			float rampWeight = RampWeight(point, out float rampHeight, out float _);
+			float height = TierHeight(point) + Undulate(land, point) * entryFade
+				+ FeatureOffset(point, out float _) * entryFade * (1f - rampWeight);
 			height = Mathf.Lerp(height, rampHeight + Undulate(land, point) * 0.2f * entryFade, rampWeight);
 			float mask = Mask(land, point);
 			return height - RIM_ROLL_DROP * (1f - Mathf.SmoothStep(0f, 1f, mask / RIM_ROLL_BAND));
@@ -162,7 +196,8 @@ namespace WitchMendokusai.EditorTools
 			if (mask > 0f)
 			{
 				height = MainTop(point);
-				rock = 1f - Mathf.SmoothStep(0f, 1f, mask / (RIM_ROLL_BAND * 1.4f));
+				FeatureOffset(point, out float featureRock);
+				rock = Mathf.Max(1f - Mathf.SmoothStep(0f, 1f, mask / (RIM_ROLL_BAND * 1.4f)), featureRock);
 				return true;
 			}
 			for (int i = 0; i < recipe.Satellites.Length; i++)

@@ -40,6 +40,23 @@ namespace WitchMendokusai.EditorTools
 		public float Width = 8f;
 	}
 
+	// 단 위에 솟거나 꺼지는 타원 지형 특징. 양수 Height 는 언덕이나 바위 능선, 음수는 웅덩이
+	// 경사로 길 (RorRamp) 위에서는 약해져 길이 막히지 않음. 런타임 던전 생성기가 같은 자료를 채울 수 있게 순수 수치만 둠
+	[Serializable]
+	public sealed class RorFeature
+	{
+		public string Name = "feature";
+		public Vector2 Center;
+		public Vector2 Radii = new(16f, 12f);
+		[Tooltip("긴 축이 +x 에서 +z 쪽으로 돌아간 각 (도)")] public float Angle;
+		[Tooltip("가운데 높이 (m). 음수면 꺼짐")] public float Height = 5f;
+		[Range(0.1f, 1f), Tooltip("옆면이 서는 폭 비율. 작을수록 가파른 벽, 1 이면 완만한 언덕")] public float Edge = 1f;
+		[Tooltip("윗면 거친 진폭 (m)")] public float TopNoise = 0.4f;
+		[Range(0f, 0.5f), Tooltip("윤곽 일그러짐")] public float OutlineWarp = 0.2f;
+		[Range(0f, 1f), Tooltip("바위 질감을 입히는 세기")] public float Rock;
+		public int Seed;
+	}
+
 	[Serializable]
 	public sealed class RorStageRecipe
 	{
@@ -53,6 +70,7 @@ namespace WitchMendokusai.EditorTools
 		public RorLandmass Main = new();
 		public RorTier[] Tiers = Array.Empty<RorTier>();
 		public RorRamp[] Ramps = Array.Empty<RorRamp>();
+		[Tooltip("단 위 언덕, 바위 능선, 웅덩이. 높이 함수에 더해짐")] public RorFeature[] Features = Array.Empty<RorFeature>();
 		[Tooltip("단 사이 절벽이 서는 폭의 절반 (m). 작을수록 가파름")] public float StepSoftness = 1.8f;
 		[Tooltip("단 경계가 일그러지는 정도")] public float TierWarp = 0.28f;
 		[Tooltip("진입 둘레 윗면 굴곡이 서서히 켜지는 반지름 (m)")] public float EntryFlatRadius = 12f;

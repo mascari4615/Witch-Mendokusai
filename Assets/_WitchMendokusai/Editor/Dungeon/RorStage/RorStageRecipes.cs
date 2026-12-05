@@ -38,14 +38,26 @@ namespace WitchMendokusai.EditorTools
 				OutlineWarp = 0.22f,
 				Keel = 38f,
 				Lip = 3.6f,
-				Undulation = 1.0f,
+				Undulation = 2.4f,
 				Seed = 3,
 			},
 			Tiers = new[]
 			{
 				new RorTier { Name = "Lower meadow", Center = new Vector2(0f, 0f), Bias = 14f, Height = 0f },
-				new RorTier { Name = "Middle terraces", Center = new Vector2(66f, 58f), Bias = 12f, Height = 11f },
-				new RorTier { Name = "Upper ruin crown", Center = new Vector2(20f, 112f), Bias = 8f, Height = 24f },
+				new RorTier { Name = "Middle terraces", Center = new Vector2(66f, 58f), Bias = 12f, Height = 14f },
+				new RorTier { Name = "Upper ruin crown", Center = new Vector2(20f, 112f), Bias = 8f, Height = 30f },
+			},
+			// 지형 특징: 아래 단 언덕과 웅덩이, 가운데 단 바위 능선, 위 단 바위 능선. 경사로 위에서는 약해짐
+			Features = new[]
+			{
+				new RorFeature { Name = "Meadow knoll west", Center = new Vector2(-42f, 30f), Radii = new Vector2(20f, 15f), Angle = 20f, Height = 5.5f, Edge = 1f, TopNoise = 0.5f, Seed = 61 },
+				new RorFeature { Name = "Meadow knoll south", Center = new Vector2(34f, -26f), Radii = new Vector2(22f, 16f), Angle = -15f, Height = 4.5f, Edge = 1f, TopNoise = 0.5f, Seed = 62 },
+				new RorFeature { Name = "Meadow hollow", Center = new Vector2(-8f, 52f), Radii = new Vector2(18f, 13f), Angle = 35f, Height = -2.8f, Edge = 0.9f, TopNoise = 0.2f, Seed = 63 },
+				new RorFeature { Name = "Terrace spine", Center = new Vector2(104f, 34f), Radii = new Vector2(34f, 7f), Angle = 40f, Height = 8f, Edge = 0.35f, TopNoise = 0.9f, OutlineWarp = 0.3f, Rock = 0.8f, Seed = 64 },
+				new RorFeature { Name = "Terrace crest", Center = new Vector2(112f, 78f), Radii = new Vector2(28f, 6f), Angle = 100f, Height = 9f, Edge = 0.35f, TopNoise = 0.9f, OutlineWarp = 0.3f, Rock = 0.8f, Seed = 65 },
+				new RorFeature { Name = "Terrace knoll", Center = new Vector2(84f, 92f), Radii = new Vector2(20f, 15f), Angle = 0f, Height = 6f, Edge = 0.8f, TopNoise = 0.6f, Seed = 66 },
+				new RorFeature { Name = "Crown wall east", Center = new Vector2(58f, 138f), Radii = new Vector2(34f, 7f), Angle = 8f, Height = 10f, Edge = 0.35f, TopNoise = 1.0f, OutlineWarp = 0.3f, Rock = 0.85f, Seed = 67 },
+				new RorFeature { Name = "Crown knoll west", Center = new Vector2(-14f, 128f), Radii = new Vector2(20f, 14f), Angle = -20f, Height = 6.5f, Edge = 0.8f, TopNoise = 0.6f, Seed = 68 },
 			},
 			Ramps = new[]
 			{
