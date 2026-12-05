@@ -18,7 +18,7 @@ namespace WitchMendokusai.EditorTools
 		public static void Populate(Transform scenery, IRorStageField field, RorStageRecipe recipe, string artFolder)
 		{
 			RorBackdropRecipe backdrop = recipe.Backdrop;
-			if (backdrop.Ridges.Length == 0 && backdrop.Props.Length == 0 && backdrop.Forests.Length == 0 && backdrop.Falls.Length == 0)
+			if (backdrop.Ridges.Length == 0 && backdrop.Props.Length == 0 && backdrop.Masses.Length == 0 && backdrop.Forests.Length == 0 && backdrop.Falls.Length == 0)
 				return;
 
 			string folder = EnsureFolder(artFolder, BACKDROP_FOLDER);
@@ -45,6 +45,14 @@ namespace WitchMendokusai.EditorTools
 				Vector3 toCenter = new(backdrop.Center.x - position.x, 0f, backdrop.Center.y - position.z);
 				Quaternion rotation = Quaternion.LookRotation(toCenter) * Quaternion.Euler(0f, prop.Yaw, 0f);
 				AddPart(root, prop.Name, mesh, material, position, rotation);
+			}
+			foreach (RorBackdropMass mass in backdrop.Masses)
+			{
+				string meshName = "Mass_" + mass.Name;
+				Mesh mesh = SaveMesh(RorBackdropMassMesh.Build(backdrop, mass, meshName), folder + "/" + meshName + ".asset");
+				usedMeshes.Add(meshName);
+				Material material = BackdropMaterial(folder + "/" + meshName + ".mat", recipe, Color.white, mass.Haze, lightDirection, backdrop.LightStrength);
+				AddPart(root, mass.Name, mesh, material, Vector3.zero, Quaternion.identity);
 			}
 			foreach (RorBackdropForest forest in backdrop.Forests)
 			{

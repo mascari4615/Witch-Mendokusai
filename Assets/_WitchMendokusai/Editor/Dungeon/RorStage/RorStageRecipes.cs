@@ -212,8 +212,6 @@ namespace WitchMendokusai.EditorTools
 					Ridges = new[]
 					{
 						new RorBackdropRidge { Name = "Terraced cliffs", Distance = 240f, Arc = new Vector2(20f, 160f), Height = new Vector2(70f, 130f), TerraceSteps = 6, Haze = 0.40f, RockLight = new Color(0.58f, 0.46f, 0.58f), RockDark = new Color(0.38f, 0.30f, 0.42f), NoiseDegrees = 14f, Lean = 0.25f, Seed = 3 },
-						new RorBackdropRidge { Name = "Near ridge", Distance = 330f, Height = new Vector2(80f, 150f), Haze = 0.58f, RockLight = new Color(0.62f, 0.50f, 0.62f), RockDark = new Color(0.42f, 0.34f, 0.46f), NoiseDegrees = 11f, Seed = 5 },
-						new RorBackdropRidge { Name = "Mid ridge", Distance = 500f, Height = new Vector2(170f, 280f), Haze = 0.78f, NoiseDegrees = 8f, RockLight = new Color(0.72f, 0.60f, 0.70f), RockDark = new Color(0.52f, 0.42f, 0.54f), Seed = 7 },
 						new RorBackdropRidge { Name = "Far ridge", Distance = 720f, Height = new Vector2(270f, 400f), Haze = 0.92f, NoiseDegrees = 6f, RockLight = new Color(0.80f, 0.68f, 0.74f), RockDark = new Color(0.62f, 0.50f, 0.60f), Seed = 9 },
 					},
 					Props = new[]
@@ -221,23 +219,18 @@ namespace WitchMendokusai.EditorTools
 						new RorBackdropProp { Name = "Near arch", Shape = RorPropShape.Arch, Polar = new Vector2(98f, 175f), Size = new Vector3(150f, 110f, 30f), BaseHeight = -45f, Haze = 0.5f, Tint = new Color(0.78f, 0.58f, 0.60f), Damage = 0.2f, Seed = 75 },
 						new RorBackdropProp { Name = "Great arch", Shape = RorPropShape.Arch, Polar = new Vector2(100f, 540f), Size = new Vector3(400f, 300f, 46f), BaseHeight = -70f, Haze = 0.84f, Tint = new Color(0.86f, 0.66f, 0.66f), Damage = 0.2f, Seed = 21 },
 						new RorBackdropProp { Name = "Back arch", Shape = RorPropShape.Arch, Polar = new Vector2(265f, 520f), Size = new Vector3(300f, 230f, 40f), BaseHeight = -60f, Haze = 0.7f, Tint = new Color(0.86f, 0.66f, 0.66f), Damage = 0.3f, Seed = 51 },
-						new RorBackdropProp { Name = "Stack south", Shape = RorPropShape.Spire, Polar = new Vector2(215f, 400f), Size = new Vector3(70f, 240f, 70f), BaseHeight = -50f, Haze = 0.66f, Tint = new Color(0.84f, 0.64f, 0.66f), Seed = 52 },
-						new RorBackdropProp { Name = "Stack southeast", Shape = RorPropShape.Spire, Polar = new Vector2(320f, 430f), Size = new Vector3(60f, 220f, 60f), BaseHeight = -50f, Haze = 0.68f, Tint = new Color(0.84f, 0.64f, 0.68f), Seed = 53 },
-						new RorBackdropProp { Name = "Stack west", Shape = RorPropShape.Spire, Polar = new Vector2(135f, 210f), Size = new Vector3(60f, 170f, 60f), BaseHeight = -50f, Haze = 0.76f, Tint = new Color(0.84f, 0.64f, 0.66f), Seed = 22 },
-						new RorBackdropProp { Name = "Stack east", Shape = RorPropShape.Spire, Polar = new Vector2(62f, 230f), Size = new Vector3(70f, 180f, 70f), BaseHeight = -50f, Haze = 0.80f, Tint = new Color(0.84f, 0.64f, 0.68f), Seed = 23 },
 						new RorBackdropProp { Name = "Sun ring", Shape = RorPropShape.Ring, Polar = new Vector2(75f, 640f), Size = new Vector3(280f, 280f, 24f), BaseHeight = 90f, Haze = 0.6f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.35f, Seed = 24 },
 						new RorBackdropProp { Name = "Ring pillar a", Shape = RorPropShape.Pillar, Polar = new Vector2(70f, 625f), Size = new Vector3(22f, 240f, 22f), BaseHeight = -20f, Haze = 0.6f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.3f, Seed = 25 },
 						new RorBackdropProp { Name = "Ring pillar b", Shape = RorPropShape.Pillar, Polar = new Vector2(80f, 635f), Size = new Vector3(20f, 300f, 20f), BaseHeight = -20f, Haze = 0.6f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.15f, Seed = 26 },
 						new RorBackdropProp { Name = "Ring pillar c", Shape = RorPropShape.Pillar, Polar = new Vector2(88f, 610f), Size = new Vector3(20f, 190f, 20f), BaseHeight = -20f, Haze = 0.58f, Tint = new Color(0.92f, 0.82f, 0.78f), Damage = 0.6f, Seed = 27 },
 					},
-					Forests = new[]
-					{
-						new RorBackdropForest { Name = "Row A", Distance = new Vector2(260f, 25f), Arc = new Vector2(90f, 360f), Count = 160, Height = new Vector2(60f, 110f), BaseHeight = -40f, Haze = 0.30f, RootColor = new Color(0.28f, 0.16f, 0.25f), TipColor = new Color(0.48f, 0.28f, 0.32f), Seed = 31 },
-						new RorBackdropForest { Name = "Row B", Distance = new Vector2(320f, 35f), Arc = new Vector2(90f, 360f), Count = 200, Height = new Vector2(80f, 140f), BaseHeight = -40f, Haze = 0.50f, RootColor = new Color(0.36f, 0.21f, 0.29f), TipColor = new Color(0.58f, 0.35f, 0.37f), Seed = 33 },
-						new RorBackdropForest { Name = "Row C", Distance = new Vector2(400f, 40f), Arc = new Vector2(90f, 360f), Count = 240, Height = new Vector2(110f, 180f), BaseHeight = -40f, Haze = 0.66f, RootColor = new Color(0.44f, 0.27f, 0.33f), TipColor = new Color(0.66f, 0.42f, 0.43f), Seed = 34 },
-						new RorBackdropForest { Name = "Row D", Distance = new Vector2(500f, 40f), Arc = new Vector2(90f, 360f), Count = 280, Height = new Vector2(150f, 230f), BaseHeight = -40f, Haze = 0.82f, RootColor = new Color(0.54f, 0.36f, 0.39f), TipColor = new Color(0.75f, 0.52f, 0.49f), Seed = 32 },
-					},
-					Falls = new[]
+					Masses = new[]
+						{
+							new RorBackdropMass { Name = "Near masses", Distance = new Vector2(190f, 30f), Arc = new Vector2(90f, 360f), Count = 9, Height = new Vector2(90f, 170f), Width = new Vector2(50f, 90f), BaseHeight = -60f, Haze = 0.30f, RockLight = new Color(0.50f, 0.38f, 0.56f), RockDark = new Color(0.30f, 0.22f, 0.38f), Seed = 81 },
+							new RorBackdropMass { Name = "Mid masses", Distance = new Vector2(330f, 50f), Arc = new Vector2(90f, 360f), Count = 15, Height = new Vector2(150f, 280f), Width = new Vector2(70f, 130f), BaseHeight = -80f, Haze = 0.58f, RockLight = new Color(0.60f, 0.48f, 0.64f), RockDark = new Color(0.38f, 0.29f, 0.46f), Seed = 82 },
+							new RorBackdropMass { Name = "Far masses", Distance = new Vector2(520f, 80f), Arc = new Vector2(90f, 360f), Count = 22, Height = new Vector2(220f, 380f), Width = new Vector2(90f, 170f), BaseHeight = -100f, Haze = 0.82f, RockLight = new Color(0.68f, 0.56f, 0.70f), RockDark = new Color(0.48f, 0.38f, 0.56f), Seed = 83 },
+						},
+						Falls = new[]
 					{
 						new RorBackdropFall { Name = "Cliff waterfall", Polar = new Vector2(82f, 236f), Width = new Vector2(26f, 52f), Heights = new Vector2(92f, -30f), Haze = 0.5f, TopColor = new Color(0.98f, 0.88f, 0.84f), BottomColor = new Color(0.98f, 0.80f, 0.74f), Seed = 41 },
 					},

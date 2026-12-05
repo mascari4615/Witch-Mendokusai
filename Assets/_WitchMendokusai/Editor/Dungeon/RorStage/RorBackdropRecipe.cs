@@ -44,6 +44,31 @@ namespace WitchMendokusai.EditorTools
 		public int Seed = 1;
 	}
 
+	// 먼 큰 덩어리 군집 한 띠. 윗면이 평평하고 모서리가 둥근 단순한 기둥을 거리별로 겹쳐 세움
+	// 면 수를 줄인 큰 형태가 주인공이고 색은 가까운 곳이 진하고 먼 곳은 안개색으로 수렴 (Haze)
+	[Serializable]
+	public sealed class RorBackdropMass
+	{
+		public string Name = "mass band";
+		[Tooltip("중심에서 띠까지 거리 (m)와 앞뒤로 흩어지는 폭 (m)")] public Vector2 Distance = new(300f, 40f);
+		[Tooltip("방위 가운데와 폭 (도). 폭 360 이면 한 바퀴")] public Vector2 Arc = new(90f, 360f);
+		public int Count = 10;
+		[Tooltip("기둥 높이 최소와 최대 (m)")] public Vector2 Height = new(120f, 260f);
+		[Tooltip("기둥 지름 최소와 최대 (m)")] public Vector2 Width = new(60f, 130f);
+		[Tooltip("밑 높이 (m, 구름바다 면 기준). 구름바다보다 낮으면 구름에 잠김")] public float BaseHeight = -60f;
+		[Range(3, 16), Tooltip("둘레 변 수. 적을수록 큼직한 면")] public int Sides = 9;
+		[Tooltip("세로 지층 칸 수")] public int Rows = 6;
+		[Range(0f, 0.5f), Tooltip("둘레 모서리 흔들림. 클수록 울퉁불퉁")] public float Roughness = 0.12f;
+		[Range(0f, 0.6f), Tooltip("꼭대기로 갈수록 좁아지는 정도")] public float Taper = 0.18f;
+		[Range(0f, 0.4f), Tooltip("가운데가 부푸는 정도")] public float Bulge = 0.1f;
+		[Tooltip("앞뒤로 눌린 비율 최소와 최대. 1 이면 원형 단면")] public Vector2 Aspect = new(0.75f, 1.15f);
+		[Range(0f, 1f), Tooltip("안개색으로 바랜 정도. 멀수록 큼")] public float Haze = 0.5f;
+		[Range(0f, 0.6f), Tooltip("지층 띠 명암 흔들림")] public float StrataContrast = 0.12f;
+		public Color RockLight = new(0.70f, 0.58f, 0.74f);
+		public Color RockDark = new(0.42f, 0.32f, 0.50f);
+		public int Seed = 1;
+	}
+
 	// 먼 침엽수 숲 한 줄. 원뿔 단을 쌓은 나무 여러 그루를 메시 하나로 합침
 	[Serializable]
 	public sealed class RorBackdropForest
@@ -84,6 +109,7 @@ namespace WitchMendokusai.EditorTools
 		[Tooltip("해 방향에 따른 명암 강도")] public float LightStrength = 0.35f;
 		public RorBackdropRidge[] Ridges = Array.Empty<RorBackdropRidge>();
 		public RorBackdropProp[] Props = Array.Empty<RorBackdropProp>();
+		public RorBackdropMass[] Masses = Array.Empty<RorBackdropMass>();
 		public RorBackdropForest[] Forests = Array.Empty<RorBackdropForest>();
 		public RorBackdropFall[] Falls = Array.Empty<RorBackdropFall>();
 	}
