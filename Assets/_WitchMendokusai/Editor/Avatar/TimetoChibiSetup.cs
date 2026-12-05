@@ -44,16 +44,19 @@ namespace WitchMendokusai.EditorTools
 		private const string HEAD_BONE = "Head";
 		private const string BROW_PREFIX = "Brow_";
 		private static readonly string[] EYE_NODES = { "Eye_R_mesh", "Eye_L_mesh" };
-		private static readonly (string shapeName, float closure)[] LID_KEYS = { ("Blink_33", 0.33f), ("Blink_66", 0.66f), ("Blink_85", 0.85f) };
-		private static readonly (AvatarExpression expression, float lidClosure, string[] parts)[] LOOKS =
+		private static readonly AvatarSetupCommon.LidKeySpec[] LID_KEYS =
 		{
-			(AvatarExpression.Neutral, 0f, new[] { "Eye_R_mesh", "Eye_L_mesh", "VMouth_cat" }),
-			(AvatarExpression.Happy, 0f, new[] { "Happy_R", "Happy_L", "Brow_arch_R", "Brow_arch_L", "VMouth_cat" }),
-			(AvatarExpression.Joy, 0f, new[] { "Happy_R", "Happy_L", "Brow_raised_R", "Brow_raised_L", "VMouth_laugh", "Sparkles" }),
-			(AvatarExpression.Determined, 0.30f, new[] { "Eye_R_mesh", "Eye_L_mesh", "Brow_angry_R", "Brow_angry_L", "VMouth_flat" }),
-			(AvatarExpression.Hurt, 0f, new[] { "XEye_R", "XEye_L", "Brow_sad_R", "Brow_sad_L", "VMouth_wavy", "Sweat" }),
-			(AvatarExpression.Surprised, 0f, new[] { "Eye_R_mesh", "Eye_L_mesh", "Brow_raised_R", "Brow_raised_L", "VMouth_o" }),
-			(AvatarExpression.Sad, 0.35f, new[] { "Eye_R_mesh", "Eye_L_mesh", "Brow_sad_R", "Brow_sad_L", "VMouth_frown", "Tear" }),
+			new("Blink_33", 0.33f), new("Blink_66", 0.66f), new("Blink_85", 0.85f),
+		};
+		private static readonly AvatarSetupCommon.LookSpec[] LOOKS =
+		{
+			new(AvatarExpression.Neutral, 0f, "Eye_R_mesh", "Eye_L_mesh", "VMouth_cat"),
+			new(AvatarExpression.Happy, 0f, "Happy_R", "Happy_L", "Brow_arch_R", "Brow_arch_L", "VMouth_cat"),
+			new(AvatarExpression.Joy, 0f, "Happy_R", "Happy_L", "Brow_raised_R", "Brow_raised_L", "VMouth_laugh", "Sparkles"),
+			new(AvatarExpression.Determined, 0.30f, "Eye_R_mesh", "Eye_L_mesh", "Brow_angry_R", "Brow_angry_L", "VMouth_flat"),
+			new(AvatarExpression.Hurt, 0f, "XEye_R", "XEye_L", "Brow_sad_R", "Brow_sad_L", "VMouth_wavy", "Sweat"),
+			new(AvatarExpression.Surprised, 0f, "Eye_R_mesh", "Eye_L_mesh", "Brow_raised_R", "Brow_raised_L", "VMouth_o"),
+			new(AvatarExpression.Sad, 0.35f, "Eye_R_mesh", "Eye_L_mesh", "Brow_sad_R", "Brow_sad_L", "VMouth_frown", "Tear"),
 		};
 
 		[MenuItem("WM/Avatar/Setup Timeto Chibi")]
@@ -161,58 +164,6 @@ namespace WitchMendokusai.EditorTools
 			importer.SaveAndReimport();
 		}
 
-		private static SkinnedMeshRenderer FindSkin(SkinnedMeshRenderer[] skins, string nodeName)
-		{
-			SkinnedMeshRenderer found = skins.FirstOrDefault(skin => skin.name == nodeName);
-			if (found == null)
-				throw new InvalidOperationException("FBX 에 렌더러가 없음: " + nodeName);
-			return found;
-		}
-
-		// 부품은 몸을 뺀 렌더러 전부 (FBX 는 켜짐 상태를 못 넘기므로 구동자가 시작할 때 모두 끔). 표정표는 LOOKS
-		private static void WriteFaceDriver(AvatarFaceVectorDriver driver, SkinnedMeshRenderer[] skins, SkinnedMeshRenderer[] brows, Renderer faceMask, StringBuilder log)
-		{
-			SkinnedMeshRenderer body = FindSkin(skins, BODY_NODE);
-			SkinnedMeshRenderer[] partSkins = skins.Where(skin => skin != body).ToArray();
-			SerializedObject serialized = new(driver);
-			SerializedProperty partList = serialized.FindProperty("parts");
-			partList.arraySize = partSkins.Length;
-			for (int index = 0; index < partSkins.Length; index++)
-				partList.GetArrayElementAtIndex(index).objectReferenceValue = partSkins[index];
-			SerializedProperty eyeList = serialized.FindProperty("eyes");
-			eyeList.arraySize = EYE_NODES.Length;
-			for (int index = 0; index < EYE_NODES.Length; index++)
-				eyeList.GetArrayElementAtIndex(index).objectReferenceValue = FindSkin(skins, EYE_NODES[index]);
-			SerializedProperty keyList = serialized.FindProperty("lidKeys");
-			keyList.arraySize = LID_KEYS.Length;
-			for (int index = 0; index < LID_KEYS.Length; index++)
-			{
-				SerializedProperty key = keyList.GetArrayElementAtIndex(index);
-				AvatarSetupCommon.Back(key, "ShapeName").stringValue = LID_KEYS[index].shapeName;
-				AvatarSetupCommon.Back(key, "Closure").floatValue = LID_KEYS[index].closure;
-			}
-			SerializedProperty lookList = serialized.FindProperty("looks");
-			lookList.arraySize = LOOKS.Length;
-			for (int lookIndex = 0; lookIndex < LOOKS.Length; lookIndex++)
-			{
-				SerializedProperty look = lookList.GetArrayElementAtIndex(lookIndex);
-				AvatarSetupCommon.Back(look, "Expression").enumValueIndex = (int)LOOKS[lookIndex].expression;
-				AvatarSetupCommon.Back(look, "LidClosure").floatValue = LOOKS[lookIndex].lidClosure;
-				SerializedProperty visible = AvatarSetupCommon.Back(look, "VisibleParts");
-				visible.arraySize = LOOKS[lookIndex].parts.Length;
-				for (int partIndex = 0; partIndex < LOOKS[lookIndex].parts.Length; partIndex++)
-					visible.GetArrayElementAtIndex(partIndex).objectReferenceValue = FindSkin(skins, LOOKS[lookIndex].parts[partIndex]);
-			}
-			serialized.FindProperty("bodyRenderer").objectReferenceValue = body;
-			serialized.FindProperty("faceMask").objectReferenceValue = faceMask;
-			SerializedProperty maskedList = serialized.FindProperty("maskedParts");
-			maskedList.arraySize = brows.Length;
-			for (int index = 0; index < brows.Length; index++)
-				maskedList.GetArrayElementAtIndex(index).objectReferenceValue = brows[index];
-			serialized.ApplyModifiedPropertiesWithoutUndo();
-			log.Append("face driver parts=" + partSkins.Length + " looks=" + LOOKS.Length + "; ");
-		}
-
 		private static GameObject BuildPrefab(AnimatorController controller, Material browMaterial, Material maskMaterial, StringBuilder log)
 		{
 			GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(FBX_PATH);
@@ -236,7 +187,7 @@ namespace WitchMendokusai.EditorTools
 					throw new InvalidOperationException("FBX 에 머리뼈가 없음: " + HEAD_BONE);
 				SkinnedMeshRenderer[] brows = skins.Where(skin => skin.name.StartsWith(BROW_PREFIX, StringComparison.Ordinal)).ToArray();
 				MeshRenderer plate = AvatarFaceStencilSetup.Attach(instance, head, brows, browMaterial, maskMaterial, MASK_MESH_PATH, AvatarFaceStencilSetup.DEFAULT_WIDTH_MARGIN, AvatarFaceStencilSetup.DEFAULT_HEIGHT_MARGIN, log);
-				WriteFaceDriver(face, skins, brows, plate, log);
+				AvatarSetupCommon.WriteFaceDriver(face, skins, BODY_NODE, EYE_NODES, LID_KEYS, LOOKS, plate, brows, log);
 				AvatarReactionDriver reaction = instance.GetComponent<AvatarReactionDriver>();
 				if (reaction == null)
 					reaction = instance.AddComponent<AvatarReactionDriver>();

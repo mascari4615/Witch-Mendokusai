@@ -66,17 +66,42 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1638217878777880473}
+      addedObject: {fileID: 3748420366889100390}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6277541314378779558}
   m_SourcePrefab: {fileID: 100100000, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+--- !u!137 &771069343338906781 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2031605247427846635, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &852026573257178591 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2112703800023619753, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1136821928106098583 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1820607413138103009, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1367725863413485260 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 322559482624830394, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1763073874736590191 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1077881038507296793, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1892563659748825127 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
   m_PrefabInstance: {fileID: 1622093350719546742}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1638217878777880473
+--- !u!114 &3748420366889100390
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -85,12 +110,83 @@ MonoBehaviour:
   m_GameObject: {fileID: 1892563659748825127}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d1c2f0a7b3e4c98a6e1d4b2f7a90c35, type: 3}
+  m_Script: {fileID: 11500000, guid: 023e3bbb95654003820930bb44d59bee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarFaceStatic
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarFaceVectorDriver
   blinkIntervalMinSeconds: 2.5
   blinkIntervalMaxSeconds: 5
   blinkDurationSeconds: 0.14
+  parts:
+  - {fileID: 7344218990054065030}
+  - {fileID: 1367725863413485260}
+  - {fileID: 7227327933521197927}
+  - {fileID: 4556009252242087018}
+  - {fileID: 7246726705726615852}
+  - {fileID: 8176091678854304262}
+  - {fileID: 3479202675441165173}
+  - {fileID: 2107802972063611585}
+  - {fileID: 3115110047035193176}
+  - {fileID: 1763073874736590191}
+  - {fileID: 5163426283508435830}
+  - {fileID: 852026573257178591}
+  - {fileID: 771069343338906781}
+  eyes:
+  - {fileID: 2107802972063611585}
+  - {fileID: 7227327933521197927}
+  - {fileID: 3479202675441165173}
+  - {fileID: 1367725863413485260}
+  - {fileID: 3115110047035193176}
+  - {fileID: 4556009252242087018}
+  lidKeys:
+  - <ShapeName>k__BackingField: Blink_33
+    <Closure>k__BackingField: 0.33
+  - <ShapeName>k__BackingField: Blink_66
+    <Closure>k__BackingField: 0.66
+  - <ShapeName>k__BackingField: Blink_85
+    <Closure>k__BackingField: 0.85
+  looks:
+  - <Expression>k__BackingField: 0
+    <VisibleParts>k__BackingField:
+    - {fileID: 2107802972063611585}
+    - {fileID: 7227327933521197927}
+    <LidClosure>k__BackingField: 0
+  - <Expression>k__BackingField: 1
+    <VisibleParts>k__BackingField:
+    - {fileID: 8176091678854304262}
+    - {fileID: 7344218990054065030}
+    <LidClosure>k__BackingField: 0
+  - <Expression>k__BackingField: 2
+    <VisibleParts>k__BackingField:
+    - {fileID: 8176091678854304262}
+    - {fileID: 7344218990054065030}
+    - {fileID: 5163426283508435830}
+    <LidClosure>k__BackingField: 0
+  - <Expression>k__BackingField: 3
+    <VisibleParts>k__BackingField:
+    - {fileID: 3479202675441165173}
+    - {fileID: 1367725863413485260}
+    <LidClosure>k__BackingField: 0
+  - <Expression>k__BackingField: 4
+    <VisibleParts>k__BackingField:
+    - {fileID: 1763073874736590191}
+    - {fileID: 7246726705726615852}
+    - {fileID: 852026573257178591}
+    <LidClosure>k__BackingField: 0
+  - <Expression>k__BackingField: 5
+    <VisibleParts>k__BackingField:
+    - {fileID: 2107802972063611585}
+    - {fileID: 7227327933521197927}
+    <LidClosure>k__BackingField: 0
+  - <Expression>k__BackingField: 6
+    <VisibleParts>k__BackingField:
+    - {fileID: 3115110047035193176}
+    - {fileID: 4556009252242087018}
+    - {fileID: 771069343338906781}
+    <LidClosure>k__BackingField: 0
+  bodyRenderer: {fileID: 1136821928106098583}
+  faceMask: {fileID: 0}
+  maskedParts: []
+  lidSpeed: 6
 --- !u!114 &6277541314378779558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104,7 +200,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: WM.Domain::WitchMendokusai.AvatarReactionDriver
   animator: {fileID: 5181462732471916775}
-  face: {fileID: 1638217878777880473}
+  face: {fileID: 3748420366889100390}
   hitTrigger: HIT
   deadBool: DEAD
   winTrigger: WIN
@@ -113,8 +209,53 @@ MonoBehaviour:
   deadExpression: 6
   winExpression: 2
   winExpressionSeconds: 4
+--- !u!137 &2107802972063611585 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 847449601869111223, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3115110047035193176 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -4775560136307437010, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &3479202675441165173 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6428245078859643389, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &4556009252242087018 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6216965262506116836, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &5163426283508435830 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5848761496892796416, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
 --- !u!95 &5181462732471916775 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &7227327933521197927 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8272678450026814993, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &7246726705726615852 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8220017947985482842, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &7344218990054065030 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8316245310761379568, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
+  m_PrefabInstance: {fileID: 1622093350719546742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8176091678854304262 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7491040197246334832, guid: 5a5d5891988a14848b78fafb6f849429, type: 3}
   m_PrefabInstance: {fileID: 1622093350719546742}
   m_PrefabAsset: {fileID: 0}

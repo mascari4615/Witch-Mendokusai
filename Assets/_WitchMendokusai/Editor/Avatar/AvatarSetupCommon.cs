@@ -8,7 +8,7 @@ using UnityEngine;
 namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
-	/// 3D 아바타 설정 도구들이 같이 쓰는 부분: 동작 이름 정리, 같은 모양의 애니메이터 컨트롤러, PlayerAvatarModels 칸 등록
+	/// 3D 아바타 설정 도구들이 같이 쓰는 부분: 동작 이름 정리, 같은 모양의 애니메이터 컨트롤러, PlayerAvatarModels 칸 등록, 얼굴 구동자 (AvatarFaceVectorDriver) 값 채우기
 	/// 컨트롤러 파라미터는 DollAnimator (MOVE, RUN, CHANNELING), AvatarReactionDriver (HIT, DEAD, WIN) 가 구동. 동작 8종 이름 (Idle, Walk, Run, Cast, Slash, Hit, Victory, Defeat) 이 모델 파일에 있어야 함
 	/// </summary>
 	public static class AvatarSetupCommon
@@ -29,6 +29,89 @@ namespace WitchMendokusai.EditorTools
 				log.Append("clip " + shortName + " " + clip.firstFrame + "-" + clip.lastFrame + " loop=" + clip.loopTime + "; ");
 			}
 			importer.clipAnimations = wanted;
+		}
+
+		/// <summary> 얼굴 구동자의 눈꺼풀 키 한 줄: 눈 메시의 블렌드셰이프 이름과 그 키 100% 일 때의 닫힘 정도 </summary>
+		public readonly struct LidKeySpec
+		{
+			public readonly string ShapeName;
+			public readonly float Closure;
+
+			public LidKeySpec(string shapeName, float closure)
+			{
+				ShapeName = shapeName;
+				Closure = closure;
+			}
+		}
+
+		/// <summary> 얼굴 구동자의 표정표 한 줄: 표정, 눈꺼풀 닫힘, 켤 부품 (FBX 의 렌더러 이름) </summary>
+		public readonly struct LookSpec
+		{
+			public readonly AvatarExpression Expression;
+			public readonly float LidClosure;
+			public readonly string[] Parts;
+
+			public LookSpec(AvatarExpression expression, float lidClosure, params string[] parts)
+			{
+				Expression = expression;
+				LidClosure = lidClosure;
+				Parts = parts;
+			}
+		}
+
+		public static SkinnedMeshRenderer FindSkin(SkinnedMeshRenderer[] skins, string nodeName)
+		{
+			SkinnedMeshRenderer found = skins.FirstOrDefault(skin => skin.name == nodeName);
+			if (found == null)
+				throw new InvalidOperationException("FBX 에 렌더러가 없음: " + nodeName);
+			return found;
+		}
+
+		/// <summary>
+		/// 얼굴 구동자 (AvatarFaceVectorDriver) 의 직렬화 값을 채움. 부품은 몸을 뺀 렌더러 전부 (FBX 는 켜짐 상태를 못 넘기므로 구동자가 시작할 때 모두 끔).
+		/// 눈 메시 (eyeNodes) 는 눈꺼풀 키를 가진 렌더러 전부이고, 표정표는 looks. 마스크 판이 없는 캐릭터는 faceMask 와 maskedParts 를 비움
+		/// </summary>
+		public static void WriteFaceDriver(AvatarFaceVectorDriver driver, SkinnedMeshRenderer[] skins, string bodyNode, string[] eyeNodes, LidKeySpec[] lidKeys, LookSpec[] looks, Renderer faceMask, SkinnedMeshRenderer[] maskedParts, StringBuilder log)
+		{
+			SkinnedMeshRenderer body = FindSkin(skins, bodyNode);
+			SkinnedMeshRenderer[] partSkins = skins.Where(skin => skin != body).ToArray();
+			SerializedObject serialized = new(driver);
+			SerializedProperty partList = serialized.FindProperty("parts");
+			partList.arraySize = partSkins.Length;
+			for (int index = 0; index < partSkins.Length; index++)
+				partList.GetArrayElementAtIndex(index).objectReferenceValue = partSkins[index];
+			SerializedProperty eyeList = serialized.FindProperty("eyes");
+			eyeList.arraySize = eyeNodes.Length;
+			for (int index = 0; index < eyeNodes.Length; index++)
+				eyeList.GetArrayElementAtIndex(index).objectReferenceValue = FindSkin(skins, eyeNodes[index]);
+			SerializedProperty keyList = serialized.FindProperty("lidKeys");
+			keyList.arraySize = lidKeys.Length;
+			for (int index = 0; index < lidKeys.Length; index++)
+			{
+				SerializedProperty key = keyList.GetArrayElementAtIndex(index);
+				Back(key, "ShapeName").stringValue = lidKeys[index].ShapeName;
+				Back(key, "Closure").floatValue = lidKeys[index].Closure;
+			}
+			SerializedProperty lookList = serialized.FindProperty("looks");
+			lookList.arraySize = looks.Length;
+			for (int lookIndex = 0; lookIndex < looks.Length; lookIndex++)
+			{
+				SerializedProperty look = lookList.GetArrayElementAtIndex(lookIndex);
+				Back(look, "Expression").enumValueIndex = (int)looks[lookIndex].Expression;
+				Back(look, "LidClosure").floatValue = looks[lookIndex].LidClosure;
+				SerializedProperty visible = Back(look, "VisibleParts");
+				visible.arraySize = looks[lookIndex].Parts.Length;
+				for (int partIndex = 0; partIndex < looks[lookIndex].Parts.Length; partIndex++)
+					visible.GetArrayElementAtIndex(partIndex).objectReferenceValue = FindSkin(skins, looks[lookIndex].Parts[partIndex]);
+			}
+			serialized.FindProperty("bodyRenderer").objectReferenceValue = body;
+			serialized.FindProperty("faceMask").objectReferenceValue = faceMask;
+			SerializedProperty maskedList = serialized.FindProperty("maskedParts");
+			maskedList.arraySize = maskedParts.Length;
+			for (int index = 0; index < maskedParts.Length; index++)
+				maskedList.GetArrayElementAtIndex(index).objectReferenceValue = maskedParts[index];
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			log.Append("face driver parts=" + partSkins.Length + " eyes=" + eyeNodes.Length + " looks=" + looks.Length + "; ");
 		}
 
 		public static AnimationClip FindClip(string fbxPath, string clipName) => AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>().First(clip => clip.name == clipName);

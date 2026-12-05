@@ -9,7 +9,7 @@ using UnityEngine;
 namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
-	/// 얼굴이 몸 텍스처에 구워진 치비 리그 (뼈 22, 동작 8종) 를 에디터로 가져옴. 욘, 링, 검댕이 (표정 부품은 아직 없음)
+	/// 얼굴이 몸 텍스처에 구워진 치비 리그 (뼈 22, 동작 8종) 를 에디터로 가져옴. 욘, 링 (표정 부품은 아직 없음). 검댕이는 표정 부품이 생겨 GeomdaengiChibiSetup 으로 옮김
 	/// 캐릭터마다 다른 것은 CHARACTERS 한 줄뿐: 모델 파일, 텍스처, 등록 이름. 모델, 재질 (URP Unlit + 텍스처), 컨트롤러, 프리팹, PlayerAvatarModels 등록까지 한 번. 다시 돌려도 같은 결과 (멱등)
 	/// 프리팹은 Animator, 구운 얼굴 (AvatarFaceStatic), 반응 구동자 (피격, 사망, 승리 몸 동작). 표정 부품이 생긴 캐릭터는 TimetoChibiSetup 꼴로 옮김
 	/// </summary>
@@ -37,10 +37,9 @@ namespace WitchMendokusai.EditorTools
 		{
 			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Folder = ROOT + "Yon/", Prefix = "yon" },
 			new Character { Key = "ring_chibi", DisplayName = "링 치비", Folder = ROOT + "Ring/", Prefix = "ring" },
-			new Character { Key = "geomdaengi_chibi", DisplayName = "검댕이 치비", Folder = ROOT + "Geomdaengi/", Prefix = "geomdaengi" },
 		};
 
-		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring, Geomdaengi)")]
+		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring)")]
 		private static void RunFromMenu() => Debug.Log(RunAll());
 
 		public static string RunAll()
