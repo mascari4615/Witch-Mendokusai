@@ -41,11 +41,8 @@
 
 .wm-camera-menu__item {
     position: absolute;
-    width: 132px;
-    height: 132px;
     margin: 0;
     padding: 0;
-    border-radius: 66px;
     border-width: 2px;
     border-color: var(--wm-camera-menu-border);
     background-color: var(--wm-camera-menu-bg);

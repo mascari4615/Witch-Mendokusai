@@ -20,11 +20,10 @@ namespace WitchMendokusai
 		private const string USS_ITEM_CURRENT = USS_ITEM + "--current";
 		private const string USS_ITEM_ACTIVE = USS_ITEM + "--active";
 
-		// 순간 탭 (상점 탭 넘기기와 같은 키) 에는 뜨지 않게 하는 누름 시간 (초)
-		private const float SHOW_DELAY_SECONDS = 0.18f;
-		private const float RING_RADIUS = 150f;
-		private const float ITEM_RADIUS = 66f;
-		private const float KEY_STEP_THRESHOLD = 0.6f;
+		[SerializeField, Min(0f), Tooltip("순간 탭 (상점 탭 넘기기와 같은 키) 에는 뜨지 않게 하는 누름 시간 (초)")] private float showDelaySeconds = 0.18f;
+		[SerializeField, Min(0f), Tooltip("가운데에서 칸 중심까지의 거리 (px)")] private float ringRadius = 150f;
+		[SerializeField, Min(1f), Tooltip("칸 반지름 (px). 칸 크기는 여기서 정함")] private float itemRadius = 66f;
+		[SerializeField, Range(0.1f, 1f), Tooltip("방향 키를 눌렀다고 보는 세기 (0 에서 1)")] private float keyStepThreshold = 0.6f;
 
 		public StyleSheet Style { private get; set; }
 
@@ -75,10 +74,16 @@ namespace WitchMendokusai
 				CameraViewPreset preset = CameraViewPresets.ALL[index];
 				Button button = new Button { text = CameraViewPresets.Name(preset) };
 				button.AddToClassList(USS_ITEM);
+				button.style.width = itemRadius * 2f;
+				button.style.height = itemRadius * 2f;
+				button.style.borderTopLeftRadius = itemRadius;
+				button.style.borderTopRightRadius = itemRadius;
+				button.style.borderBottomLeftRadius = itemRadius;
+				button.style.borderBottomRightRadius = itemRadius;
 				// 위 가운데에서 시계 방향으로 세 칸
 				float angle = (-90f + 120f * index) * Mathf.Deg2Rad;
-				button.style.left = Mathf.Cos(angle) * RING_RADIUS - ITEM_RADIUS;
-				button.style.top = Mathf.Sin(angle) * RING_RADIUS - ITEM_RADIUS;
+				button.style.left = Mathf.Cos(angle) * ringRadius - itemRadius;
+				button.style.top = Mathf.Sin(angle) * ringRadius - itemRadius;
 				button.RegisterCallback<PointerEnterEvent>(_ => Highlight(preset));
 				button.clicked += () => Choose(preset);
 				itemButtons[preset] = button;
@@ -110,7 +115,7 @@ namespace WitchMendokusai
 			}
 
 			heldSeconds += Time.unscaledDeltaTime;
-			if (isOpen == false && heldSeconds >= SHOW_DELAY_SECONDS)
+			if (isOpen == false && heldSeconds >= showDelaySeconds)
 				Open(inputManager);
 			if (isOpen)
 				ReadKeyboardStep(inputManager);
@@ -134,7 +139,7 @@ namespace WitchMendokusai
 		{
 			isOpen = true;
 			highlighted = CameraViewPresets.Current;
-			wasKeyStepHeld = inputManager.RawMoveInput.sqrMagnitude >= KEY_STEP_THRESHOLD * KEY_STEP_THRESHOLD;
+			wasKeyStepHeld = inputManager.RawMoveInput.sqrMagnitude >= keyStepThreshold * keyStepThreshold;
 			inputManager.IsMoveCaptured = true;
 			menu.AddToClassList(USS_VISIBLE);
 			Refresh();
@@ -160,7 +165,7 @@ namespace WitchMendokusai
 		private void ReadKeyboardStep(InputManager inputManager)
 		{
 			Vector2 move = inputManager.RawMoveInput;
-			bool isStepHeld = move.sqrMagnitude >= KEY_STEP_THRESHOLD * KEY_STEP_THRESHOLD;
+			bool isStepHeld = move.sqrMagnitude >= keyStepThreshold * keyStepThreshold;
 			if (isStepHeld && wasKeyStepHeld == false)
 			{
 				// 오른쪽과 아래는 다음 칸, 왼쪽과 위는 이전 칸
