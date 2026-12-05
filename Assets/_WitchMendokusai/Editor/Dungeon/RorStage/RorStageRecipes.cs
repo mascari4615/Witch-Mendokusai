@@ -58,9 +58,10 @@ namespace WitchMendokusai.EditorTools
 			},
 			Tiers = new[]
 			{
-				new RorTier { Name = "Open floor", Center = new Vector2(22f, 30f), Bias = 40f, Height = 0f },
-				new RorTier { Name = "High terrace", Center = new Vector2(88f, 94f), Bias = 14f, Height = 8f },
-				new RorTier { Name = "West shelf", Center = new Vector2(-48f, 62f), Bias = 8f, Height = 5f },
+				new RorTier { Name = "Open floor", Center = new Vector2(22f, 30f), Bias = 22f, Height = 0f },
+				new RorTier { Name = "High terrace", Center = new Vector2(84f, 98f), Bias = 8f, Height = 8f },
+				new RorTier { Name = "West shelf", Center = new Vector2(-48f, 62f), Bias = 6f, Height = 5f },
+				new RorTier { Name = "East floor", Center = new Vector2(112f, 6f), Bias = 12f, Height = 0f },
 			},
 			Features = new[]
 			{
@@ -74,10 +75,10 @@ namespace WitchMendokusai.EditorTools
 			},
 			Ramps = new[]
 			{
-				new RorRamp { Name = "Floor to high terrace", Width = 20f, Path = new[] { new Vector2(48f, 50f), new Vector2(66f, 68f), new Vector2(82f, 88f) } },
+				new RorRamp { Name = "Floor to high terrace", Width = 20f, Path = new[] { new Vector2(46f, 48f), new Vector2(60f, 66f), new Vector2(72f, 82f) } },
 				new RorRamp { Name = "Floor to west shelf", Width = 16f, Path = new[] { new Vector2(-6f, 44f), new Vector2(-28f, 56f), new Vector2(-46f, 62f) } },
 			},
-			FlatPads = new[] { new Vector3(88f, 94f, 10f) },
+			FlatPads = new[] { new Vector3(98f, 106f, 10f) },
 			Satellites = new[]
 			{
 				new RorLandmass { Name = "Roost west chunk", Center = new Vector2(-146f, 40f), Radii = new Vector2(16f, 13f), Keel = 14f, Lip = 2f, Undulation = 0.8f, Seed = 11 },
@@ -94,7 +95,7 @@ namespace WitchMendokusai.EditorTools
 			// 상자와 성소는 터 가장자리, 능선 틈, 낮은 터 끝에. 텔레포터는 높은 터
 			Interactables = new[]
 			{
-				new RorInteractableRecipe { Name = "High terrace teleporter", Kind = RorInteractableKind.Teleporter, Position = new Vector2(88f, 94f) },
+				new RorInteractableRecipe { Name = "High terrace teleporter", Kind = RorInteractableKind.Teleporter, Position = new Vector2(98f, 106f) },
 				new RorInteractableRecipe { Name = "Entry scanner", Kind = RorInteractableKind.Scanner, Position = new Vector2(14f, 14f) },
 				new RorInteractableRecipe { Name = "Floor south chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(34f, -2f) },
 				new RorInteractableRecipe { Name = "Ridge gap chest", Kind = RorInteractableKind.SmallChest, Position = new Vector2(30f, 100f) },
@@ -280,7 +281,7 @@ namespace WitchMendokusai.EditorTools
 				},
 				Clusters = new[]
 				{
-					new RorPropCluster { Name = "Teleporter banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Circle, Points = new[] { new Vector2(88f, 94f) }, Radius = 5.5f, Count = 6, FaceAlong = true, HeightRange = new Vector2(5f, 5.5f), WidthRange = new Vector2(1.5f, 1.7f), MaxSlope = 0.6f, MaxRelief = 2f },
+					new RorPropCluster { Name = "Teleporter banners", Shape = RorPropShape.Banner, Tint = RorPropTint.Wood, SecondTint = RorPropTint.Accent, Pattern = RorClusterPattern.Circle, Points = new[] { new Vector2(98f, 106f) }, Radius = 5.5f, Count = 6, FaceAlong = true, HeightRange = new Vector2(5f, 5.5f), WidthRange = new Vector2(1.5f, 1.7f), MaxSlope = 0.6f, MaxRelief = 2f },
 				},
 				Decor = new[]
 				{
