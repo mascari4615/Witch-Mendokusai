@@ -244,11 +244,14 @@ namespace WitchMendokusai
 			SurvivalFeel.Instance.RegisterElite(this);
 		}
 
-		private void ApplyEliteHealth()
+		private void ApplyEliteHealth() => ScaleHealth(eliteProfile.HealthMultiplier);
+
+		// 켠 직후 체력을 배율만큼 키우고 가득 채움 (중간 분류와 정예가 씀)
+		// UpdateStat 재호출 대신 직접 배율. 재호출하면 던전 제약 효과가 한 번 더 더해짐
+		public void ScaleHealth(float multiplier)
 		{
-			// UpdateStat 재호출 대신 직접 배율. 재호출하면 던전 제약 효과가 한 번 더 더해짐
-			UnitStat[UnitStatType.HP_MAX_STAT] = Mathf.CeilToInt(UnitStat[UnitStatType.HP_MAX_STAT] * eliteProfile.HealthMultiplier);
-			UnitStat[UnitStatType.HP_MAX] = Mathf.CeilToInt(UnitStat[UnitStatType.HP_MAX] * eliteProfile.HealthMultiplier);
+			UnitStat[UnitStatType.HP_MAX_STAT] = Mathf.CeilToInt(UnitStat[UnitStatType.HP_MAX_STAT] * multiplier);
+			UnitStat[UnitStatType.HP_MAX] = Mathf.CeilToInt(UnitStat[UnitStatType.HP_MAX] * multiplier);
 			UnitStat[UnitStatType.HP_CUR] = UnitStat[UnitStatType.HP_MAX];
 		}
 

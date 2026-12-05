@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: "MOB_34_\uCC9C\uB465\uC824\uB9AC"
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 34
+  <Category>k__BackingField: 1
   <Name>k__BackingField: "\uCC9C\uB465 \uC824\uB9AC"
   <Description>k__BackingField: 
   <Sprite>k__BackingField: {fileID: 21300000, guid: af2c25d7cedc486baa557b59f3ff55e3, type: 3}

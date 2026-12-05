@@ -21,7 +21,10 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0f), Tooltip("분류 가중치. 임시값 (AI)")] public float BasicWeight { get; private set; } = 70f;
 		[field: SerializeField, Min(0f), Tooltip("분류 가중치. 임시값 (AI)")] public float MiniWeight { get; private set; } = 25f;
 		[field: SerializeField, Min(0f), Tooltip("분류 가중치. 임시값 (AI)")] public float ChampionWeight { get; private set; } = 5f;
+		[field: SerializeField, Min(1f), Tooltip("중간 분류가 나올 때 곱하는 체력 배율. 1 이면 자산 체력 그대로. 임시값 (AI)")] public float MiniHealthMultiplier { get; private set; } = 1f;
 		[field: SerializeField] public List<MonsterRosterEntry> Entries { get; private set; } = new();
+
+		public float HealthMultiplierOf(Monster monster) => RosterRules.HealthMultiplier(monster.EffectiveCategory, MiniHealthMultiplier);
 
 		public CategoryWeights CategoryWeights => new CategoryWeights(BasicWeight, MiniWeight, ChampionWeight);
 

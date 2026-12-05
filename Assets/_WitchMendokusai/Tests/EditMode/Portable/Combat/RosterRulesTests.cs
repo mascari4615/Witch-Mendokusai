@@ -111,5 +111,19 @@ namespace WitchMendokusai.Tests
 
 			Assert.AreEqual(first, second);
 		}
+
+		[Test]
+		public void OnlyTheMiniCategoryGrowsHealth()
+		{
+			Assert.AreEqual(10f, RosterRules.HealthMultiplier(MonsterCategory.Mini, 10f), 0.0001f);
+			Assert.AreEqual(1f, RosterRules.HealthMultiplier(MonsterCategory.Basic, 10f), 0.0001f);
+			Assert.AreEqual(1f, RosterRules.HealthMultiplier(MonsterCategory.Champion, 10f), 0.0001f);
+		}
+
+		[Test]
+		public void MiniMultiplierBelowOneFailsFast()
+		{
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => RosterRules.HealthMultiplier(MonsterCategory.Mini, 0.5f));
+		}
 	}
 }

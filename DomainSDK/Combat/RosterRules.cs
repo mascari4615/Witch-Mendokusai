@@ -84,6 +84,17 @@ namespace WitchMendokusai
 			return PickEntry(candidates, picked, minute, entryRoll);
 		}
 
+		// 분류가 정하는 체력 배율. 중간 분류만 키우고 나머지는 자산 체력 그대로
+		// miniMultiplier 는 1 이상이어야 함 (작아지는 중간 분류는 뜻이 없음)
+		public static float HealthMultiplier(MonsterCategory category, float miniMultiplier)
+		{
+			if (miniMultiplier < 1f)
+			{
+				throw new ArgumentOutOfRangeException(nameof(miniMultiplier), miniMultiplier, "중간 분류 체력 배율은 1 이상이어야 함");
+			}
+			return category == MonsterCategory.Mini ? miniMultiplier : 1f;
+		}
+
 		public static bool IsAvailable(RosterCandidate candidate, int minute) => candidate.Weight > 0f && minute >= candidate.MinMinute;
 
 		private static float SelectableCategoryWeight(IReadOnlyList<RosterCandidate> candidates, CategoryWeights categoryWeights, MonsterCategory category, int minute)
