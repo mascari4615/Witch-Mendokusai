@@ -92,6 +92,14 @@ Shader "WM/RorTerrain"
                 return cs[0] * w.x + cs[1] * w.y + cs[2] * w.z;
             }
 
+            // 칸 넷을 섞으면 표본끼리 평균에 가까워져 대비가 죽음 (벽이 한 색 점토처럼 보임). 가중치 제곱합으로 평균 둘레 편차를 되키움
+            float4 VarianceKeep(float4 blended, float4 mean, float2 w)
+            {
+                float4 k = float4((1.0 - w.x) * (1.0 - w.y), w.x * (1.0 - w.y), (1.0 - w.x) * w.y, w.x * w.y);
+                float norm = rsqrt(max(dot(k, k), 0.25));
+                return mean + (blended - mean) * min(norm, 2.0);
+            }
+
             // 반복 안 보이게: 칸마다 다른 이동 (회전 없음, 수평 지층 유지) 으로 네 칸 표본을 부드럽게 섞고, 느린 큰 잡음으로 두 배율을 섞음
             float4 SampleNoRepeat(Texture2D t, float2 uv)
             {
@@ -102,7 +110,8 @@ Shader "WM/RorTerrain"
                 float4 c10 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell + float2(1, 0)), dx, dy);
                 float4 c01 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell + float2(0, 1)), dx, dy);
                 float4 c11 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv + Hash2(cell + float2(1, 1)), dx, dy);
-                float4 near = lerp(lerp(c00, c10, w.x), lerp(c01, c11, w.x), w.y);
+                float4 mean = SAMPLE_TEXTURE2D_LOD(t, sampler_L0, float2(0.5, 0.5), 9);
+                float4 near = VarianceKeep(lerp(lerp(c00, c10, w.x), lerp(c01, c11, w.x), w.y), mean, w);
                 float2 uv2 = uv * 0.37 + 0.21;
                 float2 dx2 = dx * 0.37, dy2 = dy * 0.37;
                 float2 cell2 = floor(uv2); float2 f2 = frac(uv2);
@@ -111,7 +120,7 @@ Shader "WM/RorTerrain"
                 float4 d10 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + float2(8, 7)), dx2, dy2);
                 float4 d01 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + float2(7, 8)), dx2, dy2);
                 float4 d11 = SAMPLE_TEXTURE2D_GRAD(t, sampler_L0, uv2 + Hash2(cell2 + float2(8, 8)), dx2, dy2);
-                float4 big = lerp(lerp(d00, d10, w2.x), lerp(d01, d11, w2.x), w2.y);
+                float4 big = VarianceKeep(lerp(lerp(d00, d10, w2.x), lerp(d01, d11, w2.x), w2.y), mean, w2);
                 float mixer = SAMPLE_TEXTURE2D_LOD(_Noise, sampler_Noise, uv * 0.031 + 0.4, 0).r;
                 return lerp(near, big, smoothstep(0.3, 0.7, mixer) * 0.55);
             }
