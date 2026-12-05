@@ -61,6 +61,9 @@ namespace WitchMendokusai.EditorTools
 		[Range(0f, 0.5f), Tooltip("둘레 모서리 흔들림. 클수록 울퉁불퉁")] public float Roughness = 0.12f;
 		[Range(0f, 0.6f), Tooltip("꼭대기로 갈수록 좁아지는 정도")] public float Taper = 0.18f;
 		[Range(0f, 0.4f), Tooltip("가운데가 부푸는 정도")] public float Bulge = 0.1f;
+		[Range(0f, 0.6f), Tooltip("꼭대기 변마다 높이가 들쭉날쭉한 정도 (높이 비율). 클수록 부서진 윗면")] public float TopBreak = 0f;
+		[Range(0f, 0.3f), Tooltip("지층 칸마다 안팎으로 튀어나오고 들어가는 정도. 계단 단면")] public float Ledge = 0f;
+		[Range(0f, 0.3f), Tooltip("칸과 변마다 따로 흔들리는 정도. 세로 면이 울퉁불퉁해짐")] public float RowJitter = 0f;
 		[Tooltip("앞뒤로 눌린 비율 최소와 최대. 1 이면 원형 단면")] public Vector2 Aspect = new(0.75f, 1.15f);
 		[Range(0f, 1f), Tooltip("안개색으로 바랜 정도. 멀수록 큼")] public float Haze = 0.5f;
 		[Range(0f, 0.6f), Tooltip("지층 띠 명암 흔들림")] public float StrataContrast = 0.12f;

@@ -29,6 +29,9 @@ namespace WitchMendokusai.EditorTools
 				float[] sideScale = new float[sides];
 				for (int side = 0; side < sides; side++)
 					sideScale[side] = 1f + mass.Roughness * ((float)random.NextDouble() * 2f - 1f);
+				float[] topDrop = new float[sides];
+				for (int side = 0; side < sides; side++)
+					topDrop[side] = mass.TopBreak * (float)random.NextDouble();
 				float[] rowTone = new float[rows + 1];
 				for (int row = 0; row <= rows; row++)
 					rowTone[row] = 1f + mass.StrataContrast * ((float)random.NextDouble() * 2f - 1f);
@@ -39,12 +42,14 @@ namespace WitchMendokusai.EditorTools
 				{
 					float v = row / (float)rows;
 					float profile = (1f - mass.Taper * v * v) * (1f + mass.Bulge * Mathf.Sin(v * Mathf.PI)) * (1f + 0.18f * (1f - v) * (1f - v));
+					profile *= 1f + (row % 2 == 0 ? mass.Ledge : -mass.Ledge);
 					Color rock = Color.Lerp(mass.RockDark, mass.RockLight, Mathf.Pow(v, 0.7f)) * rowTone[row];
 					for (int side = 0; side < sides; side++)
 					{
 						float around = turn + side * Mathf.PI * 2f / sides;
-						float ringRadius = radius * profile * sideScale[side];
-						positions.Add(new Vector3(center.x + Mathf.Cos(around) * ringRadius * aspect, center.y + height * v, center.z + Mathf.Sin(around) * ringRadius));
+						float ringRadius = radius * profile * sideScale[side] * (1f + mass.RowJitter * ((float)random.NextDouble() * 2f - 1f));
+						float rise = height * (v - (row == rows ? topDrop[side] : 0f));
+						positions.Add(new Vector3(center.x + Mathf.Cos(around) * ringRadius * aspect, center.y + rise, center.z + Mathf.Sin(around) * ringRadius));
 						colors.Add(new Color(Mathf.Clamp01(rock.r), Mathf.Clamp01(rock.g), Mathf.Clamp01(rock.b)));
 					}
 				}
@@ -69,7 +74,10 @@ namespace WitchMendokusai.EditorTools
 					positions.Add(positions[topRing + side]);
 					colors.Add(capColor);
 				}
-				positions.Add(new Vector3(center.x, center.y + height, center.z));
+				float topMean = 0f;
+				for (int side = 0; side < sides; side++)
+					topMean += topDrop[side] / sides;
+				positions.Add(new Vector3(center.x, center.y + height * (1f - topMean), center.z));
 				colors.Add(capColor);
 				for (int side = 0; side < sides; side++)
 					indices.AddRange(new[] { capStart + sides, capStart + (side + 1) % sides, capStart + side });
