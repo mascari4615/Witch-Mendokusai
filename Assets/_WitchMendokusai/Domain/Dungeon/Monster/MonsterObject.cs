@@ -39,9 +39,18 @@ namespace WitchMendokusai
 		private DataManager dataManager;
 		private GameLogic gameLogic;
 		private EliteProfile eliteProfile;
+		// 나올 때 정해진 체력 배율 (중간 분류). 처음 켜질 때 Start 의 Init 이 체력을 다시 깔므로 기억해 두고 다시 적용
+		private float spawnHealthMultiplier = 1f;
 		private bool eliteGuaranteedChest;
 		// 나올 때 몬스터 자산의 특징에 더해 붙는 특징 (예산 방식의 정예 층). 켜지기 전에 정하고 꺼지면 비움
 		public IReadOnlyList<MonsterAffix> ExtraAffixes { get; private set; }
+
+		public void SetSpawnHealthMultiplier(float multiplier)
+		{
+			spawnHealthMultiplier = multiplier;
+			if (multiplier > 1f)
+				ScaleHealth(multiplier);
+		}
 
 		public void SetExtraAffixes(IReadOnlyList<MonsterAffix> extraAffixes) => ExtraAffixes = extraAffixes;
 
@@ -110,6 +119,8 @@ namespace WitchMendokusai
 		protected override void Start()
 		{
 			base.Start();
+			if (spawnHealthMultiplier > 1f)
+				ScaleHealth(spawnHealthMultiplier);
 			if (eliteProfile != null)
 				ApplyEliteHealth();
 		}
@@ -279,6 +290,7 @@ namespace WitchMendokusai
 			hpBar.gameObject.SetActive(false);
 			ClearElite();
 			ExtraAffixes = null;
+			spawnHealthMultiplier = 1f;
 			threat = DungeonThreatEffect.Identity;
 
 			Health.OnTakeDamage -= HandleDamageEffects;

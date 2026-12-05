@@ -369,8 +369,7 @@ namespace WitchMendokusai
 				monsterObjectComponent.SetExtraAffixes(elite.ExtraAffixes);
 			monsterObject.SetActive(true);
 			// 중간 분류 체력 배율은 정예 배율보다 먼저. 둘은 곱해짐
-			if (healthMultiplier > 1f)
-				monsterObjectComponent.ScaleHealth(healthMultiplier);
+			monsterObjectComponent.SetSpawnHealthMultiplier(healthMultiplier);
 			if (elite != null)
 				monsterObjectComponent.MakeElite(elite.Profile, false);
 		}
