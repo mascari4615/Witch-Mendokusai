@@ -68,7 +68,7 @@ namespace WitchMendokusai.Tests
 			return keys;
 		}
 
-		private AvatarFaceVectorDriver NewDriver(Renderer[] parts, SkinnedMeshRenderer[] eyes, AvatarFaceVectorDriver.Look[] looks, Renderer body = null)
+		private AvatarFaceVectorDriver NewDriver(Renderer[] parts, SkinnedMeshRenderer[] eyes, AvatarFaceVectorDriver.Look[] looks, Renderer body = null, Renderer faceMask = null, Renderer[] maskedParts = null)
 		{
 			AvatarFaceVectorDriver driver = NewObject("Driver").AddComponent<AvatarFaceVectorDriver>();
 			SetField(driver, "parts", parts);
@@ -76,6 +76,8 @@ namespace WitchMendokusai.Tests
 			SetField(driver, "lidKeys", LidKeys());
 			SetField(driver, "looks", looks);
 			SetField(driver, "bodyRenderer", body);
+			SetField(driver, "faceMask", faceMask);
+			SetField(driver, "maskedParts", maskedParts ?? Array.Empty<Renderer>());
 			return driver;
 		}
 
@@ -201,6 +203,73 @@ namespace WitchMendokusai.Tests
 			Invoke(driver, "LateUpdate");
 			Assert.IsTrue(mouth.enabled);
 			Assert.IsTrue(eye.enabled);
+		}
+
+		[Test]
+		public void Awake_rejects_masked_parts_without_a_mask_and_a_mask_without_masked_parts()
+		{
+			MeshRenderer brow = NewPart("Brow");
+			MeshRenderer plate = NewPart("Plate");
+			SkinnedMeshRenderer eye = NewEye("Eye", LID_SHAPES);
+			AvatarFaceVectorDriver.Look[] looks = { new AvatarFaceVectorDriver.Look(AvatarExpression.Neutral, new Renderer[] { eye, brow }, 0f) };
+			AvatarFaceVectorDriver noMask = NewDriver(new Renderer[] { eye, brow }, new[] { eye }, looks, null, null, new Renderer[] { brow });
+			Assert.Throws<InvalidOperationException>(() => Invoke(noMask, "Awake"));
+			AvatarFaceVectorDriver noMasked = NewDriver(new Renderer[] { eye, brow }, new[] { eye }, looks, null, plate, null);
+			Assert.Throws<InvalidOperationException>(() => Invoke(noMasked, "Awake"));
+		}
+
+		[Test]
+		public void Awake_rejects_a_mask_that_is_also_a_part_and_a_masked_part_outside_the_part_list()
+		{
+			MeshRenderer brow = NewPart("Brow");
+			MeshRenderer plate = NewPart("Plate");
+			MeshRenderer stray = NewPart("Stray");
+			SkinnedMeshRenderer eye = NewEye("Eye", LID_SHAPES);
+			AvatarFaceVectorDriver.Look[] looks = { new AvatarFaceVectorDriver.Look(AvatarExpression.Neutral, new Renderer[] { eye, brow }, 0f) };
+			AvatarFaceVectorDriver maskIsPart = NewDriver(new Renderer[] { eye, brow, plate }, new[] { eye }, looks, null, plate, new Renderer[] { brow });
+			Assert.Throws<InvalidOperationException>(() => Invoke(maskIsPart, "Awake"));
+			AvatarFaceVectorDriver strayMasked = NewDriver(new Renderer[] { eye, brow }, new[] { eye }, looks, null, plate, new Renderer[] { stray });
+			Assert.Throws<InvalidOperationException>(() => Invoke(strayMasked, "Awake"));
+		}
+
+		[Test]
+		public void The_mask_is_on_only_while_the_body_is_shown_and_a_masked_part_is_visible()
+		{
+			MeshRenderer body = NewPart("Body");
+			MeshRenderer brow = NewPart("Brow");
+			MeshRenderer plate = NewPart("Plate");
+			SkinnedMeshRenderer eye = NewEye("Eye", LID_SHAPES);
+			plate.enabled = true;
+			AvatarFaceVectorDriver driver = NewDriver(
+				new Renderer[] { brow, eye },
+				new[] { eye },
+				new[]
+				{
+					new AvatarFaceVectorDriver.Look(AvatarExpression.Neutral, new Renderer[] { eye }, 0f),
+					new AvatarFaceVectorDriver.Look(AvatarExpression.Sad, new Renderer[] { eye, brow }, 0.5f),
+				},
+				body, plate, new Renderer[] { brow });
+			Invoke(driver, "Awake");
+			Assert.IsFalse(plate.enabled, "시작할 때는 부품처럼 꺼 둠");
+
+			Invoke(driver, "LateUpdate");
+			Assert.IsFalse(plate.enabled, "눈썹이 없는 표정에는 판도 필요 없음");
+
+			driver.SetBaseExpression(AvatarExpression.Sad);
+			Invoke(driver, "LateUpdate");
+			Assert.IsTrue(brow.enabled);
+			Assert.IsTrue(plate.enabled);
+
+			body.enabled = false;
+			Invoke(driver, "LateUpdate");
+			Assert.IsFalse(brow.enabled);
+			Assert.IsFalse(plate.enabled, "몸이 숨으면 판도 숨음");
+
+			body.enabled = true;
+			driver.SetBaseExpression(AvatarExpression.Neutral);
+			Invoke(driver, "LateUpdate");
+			Assert.IsFalse(brow.enabled);
+			Assert.IsFalse(plate.enabled);
 		}
 	}
 }

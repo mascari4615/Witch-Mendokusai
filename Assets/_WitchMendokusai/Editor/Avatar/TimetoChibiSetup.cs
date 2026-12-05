@@ -28,6 +28,11 @@ namespace WitchMendokusai.EditorTools
 		private const string MASK_MATERIAL_PATH = MATERIAL_DIR + "Timeto_FaceStencilMask.mat";
 		private const string MASK_MESH_PATH = DIR + "FaceStencilPlate.asset";
 		private const string CONTROLLER_PATH = DIR + "TimetoChibiRig.controller";
+		private const string MODELS_ASSET = "Assets/_WitchMendokusai/Domain/Doll/_Common/Resources/PlayerAvatarModels.asset";
+		private const string ENTRY_ID = "timeto_chibi";
+		private const string ENTRY_NAME = "티메토 치비";
+		private const float HAT_WIDTH_RATIO = 0.36f;
+		private const float HAT_SINK_RATIO = 0.03f;
 		private const string FACE_MATERIAL_NAME = "FaceVC";
 		private const string CLIP_PREFIX = "Armature|";
 		private const string BODY_SHADER_NAME = "Universal Render Pipeline/Unlit";
@@ -70,7 +75,8 @@ namespace WitchMendokusai.EditorTools
 			AssetDatabase.SaveAssets();
 			ImportModel(body, face, log);
 			AnimatorController controller = AvatarSetupCommon.BuildController(CONTROLLER_PATH, FBX_PATH, log);
-			BuildPrefab(controller, brow, mask, log);
+			GameObject prefab = BuildPrefab(controller, brow, mask, log);
+			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, ENTRY_ID, ENTRY_NAME, prefab, HEAD_BONE, HAT_WIDTH_RATIO, HAT_SINK_RATIO, log);
 			AssetDatabase.SaveAssets();
 			AssetDatabase.ImportAsset(PREFAB_PATH, ImportAssetOptions.ForceUpdate);
 			return log.ToString();
@@ -164,7 +170,7 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		// 부품은 몸을 뺀 렌더러 전부 (FBX 는 켜짐 상태를 못 넘기므로 구동자가 시작할 때 모두 끔). 표정표는 LOOKS
-		private static void WriteFaceDriver(AvatarFaceVectorDriver driver, SkinnedMeshRenderer[] skins, StringBuilder log)
+		private static void WriteFaceDriver(AvatarFaceVectorDriver driver, SkinnedMeshRenderer[] skins, SkinnedMeshRenderer[] brows, Renderer faceMask, StringBuilder log)
 		{
 			SkinnedMeshRenderer body = FindSkin(skins, BODY_NODE);
 			SkinnedMeshRenderer[] partSkins = skins.Where(skin => skin != body).ToArray();
@@ -198,11 +204,16 @@ namespace WitchMendokusai.EditorTools
 					visible.GetArrayElementAtIndex(partIndex).objectReferenceValue = FindSkin(skins, LOOKS[lookIndex].parts[partIndex]);
 			}
 			serialized.FindProperty("bodyRenderer").objectReferenceValue = body;
+			serialized.FindProperty("faceMask").objectReferenceValue = faceMask;
+			SerializedProperty maskedList = serialized.FindProperty("maskedParts");
+			maskedList.arraySize = brows.Length;
+			for (int index = 0; index < brows.Length; index++)
+				maskedList.GetArrayElementAtIndex(index).objectReferenceValue = brows[index];
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 			log.Append("face driver parts=" + partSkins.Length + " looks=" + LOOKS.Length + "; ");
 		}
 
-		private static void BuildPrefab(AnimatorController controller, Material browMaterial, Material maskMaterial, StringBuilder log)
+		private static GameObject BuildPrefab(AnimatorController controller, Material browMaterial, Material maskMaterial, StringBuilder log)
 		{
 			GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(FBX_PATH);
 			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
@@ -220,14 +231,22 @@ namespace WitchMendokusai.EditorTools
 				if (face == null)
 					face = instance.AddComponent<AvatarFaceVectorDriver>();
 				SkinnedMeshRenderer[] skins = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
-				WriteFaceDriver(face, skins, log);
 				Transform head = instance.GetComponentsInChildren<Transform>(true).FirstOrDefault(node => node.name == HEAD_BONE);
 				if (head == null)
 					throw new InvalidOperationException("FBX 에 머리뼈가 없음: " + HEAD_BONE);
 				SkinnedMeshRenderer[] brows = skins.Where(skin => skin.name.StartsWith(BROW_PREFIX, StringComparison.Ordinal)).ToArray();
-				AvatarFaceStencilSetup.Attach(instance, head, brows, browMaterial, maskMaterial, MASK_MESH_PATH, AvatarFaceStencilSetup.DEFAULT_WIDTH_MARGIN, AvatarFaceStencilSetup.DEFAULT_HEIGHT_MARGIN, log);
-				PrefabUtility.SaveAsPrefabAsset(instance, PREFAB_PATH);
+				MeshRenderer plate = AvatarFaceStencilSetup.Attach(instance, head, brows, browMaterial, maskMaterial, MASK_MESH_PATH, AvatarFaceStencilSetup.DEFAULT_WIDTH_MARGIN, AvatarFaceStencilSetup.DEFAULT_HEIGHT_MARGIN, log);
+				WriteFaceDriver(face, skins, brows, plate, log);
+				AvatarReactionDriver reaction = instance.GetComponent<AvatarReactionDriver>();
+				if (reaction == null)
+					reaction = instance.AddComponent<AvatarReactionDriver>();
+				SerializedObject reactionSerialized = new(reaction);
+				reactionSerialized.FindProperty("animator").objectReferenceValue = animator;
+				reactionSerialized.FindProperty("face").objectReferenceValue = face;
+				reactionSerialized.ApplyModifiedPropertiesWithoutUndo();
+				GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, PREFAB_PATH);
 				log.Append("prefab " + PREFAB_PATH + "; ");
+				return saved;
 			}
 			finally
 			{

@@ -11,6 +11,7 @@ namespace WitchMendokusai
 	/// - 눈꺼풀은 눈 메시의 닫힘 키 (닫힘 0.33, 0.66, 0.85 같은 샘플 모양) 사이를 섞어 만듦. 값은 LateUpdate 에서 씀 (애니메이터가 구운 0 곡선을 매 프레임 쓴 뒤)
 	/// - 표정에 눈 메시가 안 들면 (호 모양, X 눈) 깜빡이지 않음
 	/// - 몸 렌더러가 꺼지면 (1인칭 숨김) 부품도 같이 끔. 부품은 이 구동자가 켜고 끄므로 몸 렌더러 목록 (PlayerAvatar.Renderers) 에 넣지 말 것
+	/// - 얼굴 마스크 판 (눈썹을 앞머리 위로 내는 스텐실 판) 도 이 구동자가 맡음. 마스크가 필요한 부품 (눈썹) 이 켜진 표정이고 몸이 보일 때만 켜고, 시작할 때는 부품처럼 꺼서 PlayerAvatar.Renderers (잔상, 색 합성, 1인칭 숨김 대상) 에 안 들어가게 함
 	/// </summary>
 	public sealed class AvatarFaceVectorDriver : AvatarFace
 	{
@@ -47,6 +48,7 @@ namespace WitchMendokusai
 			public HashSet<Renderer> Visible;
 			public float LidClosure;
 			public bool HasEye;
+			public bool UsesMask;
 		}
 
 		[SerializeField, Tooltip("표정표에 쓰는 모든 부품. 시작할 때 전부 끔")] private Renderer[] parts = Array.Empty<Renderer>();
@@ -54,6 +56,8 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("눈꺼풀 닫힘 키. 닫힘 정도가 작은 것부터")] private LidKey[] lidKeys = Array.Empty<LidKey>();
 		[SerializeField, Tooltip("표정표. 중립 (Neutral) 은 필수")] private Look[] looks = Array.Empty<Look>();
 		[SerializeField, Tooltip("몸 렌더러. 이게 꺼져 있으면 부품도 끔 (1인칭 숨김)")] private Renderer bodyRenderer;
+		[SerializeField, Tooltip("얼굴 마스크 판 (스텐실 값을 쓰는 렌더러). 비우면 마스크를 안 씀. 부품 목록에는 넣지 않음")] private Renderer faceMask;
+		[SerializeField, Tooltip("마스크가 있어야 보이는 부품 (눈썹). 이 중 하나라도 켜진 표정에서만 마스크 판을 켬. 부품 목록의 부분집합")] private Renderer[] maskedParts = Array.Empty<Renderer>();
 		[SerializeField, Min(1f), Tooltip("표정이 바뀔 때 눈꺼풀이 따라가는 빠르기 (초당 닫힘 정도)")] private float lidSpeed = 6f;
 
 		private readonly Dictionary<AvatarExpression, ResolvedLook> resolvedLooks = new();
@@ -78,6 +82,7 @@ namespace WitchMendokusai
 				partSet.Add(part);
 			}
 			ResolveLidKeys();
+			ResolveMask(partSet);
 			foreach (Look look in looks)
 			{
 				foreach (Renderer visible in look.VisibleParts)
@@ -88,6 +93,8 @@ namespace WitchMendokusai
 				ResolvedLook resolved = new() { Visible = new HashSet<Renderer>(look.VisibleParts), LidClosure = look.LidClosure };
 				foreach (SkinnedMeshRenderer eye in eyes)
 					resolved.HasEye |= resolved.Visible.Contains(eye);
+				foreach (Renderer masked in maskedParts)
+					resolved.UsesMask |= resolved.Visible.Contains(masked);
 				if (resolvedLooks.ContainsKey(look.Expression))
 					throw new InvalidOperationException($"{name}: 표정 {look.Expression} 가 표정표에 두 번 있음");
 				resolvedLooks.Add(look.Expression, resolved);
@@ -96,8 +103,29 @@ namespace WitchMendokusai
 				throw new InvalidOperationException($"{name}: 중립 표정이 표정표에 없음");
 			foreach (Renderer part in parts)
 				part.enabled = false;
+			if (faceMask != null)
+				faceMask.enabled = false;
 			isInitialized = true;
 			ScheduleBlink();
+		}
+
+		private void ResolveMask(HashSet<Renderer> partSet)
+		{
+			if (faceMask == null)
+			{
+				if (maskedParts.Length > 0)
+					throw new InvalidOperationException($"{name}: 마스크가 필요한 부품이 있는데 얼굴 마스크 판이 비어 있음");
+				return;
+			}
+			if (maskedParts.Length == 0)
+				throw new InvalidOperationException($"{name}: 얼굴 마스크 판이 있는데 마스크가 필요한 부품이 비어 있음");
+			if (partSet.Contains(faceMask))
+				throw new InvalidOperationException($"{name}: 얼굴 마스크 판은 부품 목록에 넣지 않음");
+			foreach (Renderer masked in maskedParts)
+			{
+				if (masked == null || partSet.Contains(masked) == false)
+					throw new InvalidOperationException($"{name}: 마스크가 필요한 부품이 부품 목록에 없음");
+			}
 		}
 
 		private void ResolveLidKeys()
@@ -164,6 +192,8 @@ namespace WitchMendokusai
 		{
 			foreach (Renderer part in parts)
 				part.enabled = bodyShown && look.Visible.Contains(part);
+			if (faceMask != null)
+				faceMask.enabled = bodyShown && look.UsesMask;
 		}
 
 		private void LateUpdate()

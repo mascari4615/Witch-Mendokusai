@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -12,6 +13,7 @@ namespace WitchMendokusai.Tests
 		private const string PLATE_NAME = "FaceStencilPlate";
 		private const string HEAD_NAME = "Head";
 		private const string BROW_PREFIX = "Brow_";
+		private const string ENTRY_ID = "timeto_chibi";
 
 		private GameObject instance;
 
@@ -99,6 +101,56 @@ namespace WitchMendokusai.Tests
 				Assert.That(centerX, Is.InRange(minX, maxX), skin.name + " 가로");
 				Assert.That(centerY, Is.InRange(minY, maxY), skin.name + " 세로");
 			}
+		}
+
+		[Test]
+		public void Face_driver_owns_the_plate_and_masks_every_brow()
+		{
+			AvatarFaceVectorDriver driver = instance.GetComponent<AvatarFaceVectorDriver>();
+			SerializedObject serialized = new(driver);
+			Renderer plate = (Renderer)serialized.FindProperty("faceMask").objectReferenceValue;
+			Assert.That(plate, Is.Not.Null);
+			Assert.That(plate.transform, Is.SameAs(FindHead().Find(PLATE_NAME)));
+			Assert.That(plate.enabled, Is.False, "판은 꺼진 채 저장 (PlayerAvatar.Renderers 에 안 들어가게)");
+			SerializedProperty masked = serialized.FindProperty("maskedParts");
+			int browCount = 0;
+			foreach (SkinnedMeshRenderer skin in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+			{
+				if (skin.name.StartsWith(BROW_PREFIX))
+					browCount++;
+			}
+			Assert.That(masked.arraySize, Is.EqualTo(browCount));
+			for (int index = 0; index < masked.arraySize; index++)
+				Assert.That(((Renderer)masked.GetArrayElementAtIndex(index).objectReferenceValue).name, Does.StartWith(BROW_PREFIX));
+		}
+
+		[Test]
+		public void Reaction_driver_is_wired_to_the_animator_and_the_face_and_the_controller_has_its_parameters()
+		{
+			AvatarReactionDriver reaction = instance.GetComponent<AvatarReactionDriver>();
+			Assert.That(reaction, Is.Not.Null);
+			SerializedObject serialized = new(reaction);
+			Animator animator = instance.GetComponent<Animator>();
+			Assert.That(serialized.FindProperty("animator").objectReferenceValue, Is.SameAs(animator));
+			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(instance.GetComponent<AvatarFaceVectorDriver>()));
+			AnimatorController controller = (AnimatorController)animator.runtimeAnimatorController;
+			foreach (string parameter in new[] { "HIT", "DEAD", "WIN" })
+				Assert.That(System.Array.Exists(controller.parameters, item => item.name == parameter), Is.True, parameter);
+		}
+
+		[Test]
+		public void The_model_list_has_the_timeto_entry_pointing_at_this_prefab()
+		{
+			PlayerAvatarModels models = PlayerAvatarModels.Load();
+			PlayerAvatarModels.Entry found = null;
+			foreach (PlayerAvatarModels.Entry entry in models.Entries)
+			{
+				if (entry.Id == ENTRY_ID)
+					found = entry;
+			}
+			Assert.That(found, Is.Not.Null, ENTRY_ID);
+			Assert.That(found.Prefab, Is.SameAs(AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH)));
+			Assert.That(found.HeadBoneName, Is.EqualTo(HEAD_NAME));
 		}
 	}
 }

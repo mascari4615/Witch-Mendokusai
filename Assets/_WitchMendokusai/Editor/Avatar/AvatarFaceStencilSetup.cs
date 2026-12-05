@@ -40,9 +40,9 @@ namespace WitchMendokusai.EditorTools
 
 		/// <summary>
 		/// 눈썹 렌더러에 눈썹 재질을 걸고, 머리뼈 아래에 마스크 판을 만듦. instance 는 기본 자세의 프리팹 인스턴스 (앞이 +Z, 위가 +Y)
-		/// 판 메시는 meshPath 에 자산으로 저장 (같은 경로면 덮어씀). 여유 배수는 눈썹 경계 상자 반폭과 반높이에 곱함 (DEFAULT_* 가 시험한 값)
+		/// 판 렌더러는 꺼 둔 채 돌려줌 (켜고 끄는 건 AvatarFaceVectorDriver 가 맡음). 판 메시는 meshPath 에 자산으로 저장 (같은 경로면 덮어씀). 여유 배수는 눈썹 경계 상자 반폭과 반높이에 곱함 (DEFAULT_* 가 시험한 값)
 		/// </summary>
-		public static void Attach(GameObject instance, Transform headBone, SkinnedMeshRenderer[] brows, Material browMaterial, Material maskMaterial, string meshPath, float widthMargin, float heightMargin, StringBuilder log)
+		public static MeshRenderer Attach(GameObject instance, Transform headBone, SkinnedMeshRenderer[] brows, Material browMaterial, Material maskMaterial, string meshPath, float widthMargin, float heightMargin, StringBuilder log)
 		{
 			if (brows.Length == 0)
 				throw new InvalidOperationException("눈썹 렌더러가 없음");
@@ -76,12 +76,14 @@ namespace WitchMendokusai.EditorTools
 			plate.AddComponent<MeshFilter>().sharedMesh = mesh;
 			MeshRenderer renderer = plate.AddComponent<MeshRenderer>();
 			renderer.sharedMaterial = maskMaterial;
+			renderer.enabled = false;
 			renderer.shadowCastingMode = ShadowCastingMode.Off;
 			renderer.receiveShadows = false;
 			renderer.lightProbeUsage = LightProbeUsage.Off;
 			renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
 			renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
 			log.Append("stencil plate " + union.center.ToString("F3") + " half " + (union.extents.x * widthMargin).ToString("F3") + "x" + (union.extents.y * heightMargin).ToString("F3") + " brows=" + brows.Length + "; ");
+			return renderer;
 		}
 
 		private static Mesh SaveMesh(string path, Vector3[] vertices, int[] triangles)

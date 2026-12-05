@@ -58,3 +58,12 @@ MonoBehaviour:
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
     <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: timeto_chibi
+    <DisplayName>k__BackingField: "\uD2F0\uBA54\uD1A0 \uCE58\uBE44"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 829650486313751307, guid: 3c93b39db48c44a44b282126926bc43e, type: 3}
+    <Scale>k__BackingField: 1
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03
