@@ -22,6 +22,10 @@ namespace WitchMendokusai
 
 		public float BudgetCredits => budgetDirector == null ? 0f : budgetDirector.Credits;
 
+		// 이 던전에서 이 몬스터가 나올 때 곱할 체력 배율. 로스터가 정함 (중간 분류). 시간표 방식이면 1.
+		// 소환, 분열, 부술 물체처럼 스포너 밖에서 나오는 몸도 같은 규칙을 따르게 하려고 열어 둠
+		public float SpawnHealthMultiplierOf(Monster monster) => budgetRoster == null ? 1f : budgetRoster.HealthMultiplierOf(monster);
+
 		// 시간표 방식이면 감독관을 비움. 예산 방식인데 설정이 틀리면 던전 설정이 거짓이 되므로 바로 멈춤
 		private void InitBudget(Dungeon curDungeon)
 		{

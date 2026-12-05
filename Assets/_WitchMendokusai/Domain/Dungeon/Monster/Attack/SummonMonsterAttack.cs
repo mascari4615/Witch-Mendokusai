@@ -69,6 +69,9 @@ namespace WitchMendokusai
 			spawnedObject.transform.position = position;
 			spawnedMonster.Init(monster);
 			spawnedObject.SetActive(true);
+			// 예산 방식 던전의 로스터가 정한 체력 배율 (중간 분류). 스포너가 직접 내는 몸과 같은 규칙. 켠 뒤에 정함 (처음 켜질 때 Start 가 체력을 다시 깔기 때문)
+			if (DungeonManagerBridge.IsDungeon)
+				spawnedMonster.SetSpawnHealthMultiplier(DungeonManager.Instance.MonsterSpawner.SpawnHealthMultiplierOf(monster));
 			return spawnedMonster;
 		}
 
