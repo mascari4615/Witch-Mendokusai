@@ -39,7 +39,7 @@ Material:
     - _Cutoff: 0.5
     - _DstBlend: 0
     - _LightStrength: 0.9
-    - _OutlineWidth: 0.012
+    - _OutlineWidth: 0.004
     - _RimPower: 3
     - _RimStrength: 0
     - _ShadeRichness: 0.4
