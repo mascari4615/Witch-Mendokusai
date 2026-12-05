@@ -168,11 +168,24 @@ namespace WitchMendokusai.EditorTools
 			return total;
 		}
 
+		// 평평 자리 안은 0, 반지름의 두 배 밖은 1 로 서서히 켜지는 비율
+		private float PadFade(Vector2 point)
+		{
+			float fade = 1f;
+			for (int i = 0; i < recipe.FlatPads.Length; i++)
+			{
+				Vector3 pad = recipe.FlatPads[i];
+				float distance = Vector2.Distance(point, new Vector2(pad.x, pad.y));
+				fade = Mathf.Min(fade, Mathf.SmoothStep(0f, 1f, (distance - pad.z) / Mathf.Max(0.01f, pad.z)));
+			}
+			return fade;
+		}
+
 		// 주 덩이 윗면. 윤곽 밖에서도 값을 돌려주며 호출한 쪽이 Mask 로 거름
 		public float MainTop(Vector2 point)
 		{
 			RorLandmass land = recipe.Main;
-			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / recipe.EntryFlatRadius);
+			float entryFade = Mathf.SmoothStep(0f, 1f, point.magnitude / recipe.EntryFlatRadius) * PadFade(point);
 			float rampWeight = RampWeight(point, out float rampHeight, out float _);
 			float height = TierHeight(point) + Undulate(land, point) * entryFade
 				+ FeatureOffset(point, out float _) * entryFade * (1f - rampWeight);
