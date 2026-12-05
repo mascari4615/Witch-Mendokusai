@@ -225,7 +225,7 @@ namespace WitchMendokusai.EditorTools
 				if (head == null)
 					throw new InvalidOperationException("FBX 에 머리뼈가 없음: " + HEAD_BONE);
 				SkinnedMeshRenderer[] brows = skins.Where(skin => skin.name.StartsWith(BROW_PREFIX, StringComparison.Ordinal)).ToArray();
-				AvatarFaceStencilSetup.Attach(instance, head, brows, browMaterial, maskMaterial, MASK_MESH_PATH, log);
+				AvatarFaceStencilSetup.Attach(instance, head, brows, browMaterial, maskMaterial, MASK_MESH_PATH, AvatarFaceStencilSetup.DEFAULT_WIDTH_MARGIN, AvatarFaceStencilSetup.DEFAULT_HEIGHT_MARGIN, log);
 				PrefabUtility.SaveAsPrefabAsset(instance, PREFAB_PATH);
 				log.Append("prefab " + PREFAB_PATH + "; ");
 			}
