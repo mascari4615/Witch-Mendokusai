@@ -76,6 +76,7 @@ namespace WitchMendokusai
 		[PropertyOrder(108)][field: SerializeField] public SurvivalEventTable EventTable { get; private set; }
 		[PropertyOrder(115)][field: SerializeField, Tooltip("몬스터를 내보내는 방식. 시간표는 MonsterWaves 와 EventTable, 예산은 Roster")] public DungeonSpawnMode SpawnMode { get; private set; } = DungeonSpawnMode.Timetable;
 		[PropertyOrder(116)][field: SerializeField, Tooltip("예산 방식일 때 쓰는 몬스터 목록. 시간표 방식에서는 안 읽음")] public MonsterRoster Roster { get; private set; }
+		[PropertyOrder(117)][field: SerializeField, Tooltip("예산 방식의 수입과 상한. 시간표 방식에서는 안 읽음")] public SpawnBudgetProfile SpawnBudget { get; private set; } = new();
 		[Tooltip("패배 보상: 처치 1마리당 냥")]
 		[PropertyOrder(109)][field: SerializeField, Min(0f)] public float DefeatNyangPerKill { get; private set; } = 0.05f;
 		[Tooltip("패배 보상 상한")]
