@@ -18,6 +18,15 @@ namespace WitchMendokusai
 		Boss,
 	}
 
+	// 몬스터를 어떻게 내보낼지. 던전마다 고름
+	public enum DungeonSpawnMode
+	{
+		// 시간표 웨이브 (MonsterWaves) 와 사건표 (EventTable)
+		Timetable,
+		// 크레딧 예산 감독관. 로스터 (Roster) 에서 골라 예산만큼 내보냄
+		Budget,
+	}
+
 	// Json.NET 전용 저장 DTO — Unity 직렬화 대상이 아니라 [Serializable] 을 달지 않는다(GameData 주석 참조).
 	public struct DungeonSaveData
 	{
@@ -65,6 +74,8 @@ namespace WitchMendokusai
 		[PropertyOrder(106)][field: SerializeField] public List<ResourceNodeWave> ResourceNodeWaves { get; set; }
 		[PropertyOrder(107)][field: SerializeField] public List<RewardInfo> Rewards { get; set; }
 		[PropertyOrder(108)][field: SerializeField] public SurvivalEventTable EventTable { get; private set; }
+		[PropertyOrder(115)][field: SerializeField, Tooltip("몬스터를 내보내는 방식. 시간표는 MonsterWaves 와 EventTable, 예산은 Roster")] public DungeonSpawnMode SpawnMode { get; private set; } = DungeonSpawnMode.Timetable;
+		[PropertyOrder(116)][field: SerializeField, Tooltip("예산 방식일 때 쓰는 몬스터 목록. 시간표 방식에서는 안 읽음")] public MonsterRoster Roster { get; private set; }
 		[Tooltip("패배 보상: 처치 1마리당 냥")]
 		[PropertyOrder(109)][field: SerializeField, Min(0f)] public float DefeatNyangPerKill { get; private set; } = 0.05f;
 		[Tooltip("패배 보상 상한")]

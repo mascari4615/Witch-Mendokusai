@@ -62,6 +62,7 @@ namespace WitchMendokusai
 		public void InitWaves(Dungeon curDungeon)
 		{
 			// Debug.Log(nameof(InitWaves));
+			RequireSupportedSpawnMode(curDungeon);
 			waves.Clear();
 			pendingSpawns = 0;
 
@@ -83,6 +84,15 @@ namespace WitchMendokusai
 			InitMapObjects(curDungeon);
 			InitMasteryShards();
 			ResetSpawnSites();
+		}
+
+		// 예산 방식은 감독관이 아직 없음. 시간표로 조용히 돌리면 던전 설정이 거짓이 되므로 막음
+		private static void RequireSupportedSpawnMode(Dungeon curDungeon)
+		{
+			if (curDungeon.SpawnMode != DungeonSpawnMode.Timetable)
+			{
+				throw new NotSupportedException($"{curDungeon.name}: 출현 방식 {curDungeon.SpawnMode} 은 아직 구현 전");
+			}
 		}
 
 		// 위협 단계를 입힌 이번 판 사건표. 단계 0은 원본 그대로
