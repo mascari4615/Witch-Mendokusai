@@ -156,3 +156,21 @@ MonoBehaviour:
   <PadRadius>k__BackingField: 1.1
   <PadThickness>k__BackingField: 0.08
   <PadMaterial>k__BackingField: {fileID: 2100000, guid: 39a0b969a0ab0c148b50501ed4f6d940, type: 2}
+  <ScaleSectionTitle>k__BackingField: "크기 비교"
+  <ReferenceHeight>k__BackingField: 2.2
+  <ScaleColumns>k__BackingField: 8
+  <ScaleSpacing>k__BackingField: 5
+  <ScaleRowSpacing>k__BackingField: 9
+  <RulerHeight>k__BackingField: 8
+  <RulerWidth>k__BackingField: 0.25
+  <RulerColorA>k__BackingField: {r: 0.9, g: 0.9, b: 0.9, a: 1}
+  <RulerColorB>k__BackingField: {r: 0.45, g: 0.45, b: 0.5, a: 1}
+  <ReferenceLineColor>k__BackingField: {r: 1, g: 0.3, b: 0.3, a: 1}
+  <ReferenceLineThickness>k__BackingField: 0.04
+  <ScaleTallColor>k__BackingField: {r: 1, g: 0.85, b: 0.35, a: 1}
+  <ScaleProps>k__BackingField:
+  - {fileID: 793317431760816287, guid: 10068b4cf4655bc47901735e8ddf4505, type: 3}
+  - {fileID: 6107932506994862601, guid: a26a53e463177194db6585765f564431, type: 3}
+  - {fileID: 5350839332914572334, guid: 3540440509c30ba49b2125f242729c46, type: 3}
+  - {fileID: 1068869984922438772, guid: 0aa5bef53899c494d93247985d89eb51, type: 3}
+  - {fileID: 1120954166960222487, guid: 1ae092333e3e4094f92928b47354d4da, type: 3}
