@@ -132,6 +132,7 @@ namespace WitchMendokusai
 			if (inRun == false)
 				return;
 			AlignLabels();
+			UpdateScaleCamera();
 
 			activeSeconds += deltaTime;
 			statusElapsed += deltaTime;

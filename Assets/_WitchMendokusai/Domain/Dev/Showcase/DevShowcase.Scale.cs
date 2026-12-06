@@ -10,6 +10,12 @@ namespace WitchMendokusai
 		private const string SCALE_MARK_NAME = "ScaleMark ";
 
 		private bool scaleMode;
+		private Camera scaleCamera;
+		private float scaleLineStartX;
+		private float scaleLineEndX;
+		private float scaleLineY;
+		private float scaleLineZ;
+		private float scaleCameraX;
 
 		// 키가 같으면 이름 순. 잰 값이 없으면 0
 		private sealed class ScaleEntry
@@ -94,7 +100,53 @@ namespace WitchMendokusai
 					AddRuler(CellPosition(origin, right - data.ScaleSpacing * 0.5f, forward));
 				PlaceScaleEntry(entries[index], CellPosition(origin, right, forward));
 			}
+			BuildScaleView(CellPosition(origin, data.Origin.x, forward), CellPosition(origin, data.Origin.x + width, forward));
 			cursorForward += data.ScaleRowSpacing + data.SectionGap;
+		}
+
+		// 줄 전용 옆모습 카메라와 바닥 띠. 카메라는 주인공 x 를 따라 줄 안에서만 움직임 (걸으면 넘어감)
+		private void BuildScaleView(Vector3 start, Vector3 end)
+		{
+			scaleLineStartX = start.x;
+			scaleLineEndX = end.x;
+			scaleLineY = start.y;
+			scaleLineZ = start.z;
+			scaleCameraX = start.x;
+
+			GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+			ground.name = "Scale ground";
+			Object.Destroy(ground.GetComponent<Collider>());
+			ground.transform.SetParent(root.transform, false);
+			float length = end.x - start.x + data.ScaleSpacing * 2f;
+			ground.transform.position = new Vector3((start.x + end.x) * 0.5f, start.y - 0.05f, start.z);
+			ground.transform.localScale = new Vector3(length, 0.1f, data.ScaleGroundDepth);
+			ApplyColor(ground, data.ScaleGroundColor);
+
+			GameObject cameraObject = new GameObject("Scale camera");
+			cameraObject.transform.SetParent(root.transform, false);
+			scaleCamera = cameraObject.AddComponent<Camera>();
+			scaleCamera.orthographic = true;
+			scaleCamera.orthographicSize = data.ScaleViewHeight * 0.5f;
+			scaleCamera.clearFlags = CameraClearFlags.SolidColor;
+			scaleCamera.backgroundColor = data.ScaleBackgroundColor;
+			scaleCamera.nearClipPlane = 0.3f;
+			scaleCamera.farClipPlane = 200f;
+			Camera main = Camera.main;
+			scaleCamera.depth = main != null ? main.depth + 1f : 10f;
+			UpdateScaleCamera(true);
+		}
+
+		// 매 틱. 주인공 x 를 부드럽게 따라감
+		private void UpdateScaleCamera(bool snap = false)
+		{
+			if (scaleCamera == null)
+				return;
+			PlayerObject player = playerProvider.CurrentObject;
+			float target = player != null ? Mathf.Clamp(player.UnitMovement.Position.x, scaleLineStartX, scaleLineEndX) : scaleCameraX;
+			scaleCameraX = snap ? target : Mathf.Lerp(scaleCameraX, target, 0.15f);
+			float centerY = scaleLineY + data.ScaleViewHeight * 0.5f - data.ScaleViewBottom;
+			scaleCamera.transform.position = new Vector3(scaleCameraX, centerY, scaleLineZ - 60f);
+			scaleCamera.transform.rotation = Quaternion.identity;
 		}
 
 		// 개발용 더미 같은 이름 조각은 줄에서 뺌
@@ -122,7 +174,7 @@ namespace WitchMendokusai
 				instance.name = SCALE_MARK_NAME + entry.Name;
 				RemoveColliders(instance);
 			}
-			AddLabel(position, ScaleLabelText(entry), data.LabelScale, ScaleLabelColor(entry), data.LabelOffset);
+			AddLabel(position, ScaleLabelText(entry), data.LabelScale, ScaleLabelColor(entry), new Vector3(0f, -data.ScaleLabelDrop, 0f));
 		}
 
 		private string ScaleLabelText(ScaleEntry entry)
