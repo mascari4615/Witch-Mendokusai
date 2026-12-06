@@ -78,6 +78,7 @@ namespace WitchMendokusai
 		{
 			public Transform Target;
 			public Vector3 BaseScale;
+			public Vector3 BasePosition;
 			public MonsterSpawnStyle Style;
 			public float Elapsed;
 		}
@@ -140,17 +141,23 @@ namespace WitchMendokusai
 				if (pop.Target == null || pop.Elapsed >= pop.Style.PopSeconds)
 				{
 					if (pop.Target != null)
+					{
 						pop.Target.localScale = pop.BaseScale;
+						pop.Target.localPosition = pop.BasePosition;
+					}
 					RemovePop(i);
 					continue;
 				}
 				pops[i] = pop;
-				pop.Target.localScale = Vector3.Scale(pop.BaseScale, pop.Style.EvaluatePop(pop.Elapsed / pop.Style.PopSeconds));
+				float progress = pop.Elapsed / pop.Style.PopSeconds;
+				pop.Target.localScale = Vector3.Scale(pop.BaseScale, pop.Style.EvaluatePop(progress));
+				pop.Target.localPosition = pop.BasePosition + Vector3.up * pop.Style.EvaluateOffsetY(progress);
 			}
 
 			UpdatePuffs(puffs, deltaTime);
 			UpdatePuffs(rings, deltaTime);
 			UpdateBeams(deltaTime);
+			UpdateBursts(deltaTime);
 		}
 
 		private void UpdatePuffs(List<Puff> list, float deltaTime)
@@ -225,9 +232,10 @@ namespace WitchMendokusai
 		public void AddPop(Transform target, Vector3 baseScale, MonsterSpawnStyle style)
 		{
 			StopPop(target);
-			Pop pop = new() { Target = target, BaseScale = baseScale, Style = style, Elapsed = 0f };
+			Pop pop = new() { Target = target, BaseScale = baseScale, BasePosition = target.localPosition, Style = style, Elapsed = 0f };
 			pops.Add(pop);
 			target.localScale = Vector3.Scale(baseScale, style.EvaluatePop(0f));
+			target.localPosition = pop.BasePosition + Vector3.up * style.EvaluateOffsetY(0f);
 		}
 
 		/// <summary> 튕김을 도중에 멈추고 크기를 원래대로. 튕기는 중이 아니면 아무 일 없음 </summary>
@@ -238,6 +246,7 @@ namespace WitchMendokusai
 				if (pops[i].Target == target)
 				{
 					target.localScale = pops[i].BaseScale;
+					target.localPosition = pops[i].BasePosition;
 					RemovePop(i);
 					return;
 				}

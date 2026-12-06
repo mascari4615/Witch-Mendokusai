@@ -23,6 +23,14 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("세로 배율. 끝 값은 1")]
 		private AnimationCurve heightCurve = new(new Keyframe(0f, 0.6f), new Keyframe(0.45f, 1.1f), new Keyframe(1f, 1f));
 
+		[field: Header("몸 높이 움직임")]
+		[field: SerializeField, Tooltip("몸 높이 오프셋 (월드 단위). 가로축은 진행도 (PopSeconds 동안), 끝 값은 0. 음수는 땅 속에서 솟음, 양수는 위에서 내려옴")]
+		public AnimationCurve OffsetYCurve { get; private set; } = AnimationCurve.Constant(0f, 1f, 0f);
+
+		[field: Header("입자")]
+		[field: SerializeField, Tooltip("등장 순간에 터뜨리는 입자 묶음들. 비우면 입자 없음")]
+		public SpawnParticleBurst[] Bursts { get; private set; } = Array.Empty<SpawnParticleBurst>();
+
 		[field: Header("발밑 먼지 고리")]
 		[field: SerializeField, Tooltip("고리를 그릴 재질 (WM/GroundPuff 셰이더). 비우면 고리 없음")]
 		public Material PuffMaterial { get; private set; }
@@ -87,6 +95,16 @@ namespace WitchMendokusai
 			return new Vector3(width, heightCurve.Evaluate(progress), width);
 		}
 
+		/// <summary> 진행도 (0 ~ 1) 의 몸 높이 오프셋. 팝 대상의 기준 위치에 더해 씀 </summary>
+		public float EvaluateOffsetY(float progress) => OffsetYCurve.Evaluate(progress);
+
+		/// <summary> 입자 묶음 재생. 묶음이 없으면 생략 </summary>
+		public void PlayBursts(Vector3 groundPosition, float sizeMultiplier)
+		{
+			if (Bursts.Length > 0)
+				MonsterLifeFxDriver.Instance.AddBursts(groundPosition, this, sizeMultiplier);
+		}
+
 		/// <summary> 발밑 고리만 재생. 상한을 넘었거나 재질이 비었으면 생략 </summary>
 		public void PlayPuff(Vector3 groundPosition, float sizeMultiplier)
 		{
@@ -116,6 +134,7 @@ namespace WitchMendokusai
 			MonsterLifeFxDriver driver = MonsterLifeFxDriver.Instance;
 			int puffId = PuffMaterial != null ? driver.AddPuff(position, this, previewSize) : MonsterLifeFxDriver.NONE;
 			PlayBeam(position, previewSize);
+			PlayBursts(position, previewSize);
 
 			GameObject body = runner.Rent(PREVIEW_KEY, CreatePreviewBody);
 			body.GetComponent<SpriteRenderer>().sprite = previewSprite;
@@ -139,14 +158,17 @@ namespace WitchMendokusai
 		private IEnumerator PreviewRoutine(Transform body)
 		{
 			Vector3 baseScale = Vector3.one * previewSize;
+			Vector3 basePosition = body.position;
 			float elapsed = 0f;
 			while (elapsed < PopSeconds)
 			{
 				body.localScale = Vector3.Scale(baseScale, EvaluatePop(elapsed / PopSeconds));
+				body.position = basePosition + Vector3.up * EvaluateOffsetY(elapsed / PopSeconds) * previewSize;
 				yield return null;
 				elapsed += Time.deltaTime;
 			}
 			body.localScale = baseScale;
+			body.position = basePosition;
 			yield return new WaitForSeconds(previewHoldSeconds);
 		}
 	}
