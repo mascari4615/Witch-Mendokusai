@@ -26,7 +26,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uC54C\uB9AC\uC0AC \uC784\uC2DC"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 3324281040207185917, guid: ebc5070ac15db174ab1603b3c69f2b59, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 2
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: 
     <HatWidthRatio>k__BackingField: 0.36
@@ -35,7 +35,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uB9C8\uB124\uD0B9"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 8561096270621674736, guid: ad2bf0cf065d0014a8632da63275a260, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 2.05
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: 
     <HatWidthRatio>k__BackingField: 0.36
@@ -44,7 +44,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uC54C\uB9AC\uC0AC \uC804\uC2E0"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 8711780471609831951, guid: ee5d2229e65ea1845b584b2c723ce8f3, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.3
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
@@ -53,7 +53,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uC54C\uB9AC\uC0AC \uCE58\uBE44"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 1848605847642044008, guid: e091d22159e10f3418858f4ace99ba4f, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.7
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
@@ -62,7 +62,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uD2F0\uBA54\uD1A0 \uCE58\uBE44"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 829650486313751307, guid: 3c93b39db48c44a44b282126926bc43e, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.98
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
@@ -71,7 +71,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uC698 \uCE58\uBE44"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 4359881228698136552, guid: ac2a48032c8061e4282c89de5ae6ee2e, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.95
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
@@ -80,7 +80,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uB9C1 \uCE58\uBE44"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 583706746855140279, guid: 83cfa4058672d684baec5b3f8f080cba, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.98
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
@@ -89,7 +89,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uAC80\uB315\uC774 \uCE58\uBE44"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 1892563659748825127, guid: 5e0aca5cd2943dd41acd36f04f2bbc7c, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.97
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
