@@ -108,6 +108,8 @@ namespace WitchMendokusai
 		{
 			EnsureBuilt();
 			controls = stageControls;
+			// 대화를 연 키 (F) 가 같은 프레임에 첫 줄을 넘기지 않게
+			ignoreInputUntilFrame = Time.frameCount + 1;
 			isSessionOpen = true;
 			isClosing = false;
 			presentation = DialogueStagePresentation.World;

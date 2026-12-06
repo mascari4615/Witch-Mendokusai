@@ -268,9 +268,16 @@ namespace WitchMendokusai
 			endAction?.Invoke();
 		}
 
-		private bool WasAdvancePressed() => inputManager.IsRebinding == false
-			&& UIToolkitFocus.IsAnyTextFieldFocused() == false
-			&& (inputManager.WasDialogueAdvancePressedThisFrame() || inputManager.WasPrimaryPointerPressedThisFrame);
+		private DialogueStageSettings advanceSettings;
+
+		private bool WasAdvancePressed()
+		{
+			if (inputManager.IsRebinding || UIToolkitFocus.IsAnyTextFieldFocused())
+				return false;
+
+			advanceSettings ??= DialogueStageSettings.Load();
+			return DialogueAdvanceRule.ShouldAdvance(inputManager.ReadDialogueAdvance(includePointer: true), advanceSettings.AdvancePolicy, isChoosing: false);
+		}
 
 		private IEnumerator PrintLine(LineData lineData)
 		{

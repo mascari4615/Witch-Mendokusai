@@ -128,6 +128,8 @@ namespace WitchMendokusai
 		[field: SerializeField] public float CharactersPerSecond { get; private set; } = 26f;
 		[field: SerializeField] public float AutoDelaySeconds { get; private set; } = 1f;
 		[field: SerializeField] public float AutoSecondsPerCharacter { get; private set; } = 0.03f;
+		[field: SerializeField, Tooltip("켜면 Space, Enter, F 말고 아무 키로도 대사를 넘김. 이동, 시점, 취소, 대화 도구 키는 제외")] public bool AdvanceOnAnyKey { get; private set; } = true;
+		[field: SerializeField, Tooltip("켜면 마우스 왼쪽 클릭과 화면 누르기로 대사를 넘김")] public bool AdvanceOnClick { get; private set; } = true;
 		[field: SerializeField] public float NextMarkBlinkSeconds { get; private set; } = 0.4f;
 		[field: SerializeField] public float PresentationSwitchSeconds { get; private set; } = 0.16f;
 		[field: SerializeField] public float CloseSeconds { get; private set; } = 0.2f;
@@ -215,6 +217,8 @@ namespace WitchMendokusai
 		}
 
 		public float SlotPosition(DialogueStageSlot slot) => SlotPositions[(int)slot];
+
+		public DialogueAdvancePolicy AdvancePolicy => new(AdvanceOnAnyKey, AdvanceOnClick);
 
 		public static DialogueStageSettings Load()
 		{

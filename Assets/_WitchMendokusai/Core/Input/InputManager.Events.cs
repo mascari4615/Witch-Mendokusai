@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.Serialization;
 
 namespace WitchMendokusai
@@ -87,13 +88,27 @@ namespace WitchMendokusai
 			Mouse.current?.leftButton.wasPressedThisFrame == true
 			|| Touchscreen.current?.primaryTouch.press.wasPressedThisFrame == true;
 
-		public bool WasDialogueAdvancePressedThisFrame()
+		// 대화 진행 입력 읽기. 포인터는 UI 가 따로 받는 화면이면 includePointer 를 끔
+		public DialogueAdvanceReading ReadDialogueAdvance(bool includePointer)
 		{
-			if (Keyboard.current?.spaceKey.wasPressedThisFrame == true)
-				return true;
+			Keyboard keyboard = Keyboard.current;
+			bool confirmKey = keyboard != null
+				&& (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame);
+			bool submit = inputActionAsset["UI/Submit"].WasPressedThisFrame();
+			return new DialogueAdvanceReading(confirmKey, submit, WasOtherDialogueKeyPressedThisFrame(keyboard), includePointer && WasPrimaryPointerPressedThisFrame);
+		}
 
-			InputAction submit = inputActionAsset["UI/Submit"];
-			return submit.WasPressedThisFrame() && submit.activeControl?.device is InputDevice device && device is not Keyboard;
+		private static bool WasOtherDialogueKeyPressedThisFrame(Keyboard keyboard)
+		{
+			if (keyboard == null || keyboard.anyKey.wasPressedThisFrame == false)
+				return false;
+
+			foreach (KeyControl keyControl in keyboard.allKeys)
+			{
+				if (keyControl.wasPressedThisFrame && DialogueAdvanceRule.IsAnyKeyExcluded(keyControl.keyCode) == false)
+					return true;
+			}
+			return false;
 		}
 
 		// 입력 잠금 중에도 읽는 대화 진행용. 사건 등록과 달리 IsTyping 관문을 안 지남

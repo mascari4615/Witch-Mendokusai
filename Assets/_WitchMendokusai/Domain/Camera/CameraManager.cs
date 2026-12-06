@@ -26,9 +26,6 @@ namespace WitchMendokusai
 		[SerializeField] private PositionConstraint[] posDelegates;
 		[SerializeField] private CinemachineImpulseSource impulseSource;
 		[SerializeField] private CinemachineTargetGroup chatTargetGroup;
-		[SerializeField] private float xDiff = 3f;
-		[Tooltip("말풍선이 뜰 때 카메라가 옆으로 비켜서는 데 걸리는 시간(초). 대화의 호흡이라 눈으로 맞춘다.")]
-		[SerializeField] private float chatMoveDuration = 0.2f;
 
 		[Header("카메라 모드 매트릭스 (TASK-WM-163)")]
 		[Tooltip("전 vcam 부모 (Cameras holder). 월드 yaw/pitch 적용, 추적 기준점과 회전 분리.")]
@@ -61,8 +58,6 @@ namespace WitchMendokusai
 		[SerializeField] private float firstPersonEyeHeight = 0.45f;
 
 		private CinemachinePositionComposer chatPositionTransposer;
-		private Coroutine chatXCoroutine;
-		private float targetChatX = 0f;
 
 		private MCamera[] cameras;
 		private MCamera curCamera;
@@ -352,58 +347,6 @@ namespace WitchMendokusai
 		public void SetNPC(Transform npcTransform)
 		{
 			chatTargetGroup.Targets[1].Object = npcTransform;
-		}
-
-		public void SetSelecting(bool isSelecting, bool shouldAnimate = true)
-		{
-			// 설정해야하는 경우, 기존 코루틴 중지
-			if (chatXCoroutine != null)
-				StopCoroutine(chatXCoroutine);
-
-			float targetX = isSelecting ? xDiff : 0;
-
-			// 이미 목표 위치가 같은 경우 처리하지 않음
-			if (targetX == targetChatX)
-			{
-				if (shouldAnimate == false)
-				{
-					chatPositionTransposer.TargetOffset.x = targetX;
-				}
-				return;
-			}
-			targetChatX = targetX;
-
-			// 이미 목표 위치에 도달한 경우 처리하지 않음
-			if (Mathf.Approximately(targetX, chatPositionTransposer.TargetOffset.x))
-			{
-				chatPositionTransposer.TargetOffset.x = targetX;
-				return;
-			}
-
-			// 코루틴 실행 또는 즉시 설정
-			if (shouldAnimate)
-				chatXCoroutine = StartCoroutine(ChatXCoroutine(targetX));
-			else
-				chatPositionTransposer.TargetOffset.x = targetX;
-		}
-
-		// 유닛이 말풍선을 띄울 때 카메라 이동 (2차원 기준 X축)
-		private IEnumerator ChatXCoroutine(float targetX)
-		{
-			float startX = chatPositionTransposer.TargetOffset.x;
-			float elapsed = 0f; // 경과 시간
-			float duration = Mathf.Max(0.0001f, chatMoveDuration); // 0 이면 나누기가 깨진다
-
-			while (elapsed < duration)
-			{
-				yield return null;
-				elapsed += Time.deltaTime;
-				float t = Mathf.Clamp01(elapsed / duration);
-				chatPositionTransposer.TargetOffset.x = Mathf.Lerp(startX, targetX, t);
-			}
-
-			chatPositionTransposer.TargetOffset.x = targetX;
-			chatXCoroutine = null;
 		}
 
 		private void Update()

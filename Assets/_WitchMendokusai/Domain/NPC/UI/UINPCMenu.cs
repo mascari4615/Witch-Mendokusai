@@ -151,7 +151,6 @@ namespace WitchMendokusai
 			cameraManager.SetUICameraMode(UICameraMode.NPC, true);
 			// 대화 없는 NPC 도 카메라 대상. 대화 시작에서만 넣으면 비어 있음
 			cameraManager.SetNPC(curNPC.transform);
-			cameraManager.SetSelecting(isSelecting: false, shouldAnimate: false);
 
 			// 대화 불가 시 바로 선택 모드로 전환
 			bool canTalk = chatManager.TryGetChatData(curNPC.UnitData.ID.ToString(), out _);
@@ -267,7 +266,6 @@ namespace WitchMendokusai
 		public void Talk()
 		{
 			buttonsParent.SetActive(false);
-			cameraManager.SetSelecting(false);
 
 			uiManager.Chat.StartChat(curNPC, OnChatFinish);
 		}
@@ -282,8 +280,6 @@ namespace WitchMendokusai
 			if (visible.Count > 0)
 				visible[0].Select();
 			PlayMenuAppear();
-
-			cameraManager.SetSelecting(true);
 		}
 
 		private void SelectQuest(int index)

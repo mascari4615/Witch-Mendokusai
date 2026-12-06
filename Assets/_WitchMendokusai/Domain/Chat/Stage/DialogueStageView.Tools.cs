@@ -65,7 +65,8 @@ namespace WitchMendokusai
 				return;
 			}
 
-			if (inputManager.WasDialogueAdvancePressedThisFrame())
+			// 클릭은 OnRootPointerDown 이 따로 받음. 여기선 키만
+			if (DialogueAdvanceRule.ShouldAdvance(inputManager.ReadDialogueAdvance(includePointer: false), settings.AdvancePolicy, isChoosing))
 				PressAdvance();
 
 			if (advancer.Tick(deltaTime))
@@ -75,7 +76,7 @@ namespace WitchMendokusai
 
 		private void OnRootPointerDown(PointerDownEvent evt)
 		{
-			if (isChoosing || isLogOpen || isSessionOpen == false)
+			if (settings.AdvanceOnClick == false || isChoosing || isLogOpen || isSessionOpen == false)
 				return;
 			if (evt.target is VisualElement target && tools.Contains(target))
 				return;
