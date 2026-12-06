@@ -7,9 +7,9 @@ namespace WitchMendokusai
 	public enum SpawnParticleShape
 	{
 		/// <summary> 발밑에서 위로 원뿔처럼 튐 (흙, 풀잎, 반짝임) </summary>
-		Cone,
+		Cone = 0,
 		/// <summary> 발밑 원판에서 시작해 위로 피어오름 (안개, 먼지) </summary>
-		Disc,
+		Disc = 1,
 	}
 
 	/// <summary>
