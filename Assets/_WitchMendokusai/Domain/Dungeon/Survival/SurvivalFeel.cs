@@ -16,6 +16,8 @@ namespace WitchMendokusai
 
 		private ParticleSystem shards;
 		private ParticleSystem rings;
+		private ParticleSystem flashes;
+		private ParticleSystem impactRings;
 		private ParticleSystem unscaledShards;
 		private ParticleSystem unscaledRings;
 		private readonly List<MonsterObject> elites = new();
@@ -27,6 +29,8 @@ namespace WitchMendokusai
 		private float nextEliteRingTime;
 		private float burstWindowEnd;
 		private int burstCount;
+		private float muzzleWindowEnd;
+		private int muzzleCount;
 		private UnityEngine.UI.Image hitFlashImage;
 		private PlayerHitFeel playerHitFeel;
 		private readonly Dictionary<string, int> lastSoundFrames = new();
@@ -65,11 +69,14 @@ namespace WitchMendokusai
 		{
 			shards = BuildSystem("Shards", Config.ShardMaterial, false, ParticleSystemRenderMode.Stretch);
 			rings = BuildSystem("Rings", Config.RingMaterial, false, ParticleSystemRenderMode.HorizontalBillboard);
+			// 충돌 번쩍임과 서 있는 충격파 고리. 바닥 고리는 몸에 가려 안 보여서 카메라를 보는 고리를 따로
+			flashes = BuildSystem("Flashes", Config.FlashMaterial, false, ParticleSystemRenderMode.Billboard);
+			impactRings = BuildSystem("ImpactRings", Config.RingMaterial, false, ParticleSystemRenderMode.Billboard, true);
 			unscaledShards = BuildSystem("UnscaledShards", Config.ShardMaterial, true, ParticleSystemRenderMode.Stretch);
 			unscaledRings = BuildSystem("UnscaledRings", Config.RingMaterial, true, ParticleSystemRenderMode.HorizontalBillboard);
 		}
 
-		private ParticleSystem BuildSystem(string systemName, Material material, bool unscaled, ParticleSystemRenderMode renderMode)
+		private ParticleSystem BuildSystem(string systemName, Material material, bool unscaled, ParticleSystemRenderMode renderMode, bool ringShape = false)
 		{
 			GameObject host = new(systemName);
 			host.SetActive(false);
@@ -87,7 +94,7 @@ namespace WitchMendokusai
 			ParticleSystem.ShapeModule shape = system.shape;
 			shape.enabled = false;
 
-			bool ring = renderMode == ParticleSystemRenderMode.HorizontalBillboard;
+			bool ring = renderMode == ParticleSystemRenderMode.HorizontalBillboard || ringShape;
 			ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
 			size.enabled = true;
 			size.size = new ParticleSystem.MinMaxCurve(1f, ring
@@ -115,7 +122,7 @@ namespace WitchMendokusai
 			systemRenderer.renderMode = renderMode;
 			systemRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 			systemRenderer.receiveShadows = false;
-			if (ring == false)
+			if (ring == false && renderMode == ParticleSystemRenderMode.Stretch)
 			{
 				systemRenderer.velocityScale = 0.06f;
 				systemRenderer.lengthScale = 1.2f;
@@ -160,7 +167,36 @@ namespace WitchMendokusai
 			RequestSmallShake(config.Hit.Shake);
 			if (TakeBurst() == false)
 				return;
-			EmitShards(shards, position, config.Hit, HitColor(damageInfo.equipmentDataId));
+			Color hitColor = HitColor(damageInfo.equipmentDataId);
+			EmitShards(shards, position, config.Hit, hitColor);
+			EmitFlash(position + Vector3.up * config.ImpactHeight, config.Hit, hitColor);
+			EmitImpactRing(position + Vector3.up * config.ImpactHeight, config.Hit, hitColor);
+		}
+
+		// 플레이어 탄이 나간 순간의 총구 섬광. 탄이 많아도 화면이 하얗게 덮이지 않게 초당 상한
+		public void OnPlayerShot(Vector3 position, Vector3 direction)
+		{
+			BulletLook look = Config.PlayerBullet;
+			if (Time.unscaledTime >= muzzleWindowEnd)
+			{
+				muzzleWindowEnd = Time.unscaledTime + 1f;
+				muzzleCount = 0;
+			}
+			if (++muzzleCount > look.MuzzlePerSecond)
+				return;
+			EmitFlash(position, look.Muzzle, look.Muzzle.Color);
+			if (look.Muzzle.Shards <= 0)
+				return;
+			ParticleSystem.EmitParams emitParams = new() { startLifetime = look.Muzzle.ShardLife, startColor = look.Muzzle.Color, applyShapeToPosition = false };
+			for (int i = 0; i < look.Muzzle.Shards; i++)
+			{
+				// 진행 방향 앞쪽 부채꼴로 튀는 조각
+				Vector3 spray = (direction + Random.insideUnitSphere * 0.45f).normalized;
+				emitParams.position = position;
+				emitParams.velocity = spray * (look.Muzzle.ShardSpeed * Random.Range(0.6f, 1f));
+				emitParams.startSize = look.Muzzle.ShardSize * Random.Range(0.7f, 1.2f);
+				shards.Emit(emitParams, 1);
+			}
 		}
 
 		public void OnMonsterKilled(Vector3 position)
@@ -176,6 +212,8 @@ namespace WitchMendokusai
 				return;
 			EmitShards(shards, position, config.Kill, config.Kill.Color);
 			EmitRing(rings, position, config.Kill, config.Kill.Color);
+			EmitFlash(position + Vector3.up * config.ImpactHeight, config.Kill, config.Kill.Color);
+			EmitImpactRing(position + Vector3.up * config.ImpactHeight, config.Kill, config.Kill.Color);
 		}
 
 		public void OnEliteKilled(Vector3 position) => PlayMoment(Config.EliteKill, position, false);
@@ -327,6 +365,38 @@ namespace WitchMendokusai
 				emitParams.startSize = moment.ShardSize * Random.Range(0.6f, 1.2f);
 				system.Emit(emitParams, 1);
 			}
+		}
+
+		private void EmitFlash(Vector3 position, FeelMoment moment, Color color)
+		{
+			if (moment.FlashSize <= 0f)
+				return;
+			ParticleSystem.EmitParams emitParams = new()
+			{
+				position = position,
+				velocity = Vector3.zero,
+				startSize = moment.FlashSize,
+				startLifetime = moment.FlashLife,
+				startColor = color,
+				applyShapeToPosition = false,
+			};
+			flashes.Emit(emitParams, 1);
+		}
+
+		private void EmitImpactRing(Vector3 position, FeelMoment moment, Color color)
+		{
+			if (moment.RingSize <= 0f)
+				return;
+			ParticleSystem.EmitParams emitParams = new()
+			{
+				position = position,
+				velocity = Vector3.zero,
+				startSize = moment.RingSize,
+				startLifetime = moment.RingLife,
+				startColor = color,
+				applyShapeToPosition = false,
+			};
+			impactRings.Emit(emitParams, 1);
 		}
 
 		private void EmitRing(ParticleSystem system, Vector3 position, FeelMoment moment, Color color)

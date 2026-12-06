@@ -15,6 +15,8 @@ namespace WitchMendokusai
 		[Min(0f)] public float ShardSpeed = 4f;
 		[Min(0.01f)] public float ShardLife = 0.35f;
 		[Min(0.01f)] public float ShardSize = 0.18f;
+		[Min(0f), Tooltip("충돌 순간 번쩍이는 빛 덩이의 지름 (월드 단위). 0 이면 없음")] public float FlashSize;
+		[Min(0.01f), Tooltip("번쩍임 수명 초")] public float FlashLife = 0.12f;
 		[Min(0f)] public float RingSize;
 		[Min(0.01f)] public float RingLife = 0.3f;
 		public Color Color = Color.white;
@@ -26,6 +28,24 @@ namespace WitchMendokusai
 			copy.Color = color;
 			return copy;
 		}
+	}
+
+	// 플레이어 탄의 가시성. 게임 카메라 거리에서 한눈에 보이는 크기와 대비 (스킬 design-wm 연출 가시성 기준)
+	// 길이 단위는 월드 단위. 수치는 BulletGlow 가 매 발사마다 읽음
+	[Serializable]
+	public class BulletLook
+	{
+		[Tooltip("끄면 탄이 프리팹 그림만 보임")] public bool Enabled = true;
+		[Min(0.05f), Tooltip("탄 알맹이의 지름. 입체 타원체라 위에서 보나 옆에서 보나 둥글게 보임")] public float CoreDiameter = 0.55f;
+		[Min(0.05f), Tooltip("알맹이의 진행 방향 길이")] public float CoreLength = 1.5f;
+		[ColorUsage(false, true), Tooltip("알맹이 색. 빛탄 색보다 밝게 (흰 핵)")] public Color CoreColor = new(1f, 0.98f, 0.85f, 1f);
+		[Min(0.1f), Tooltip("알맹이를 감싸는 후광 지름. 풀밭에서도 윤곽이 읽히게 큰 값")] public float HaloDiameter = 2.4f;
+		public Color HaloColor = new(1f, 0.72f, 0.18f, 0.85f);
+		[Min(0.01f), Tooltip("꼬리가 남는 초")] public float TrailSeconds = 0.3f;
+		[Min(0.01f), Tooltip("꼬리 머리 쪽 굵기")] public float TrailWidth = 0.55f;
+		public Color TrailColor = new(1f, 0.78f, 0.28f, 0.9f);
+		[Tooltip("발사 순간 총구 섬광")] public FeelMoment Muzzle = new() { FlashSize = 2.2f, FlashLife = 0.09f, Shards = 4, ShardSpeed = 9f, ShardLife = 0.16f, ShardSize = 0.22f, Color = new Color(1f, 0.9f, 0.5f, 1f) };
+		[Min(0), Tooltip("초당 총구 섬광 상한. 탄이 많을 때 섬광이 화면을 덮지 않게")] public int MuzzlePerSecond = 18;
 	}
 
 	[Serializable]
@@ -71,6 +91,12 @@ namespace WitchMendokusai
 		[Header("Materials")]
 		public Material ShardMaterial;
 		public Material RingMaterial;
+		[Tooltip("충돌 번쩍임과 탄 후광. 덮어 칠하는 빛 (WM/FxGlowParticle 흐릿한 원)")] public Material FlashMaterial;
+		[Tooltip("탄 알맹이. 단색 밝은 재질 (URP Unlit)")] public Material BulletCoreMaterial;
+		[Tooltip("탄 꼬리. WM/FxGlowParticle 띠")] public Material BulletTrailMaterial;
+
+		[Header("Player bullet look")]
+		public BulletLook PlayerBullet = new();
 
 		[Header("Player hit flash")]
 		public RuntimeAnimatorController PlayerHitFlashController;
@@ -122,7 +148,7 @@ namespace WitchMendokusai
 		[Min(0.01f), Tooltip("줍기 범위에서 플레이어까지 끌려오는 시간 초. 자석으로 끌리는 것은 LootObject 속도")] public float PickupPullSeconds = 0.2f;
 
 		[Header("Moments")]
-		public FeelMoment Hit = new() { Shake = 0.02f, Shards = 2, ShardSpeed = 3f, ShardLife = 0.18f, ShardSize = 0.1f };
+		public FeelMoment Hit = new() { Shake = 0.05f, Shards = 8, ShardSpeed = 9f, ShardLife = 0.3f, ShardSize = 0.32f, FlashSize = 2.8f, FlashLife = 0.13f, RingSize = 2.4f, RingLife = 0.2f };
 		public FeelMoment Kill = new() { Shake = 0.05f, Hitstop = 0.03f, HitstopScale = 0.2f, Shards = 6, ShardSpeed = 5f, ShardLife = 0.32f, ShardSize = 0.16f, RingSize = 1.6f, RingLife = 0.22f, Color = new Color(1f, 0.95f, 0.75f, 1f) };
 		public FeelMoment EliteAura = new() { Shards = 1, ShardSpeed = 1.2f, ShardLife = 0.5f, ShardSize = 0.16f, RingSize = 3f, RingLife = 0.7f, Color = new Color(1f, 0.72f, 0.3f, 1f) };
 		public FeelMoment EliteKill = new() { Shake = 0.45f, Hitstop = 0.1f, HitstopScale = 0.05f, Shards = 40, ShardSpeed = 9f, ShardLife = 0.6f, ShardSize = 0.26f, RingSize = 7f, RingLife = 0.45f, Color = new Color(1f, 0.72f, 0.3f, 1f) };

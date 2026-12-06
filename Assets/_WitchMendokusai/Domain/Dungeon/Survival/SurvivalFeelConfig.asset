@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShardMaterial: {fileID: 2100000, guid: 17a292e140f145cbac0811f94ade3aff, type: 2}
   RingMaterial: {fileID: 2100000, guid: eb82016b91a74ed384b4395c7ab85dd6, type: 2}
+  FlashMaterial: {fileID: 2100000, guid: 85d41aac2e4e09543b002ab30346a83c, type: 2}
+  BulletCoreMaterial: {fileID: 2100000, guid: 2e8c61c5ca5794455e4519eeb508d99b, type: 2}
+  BulletTrailMaterial: {fileID: 2100000, guid: d685a4bb4054ae3409969994c17877cd, type: 2}
   PlayerHitFlashController: {fileID: 9100000, guid: 1ae115b1e79be68498f7e37998498e3e, type: 2}
   PlayerHitFlashStrength: 0.12
   Comfort: {fileID: 11400000, guid: c0c2512a90f980549a6c29f16d2e048b, type: 2}
@@ -33,15 +36,17 @@ MonoBehaviour:
   SameSoundFrameInterval: 5
   PickupPullSeconds: 0.2
   Hit:
-    Shake: 0.02
+    Shake: 0.05
     Hitstop: 0
     HitstopScale: 0.05
-    Shards: 2
-    ShardSpeed: 3
-    ShardLife: 0.18
-    ShardSize: 0.1
-    RingSize: 0
-    RingLife: 0.3
+    Shards: 8
+    ShardSpeed: 9
+    ShardLife: 0.3
+    ShardSize: 0.32
+    FlashSize: 2.8
+    FlashLife: 0.13
+    RingSize: 2.4
+    RingLife: 0.2
     Color: {r: 1, g: 1, b: 1, a: 1}
   Kill:
     Shake: 0.05
@@ -51,8 +56,10 @@ MonoBehaviour:
     ShardSpeed: 5
     ShardLife: 0.32
     ShardSize: 0.16
-    RingSize: 1.6
-    RingLife: 0.22
+    FlashSize: 3.4
+    FlashLife: 0.16
+    RingSize: 2.6
+    RingLife: 0.26
     Color: {r: 1, g: 0.95, b: 0.75, a: 1}
   EliteAura:
     Shake: 0

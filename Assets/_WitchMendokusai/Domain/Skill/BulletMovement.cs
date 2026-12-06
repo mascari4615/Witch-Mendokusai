@@ -27,6 +27,7 @@ namespace WitchMendokusai
 		private PlayerProvider playerProvider;
 
 		public float MoveSpeed => moveSpeed;
+		public float BodyCenterOffsetY => bodyCenterOffsetY;
 		public Vector3 MoveDirection => moveDirection;
 
 		[Inject]
@@ -79,6 +80,18 @@ namespace WitchMendokusai
 		}
 
 		public override void InitContext(SkillObject skillObject)
+		{
+			ResolveDirection(skillObject);
+			// 플레이어 탄만 가시성 층을 얹음. 방향과 시작 자리가 정해진 뒤에
+			if (skillObject.UsedByPlayer)
+			{
+				if (TryGetComponent(out BulletGlow glow) == false)
+					glow = gameObject.AddComponent<BulletGlow>();
+				glow.Begin(this);
+			}
+		}
+
+		private void ResolveDirection(SkillObject skillObject)
 		{
 			ownerSkill = skillObject;
 			if (skillObject.UsedByPlayer)
