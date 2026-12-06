@@ -3,20 +3,20 @@ namespace WitchMendokusai
 	// 추적 길의 상태. 닿는 길 (Complete), 가장 가까운 닿는 곳까지만 (Partial), 길 없음 (Lost)
 	public enum ChasePathQuality
 	{
-		Lost,
-		Partial,
-		Complete,
+		Lost = 0,
+		Partial = 1,
+		Complete = 2,
 	}
 
 	// 이번 틱에 몬스터가 할 일
 	public enum ChaseMode
 	{
 		// 길의 모퉁이를 따라감
-		FollowPath,
+		FollowPath = 0,
 		// 길 없이 플레이어의 수평 위치로 곧장 다가감
-		Approach,
+		Approach = 1,
 		// 인내가 다해 잠시 서서 기다림
-		Wait,
+		Wait = 2,
 	}
 
 	// 닿을 수 없는 플레이어 (공중, 높은 단) 를 쫓는 규칙. 몬스터마다 하나씩 쥠

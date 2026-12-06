@@ -5,10 +5,10 @@ namespace WitchMendokusai.Tests
 {
 	public sealed class GroundFitMathTest
 	{
-		private const float RADIUS = 1f;
-		private const float MAX_TILT = 30f;
-		private const float MAX_DROP = 0.4f;
-		private const float MAX_RAISE = 0.4f;
+		private static readonly float RADIUS = 1f;
+		private static readonly float MAX_TILT = 30f;
+		private static readonly float MAX_DROP = 0.4f;
+		private static readonly float MAX_RAISE = 0.4f;
 
 		private static GroundFit Fit(float rootY, float plusX, float minusX, float plusZ, float minusZ) =>
 			GroundFitMath.Fit(rootY, plusX, minusX, plusZ, minusZ, RADIUS, MAX_TILT, MAX_DROP, MAX_RAISE);

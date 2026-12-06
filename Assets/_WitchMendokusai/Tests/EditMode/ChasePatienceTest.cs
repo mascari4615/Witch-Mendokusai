@@ -4,8 +4,8 @@ namespace WitchMendokusai.Tests
 {
 	public sealed class ChasePatienceTest
 	{
-		private const float PATIENCE = 1.5f;
-		private const float WAIT = 1f;
+		private static readonly float PATIENCE = 1.5f;
+		private static readonly float WAIT = 1f;
 
 		[Test]
 		public void CompletePathFollowsAndClearsTimer()
