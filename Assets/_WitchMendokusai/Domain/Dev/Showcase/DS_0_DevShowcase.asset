@@ -161,6 +161,10 @@ MonoBehaviour:
   <ScaleRulerEvery>k__BackingField: 10
   <ScaleSkipNameParts>k__BackingField:
   - "더미"
+  <ScaleHideNameParts>k__BackingField:
+  - Grass
+  - Ground
+  - Stage_TempCombat
   <ScaleSpacing>k__BackingField: 3.5
   <ScaleRowSpacing>k__BackingField: 9
   <RulerHeight>k__BackingField: 8

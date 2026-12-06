@@ -94,7 +94,7 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(1), Tooltip("눈금자를 세우는 칸 간격 (처음과 이 칸 수마다)")] public int ScaleRulerEvery { get; private set; } = 10;
 		[field: SerializeField, Tooltip("이름에 이 조각이 든 것은 줄에서 뺌 (개발용 더미)")] public List<string> ScaleSkipNameParts { get; private set; } = new() { "더미" };
 		[field: SerializeField, Min(1f), Tooltip("칸 간격 u. 한 줄이라 이웃 키 큰 몸이 겹치지 않을 만큼")] public float ScaleSpacing { get; private set; } = 3.5f;
-		[field: SerializeField, Tooltip("크기 비교 동안 가릴 월드 장식의 이름 조각 (본체나 부모 이름에 들면 가림). 체크무늬만 보이게")] public List<string> ScaleHideNameParts { get; private set; } = new() { "Grass", "Ground" };
+		[field: SerializeField, Tooltip("크기 비교 동안 가릴 월드 장식의 이름 조각 (본체나 조상 이름에 들면 가림). 체크무늬만 보이게")] public List<string> ScaleHideNameParts { get; private set; } = new() { "Grass", "Ground", "Stage_TempCombat" };
 		[field: SerializeField, Min(2f), Tooltip("줄 전용 카메라가 보는 높이 u. 눈금자 높이 이상이면 키 큰 보스도 다 보임")] public float ScaleViewHeight { get; private set; } = 10f;
 		[field: SerializeField, Min(0f), Tooltip("화면 맨 아래에서 바닥선까지 u. 이름표가 바닥 밑에 들어갈 자리")] public float ScaleViewBottom { get; private set; } = 2f;
 		[field: SerializeField, Min(0f), Tooltip("이름표를 바닥선 아래로 내리는 u")] public float ScaleLabelDrop { get; private set; } = 0.9f;

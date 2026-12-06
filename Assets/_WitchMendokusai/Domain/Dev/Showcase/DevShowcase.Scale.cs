@@ -188,13 +188,16 @@ namespace WitchMendokusai
 			}
 		}
 
+		// 본체나 조상 중 하나의 이름에 목록 조각이 들면 월드 장식
 		private bool IsScenery(Renderer sceneryRenderer)
 		{
-			string parentName = sceneryRenderer.transform.parent != null ? sceneryRenderer.transform.parent.name : string.Empty;
-			foreach (string part in data.ScaleHideNameParts)
+			for (Transform node = sceneryRenderer.transform; node != null; node = node.parent)
 			{
-				if (string.IsNullOrEmpty(part) == false && (sceneryRenderer.name.Contains(part) || parentName.Contains(part)))
-					return true;
+				foreach (string part in data.ScaleHideNameParts)
+				{
+					if (string.IsNullOrEmpty(part) == false && node.name.Contains(part))
+						return true;
+				}
 			}
 			return false;
 		}
