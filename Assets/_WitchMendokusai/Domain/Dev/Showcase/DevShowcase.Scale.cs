@@ -31,6 +31,16 @@ namespace WitchMendokusai
 			public float PrefabScale = 1f;
 		}
 
+		// 몬스터는 몸이 런타임에 붙어 프리팹으로는 키를 못 잼. 몸이 서면 살아 있는 몸으로 다시 재서 이름표를 고침
+		private sealed class ScaleLive
+		{
+			public ScaleEntry Entry;
+			public MonsterCell Cell;
+			public TMPro.TMP_Text Text;
+		}
+
+		private readonly List<ScaleLive> scaleLives = new();
+
 		/// <summary> 크기 비교 진열판으로 이동 </summary>
 		public void EnterScale()
 		{
@@ -224,6 +234,9 @@ namespace WitchMendokusai
 			{
 				sceneryElapsed = 0f;
 				HideWorldScenery();
+				RemeasureLiveMonsters();
+				// 진열 동안 자동 공격을 걷음 (탄과 효과가 화면에 섞이지 않게)
+				DevCombatTools.EquipOnly(null);
 			}
 			PlayerObject player = playerProvider.CurrentObject;
 			float target = player != null ? Mathf.Clamp(player.UnitMovement.Position.x, scaleLineStartX, scaleLineEndX) : scaleCameraX;
@@ -246,8 +259,12 @@ namespace WitchMendokusai
 
 		private void PlaceScaleEntry(ScaleEntry entry, Vector3 position)
 		{
+			MonsterCell monsterCell = null;
 			if (entry.Monster != null)
-				monsterCells.Add(new MonsterCell { Monster = entry.Monster, Home = position });
+			{
+				monsterCell = new MonsterCell { Monster = entry.Monster, Home = position };
+				monsterCells.Add(monsterCell);
+			}
 			else
 			{
 				GameObject instance = Object.Instantiate(entry.Prefab, root.transform);
@@ -258,7 +275,25 @@ namespace WitchMendokusai
 				instance.name = SCALE_MARK_NAME + entry.Name;
 				RemoveColliders(instance);
 			}
-			AddLabel(position, ScaleLabelText(entry), data.LabelScale, ScaleLabelColor(entry), data.LabelOffset);
+			Transform label = AddLabel(position, ScaleLabelText(entry), data.LabelScale, ScaleLabelColor(entry), data.LabelOffset);
+			if (monsterCell != null)
+				scaleLives.Add(new ScaleLive { Entry = entry, Cell = monsterCell, Text = label.GetComponentInChildren<TMPro.TMP_Text>() });
+		}
+
+		// 서 있는 몬스터 몸으로 키를 다시 재서 이름표를 갱신
+		private void RemeasureLiveMonsters()
+		{
+			foreach (ScaleLive live in scaleLives)
+			{
+				if (live.Cell.Object == null || live.Text == null || live.Cell.Object.gameObject.activeInHierarchy == false)
+					continue;
+				float height = ScaleMeasure.BodyHeight(live.Cell.Object.gameObject);
+				if (height <= 0f || Mathf.Approximately(height, live.Entry.Height))
+					continue;
+				live.Entry.Height = height;
+				live.Text.text = ScaleLabelText(live.Entry);
+				live.Text.color = ScaleLabelColor(live.Entry);
+			}
 		}
 
 		private string ScaleLabelText(ScaleEntry entry)

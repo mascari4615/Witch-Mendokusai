@@ -313,6 +313,7 @@ namespace WitchMendokusai
 			dropCells.Clear();
 			padCells.Clear();
 			labels.Clear();
+			scaleLives.Clear();
 			standingPad = null;
 			groundGenerator = null;
 			GroundGenerator.SuppressScatter = false;

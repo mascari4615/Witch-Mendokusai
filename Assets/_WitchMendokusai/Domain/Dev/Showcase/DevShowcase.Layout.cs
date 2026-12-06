@@ -212,7 +212,7 @@ namespace WitchMendokusai
 		}
 
 		// 글자와 글꼴만 빌리고 LifeLabel 의 빌보드는 뺌. 카메라 자리를 보면 화면 가장자리 글자가 기울어서, 카메라와 같은 회전으로 맞춤 (AlignLabels)
-		private void AddLabel(Vector3 position, string text, float scale, Color color, Vector3 offset)
+		private Transform AddLabel(Vector3 position, string text, float scale, Color color, Vector3 offset)
 		{
 			if (data.LabelPrefab == null)
 				throw new System.InvalidOperationException($"{nameof(DevShowcaseSO)}.{nameof(DevShowcaseSO.LabelPrefab)} 미연결");
@@ -222,8 +222,10 @@ namespace WitchMendokusai
 			label.transform.localScale = Vector3.one * scale;
 			label.SetStaticText(text);
 			label.SetColor(color);
-			labels.Add(label.transform);
+			Transform labelTransform = label.transform;
+			labels.Add(labelTransform);
 			Object.Destroy(label);
+			return labelTransform;
 		}
 	}
 }
