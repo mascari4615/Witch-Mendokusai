@@ -71,13 +71,23 @@ namespace WitchMendokusai
 			return entries;
 		}
 
+		private string ScalePropLabel(string prefabName)
+		{
+			foreach (DevShowcaseNameLabel nameLabel in data.ScaleNameLabels)
+			{
+				if (nameLabel.PrefabName == prefabName && string.IsNullOrEmpty(nameLabel.Label) == false)
+					return nameLabel.Label;
+			}
+			return prefabName;
+		}
+
 		private List<ScaleEntry> PropEntries()
 		{
 			List<ScaleEntry> entries = new();
 			foreach (GameObject prop in data.ScaleProps)
 			{
 				if (prop != null)
-					entries.Add(new ScaleEntry { Name = prop.name, Prefab = prop });
+					entries.Add(new ScaleEntry { Name = ScalePropLabel(prop.name), Prefab = prop });
 			}
 			return entries;
 		}

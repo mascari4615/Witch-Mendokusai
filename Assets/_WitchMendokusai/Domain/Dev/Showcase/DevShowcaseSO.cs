@@ -23,6 +23,14 @@ namespace WitchMendokusai
 		[Tooltip("계속 다시 거는 상태이상. 여럿이면 조합")] public List<UnitStatusType> Statuses = new();
 	}
 
+	// 크기 비교 줄에서 프리팹 이름 대신 보일 이름 (예: 시험용 나무를 용도가 드러나게)
+	[Serializable]
+	public class DevShowcaseNameLabel
+	{
+		[field: SerializeField] public string PrefabName { get; private set; }
+		[field: SerializeField] public string Label { get; private set; }
+	}
+
 	[Serializable]
 	public class DevShowcaseDropCell
 	{
@@ -116,6 +124,7 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0.005f)] public float ReferenceLineThickness { get; private set; } = 0.04f;
 		[field: SerializeField, Tooltip("기준 인물보다 큰 것의 이름표 색")] public Color ScaleTallColor { get; private set; } = new(1f, 0.85f, 0.35f, 1f);
 		[field: SerializeField, Tooltip("크기 비교 줄에 세울 소품과 자연물 프리팹")] public List<GameObject> ScaleProps { get; private set; } = new();
+		[field: SerializeField, Tooltip("소품 프리팹 이름 -> 줄에 보일 이름")] public List<DevShowcaseNameLabel> ScaleNameLabels { get; private set; } = new();
 
 		[field: Header("개발자 창 시험 탭")]
 		[field: SerializeField, Min(100), Tooltip("상태 줄 갱신 간격 밀리초")] public long TabRefreshMilliseconds { get; private set; } = 500;

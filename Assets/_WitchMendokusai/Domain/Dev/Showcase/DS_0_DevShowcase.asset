@@ -187,3 +187,6 @@ MonoBehaviour:
   - {fileID: 5350839332914572334, guid: 3540440509c30ba49b2125f242729c46, type: 3}
   - {fileID: 1068869984922438772, guid: 0aa5bef53899c494d93247985d89eb51, type: 3}
   - {fileID: 1120954166960222487, guid: 1ae092333e3e4094f92928b47354d4da, type: 3}
+  <ScaleNameLabels>k__BackingField:
+  - <PrefabName>k__BackingField: ENT_Tree
+    <Label>k__BackingField: "복셀 테스트 나무"
