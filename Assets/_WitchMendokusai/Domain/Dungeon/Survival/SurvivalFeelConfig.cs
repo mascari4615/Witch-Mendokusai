@@ -39,8 +39,8 @@ namespace WitchMendokusai
 		[Min(0.05f), Tooltip("탄 알맹이의 지름. 입체 타원체라 위에서 보나 옆에서 보나 둥글게 보임")] public float CoreDiameter = 0.55f;
 		[Min(0.05f), Tooltip("알맹이의 진행 방향 길이")] public float CoreLength = 1.5f;
 		[ColorUsage(false, true), Tooltip("알맹이 색. 빛탄 색보다 밝게 (흰 핵)")] public Color CoreColor = new(1f, 0.98f, 0.85f, 1f);
-		[Min(0.1f), Tooltip("알맹이를 감싸는 후광 지름. 풀밭에서도 윤곽이 읽히게 큰 값")] public float HaloDiameter = 2.4f;
-		public Color HaloColor = new(1f, 0.72f, 0.18f, 0.85f);
+		[Min(0.1f), Tooltip("알맹이를 감싸는 후광 지름. 풀밭에서도 윤곽이 읽히게 큰 값")] public float HaloDiameter = 3.2f;
+		public Color HaloColor = new(1f, 0.65f, 0.1f, 1f);
 		[Min(0.01f), Tooltip("꼬리가 남는 초")] public float TrailSeconds = 0.3f;
 		[Min(0.01f), Tooltip("꼬리 머리 쪽 굵기")] public float TrailWidth = 0.55f;
 		public Color TrailColor = new(1f, 0.78f, 0.28f, 0.9f);
