@@ -58,7 +58,8 @@
         "SceneSequence.Core",
         "Wardrobe.Core",
         "Unity.Timeline",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"
