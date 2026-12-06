@@ -31,16 +31,6 @@ namespace WitchMendokusai
 			public float PrefabScale = 1f;
 		}
 
-		// 몬스터는 몸이 런타임에 붙어 프리팹으로는 키를 못 잼. 몸이 서면 살아 있는 몸으로 다시 재서 이름표를 고침
-		private sealed class ScaleLive
-		{
-			public ScaleEntry Entry;
-			public MonsterCell Cell;
-			public TMPro.TMP_Text Text;
-		}
-
-		private readonly List<ScaleLive> scaleLives = new();
-
 		/// <summary> 크기 비교 진열판으로 이동 </summary>
 		public void EnterScale()
 		{
@@ -104,6 +94,7 @@ namespace WitchMendokusai
 				return byHeight != 0 ? byHeight : string.CompareOrdinal(left.Name, right.Name);
 			});
 
+			LogScaleTable(entries);
 			float forward = cursorForward;
 			float width = Mathf.Max(0, entries.Count - 1) * data.ScaleSpacing;
 			AddReferenceLine(CellPosition(origin, data.Origin.x, forward), width + data.ScaleSpacing);
@@ -234,7 +225,6 @@ namespace WitchMendokusai
 			{
 				sceneryElapsed = 0f;
 				HideWorldScenery();
-				RemeasureLiveMonsters();
 				// 진열 동안 자동 공격을 걷음 (탄과 효과가 화면에 섞이지 않게)
 				DevCombatTools.EquipOnly(null);
 			}
@@ -275,25 +265,16 @@ namespace WitchMendokusai
 				instance.name = SCALE_MARK_NAME + entry.Name;
 				RemoveColliders(instance);
 			}
-			Transform label = AddLabel(position, ScaleLabelText(entry), data.LabelScale, ScaleLabelColor(entry), data.LabelOffset);
-			if (monsterCell != null)
-				scaleLives.Add(new ScaleLive { Entry = entry, Cell = monsterCell, Text = label.GetComponentInChildren<TMPro.TMP_Text>() });
+			AddLabel(position, ScaleLabelText(entry), data.LabelScale, ScaleLabelColor(entry), data.LabelOffset);
 		}
 
-		// 서 있는 몬스터 몸으로 키를 다시 재서 이름표를 갱신
-		private void RemeasureLiveMonsters()
+		// 크기 표 (정렬된 순서). 정본 scale-canon.md 의 수치는 이 표에서 옮김
+		private void LogScaleTable(List<ScaleEntry> sorted)
 		{
-			foreach (ScaleLive live in scaleLives)
-			{
-				if (live.Cell.Object == null || live.Text == null || live.Cell.Object.gameObject.activeInHierarchy == false)
-					continue;
-				float height = ScaleMeasure.BodyHeight(live.Cell.Object.gameObject);
-				if (height <= 0f || Mathf.Approximately(height, live.Entry.Height))
-					continue;
-				live.Entry.Height = height;
-				live.Text.text = ScaleLabelText(live.Entry);
-				live.Text.color = ScaleLabelColor(live.Entry);
-			}
+			System.Text.StringBuilder table = new();
+			foreach (ScaleEntry entry in sorted)
+				table.AppendLine($"{entry.Name} / {entry.Height:0.00} u / {entry.Height / data.ReferenceHeight * 100f:0}%");
+			Debug.Log($"[{nameof(DevShowcase)}] 키 표 (기준 {data.ReferenceHeight:0.0#} u)" + System.Environment.NewLine + table);
 		}
 
 		private string ScaleLabelText(ScaleEntry entry)
@@ -310,17 +291,29 @@ namespace WitchMendokusai
 			return entry.Height > data.ReferenceHeight ? data.ScaleTallColor : data.LabelColor;
 		}
 
-		// 프리팹을 켜지 않은 부모 밑에 세워 높이만 재고 지움 (깨우기 함수가 돌지 않음)
+		// 모델을 켜지 않은 부모 밑에 세워 높이만 재고 지움 (깨우기 함수가 돌지 않음).
+		// 몬스터는 몸이 BodyPrefab3D 에 있고 나올 때 몬스터 루트 밑에 붙으므로, 그 모델을 몬스터 루트 배율로 잼 (소환하지 않음)
 		private float MeasurePrefabHeight(ScaleEntry entry)
 		{
+			GameObject model = entry.Prefab;
+			float scale = entry.PrefabScale;
+			if (entry.Monster != null)
+			{
+				GameObject body = MonsterViewSettings.ResolveBody(entry.Monster.BodyPrefab3D);
+				if (body != null)
+				{
+					model = body;
+					scale = entry.Prefab.transform.localScale.y;
+				}
+			}
 			GameObject scratch = new GameObject("ScaleMeasureScratch");
 			scratch.SetActive(false);
 			try
 			{
-				GameObject instance = Object.Instantiate(entry.Prefab, scratch.transform);
+				GameObject instance = Object.Instantiate(model, scratch.transform);
 				instance.transform.position = Vector3.zero;
 				instance.transform.rotation = Quaternion.identity;
-				instance.transform.localScale = instance.transform.localScale * entry.PrefabScale;
+				instance.transform.localScale = instance.transform.localScale * scale;
 				return ScaleMeasure.BodyHeight(instance);
 			}
 			finally
