@@ -94,11 +94,15 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(1), Tooltip("눈금자를 세우는 칸 간격 (처음과 이 칸 수마다)")] public int ScaleRulerEvery { get; private set; } = 10;
 		[field: SerializeField, Tooltip("이름에 이 조각이 든 것은 줄에서 뺌 (개발용 더미)")] public List<string> ScaleSkipNameParts { get; private set; } = new() { "더미" };
 		[field: SerializeField, Min(1f), Tooltip("칸 간격 u. 한 줄이라 이웃 키 큰 몸이 겹치지 않을 만큼")] public float ScaleSpacing { get; private set; } = 3.5f;
+		[field: SerializeField, Tooltip("크기 비교 동안 가릴 월드 장식의 이름 조각 (본체나 부모 이름에 들면 가림). 체크무늬만 보이게")] public List<string> ScaleHideNameParts { get; private set; } = new() { "Grass", "Ground" };
 		[field: SerializeField, Min(2f), Tooltip("줄 전용 카메라가 보는 높이 u. 눈금자 높이 이상이면 키 큰 보스도 다 보임")] public float ScaleViewHeight { get; private set; } = 10f;
 		[field: SerializeField, Min(0f), Tooltip("화면 맨 아래에서 바닥선까지 u. 이름표가 바닥 밑에 들어갈 자리")] public float ScaleViewBottom { get; private set; } = 2f;
 		[field: SerializeField, Min(0f), Tooltip("이름표를 바닥선 아래로 내리는 u")] public float ScaleLabelDrop { get; private set; } = 0.9f;
+		[field: SerializeField, Min(0.5f), Tooltip("뒷벽을 줄 뒤 몇 u 에 세움")] public float ScaleBackdropDistance { get; private set; } = 3f;
 		[field: SerializeField, Min(0.5f), Tooltip("바닥 띠 깊이 u")] public float ScaleGroundDepth { get; private set; } = 4f;
-		[field: SerializeField] public Color ScaleGroundColor { get; private set; } = new(0.32f, 0.34f, 0.38f, 1f);
+		[field: SerializeField, Min(0.1f), Tooltip("체크무늬 한 칸 u. 눈금 대신 크기를 눈으로 재는 용")] public float ScaleCheckerSize { get; private set; } = 1f;
+		[field: SerializeField] public Color ScaleCheckerA { get; private set; } = new(0.42f, 0.44f, 0.5f, 1f);
+		[field: SerializeField] public Color ScaleCheckerB { get; private set; } = new(0.3f, 0.32f, 0.37f, 1f);
 		[field: SerializeField] public Color ScaleBackgroundColor { get; private set; } = new(0.12f, 0.13f, 0.16f, 1f);
 		[field: SerializeField, Min(1f), Tooltip("줄 간격 u. 큰 보스가 앞줄을 가리지 않게 넓게")] public float ScaleRowSpacing { get; private set; } = 9f;
 		[field: SerializeField, Min(1f), Tooltip("눈금자 높이 u")] public float RulerHeight { get; private set; } = 8f;

@@ -294,6 +294,7 @@ namespace WitchMendokusai
 
 		public void Release()
 		{
+			RestoreWorldScenery();
 			// 끄면 임대가 두뇌, 자동 시전, 불사를 되돌림. 다른 곳에서 쓰는 몸은 끄지 않음
 			foreach (MonsterCell cell in monsterCells)
 				if (IsOurs(cell))

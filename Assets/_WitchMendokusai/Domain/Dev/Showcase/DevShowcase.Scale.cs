@@ -16,6 +16,10 @@ namespace WitchMendokusai
 		private float scaleLineY;
 		private float scaleLineZ;
 		private float scaleCameraX;
+		private Texture2D scaleCheckerTexture;
+		private float sceneryElapsed;
+		private readonly List<Renderer> hiddenScenery = new();
+		private readonly List<MeadowGrass> hiddenGrass = new();
 
 		// 키가 같으면 이름 순. 잰 값이 없으면 0
 		private sealed class ScaleEntry
@@ -120,7 +124,17 @@ namespace WitchMendokusai
 			float length = end.x - start.x + data.ScaleSpacing * 2f;
 			ground.transform.position = new Vector3((start.x + end.x) * 0.5f, start.y - 0.05f, start.z);
 			ground.transform.localScale = new Vector3(length, 0.1f, data.ScaleGroundDepth);
-			ApplyColor(ground, data.ScaleGroundColor);
+			ApplyChecker(ground, length, data.ScaleGroundDepth);
+
+			GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+			wall.name = "Scale backdrop";
+			Object.Destroy(wall.GetComponent<Collider>());
+			wall.transform.SetParent(root.transform, false);
+			float wallHeight = data.ScaleViewHeight + data.ScaleViewBottom;
+			wall.transform.position = new Vector3((start.x + end.x) * 0.5f, start.y + wallHeight * 0.5f, start.z + data.ScaleBackdropDistance);
+			wall.transform.localScale = new Vector3(length, wallHeight, 0.1f);
+			ApplyChecker(wall, length, wallHeight);
+			HideWorldScenery();
 
 			GameObject cameraObject = new GameObject("Scale camera");
 			cameraObject.transform.SetParent(root.transform, false);
@@ -136,11 +150,78 @@ namespace WitchMendokusai
 			UpdateScaleCamera(true);
 		}
 
+		// 체크무늬 면. 한 칸 ScaleCheckerSize u, 질감은 런타임에 만든 2x2 점 필터
+		private void ApplyChecker(GameObject piece, float width, float height)
+		{
+			if (scaleCheckerTexture == null)
+			{
+				scaleCheckerTexture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, name = "ScaleChecker" };
+				scaleCheckerTexture.SetPixels(new[] { data.ScaleCheckerA, data.ScaleCheckerB, data.ScaleCheckerB, data.ScaleCheckerA });
+				scaleCheckerTexture.Apply();
+			}
+			MeshRenderer renderer = piece.GetComponent<MeshRenderer>();
+			if (data.PadMaterial != null)
+				renderer.sharedMaterial = data.PadMaterial;
+			Material material = renderer.material;
+			material.color = Color.white;
+			material.mainTexture = scaleCheckerTexture;
+			material.mainTextureScale = new Vector2(width / (data.ScaleCheckerSize * 2f), height / (data.ScaleCheckerSize * 2f));
+		}
+
+		// 진열 동안 월드 풀과 바닥 조각을 가림 (이름 조각 목록). 풀과 바닥은 풀링이라 틱마다 다시 훑음. 판 정리 때 되돌림
+		private void HideWorldScenery()
+		{
+			foreach (Renderer sceneryRenderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+			{
+				if (sceneryRenderer.enabled == false || sceneryRenderer.transform.IsChildOf(root.transform) || IsScenery(sceneryRenderer) == false)
+					continue;
+				sceneryRenderer.enabled = false;
+				hiddenScenery.Add(sceneryRenderer);
+			}
+			foreach (MeadowGrass grass in Object.FindObjectsByType<MeadowGrass>(FindObjectsInactive.Exclude))
+			{
+				if (grass.enabled)
+				{
+					grass.enabled = false;
+					hiddenGrass.Add(grass);
+				}
+			}
+		}
+
+		private bool IsScenery(Renderer sceneryRenderer)
+		{
+			string parentName = sceneryRenderer.transform.parent != null ? sceneryRenderer.transform.parent.name : string.Empty;
+			foreach (string part in data.ScaleHideNameParts)
+			{
+				if (string.IsNullOrEmpty(part) == false && (sceneryRenderer.name.Contains(part) || parentName.Contains(part)))
+					return true;
+			}
+			return false;
+		}
+
+		private void RestoreWorldScenery()
+		{
+			foreach (Renderer sceneryRenderer in hiddenScenery)
+				if (sceneryRenderer != null)
+					sceneryRenderer.enabled = true;
+			foreach (MeadowGrass grass in hiddenGrass)
+				if (grass != null)
+					grass.enabled = true;
+			hiddenScenery.Clear();
+			hiddenGrass.Clear();
+		}
+
 		// 매 틱. 주인공 x 를 부드럽게 따라감
 		private void UpdateScaleCamera(bool snap = false)
 		{
 			if (scaleCamera == null)
 				return;
+			sceneryElapsed += Time.unscaledDeltaTime;
+			if (sceneryElapsed >= data.MaintenanceSeconds)
+			{
+				sceneryElapsed = 0f;
+				HideWorldScenery();
+			}
 			PlayerObject player = playerProvider.CurrentObject;
 			float target = player != null ? Mathf.Clamp(player.UnitMovement.Position.x, scaleLineStartX, scaleLineEndX) : scaleCameraX;
 			scaleCameraX = snap ? target : Mathf.Lerp(scaleCameraX, target, 0.15f);
