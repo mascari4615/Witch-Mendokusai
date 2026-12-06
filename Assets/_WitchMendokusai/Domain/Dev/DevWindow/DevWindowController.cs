@@ -226,6 +226,7 @@ namespace WitchMendokusai
 			DevCommandRegistry.Instance.Register(new GodCommand());
 			DevCommandRegistry.Instance.Register(new TimeScaleCommand());
 			DevCommandRegistry.Instance.Register(new ShowcaseCommand());
+			DevCommandRegistry.Instance.Register(new ScaleCommand());
 			DevCommandRegistry.Instance.Register(new WeaponCommand());
 			DevCommandRegistry.Instance.Register(new SurvivalCheckCommand());
 			DevCommandRegistry.Instance.Register(new BossCommand());

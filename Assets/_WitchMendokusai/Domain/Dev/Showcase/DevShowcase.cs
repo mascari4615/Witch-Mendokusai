@@ -88,6 +88,12 @@ namespace WitchMendokusai
 		// 진열장 판 시작. 진열 설정 누락은 판 전환 전에 실패 (전환 중 예외는 입장을 잠금)
 		public void Enter()
 		{
+			scaleMode = false;
+			EnterDungeon();
+		}
+
+		private void EnterDungeon()
+		{
 			if (data.Dungeon == null)
 				throw new System.InvalidOperationException($"{nameof(DevShowcaseSO)}.{nameof(DevShowcaseSO.Dungeon)} 미연결");
 			if (data.LabelPrefab == null)

@@ -18,6 +18,12 @@ namespace WitchMendokusai
 			statusElapsed = data.StatusRefreshSeconds;
 			cursorForward = data.Origin.y;
 
+			if (scaleMode)
+			{
+				LayoutScaleLineup(origin);
+				return;
+			}
+
 			Monster dummy = ResolveDummy();
 			LayoutStatusCells(origin, dummy);
 			LayoutMonsters(origin);

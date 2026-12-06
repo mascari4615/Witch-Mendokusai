@@ -88,6 +88,21 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0f), Tooltip("drop 명령이 주인공 앞 몇 미터에 둘지")] public float DropDistance { get; private set; } = 2.5f;
 		[field: SerializeField, Min(0f), Tooltip("drop 명령 여러 개의 옆 간격")] public float DropSpacing { get; private set; } = 1f;
 
+		[field: Header("크기 비교 진열 (scale 명령). 정본 memo/wm/design/art/scale-canon.md")]
+		[field: SerializeField] public string ScaleSectionTitle { get; private set; } = "크기 비교";
+		[field: SerializeField, Min(0.1f), Tooltip("기준 인물 키 u. 정본 H")] public float ReferenceHeight { get; private set; } = 2.2f;
+		[field: SerializeField, Min(1), Tooltip("한 줄 칸 수")] public int ScaleColumns { get; private set; } = 8;
+		[field: SerializeField, Min(1f), Tooltip("칸 간격 u")] public float ScaleSpacing { get; private set; } = 5f;
+		[field: SerializeField, Min(1f), Tooltip("줄 간격 u. 큰 보스가 앞줄을 가리지 않게 넓게")] public float ScaleRowSpacing { get; private set; } = 9f;
+		[field: SerializeField, Min(1f), Tooltip("눈금자 높이 u")] public float RulerHeight { get; private set; } = 8f;
+		[field: SerializeField, Min(0.01f), Tooltip("눈금자 굵기 u")] public float RulerWidth { get; private set; } = 0.25f;
+		[field: SerializeField] public Color RulerColorA { get; private set; } = new(0.9f, 0.9f, 0.9f, 1f);
+		[field: SerializeField] public Color RulerColorB { get; private set; } = new(0.45f, 0.45f, 0.5f, 1f);
+		[field: SerializeField] public Color ReferenceLineColor { get; private set; } = new(1f, 0.3f, 0.3f, 1f);
+		[field: SerializeField, Min(0.005f)] public float ReferenceLineThickness { get; private set; } = 0.04f;
+		[field: SerializeField, Tooltip("기준 인물보다 큰 것의 이름표 색")] public Color ScaleTallColor { get; private set; } = new(1f, 0.85f, 0.35f, 1f);
+		[field: SerializeField, Tooltip("크기 비교 줄에 세울 소품과 자연물 프리팹")] public List<GameObject> ScaleProps { get; private set; } = new();
+
 		[field: Header("개발자 창 시험 탭")]
 		[field: SerializeField, Min(100), Tooltip("상태 줄 갱신 간격 밀리초")] public long TabRefreshMilliseconds { get; private set; } = 500;
 		[field: SerializeField, Tooltip("시간 배율 버튼 값")] public List<float> TimeScalePresets { get; private set; } = new() { 0.25f, 0.5f, 1f, 2f, 4f };
