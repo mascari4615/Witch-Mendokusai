@@ -33,9 +33,12 @@ namespace WitchMendokusai
 			AddLabel(CellPosition(origin, data.Origin.x, cursorForward), $"{data.ScaleSectionTitle}. 기준 인물 {data.ReferenceHeight:0.0#} u", data.SectionLabelScale, data.SectionLabelColor, data.SectionLabelOffset);
 			cursorForward += data.SectionTitleGap;
 
-			LayoutScaleRow(origin, "플레이어 모델", AvatarEntries());
-			LayoutScaleRow(origin, "몬스터", MonsterEntries());
-			LayoutScaleRow(origin, "소품과 자연물", PropEntries());
+			// 한 줄. 전부 키 순 (작은 것부터), 구분은 이름표 첫 줄 앞 표식
+			List<ScaleEntry> entries = new();
+			entries.AddRange(AvatarEntries());
+			entries.AddRange(MonsterEntries());
+			entries.AddRange(PropEntries());
+			LayoutScaleLine(origin, entries);
 		}
 
 		private List<ScaleEntry> AvatarEntries()
@@ -69,11 +72,10 @@ namespace WitchMendokusai
 			return entries;
 		}
 
-		// 한 구역: 제목, 눈금자, 기준 높이선, 키 순 줄 (작은 것부터). 칸 수가 넘으면 다음 줄
-		private void LayoutScaleRow(Vector3 origin, string title, List<ScaleEntry> entries)
+		// 한 줄 (영상 방식). 키 순으로 x 방향 일렬, 눈금자는 처음과 일정 칸마다, 기준 높이선은 줄 전체
+		private void LayoutScaleLine(Vector3 origin, List<ScaleEntry> entries)
 		{
-			if (entries.Count == 0)
-				return;
+			entries.RemoveAll(entry => IsSkippedByName(entry.Name));
 			foreach (ScaleEntry entry in entries)
 				entry.Height = MeasurePrefabHeight(entry);
 			entries.Sort((left, right) =>
@@ -82,25 +84,28 @@ namespace WitchMendokusai
 				return byHeight != 0 ? byHeight : string.CompareOrdinal(left.Name, right.Name);
 			});
 
-			AddLabel(CellPosition(origin, data.Origin.x, cursorForward), title, data.SectionLabelScale, data.SectionLabelColor, data.SectionLabelOffset);
-			cursorForward += data.SectionTitleGap;
-
-			int rows = (entries.Count + data.ScaleColumns - 1) / data.ScaleColumns;
-			for (int row = 0; row < rows; row++)
+			float forward = cursorForward;
+			float width = Mathf.Max(0, entries.Count - 1) * data.ScaleSpacing;
+			AddReferenceLine(CellPosition(origin, data.Origin.x, forward), width + data.ScaleSpacing);
+			for (int index = 0; index < entries.Count; index++)
 			{
-				float forward = cursorForward + row * data.ScaleRowSpacing;
-				int columns = Mathf.Min(data.ScaleColumns, entries.Count - row * data.ScaleColumns);
-				float width = (columns - 1) * data.ScaleSpacing;
-				AddRuler(CellPosition(origin, data.Origin.x - data.ScaleSpacing, forward));
-				AddReferenceLine(CellPosition(origin, data.Origin.x - data.ScaleSpacing * 0.5f, forward), width + data.ScaleSpacing);
-				for (int column = 0; column < columns; column++)
-				{
-					ScaleEntry entry = entries[row * data.ScaleColumns + column];
-					Vector3 position = CellPosition(origin, data.Origin.x + column * data.ScaleSpacing, forward);
-					PlaceScaleEntry(entry, position);
-				}
+				float right = data.Origin.x + index * data.ScaleSpacing;
+				if (index % data.ScaleRulerEvery == 0)
+					AddRuler(CellPosition(origin, right - data.ScaleSpacing * 0.5f, forward));
+				PlaceScaleEntry(entries[index], CellPosition(origin, right, forward));
 			}
-			cursorForward += rows * data.ScaleRowSpacing + data.SectionGap;
+			cursorForward += data.ScaleRowSpacing + data.SectionGap;
+		}
+
+		// 개발용 더미 같은 이름 조각은 줄에서 뺌
+		private bool IsSkippedByName(string entryName)
+		{
+			foreach (string part in data.ScaleSkipNameParts)
+			{
+				if (string.IsNullOrEmpty(part) == false && entryName.Contains(part))
+					return true;
+			}
+			return false;
 		}
 
 		private void PlaceScaleEntry(ScaleEntry entry, Vector3 position)
