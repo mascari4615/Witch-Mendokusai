@@ -32,6 +32,8 @@ namespace WitchMendokusai
 		[Header("Facing")]
 		[SerializeField, Min(0f), Tooltip("이동 방향으로 도는 초당 각도")] private float turnDegreesPerSecond = 540f;
 		[SerializeField, Tooltip("모델 앞쪽이 +Z 가 아닐 때 더하는 각도")] private float modelYawOffset;
+		[Header("Ground fit")]
+		[SerializeField, Tooltip("지형에 붙는 정도. 경사에서 몸 아래쪽이 뜨지 않게 기울이고 높이를 맞춤")] private GroundFitTuning groundFit = new();
 		[Header("Animator (optional)")]
 		[SerializeField, Tooltip("리깅 모델의 애니메이터. 비거나 컨트롤러가 없으면 코드 출렁임")] private Animator animator;
 		[SerializeField] private string speedParameter = "Speed";
@@ -70,6 +72,10 @@ namespace WitchMendokusai
 		private float phase;
 		private float hitElapsed = float.MaxValue;
 		private HitLeanState hitLean;
+		private readonly MonsterGroundFit groundFitter = new();
+		private GroundFit currentFit = GroundFit.Identity;
+		// 몸 렌더러 가로 반폭 / 몸 가로 배율. 크기가 바뀌어도 발 둘레를 다시 잼 (0 이면 아직 못 쟀음)
+		private float localFootRadius;
 		private int speedHash;
 		private int movingHash;
 		private int hitHash;
@@ -131,6 +137,9 @@ namespace WitchMendokusai
 			SubscribeHealth(owner != null ? owner.Health : null);
 			lastPosition = MovePosition;
 			hitLean = default;
+			groundFitter.Reset();
+			currentFit = GroundFit.Identity;
+			localFootRadius = 0f;
 			yaw = FlatYaw();
 			phase = Random.value;
 			hitElapsed = float.MaxValue;
@@ -312,6 +321,25 @@ namespace WitchMendokusai
 			return intent;
 		}
 
+		// 발 둘레 반지름. 렌더러 가로 반폭을 몸 가로 배율로 나눠 한 번 기억하고, 지금 배율을 곱함
+		private float FootRadius()
+		{
+			float scale = Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
+			if (scale <= MIN_STRETCH)
+				return 0f;
+			if (localFootRadius <= 0f)
+			{
+				float halfWidth = 0f;
+				for (int i = 0; i < renderers.Length; i++)
+				{
+					Vector3 extents = renderers[i].bounds.extents;
+					halfWidth = Mathf.Max(halfWidth, extents.x, extents.z);
+				}
+				localFootRadius = halfWidth / scale;
+			}
+			return localFootRadius * scale * groundFit.FootRadiusScale;
+		}
+
 		// 이동 방향을 보고 평면 속도를 돌려줌. 이동은 여러 길 (힘, 직접 옮김) 이라 자리 변화로 잼
 		private float UpdateFacing(float deltaTime)
 		{
@@ -329,8 +357,9 @@ namespace WitchMendokusai
 				yaw = Mathf.MoveTowardsAngle(yaw, targetYaw, turnDegreesPerSecond * deltaTime);
 			}
 			hitLean.Step(deltaTime, hitLeanStiffness, hitLeanDamping);
-			// 기울기는 발 (피벗) 을 축으로 한 월드 회전이라 방향 회전의 왼쪽에 곱함
-			transform.rotation = hitLean.Rotation(hitLeanMaxDegrees) * Quaternion.Euler(0f, yaw + modelYawOffset, 0f);
+			currentFit = groundFitter.Step(groundFit, position, FootRadius(), Time.time, deltaTime);
+			// 기울기는 발 (피벗) 을 축으로 한 월드 회전이라 방향 회전의 왼쪽에 곱함. 지형 기울기가 맨 왼쪽
+			transform.rotation = currentFit.Tilt * hitLean.Rotation(hitLeanMaxDegrees) * Quaternion.Euler(0f, yaw + modelYawOffset, 0f);
 			return speed;
 		}
 
@@ -339,6 +368,8 @@ namespace WitchMendokusai
 		{
 			Transform dummyTransform = Dummy.transform;
 			transform.localPosition = dummyTransform.localPosition;
+			if (currentFit.YOffset != 0f)
+				transform.position += Vector3.up * currentFit.YOffset;
 			Vector3 dummyScale = dummyTransform.localScale;
 			Vector3 baseScale = new Vector3(dummyScale.x, dummyScale.y, dummyScale.x);
 			if (ClipsDrive)

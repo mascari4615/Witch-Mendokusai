@@ -19,6 +19,10 @@ namespace WitchMendokusai
 		[SerializeField, Min(0.01f)] private float targetSampleRadius = 3f;
 		[SerializeField, Min(0.01f)] private float repathSeconds = 0.3f;
 		[SerializeField, Min(0.01f)] private float cornerReachDistance = 0.16f;
+		[Header("Chase (닿지 않는 플레이어)")]
+		[SerializeField, Min(0.01f), Tooltip("플레이어 자리 근처에 이동 영역이 없을 때 (공중, 높은 단) 가장 가까운 이동 영역을 찾는 반경")] private float detourSampleRadius = 12f;
+		[SerializeField, Min(0f), Tooltip("플레이어에게 닿는 길이 없을 때 수평으로 계속 다가가는 시간 (인내심). 넘기면 잠시 기다림")] private float chasePatienceSeconds = 1.5f;
+		[SerializeField, Min(0f), Tooltip("인내심이 다한 뒤 서서 기다리는 시간. 지나면 다시 다가가며 재시도")] private float chaseWaitSeconds = 1f;
 
 		private readonly HashSet<Collider> solids = new();
 		private RaycastHit[] rayHits = new RaycastHit[16];
@@ -29,6 +33,8 @@ namespace WitchMendokusai
 
 		public static LayeredDungeonTerrain Active { get; private set; }
 		internal float RepathSeconds => repathSeconds;
+		internal float ChasePatienceSeconds => chasePatienceSeconds;
+		internal float ChaseWaitSeconds => chaseWaitSeconds;
 		internal float CornerReachSquared => cornerReachDistance * cornerReachDistance;
 		internal float LootFloorTolerance => lootFloorTolerance;
 		internal bool AllowSprint => allowSprint;
@@ -122,6 +128,28 @@ namespace WitchMendokusai
 				NavMesh.SamplePosition(target, out NavMeshHit targetHit, targetSampleRadius, NavMesh.AllAreas) &&
 				NavMesh.CalculatePath(startHit.position, targetHit.position, NavMesh.AllAreas, path) &&
 				path.status == NavMeshPathStatus.PathComplete;
+		}
+
+		// 추적용 길. 플레이어가 공중이거나 높은 단 위라 완전한 길이 없어도, 가장 가까운 닿는 곳까지의 길 (Partial) 을 줌
+		internal ChasePathQuality CalculateChasePath(Vector3 start, Vector3 target, NavMeshPath path)
+		{
+			if (navInstance.valid == false ||
+				NavMesh.SamplePosition(start, out NavMeshHit startHit, startSampleRadius, NavMesh.AllAreas) == false)
+				return ChasePathQuality.Lost;
+			if (NavMesh.SamplePosition(target, out NavMeshHit targetHit, targetSampleRadius, NavMesh.AllAreas) == false &&
+				NavMesh.SamplePosition(target, out targetHit, detourSampleRadius, NavMesh.AllAreas) == false)
+				return ChasePathQuality.Lost;
+			if (NavMesh.CalculatePath(startHit.position, targetHit.position, NavMesh.AllAreas, path) == false)
+				return ChasePathQuality.Lost;
+			switch (path.status)
+			{
+				case NavMeshPathStatus.PathComplete:
+					return ChasePathQuality.Complete;
+				case NavMeshPathStatus.PathPartial:
+					return ChasePathQuality.Partial;
+				default:
+					return ChasePathQuality.Lost;
+			}
 		}
 
 		public static bool BlocksBodies(Vector3 from, Vector3 to) =>
