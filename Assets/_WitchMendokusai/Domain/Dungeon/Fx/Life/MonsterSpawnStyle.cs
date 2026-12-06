@@ -53,13 +53,13 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(1), Tooltip("동시에 떠 있을 수 있는 기둥 수. 넘으면 새 기둥은 생략")]
 		public int MaxBeams { get; private set; } = 24;
 		[field: SerializeField, Min(0f), Tooltip("기둥 반지름 (월드 단위)")]
-		public float BeamRadius { get; private set; } = 0.7f;
+		public float BeamRadius { get; private set; } = 0.55f;
 		[field: SerializeField, Min(0f), Tooltip("기둥 높이 (월드 단위). 큰 몸은 배율만큼 더 높음")]
 		public float BeamHeight { get; private set; } = 3.4f;
 		[field: SerializeField, Min(0f), Tooltip("기둥 아래 끝을 땅속에 묻는 깊이. 경사에서 기둥이 뜨지 않게")]
 		public float BeamSink { get; private set; } = 0.35f;
 		[field: SerializeField, ColorUsage(true, true), Tooltip("기둥 색 (HDR). 알파는 최대 진하기")]
-		public Color BeamColor { get; private set; } = new(0.55f, 1.1f, 1.6f, 0.85f);
+		public Color BeamColor { get; private set; } = new(0.55f, 1.1f, 1.6f, 0.6f);
 		[field: SerializeField, Tooltip("자란 높이 비율. 가로축은 진행도")]
 		public AnimationCurve BeamHeightCurve { get; private set; } = new(new Keyframe(0f, 0f, 0f, 6f), new Keyframe(0.3f, 1f, 0.3f, 0.3f), new Keyframe(1f, 1f));
 		[field: SerializeField, Tooltip("반지름 비율. 끝으로 갈수록 가늘어짐")]

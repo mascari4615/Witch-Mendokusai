@@ -54,7 +54,9 @@ Shader "WM/SpawnBeam"
 				float foot = smoothstep(0.0, 0.04, height);
 				float bandDistance = (height - _Shape.x) / max(_Shape.z, 0.0001);
 				float band = exp(-bandDistance * bandDistance) * _Shape.w;
-				float strength = saturate(fade * foot + band);
+				// 꼭대기가 직사각형으로 잘려 보이지 않게 위 끝을 부드럽게 지움
+				float top = 1.0 - smoothstep(0.55, 1.0, height);
+				float strength = saturate(fade * foot + band) * top;
 				return float4(_Color.rgb * (1.0 + band), _Color.a * strength);
 			}
 			ENDHLSL
