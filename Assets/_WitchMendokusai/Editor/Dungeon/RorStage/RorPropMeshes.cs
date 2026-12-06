@@ -39,6 +39,9 @@ namespace WitchMendokusai.EditorTools
 				case RorPropShape.Boulder:
 					Boulder(builder, random, seed);
 					break;
+				case RorPropShape.Outcrop:
+					Outcrop(builder, random, seed);
+					break;
 				case RorPropShape.Pillar:
 					Pillar(builder, random, seed, damage);
 					break;
@@ -190,6 +193,26 @@ namespace WitchMendokusai.EditorTools
 		{
 			float height = Mathf.Lerp(bottom, 1f, along);
 			return Mathf.Sqrt(Mathf.Max(0f, 1f - height * height));
+		}
+
+		// 땅에서 솟은 각진 돌출 바위, 밑이 넓고 윗면이 비뚤며 공 모양 Boulder 보다 면이 거침
+		private static void Outcrop(RorMeshBuilder builder, Random random, int seed)
+		{
+			float[] keys = { 0f, 0.45f, 0.8f, 1f };
+			float[] widths = { 1f, 0.92f, 0.62f, 0.34f };
+			builder.Lathe(new RorLatheSpec
+			{
+				Profile = along => Piecewise(keys, widths, along),
+				RadiusX = Range(random, 0.85f, 1.1f),
+				RadiusZ = Range(random, 0.6f, 0.95f),
+				Rings = 4,
+				Segments = 6,
+				Noise = 0.5f,
+				NoiseFrequency = 1.1f,
+				TopJitter = 0.35f,
+				AngleOffset = Range(random, 0f, Mathf.PI),
+				Seed = seed,
+			});
 		}
 
 		private static void Boulder(RorMeshBuilder builder, Random random, int seed)

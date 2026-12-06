@@ -27,6 +27,7 @@ namespace WitchMendokusai.EditorTools
 		BrokenBridge = 18,
 		RootClump = 19,
 		DryBush = 20,
+		Outcrop = 21,
 	}
 
 	// 소품 재질 칸. 스테이지마다 색만 다른 재질 하나씩
