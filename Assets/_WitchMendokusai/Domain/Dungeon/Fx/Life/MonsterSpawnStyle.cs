@@ -45,6 +45,36 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("바닥에서 띄우는 높이. 바닥과 겹쳐 깜빡이지 않게")]
 		public float PuffGroundOffset { get; private set; } = 0.03f;
 
+		[field: Header("솟는 빛기둥")]
+		[field: SerializeField, Tooltip("기둥을 그릴 재질 (WM/SpawnBeam 셰이더). 비우면 기둥 없음")]
+		public Material BeamMaterial { get; private set; }
+		[field: SerializeField, Min(0.01f), Tooltip("기둥이 사라질 때까지 걸리는 시간 (초)")]
+		public float BeamSeconds { get; private set; } = 0.7f;
+		[field: SerializeField, Min(1), Tooltip("동시에 떠 있을 수 있는 기둥 수. 넘으면 새 기둥은 생략")]
+		public int MaxBeams { get; private set; } = 24;
+		[field: SerializeField, Min(0f), Tooltip("기둥 반지름 (월드 단위)")]
+		public float BeamRadius { get; private set; } = 0.7f;
+		[field: SerializeField, Min(0f), Tooltip("기둥 높이 (월드 단위). 큰 몸은 배율만큼 더 높음")]
+		public float BeamHeight { get; private set; } = 3.4f;
+		[field: SerializeField, Min(0f), Tooltip("기둥 아래 끝을 땅속에 묻는 깊이. 경사에서 기둥이 뜨지 않게")]
+		public float BeamSink { get; private set; } = 0.35f;
+		[field: SerializeField, ColorUsage(true, true), Tooltip("기둥 색 (HDR). 알파는 최대 진하기")]
+		public Color BeamColor { get; private set; } = new(0.55f, 1.1f, 1.6f, 0.85f);
+		[field: SerializeField, Tooltip("자란 높이 비율. 가로축은 진행도")]
+		public AnimationCurve BeamHeightCurve { get; private set; } = new(new Keyframe(0f, 0f, 0f, 6f), new Keyframe(0.3f, 1f, 0.3f, 0.3f), new Keyframe(1f, 1f));
+		[field: SerializeField, Tooltip("반지름 비율. 끝으로 갈수록 가늘어짐")]
+		public AnimationCurve BeamRadiusCurve { get; private set; } = new(new Keyframe(0f, 0.6f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.25f));
+		[field: SerializeField, Tooltip("투명도 비율")]
+		public AnimationCurve BeamAlphaCurve { get; private set; } = new(new Keyframe(0f, 0f, 0f, 8f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0f));
+		[field: SerializeField, Tooltip("밝은 띠의 높이 위치 (0 바닥, 1 꼭대기). 올라가며 높이를 보여 줌")]
+		public AnimationCurve BeamBandCurve { get; private set; } = AnimationCurve.EaseInOut(0f, 0f, 0.8f, 1.1f);
+		[field: SerializeField, Min(0.1f), Tooltip("위로 갈수록 옅어지는 정도. 클수록 아래만 진함")]
+		public float BeamFadePower { get; private set; } = 1.4f;
+		[field: SerializeField, Min(0.01f), Tooltip("밝은 띠 두께 (기둥 높이에 대한 비율)")]
+		public float BeamBandWidth { get; private set; } = 0.1f;
+		[field: SerializeField, Min(0f), Tooltip("밝은 띠 세기")]
+		public float BeamBandStrength { get; private set; } = 0.9f;
+
 		[Header("미리보기")]
 		[SerializeField, Tooltip("미리보기에서 튕길 그림")] private Sprite previewSprite;
 		[SerializeField, Min(0.01f), Tooltip("미리보기 그림 크기 배율")] private float previewSize = 1f;
@@ -64,6 +94,13 @@ namespace WitchMendokusai
 				MonsterLifeFxDriver.Instance.AddPuff(groundPosition, this, sizeMultiplier);
 		}
 
+		/// <summary> 땅에서 솟는 빛기둥 재생. 상한을 넘었거나 재질이 비었으면 생략 </summary>
+		public void PlayBeam(Vector3 groundPosition, float sizeMultiplier)
+		{
+			if (BeamMaterial != null)
+				MonsterLifeFxDriver.Instance.AddBeam(groundPosition, this, sizeMultiplier);
+		}
+
 		/// <summary> 미리보기. 플레이어 앞 Radius 거리에 PreviewSprite 를 세우고 튕김 </summary>
 		// 미리보기 전용. 플레이어 뒤에 가려지지 않게 카메라 기준 오른쪽에 놓음 (실제 몬스터는 MonsterLifeFx 경로)
 		private static Vector3 PreviewSide()
@@ -78,6 +115,7 @@ namespace WitchMendokusai
 			Vector3 position = context.Position + PreviewSide() * context.Radius;
 			MonsterLifeFxDriver driver = MonsterLifeFxDriver.Instance;
 			int puffId = PuffMaterial != null ? driver.AddPuff(position, this, previewSize) : MonsterLifeFxDriver.NONE;
+			PlayBeam(position, previewSize);
 
 			GameObject body = runner.Rent(PREVIEW_KEY, CreatePreviewBody);
 			body.GetComponent<SpriteRenderer>().sprite = previewSprite;

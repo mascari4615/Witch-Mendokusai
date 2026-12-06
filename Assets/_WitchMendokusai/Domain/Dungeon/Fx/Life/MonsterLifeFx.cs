@@ -37,6 +37,7 @@ namespace WitchMendokusai
 			if (spawnStyle == null)
 				return;
 			spawnStyle.PlayPuff(transform.position, puffSizeMultiplier);
+			spawnStyle.PlayBeam(transform.position, puffSizeMultiplier);
 			if (spawnStyle.PopSeconds > 0f)
 				MonsterLifeFxDriver.Instance.AddPop(popTarget, popBaseScale, spawnStyle);
 		}

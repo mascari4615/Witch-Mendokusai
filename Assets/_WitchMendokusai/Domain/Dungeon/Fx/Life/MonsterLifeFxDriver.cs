@@ -20,6 +20,8 @@ namespace WitchMendokusai
 
 		private const string GHOST_KEY = "MonsterDeathGhost";
 		private const string PUFF_KEY = "MonsterSpawnPuff";
+		// 바닥 기울기를 재는 옆 거리. 고리 반지름에 대한 비율
+		private const float GROUND_FIT_RATIO = 0.6f;
 
 		private static readonly int TINT_ID = Shader.PropertyToID("_Tint");
 		private static readonly int FLIP_ID = Shader.PropertyToID("_Flip");
@@ -107,6 +109,8 @@ namespace WitchMendokusai
 				instance = null;
 			if (puffMesh != null)
 				Destroy(puffMesh);
+			if (beamMesh != null)
+				Destroy(beamMesh);
 			// 판이 끝남. 그림 색 기억을 비움
 			SpriteColorSampler.Clear();
 		}
@@ -146,6 +150,7 @@ namespace WitchMendokusai
 
 			UpdatePuffs(puffs, deltaTime);
 			UpdatePuffs(rings, deltaTime);
+			UpdateBeams(deltaTime);
 		}
 
 		private void UpdatePuffs(List<Puff> list, float deltaTime)
@@ -249,7 +254,9 @@ namespace WitchMendokusai
 				return NONE;
 
 			GameObject rented = runner.Rent(PUFF_KEY, createPuffObject);
-			rented.transform.SetPositionAndRotation(groundPosition + Vector3.up * style.PuffGroundOffset, Quaternion.identity);
+			// 경사에서는 판을 바닥 면에 눕힘. 반지름의 일부 거리 옆 바닥으로 기울기를 잼
+			Vector3 groundNormal = FitGroundNormal(groundPosition, style.PuffRadius * sizeMultiplier * GROUND_FIT_RATIO);
+			rented.transform.SetPositionAndRotation(groundPosition + groundNormal * style.PuffGroundOffset, Quaternion.FromToRotation(Vector3.up, groundNormal));
 
 			MeshRenderer meshRenderer = rented.GetComponent<MeshRenderer>();
 			meshRenderer.sharedMaterial = style.PuffMaterial;
