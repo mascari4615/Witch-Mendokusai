@@ -34,8 +34,8 @@ namespace WitchMendokusai
 		private const string SIDE_KEY = "WM.CombatView.Side";
 		private const string OFFSET_STEP_KEY = "WM.CombatView.OffsetStep";
 
-		/// <summary> 고른 적 없을 때의 스타일. 쿼터뷰 (어깨 시점은 사용자가 고를 때만) </summary>
-		public const CombatViewStyle DEFAULT_STYLE = CombatViewStyle.Quarter;
+		/// <summary> 고른 적 없을 때의 스타일. 어깨 너머 (사용자 2026-12-06 어깨 너머 조작감 요청. 쿼터뷰는 캐릭터가 중앙에 서서 원하는 곳을 조준하기 어려움). 고른 적 있는 사람은 저장값 유지 </summary>
+		public const CombatViewStyle DEFAULT_STYLE = CombatViewStyle.Shoulder;
 
 		/// <summary> 고른 적 없을 때의 어깨 방향. 중앙 (기준 시점의 어깨 x 는 0) </summary>
 		public const ShoulderSide DEFAULT_SIDE = ShoulderSide.Center;

@@ -13,6 +13,9 @@ namespace WitchMendokusai
 		[Tooltip("전투 시야 중앙 조준 수치. 최소 맞춤 거리, 허공 대체 거리, 레이가 맞는 층")]
 		[SerializeField] private CenterAimRules centerAimRules = new();
 
+		// 적 층을 인스펙터에 안 골랐으면 UNIT 층 (몬스터와 플레이어가 속한 층. 플레이어 자신은 후보에서 따로 빠짐)
+		private int EnemyAimMask => centerAimRules.EnemyLayers.value != 0 ? centerAimRules.EnemyLayers.value : LayerMask.GetMask("UNIT");
+
 		private RaycastHit[] centerAimHits = new RaycastHit[16];
 		private readonly List<CenterAimCandidate> centerAimCandidates = new();
 
@@ -49,10 +52,16 @@ namespace WitchMendokusai
 			for (int i = 0; i < hitCount; i++)
 			{
 				RaycastHit hit = centerAimHits[i];
-				centerAimCandidates.Add(new CenterAimCandidate(hit.distance, hit.point, hit.collider.transform.IsChildOf(target)));
+				centerAimCandidates.Add(new CenterAimCandidate(hit.distance, hit.point, hit.collider.transform.IsChildOf(target),
+					(EnemyAimMask & (1 << hit.collider.gameObject.layer)) != 0));
 			}
 
 			result = CenterAim.Resolve(origin, forward, centerAimCandidates, centerAimRules.MinHitDistance, centerAimRules.MaxAimDistance);
+			if (IsShoulderViewActive == false && result.HitEnemy == false)
+			{
+				Vector3 pushed = CenterAim.PushOutFromBody(target.position, result.Point, FlatYawRotation * Vector3.forward, centerAimRules.MinReachWithoutShoulder);
+				result = new CenterAimResult(pushed, result.HitSurface, false);
+			}
 			return true;
 		}
 	}

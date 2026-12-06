@@ -12,6 +12,8 @@ namespace WitchMendokusai
 	{
 		private const string USS_ROOT = "wm-crosshair";
 		private const string USS_VISIBLE = USS_ROOT + "--visible";
+		private const string USS_ENEMY = USS_ROOT + "--enemy";
+		private const string USS_SKY = USS_ROOT + "--sky";
 		private const string USS_DOT = USS_ROOT + "__dot";
 		private const string USS_BAR = USS_ROOT + "__bar";
 		private const string USS_BAR_UP = USS_BAR + "--up";
@@ -74,6 +76,14 @@ namespace WitchMendokusai
 
 			bool isVisible = CameraManager.TryGetExistingInstance(out CameraManager cameraManager) && cameraManager.IsCenterAimActive;
 			crosshair.EnableInClassList(USS_VISIBLE, isVisible);
+
+			// 조준선이 적 위면 붉게 벌어지고, 아무것도 안 맞으면 (허공) 흐려짐
+			CenterAimResult aim = default;
+			bool hasAim = isVisible && cameraManager.TryGetCenterAim(out aim);
+			bool isEnemy = hasAim && aim.HitEnemy;
+			bool isSky = hasAim && aim.HitSurface == false;
+			crosshair.EnableInClassList(USS_ENEMY, isEnemy);
+			crosshair.EnableInClassList(USS_SKY, isSky);
 		}
 	}
 }

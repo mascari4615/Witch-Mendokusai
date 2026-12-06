@@ -231,5 +231,31 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(AimSource.Pointer, PlayerAim.ChooseSource(false, false, true, false));
 			Assert.AreEqual(AimSource.Pointer, PlayerAim.ChooseSource(false, true, false, false));
 		}
+
+		[Test]
+		public void Aim_point_at_the_feet_is_pushed_out_along_the_camera_yaw()
+		{
+			Vector3 pushed = CenterAim.PushOutFromBody(new Vector3(10f, 0f, 10f), new Vector3(10.2f, 0f, 10.1f), Vector3.forward, 6f);
+			Assert.AreEqual(10f, pushed.x, 0.001f);
+			Assert.AreEqual(16f, pushed.z, 0.001f);
+		}
+
+		[Test]
+		public void Aim_point_beyond_the_reach_is_left_alone()
+		{
+			Vector3 far = new Vector3(10f, 2f, 20f);
+			Assert.AreEqual(far, CenterAim.PushOutFromBody(new Vector3(10f, 0f, 10f), far, Vector3.forward, 6f));
+		}
+
+		[Test]
+		public void Resolve_reports_whether_the_nearest_hit_is_an_enemy()
+		{
+			CenterAimCandidate[] candidates =
+			{
+				new CenterAimCandidate(5f, Vector3.one, false, true),
+				new CenterAimCandidate(8f, Vector3.zero, false, false),
+			};
+			Assert.IsTrue(CenterAim.Resolve(Vector3.zero, Vector3.forward, candidates, 1f, 100f).HitEnemy);
+		}
 	}
 }

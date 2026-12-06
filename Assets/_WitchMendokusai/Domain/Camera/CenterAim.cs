@@ -20,6 +20,12 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0f), Tooltip("어깨 시점이 아닐 때 레이 시작 평면의 높이 (m, 발 위치 기준). 가슴 높이쯤")]
 		public float BaseRayHeight { get; private set; } = 1.2f;
 
+		[field: SerializeField, Min(0f), Tooltip("어깨 시점이 아닐 때 (쿼터뷰 자유 시점) 조준점의 최소 수평 거리 (m). 캐릭터가 화면 중앙에 서는 시점이라 중앙 레이가 발밑을 맞히면 이 거리만큼 카메라 정면 앞으로 밀어 몸이 조준 방향을 잃지 않게")]
+		public float MinReachWithoutShoulder { get; private set; } = 6f;
+
+		[field: SerializeField, Tooltip("적으로 판정하는 층 (조준선이 적 위에 있으면 십자선이 달라짐)")]
+		public LayerMask EnemyLayers { get; private set; } = 0;
+
 		public CenterAimRules()
 		{
 		}
@@ -37,25 +43,29 @@ namespace WitchMendokusai
 		public readonly float Distance;
 		public readonly Vector3 Point;
 		public readonly bool IsIgnored;
+		public readonly bool IsEnemy;
 
-		public CenterAimCandidate(float distance, Vector3 point, bool isIgnored)
+		public CenterAimCandidate(float distance, Vector3 point, bool isIgnored, bool isEnemy = false)
 		{
 			Distance = distance;
 			Point = point;
 			IsIgnored = isIgnored;
+			IsEnemy = isEnemy;
 		}
 	}
 
-	/// <summary> 중앙 조준 결과. HitSurface 가 거짓이면 허공이라 먼 지점으로 대체한 값 </summary>
+	/// <summary> 중앙 조준 결과. HitSurface 가 거짓이면 허공이라 먼 지점으로 대체한 값. HitEnemy 는 조준선이 적을 맞힘 </summary>
 	public readonly struct CenterAimResult
 	{
 		public readonly Vector3 Point;
 		public readonly bool HitSurface;
+		public readonly bool HitEnemy;
 
-		public CenterAimResult(Vector3 point, bool hitSurface)
+		public CenterAimResult(Vector3 point, bool hitSurface, bool hitEnemy = false)
 		{
 			Point = point;
 			HitSurface = hitSurface;
+			HitEnemy = hitEnemy;
 		}
 	}
 
@@ -88,8 +98,24 @@ namespace WitchMendokusai
 				}
 			}
 			return found
-				? new CenterAimResult(nearest.Point, true)
+				? new CenterAimResult(nearest.Point, true, nearest.IsEnemy)
 				: new CenterAimResult(origin + direction * maxAimDistance, false);
+		}
+
+		/// <summary>
+		/// 조준점의 수평 거리가 minReach 보다 가까우면 (캐릭터가 중앙에 서는 시점의 발밑) 몸에서 forwardFlat 방향 minReach 앞으로 밀어냄.
+		/// 높이는 조준점 그대로. forwardFlat 이 수평 성분이 없으면 그대로 돌려줌
+		/// </summary>
+		public static Vector3 PushOutFromBody(Vector3 bodyPosition, Vector3 aimPoint, Vector3 forwardFlat, float minReach)
+		{
+			Vector3 flat = aimPoint - bodyPosition;
+			flat.y = 0f;
+			forwardFlat.y = 0f;
+			if (flat.magnitude >= minReach || forwardFlat.sqrMagnitude <= Vector3.kEpsilon)
+				return aimPoint;
+			Vector3 pushed = bodyPosition + forwardFlat.normalized * minReach;
+			pushed.y = aimPoint.y;
+			return pushed;
 		}
 
 		/// <summary> 탄 방향. (조준점 - 발사 위치) 정규화. 둘이 겹치면 fallbackDirection </summary>

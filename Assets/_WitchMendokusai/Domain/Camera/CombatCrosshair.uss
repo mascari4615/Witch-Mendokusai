@@ -1,7 +1,8 @@
-/* 전투 시야 크로스헤어. 화면 중앙 고정, 점 하나와 네 줄. 퍼짐 표시는 정적 (줄과 중심 사이 간격 8px) */
+/* 전투 시야 크로스헤어. 화면 중앙 고정, 점 하나와 네 줄. 굵은 검은 윤곽으로 밝은 하늘과 어두운 던전 모두에서 보임.
+   적 위: 붉고 벌어짐. 허공: 흐림. 간격은 --wm-crosshair-gap */
 .wm-crosshair {
-    --wm-crosshair-color: rgba(255, 255, 255, 0.92);
-    --wm-crosshair-outline: rgba(0, 0, 0, 0.55);
+    --wm-crosshair-color: rgb(255, 255, 255);
+    --wm-crosshair-outline: rgba(0, 0, 0, 0.9);
     position: absolute;
     left: 50%;
     top: 50%;
@@ -16,49 +17,64 @@
     opacity: 1;
 }
 
+.wm-crosshair--sky {
+    opacity: 0.55;
+}
+
+.wm-crosshair--enemy {
+    --wm-crosshair-color: rgb(255, 70, 70);
+}
+
 .wm-crosshair__dot {
     position: absolute;
-    left: -2px;
-    top: -2px;
-    width: 4px;
-    height: 4px;
-    border-radius: 2px;
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
     background-color: var(--wm-crosshair-color);
-    border-width: 1px;
+    border-width: 2px;
     border-color: var(--wm-crosshair-outline);
 }
 
 .wm-crosshair__bar {
     position: absolute;
     background-color: var(--wm-crosshair-color);
-    border-width: 1px;
+    border-width: 2px;
     border-color: var(--wm-crosshair-outline);
+    transition-property: left, top;
+    transition-duration: 0.08s;
 }
 
 .wm-crosshair__bar--up {
-    left: -2px;
-    top: -18px;
-    width: 4px;
-    height: 10px;
+    left: -3px;
+    top: -30px;
+    width: 6px;
+    height: 16px;
 }
 
 .wm-crosshair__bar--down {
-    left: -2px;
-    top: 8px;
-    width: 4px;
-    height: 10px;
+    left: -3px;
+    top: 14px;
+    width: 6px;
+    height: 16px;
 }
 
 .wm-crosshair__bar--left {
-    left: -18px;
-    top: -2px;
-    width: 10px;
-    height: 4px;
+    left: -30px;
+    top: -3px;
+    width: 16px;
+    height: 6px;
 }
 
 .wm-crosshair__bar--right {
-    left: 8px;
-    top: -2px;
-    width: 10px;
-    height: 4px;
+    left: 14px;
+    top: -3px;
+    width: 16px;
+    height: 6px;
 }
+
+.wm-crosshair--enemy .wm-crosshair__bar--up { top: -36px; }
+.wm-crosshair--enemy .wm-crosshair__bar--down { top: 20px; }
+.wm-crosshair--enemy .wm-crosshair__bar--left { left: -36px; }
+.wm-crosshair--enemy .wm-crosshair__bar--right { left: 20px; }
