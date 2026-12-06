@@ -24,8 +24,8 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void SlopeTiltsBodyUpToGroundAndFeetEdgesTouch()
 		{
-			// +x 쪽이 0.5 높고 -x 쪽이 0.5 낮은 경사 (기울기 1 = 45 도 -> 상한 30 도)
-			GroundFit fit = Fit(0f, 0.5f, -0.5f, 0f, 0f);
+			// +x 쪽이 1 높고 -x 쪽이 1 낮은 경사 (기울기 1 = 45 도 -> 상한 30 도)
+			GroundFit fit = Fit(0f, 1f, -1f, 0f, 0f);
 			Assert.That(Quaternion.Angle(Quaternion.identity, fit.Tilt), Is.EqualTo(MAX_TILT).Within(0.01f));
 			// 기울인 몸의 +x 가장자리는 올라가고 -x 가장자리는 내려감
 			Vector3 plusEdge = fit.Tilt * Vector3.right * RADIUS;
