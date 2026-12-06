@@ -28,10 +28,10 @@ MonoBehaviour:
   MaxParticles: 800
   EliteAuraInterval: 0.12
   EliteRingInterval: 0.9
-  ImpactHeight: 0.6
+  ImpactHeight: 0.8
   ShardOriginSpread: 0.45
   ShardDrag: 2.5
-  ShardLift: 0.35
+  ShardLift: 0.8
   ShardAngleJitter: 0.8
   SameSoundFrameInterval: 5
   PickupPullSeconds: 0.2

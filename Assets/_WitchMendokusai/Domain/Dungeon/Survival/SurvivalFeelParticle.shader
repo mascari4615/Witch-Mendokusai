@@ -7,12 +7,14 @@ Shader "WM/SurvivalFeelParticle"
 	}
 	SubShader
 	{
-		Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" "IgnoreProjector"="True" }
+		Tags { "Queue"="Transparent+100" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" "IgnoreProjector"="True" }
 		Pass
 		{
 			// 칼날 효과와 같은 각진 단색. 마름모 조각과 고리
 			Tags { "LightMode"="SRPDefaultUnlit" }
 			Blend SrcAlpha OneMinusSrcAlpha
+			// 지형과 몸에 파묻혀도 보이게 깊이 검사 없음 (피격 파편과 고리는 늘 보여야 함)
+			ZTest Always
 			ZWrite Off
 			Cull Off
 			HLSLPROGRAM
