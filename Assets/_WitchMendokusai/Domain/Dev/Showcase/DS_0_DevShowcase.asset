@@ -165,6 +165,13 @@ MonoBehaviour:
   - Grass
   - Ground
   - Stage_TempCombat
+  <ScaleViewHeight>k__BackingField: 12
+  <ScaleViewBottom>k__BackingField: 0
+  <ScaleCameraFov>k__BackingField: 38
+  <ScaleCameraDistance>k__BackingField: 14
+  <ScaleCameraHeight>k__BackingField: 3.4
+  <ScaleLookHeight>k__BackingField: 1.8
+  <ScaleGroundDepth>k__BackingField: 40
   <ScaleSpacing>k__BackingField: 3.5
   <ScaleRowSpacing>k__BackingField: 9
   <RulerHeight>k__BackingField: 8
