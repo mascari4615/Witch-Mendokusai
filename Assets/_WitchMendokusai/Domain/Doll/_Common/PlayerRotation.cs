@@ -21,6 +21,8 @@ namespace WitchMendokusai
 		// TASK-WM-163 — 카메라 yaw/pitch 회전 = CameraManager 단일 권위자로 이관.
 		// PlayerRotation 은 body 를 camera yaw 에 맞추고, mesh 를 이동 방향으로만 회전.
 		private Vector3 lastMoveDir = Vector3.forward;
+		// 3D 모델이 보는 방향 (월드). 몸 (부모) 은 카메라 yaw 를 따라 돌아도 모델은 이 값을 지킴
+		private Quaternion? facing;
 		private Rigidbody unitRigidbody;
 		private float aimUntilTime = float.NegativeInfinity;
 
@@ -64,11 +66,13 @@ namespace WitchMendokusai
 				return;
 
 			RotateCamera();
-			RotateMesh();
 		}
 
 		private void LateUpdate()
 		{
+			// 부모 회전이 반영된 뒤에 모델 방향을 씀
+			if (useRotate)
+				RotateMesh();
 			if (Avatar.Is3D)
 				return;
 			FaceSpritesToCamera();
@@ -100,6 +104,15 @@ namespace WitchMendokusai
 			if (modelPivot == null)
 				return;
 
+			facing ??= modelPivot.rotation;
+			// 큰 포화의 등 뒤 시점 동안은 카메라 앞을 봄 (PlayerObject.SetBackFacing 과 같은 방향)
+			if (CameraManager.TryGetExistingInstance(out CameraManager sweepCamera) && sweepCamera.IsSweepView)
+			{
+				facing = Quaternion.LookRotation(sweepCamera.SweepForward, Vector3.up);
+				modelPivot.rotation = facing.Value;
+				return;
+			}
+
 			Vector3 moveDirectionLocal = playerProvider.CurrentObject.UnitMovement.MoveDirectionLocal;
 			float h = moveDirectionLocal.x;
 			float v = moveDirectionLocal.z;
@@ -128,8 +141,11 @@ namespace WitchMendokusai
 			if (faceDirection.sqrMagnitude > 0.0001f)
 			{
 				Quaternion targetRot = Quaternion.LookRotation(faceDirection, Vector3.up);
-				modelPivot.rotation = Quaternion.Slerp(modelPivot.rotation, targetRot, 1 - Mathf.Exp(-Time.deltaTime / turnSmoothTime));
+				facing = Quaternion.Slerp(facing.Value, targetRot, 1 - Mathf.Exp(-Time.deltaTime / turnSmoothTime));
 			}
+
+			// 입력이 없어도 매 프레임 덮어씀. 안 그러면 모델이 부모를 따라 돌아 얼굴을 볼 수 없음
+			modelPivot.rotation = facing.Value;
 		}
 
 		// 어깨 너머 전투 시야가 켜져 있고, 조준 시간 안이고, 달리는 중이 아닐 때

@@ -105,7 +105,7 @@ namespace WitchMendokusai
 		private float referenceJumpHeight = 3.75f;
 
 		[SerializeField, Min(0.05f), Tooltip("점프 시작부터 최고점까지 시간 (초). 체공 시간의 절반. 가변 점프 높이 없음, 상승과 하강 중력이 같음")]
-		private float referenceJumpApexSeconds = 0.5f;
+		private float referenceJumpApexSeconds = 0.36f;
 
 		[Header("WM 환산")]
 		[SerializeField, Min(0.1f), Tooltip("WM 모델 키 나누기 기준 캐릭터 키. 3D 모델 1.5 m, 기준 캐릭터 1.95 m. 속도와 점프 높이에 곱함")]
@@ -113,6 +113,9 @@ namespace WitchMendokusai
 
 		[SerializeField, Range(0.1f, 1.5f), Tooltip("걷기 속도에만 곱하는 체감 보정. 키 비율 환산만으로는 너무 빨라서 낮춤 (사용자 2026-12-03 \"이속이 너무 빨라졌다\"). 1 이면 환산 값 그대로. 가속 시간과 점프는 안 바뀜")]
 		private float walkSpeedTuning = 0.8365f;
+
+		[SerializeField, Range(0.1f, 1.5f), Tooltip("점프 높이에만 곱하는 체감 보정. 사용자 2026-12-07 지적으로 캐릭터 키 1.5 m 만큼만 뛰게 낮춤")]
+		private float jumpHeightTuning = 0.52f;
 
 		[SerializeField, Min(1f), Tooltip("걷기 속도를 이 이동 속도 스탯 (알리사 28) 에서 낸 것으로 봄. 스탯이 이보다 높거나 낮으면 같은 비율로 빠르거나 느림")]
 		private float baselineMovementStat = 28f;
@@ -143,7 +146,7 @@ namespace WitchMendokusai
 		/// <summary> 스탯 기준 걷기 속도에 곱하는 배율. 스탯 환산은 InputContributor.STAT_PER_UNIT_PER_SECOND </summary>
 		public float WalkSpeedScale => WalkSpeed / (baselineMovementStat / InputContributor.STAT_PER_UNIT_PER_SECOND);
 
-		public float JumpHeight => referenceJumpHeight * bodyHeightRatio;
+		public float JumpHeight => referenceJumpHeight * bodyHeightRatio * jumpHeightTuning;
 
 		/// <summary> 점프 속도 (m/s). 높이 h, 최고점까지 시간 t 에서 2h / t </summary>
 		public float JumpVelocity => 2f * JumpHeight / referenceJumpApexSeconds;
