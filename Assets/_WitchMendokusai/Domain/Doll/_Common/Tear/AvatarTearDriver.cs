@@ -35,7 +35,7 @@ namespace WitchMendokusai
 				throw new InvalidOperationException($"{name}: 얼굴, 눈물 렌더러, 몸 렌더러, 눈물 굽기 값 중 비어 있는 것이 있음");
 			data.Validate();
 			tearTimeline = new TearTimeline(data.PathLength, data.Gravity, timeline);
-			writer = new TearPropertyWriter(data, timeline.Amount);
+			writer = new TearPropertyWriter(data, timeline.Amount, tearTimeline.BaseRadius);
 			tearRenderer.enabled = false;
 			isInitialized = true;
 		}

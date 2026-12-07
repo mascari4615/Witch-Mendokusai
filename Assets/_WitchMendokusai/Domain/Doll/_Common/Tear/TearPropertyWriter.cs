@@ -28,6 +28,7 @@ namespace WitchMendokusai
 		private static readonly int BEAD_ID = Shader.PropertyToID("_Bead");
 		private static readonly int POOL_ID = Shader.PropertyToID("_Pool");
 		private static readonly int AMOUNT_ID = Shader.PropertyToID("_Amount");
+		private static readonly int DROP_RADIUS_ID = Shader.PropertyToID("_DropRadius");
 		private static readonly int TEAR_TIME_ID = Shader.PropertyToID("_TearTime");
 
 		private readonly MaterialPropertyBlock block = new();
@@ -36,7 +37,7 @@ namespace WitchMendokusai
 		private readonly Vector4[] wet = new Vector4[TearFrame.WET_SAMPLES / 4];
 
 		/// <summary> 굽기 값을 블록에 넣음. 한 번 </summary>
-		public TearPropertyWriter(AvatarTearData data, float amount)
+		public TearPropertyWriter(AvatarTearData data, float amount, float dropRadius)
 		{
 			Pack(data.LowerLid, arc);
 			Pack(data.UpperLid, lid);
@@ -55,6 +56,7 @@ namespace WitchMendokusai
 			block.SetVector(FACE_FRONT_ID, data.FaceFront);
 			block.SetVector(LIGHT_ID, data.LightDirection);
 			block.SetFloat(AMOUNT_ID, amount);
+			block.SetFloat(DROP_RADIUS_ID, dropRadius);
 		}
 
 		private static void Pack(float[] source, Vector4[] target)

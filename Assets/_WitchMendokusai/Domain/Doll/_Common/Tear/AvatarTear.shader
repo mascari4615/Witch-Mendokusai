@@ -52,6 +52,7 @@ Shader "WM/Avatar Tear"
             float4 _Bead;           // s 중심, 반지름, 꼬리 길이, 목 비율
             float4 _Pool;           // 차오름, 반 길이, 높이 (눈 단위)
             float _Amount;
+            float _DropRadius;      // 양을 곱한 기준 방울 반지름 (TearTimeline.BaseRadius)
             float _TearTime;
             float4 _EyeGradX;       // 패치 메시 공간: 한 굽기 단위 움직일 때 눈 x 변화
             float4 _EyeGradY;
@@ -128,7 +129,7 @@ Shader "WM/Avatar Tear"
                 return dot(p, float2(a, b)) - r1;
             }
 
-            float ReferenceRadius() { return 0.68 * _Amount; }
+            float ReferenceRadius() { return _DropRadius; }
 
             // 방울: 경로 좌표, 꼬리는 위로 (s 가 작은 쪽)
             float BeadDistance(float2 sd)
