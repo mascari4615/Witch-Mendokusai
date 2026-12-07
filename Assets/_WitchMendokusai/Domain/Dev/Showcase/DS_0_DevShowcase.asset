@@ -157,7 +157,7 @@ MonoBehaviour:
   <PadThickness>k__BackingField: 0.08
   <PadMaterial>k__BackingField: {fileID: 2100000, guid: 39a0b969a0ab0c148b50501ed4f6d940, type: 2}
   <ScaleSectionTitle>k__BackingField: "크기 비교"
-  <ReferenceHeight>k__BackingField: 2.2
+  <ReferenceHeight>k__BackingField: 1.5
   <ScaleRulerEvery>k__BackingField: 10
   <ScaleSkipNameParts>k__BackingField:
   - "더미"

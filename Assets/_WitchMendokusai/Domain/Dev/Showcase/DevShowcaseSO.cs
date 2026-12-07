@@ -98,7 +98,7 @@ namespace WitchMendokusai
 
 		[field: Header("크기 비교 진열 (scale 명령). 정본 memo/wm/design/art/scale-canon.md")]
 		[field: SerializeField] public string ScaleSectionTitle { get; private set; } = "크기 비교";
-		[field: SerializeField, Min(0.1f), Tooltip("기준 인물 키 u. 정본 H")] public float ReferenceHeight { get; private set; } = 2.2f;
+		[field: SerializeField, Min(0.1f), Tooltip("기준 인물 키 u. 정본 H")] public float ReferenceHeight { get; private set; } = 1.5f;
 		[field: SerializeField, Min(1), Tooltip("눈금자를 세우는 칸 간격 (처음과 이 칸 수마다)")] public int ScaleRulerEvery { get; private set; } = 10;
 		[field: SerializeField, Tooltip("이름에 이 조각이 든 것은 줄에서 뺌 (개발용 더미)")] public List<string> ScaleSkipNameParts { get; private set; } = new() { "더미" };
 		[field: SerializeField, Min(1f), Tooltip("칸 간격 u. 한 줄이라 이웃 키 큰 몸이 겹치지 않을 만큼")] public float ScaleSpacing { get; private set; } = 3.5f;
