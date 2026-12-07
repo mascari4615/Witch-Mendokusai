@@ -41,8 +41,6 @@ namespace WitchMendokusai
 	{
 		private const float STEP_SECONDS = 1f / 240f;
 		private const float MAX_ROLL_SECONDS = 9f;
-		private const float RADIUS_PER_AMOUNT = 0.68f;
-		private const float POOL_HALF_LENGTH_PER_AMOUNT = 0.17f;
 		private const float WET_FADE_SECONDS = 1f;
 
 		private readonly struct Pin
@@ -86,7 +84,7 @@ namespace WitchMendokusai
 		/// <summary> 방울이 멈추는 경로 끝 위치 </summary>
 		public float EndPosition { get; private set; }
 		/// <summary> 방울 기준 반지름 </summary>
-		public float BaseRadius => RADIUS_PER_AMOUNT * settings.Amount;
+		public float BaseRadius => settings.DropRadius * settings.Amount;
 		/// <summary> 한 바퀴 길이 (초) </summary>
 		public float Period => settings.WellSeconds + RollSeconds + settings.HangSeconds + settings.RestSeconds;
 
@@ -265,7 +263,7 @@ namespace WitchMendokusai
 			}
 
 			frame.PoolFill = fill;
-			frame.PoolHalfLength = POOL_HALF_LENGTH_PER_AMOUNT * settings.Amount;
+			frame.PoolHalfLength = settings.PoolHalfLength * settings.Amount;
 			frame.PoolHeight = (0.05f + 0.07f * fill) * settings.Amount * settings.PoolHeight;
 			frame.BeadPosition = position;
 			frame.BeadRadius = radius;

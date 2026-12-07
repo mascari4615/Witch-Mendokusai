@@ -18,6 +18,8 @@ namespace WitchMendokusai
 		[field: SerializeField, Range(0.3f, 2f), Tooltip("고임 높이 배율")] public float PoolHeight { get; private set; } = 1f;
 		[field: SerializeField, Min(0.1f), Tooltip("경사를 따라 미는 가속 (경사 1 일 때, 경로 단위/초²)")] public float Acceleration { get; private set; } = 9f;
 		[field: SerializeField, Min(0f), Tooltip("속도에 비례한 끌림 (1/초)")] public float Drag { get; private set; } = 2.1f;
+		[field: SerializeField, Min(0.01f), Tooltip("양 1 일 때 방울 반지름 (경로 단위)")] public float DropRadius { get; private set; } = 0.68f;
+		[field: SerializeField, Min(0.01f), Tooltip("양 1 일 때 고임 반 길이 (눈 폭 1 기준)")] public float PoolHalfLength { get; private set; } = 0.17f;
 
 		public TearTimelineSettings()
 		{
