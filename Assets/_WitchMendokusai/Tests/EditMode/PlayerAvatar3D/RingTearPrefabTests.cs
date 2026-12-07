@@ -69,6 +69,73 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void The_skin_under_the_patch_moves_only_with_the_head_so_the_rigid_patch_stays_on_it()
+		{
+			GameObject instance = Object.Instantiate(Prefab());
+			try
+			{
+				SkinnedMeshRenderer body = instance.GetComponentInChildren<SkinnedMeshRenderer>(true);
+				MeshFilter patch = instance.GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.name == "TearPatch");
+				Mesh bodyMesh = body.sharedMesh;
+				Mesh patchMesh = patch.sharedMesh;
+				int headIndex = System.Array.IndexOf(body.bones, patch.transform.parent);
+				float tolerance = bodyMesh.bounds.size.magnitude * 1e-4f;
+				Vector3[] bodyVertices = bodyMesh.vertices;
+				Vector3[] patchVertices = patchMesh.vertices;
+				System.Collections.Generic.List<Vector2> path = new();
+				patchMesh.GetUVs(0, path);
+				Unity.Collections.NativeArray<byte> bonesPerVertex = bodyMesh.GetBonesPerVertex();
+				Unity.Collections.NativeArray<BoneWeight1> weights = bodyMesh.GetAllBoneWeights();
+				int[] firstWeight = new int[bodyVertices.Length];
+				for (int i = 1; i < bodyVertices.Length; i++)
+					firstWeight[i] = firstWeight[i - 1] + bonesPerVertex[i - 1];
+
+				int covered = 0;
+				int below = 0;
+				float minimumHead = 1f;
+				float jawPath = -1f;
+				float jawHead = 1f;
+				for (int i = 0; i < bodyVertices.Length; i++)
+				{
+					int nearest = -1;
+					for (int j = 0; j < patchVertices.Length; j++)
+					{
+						if ((patchVertices[j] - bodyVertices[i]).sqrMagnitude <= tolerance * tolerance)
+						{
+							nearest = j;
+							break;
+						}
+					}
+					if (nearest < 0)
+						continue;
+					float head = 0f;
+					for (int k = 0; k < bonesPerVertex[i]; k++)
+					{
+						BoneWeight1 weight = weights[firstWeight[i] + k];
+						if (weight.boneIndex == headIndex)
+							head += weight.weight;
+					}
+					covered++;
+					if (head < 0.999f)
+						below++;
+					minimumHead = Mathf.Min(minimumHead, head);
+					if (path[nearest].x > jawPath)
+					{
+						jawPath = path[nearest].x;
+						jawHead = head;
+					}
+				}
+				Assert.That(covered, Is.GreaterThanOrEqualTo(12));
+				Assert.That(minimumHead, Is.GreaterThanOrEqualTo(0.999f),
+					$"패치 아래 몸 꼭짓점 {covered} 개 중 {below} 개가 머리뼈 100% 가 아님. 최소 머리 가중치 {minimumHead:F3}, 턱 끝 (s {jawPath:F2}) {jawHead:F3}");
+			}
+			finally
+			{
+				Object.DestroyImmediate(instance);
+			}
+		}
+
+		[Test]
 		public void The_patch_mesh_carries_path_and_eye_coordinates_and_downhill_tangents()
 		{
 			Mesh mesh = AssetDatabase.LoadAllAssetsAtPath(AvatarTearSetup.PatchPath(FOLDER, "ring")).OfType<Mesh>().Single();

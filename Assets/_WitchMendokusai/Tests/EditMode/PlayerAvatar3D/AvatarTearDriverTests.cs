@@ -74,6 +74,21 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void The_tear_comes_back_by_itself_when_a_flash_runs_out()
+		{
+			face.SetBaseExpression(AvatarExpression.Sad);
+			float start = Time.time;
+			face.Flash(AvatarExpression.Hurt, 0.5f);
+			face.Tick(start + 0.2f);
+			driver.Tick(start + 0.2f);
+			Assert.That(driver.IsShowing, Is.False, "Flash 동안은 다른 표정");
+			face.Tick(start + 0.6f);
+			driver.Tick(start + 0.6f);
+			Assert.That(face.Current, Is.EqualTo(AvatarExpression.Sad), "CancelFlash 없이 시간이 지나면 평소 표정");
+			Assert.That(driver.IsShowing, Is.True);
+		}
+
+		[Test]
 		public void The_tear_hides_with_the_body_in_first_person()
 		{
 			face.SetBaseExpression(AvatarExpression.Sad);
