@@ -13,6 +13,8 @@
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.InputSystem",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "UniTask",
         "Unity.TextMeshPro",
         "Unity.Timeline",

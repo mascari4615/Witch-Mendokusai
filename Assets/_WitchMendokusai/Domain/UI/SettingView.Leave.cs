@@ -82,5 +82,26 @@ namespace WitchMendokusai
 				CancelConfirm();
 			Close(false);
 		}
+
+		// 확인 창이 뜬 사이 씬이 바뀔 수 있어 실행할 때 다시 봄
+		private void OnClearData()
+		{
+			SyncClearData();
+			if (CanClearData == false)
+			{
+				Debug.LogWarning($"[{nameof(SettingView)}] 시작 화면이 아니라 세이브 초기화 생략");
+				return;
+			}
+			dataManager.CreateNewGameData();
+		}
+
+		// 로비에서, 데이터를 다 읽은 뒤에만. 월드의 화면과 판은 옛 데이터를 들고 있어 거기서 지우면 던전 퀘스트가 빠짐
+		private bool CanClearData => LobbyManager.Instance != null && dataManager.IsDataLoaded;
+
+		private void SyncClearData()
+		{
+			clearDataButton.SetEnabled(CanClearData);
+			clearDataButton.text = WMLoc.UI(CanClearData ? "setting.general.clear_data" : "setting.general.clear_data_blocked");
+		}
 	}
 }

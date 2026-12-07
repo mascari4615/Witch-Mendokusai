@@ -25,7 +25,7 @@ namespace WitchMendokusai
 		{
 			VisualElement content = new VisualElement();
 
-			Label hint = new Label("항목을 고르면 제작자, 원본 주소, 라이선스 원문 표시");
+			Label hint = new Label(WMLoc.UI("setting.credits.hint"));
 			hint.AddToClassList("wm-setting-credit-hint");
 			content.Add(hint);
 
@@ -111,13 +111,13 @@ namespace WitchMendokusai
 			detail.AddToClassList("wm-setting-credit-detail");
 			detail.style.display = DisplayStyle.None;
 
-			AddCreditLine(detail, "제작자", entry.Author);
-			AddCreditLine(detail, "저작권", entry.CopyrightLine);
-			AddCreditLine(detail, "원본", entry.SourceUrl);
-			AddCreditLine(detail, "라이선스", entry.LicenseName);
-			AddCreditLine(detail, "라이선스 주소", entry.LicenseUrl);
-			AddCreditLine(detail, "수정", entry.Modified ? $"있음, {entry.ModificationNote}" : "없음");
-			AddCreditLine(detail, "쓰는 곳", entry.UsedIn);
+			AddCreditLine(detail, WMLoc.UI("setting.credits.author"), entry.Author);
+			AddCreditLine(detail, WMLoc.UI("setting.credits.copyright"), entry.CopyrightLine);
+			AddCreditLine(detail, WMLoc.UI("setting.credits.source"), entry.SourceUrl);
+			AddCreditLine(detail, WMLoc.UI("setting.credits.license"), entry.LicenseName);
+			AddCreditLine(detail, WMLoc.UI("setting.credits.license_url"), entry.LicenseUrl);
+			AddCreditLine(detail, WMLoc.UI("setting.credits.modified"), entry.Modified ? WMLoc.UIFormat("setting.credits.modified_yes_format", entry.ModificationNote) : WMLoc.UI("setting.credits.modified_no"));
+			AddCreditLine(detail, WMLoc.UI("setting.credits.used_in"), entry.UsedIn);
 
 			if (entry.License != null)
 			{

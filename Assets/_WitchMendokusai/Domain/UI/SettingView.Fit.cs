@@ -17,6 +17,8 @@ namespace WitchMendokusai
 		// USS의 기준 화면을 가로와 세로에 함께 맞추고 남은 공간 중앙에 배치
 		private void FitStage()
 		{
+			if (stage == null)
+				return;
 			float width = Mathf.Round(stage.resolvedStyle.width);
 			float height = Mathf.Round(stage.resolvedStyle.height);
 			if (width <= 0f || height <= 0f)

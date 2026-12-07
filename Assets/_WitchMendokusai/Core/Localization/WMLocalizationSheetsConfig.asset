@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d70e8c51a2b4942b81f6c92d4e3a711, type: 3}
+  m_Name: WMLocalizationSheetsConfig
+  m_EditorClassIdentifier: WM.Editor::WitchMendokusai.Editor.WMLocalizationSheetsConfig
+  spreadsheetId: 
+  localProviderAssetPath: Assets/_WitchMendokusai/Core/Localization/LocalSecrets/GoogleSheetsService.asset
+  userHomeOAuthJsonPath: .karmoddrine/secrets/wm-google-sheets-oauth.json
+  tables:
+  - tableName: UI
+    sheetId: 0
+    csvPath: Assets/_WitchMendokusai/Core/Localization/Sheets/UI.csv
+  - tableName: HUD
+    sheetId: 1
+    csvPath: Assets/_WitchMendokusai/Core/Localization/Sheets/HUD.csv
+  - tableName: Content
+    sheetId: 2
+    csvPath: Assets/_WitchMendokusai/Core/Localization/Sheets/Content.csv
+  - tableName: Dialogue
+    sheetId: 3
+    csvPath: Assets/_WitchMendokusai/Core/Localization/Sheets/Dialogue.csv
+  - tableName: Keybind
+    sheetId: 4
+    csvPath: Assets/_WitchMendokusai/Core/Localization/Sheets/Keybind.csv

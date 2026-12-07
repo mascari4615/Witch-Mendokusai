@@ -9,7 +9,6 @@ namespace WitchMendokusai
 	public partial class SettingView
 	{
 		private const string NOTE_CLASS = "wm-setting-note";
-		private const string DEVELOPER_FORCED_TEXT = "실행 옵션으로 켜짐";
 
 		private readonly Dictionary<DevFeature, Toggle> developerFeatureToggles = new();
 		private Label developerForcedFeaturesNote;
@@ -17,13 +16,13 @@ namespace WitchMendokusai
 
 		private void BuildDeveloperSettings(VisualElement parent)
 		{
-			Label header = new Label("개발자");
+			Label header = new Label(WMLoc.UI("setting.dev.header"));
 			header.AddToClassList("wm-setting-header");
 			parent.Add(header);
 
 			bool isForced = DevContent.IsForcedByFlag;
 			Toggle toggle = null;
-			toggle = CreateToggle("개발자 모드", isForced || DevContent.StoredChoice, isOn => isForced ? DEVELOPER_FORCED_TEXT : DescribeOnOff(isOn),
+			toggle = CreateToggle(WMLoc.UI("setting.dev.mode"), isForced || DevContent.StoredChoice, isOn => isForced ? WMLoc.UI("setting.dev.forced") : DescribeOnOff(isOn),
 				isOn => OnDeveloperModeChanged(toggle, isOn), parent);
 			if (isForced)
 			{
@@ -31,9 +30,9 @@ namespace WitchMendokusai
 				toggle.parent.AddToClassList(ROW_DISABLED_CLASS);
 			}
 
-			parent.Add(CreateNote("켜면 아래 기능 목록이 나타납니다. 개발 중인 기능은 목록에서 하나씩 켜야 보입니다. 바꾸면 바로 적용됩니다."));
+			parent.Add(CreateNote(WMLoc.UI("setting.dev.note")));
 			if (isForced)
-				parent.Add(CreateNote($"실행 옵션 ({DevContent.COMMAND_LINE_FLAG} 또는 {DevContent.ENVIRONMENT_VARIABLE}) 으로 켜져 있어 여기서 끌 수 없습니다."));
+				parent.Add(CreateNote(WMLoc.UIFormat("setting.dev.forced_master_format", DevContent.COMMAND_LINE_FLAG, DevContent.ENVIRONMENT_VARIABLE)));
 
 			developerForcedFeaturesNote = CreateNote(DescribeForcedFeatures());
 			parent.Add(developerForcedFeaturesNote);
@@ -70,7 +69,7 @@ namespace WitchMendokusai
 		}
 
 		private static string DescribeFeatureState(DevFeature feature, bool isOn)
-			=> DevContent.IsFeatureForcedByFlag(feature) ? DEVELOPER_FORCED_TEXT : DescribeOnOff(isOn);
+			=> DevContent.IsFeatureForcedByFlag(feature) ? WMLoc.UI("setting.dev.forced") : DescribeOnOff(isOn);
 
 		private static string DescribeForcedFeatures()
 		{
@@ -80,7 +79,9 @@ namespace WitchMendokusai
 				if (DevContent.IsFeatureForcedByFlag(feature))
 					names.Add(DevFeatureInfo.GetDisplayName(feature));
 			}
-			return names.Count == 0 ? string.Empty : $"실행 옵션 ({DevContent.COMMAND_LINE_FEATURES_PREFIX}이름 또는 {DevContent.ENVIRONMENT_FEATURES_VARIABLE}) 으로 켜진 기능: {string.Join(", ", names)}";
+			return names.Count == 0
+				? string.Empty
+				: WMLoc.UIFormat("setting.dev.forced_features_format", DevContent.COMMAND_LINE_FEATURES_PREFIX, DevContent.ENVIRONMENT_FEATURES_VARIABLE, string.Join(", ", names));
 		}
 
 		private void OnDeveloperFeatureChanged(DevFeature feature, bool isOn)
@@ -98,7 +99,7 @@ namespace WitchMendokusai
 				return;
 			}
 			toggle.schedule.Execute(() => SyncToggle(toggle, false, DescribeOnOff));
-			AskConfirm("개발자 모드를 켤까요?", "개발 기능 목록이 나타나고, 켠 기능에 따라 세이브에 개발용 아이템이 남을 수 있습니다. 기능은 모두 꺼진 채로 시작합니다.", "켜기", () =>
+			AskConfirm(WMLoc.UI("setting.dev.confirm_title"), WMLoc.UI("setting.dev.confirm_desc"), WMLoc.UI("setting.dev.confirm_accept"), () =>
 			{
 				// 개별을 먼저 꺼 둔 뒤 마스터를 켬. 반대로 하면 이전에 켜 둔 기능이 잠깐 켜졌다 꺼져 화면들이 두 번 다시 맞춤
 				DevContent.ClearStoredFeatures();

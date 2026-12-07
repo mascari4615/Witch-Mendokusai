@@ -15,12 +15,12 @@ namespace WitchMendokusai
 			if (Application.isMobilePlatform || inputManager.IsTouchMode)
 				return;
 
-			Label header = new Label("시점");
+			Label header = new Label(WMLoc.UI("setting.camera.header"));
 			header.AddToClassList("wm-setting-header");
 			parent.Add(header);
 
 			int current = System.Array.IndexOf(CameraViewPresets.ALL, CameraViewPresets.Current);
-			parent.Add(CreateStepSlider("카메라 시점", CameraViewPresets.ALL.Length, current, index => CameraViewPresets.Name(CameraViewPresets.ALL[index]), ChooseCameraView, out Slider _, out Label _));
+			parent.Add(CreateStepSlider(WMLoc.UI("setting.camera.mode"), CameraViewPresets.ALL.Length, current, index => CameraViewPresets.Name(CameraViewPresets.ALL[index]), ChooseCameraView, out Slider _, out Label _));
 
 			cameraViewNote = new Label(CameraViewPresets.Note(CameraViewPresets.ALL[current]));
 			cameraViewNote.AddToClassList("wm-setting-note");

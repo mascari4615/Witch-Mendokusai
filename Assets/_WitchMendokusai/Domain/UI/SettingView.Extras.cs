@@ -8,6 +8,7 @@ namespace WitchMendokusai
 	{
 		private void BuildExtraSettings(VisualElement content)
 		{
+			BuildLanguageSection(content);
 			BuildCameraSettings(content);
 			BuildCombatViewSettings(content);
 			BuildPlayerModelSettings(content);

@@ -1,0 +1,563 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 96bd9d03d932bf64fbdd0ada3a3a26ce, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 3344588800
+    m_Localized: // Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555264
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555265
+    m_Localized: Q E Switch Tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555266
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555267
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555268
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555269
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555270
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555271
+    m_Localized: Keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555272
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555273
+    m_Localized: Shader Packs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555274
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555275
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555276
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555277
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555278
+    m_Localized: Master Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555279
+    m_Localized: Music (BGM)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555280
+    m_Localized: Sound Effects (SFX)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555281
+    m_Localized: Movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555282
+    m_Localized: Sprint Input
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555283
+    m_Localized: Toggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555284
+    m_Localized: Hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555285
+    m_Localized: Touch Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555286
+    m_Localized: Analog Stick Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555287
+    m_Localized: Proportional
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555288
+    m_Localized: Always Max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555289
+    m_Localized: Data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555290
+    m_Localized: Reset Save Data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555291
+    m_Localized: Reset Save Data (Title Screen Only)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555292
+    m_Localized: Reset save data?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555293
+    m_Localized: This action cannot be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555294
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555295
+    m_Localized: Screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555296
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555297
+    m_Localized: Off (Windowed)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555298
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555299
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555300
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555301
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555302
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555303
+    m_Localized: High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555304
+    m_Localized: Frame Rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555305
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555306
+    m_Localized: FPS Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555307
+    m_Localized: Controlled by VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555308
+    m_Localized: Match Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555309
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555310
+    m_Localized: Show FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555311
+    m_Localized: Select an action and press a new key. ESC to cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555312
+    m_Localized: Press a key (ESC to cancel)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555313
+    m_Localized: Fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555314
+    m_Localized: Default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555315
+    m_Localized: Reset All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555316
+    m_Localized: Key {0} cannot be bound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555317
+    m_Localized: Swap key with '{0}'?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555318
+    m_Localized: '{0} is currently bound to ''{1}''. Swapping binds ''{2}'' to {0} and ''{1}'' to {3}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555319
+    m_Localized: Swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555320
+    m_Localized: Combat Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555321
+    m_Localized: Damage Numbers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555322
+    m_Localized: Hit Flash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555323
+    m_Localized: Screen Shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555324
+    m_Localized: Battlefield Remains
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555325
+    m_Localized: Entire Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555326
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555327
+    m_Localized: '{0}s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555328
+    m_Localized: Screen Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555329
+    m_Localized: UI Animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555330
+    m_Localized: Shader Packs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555331
+    m_Localized: Open Folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555332
+    m_Localized: Rescan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555333
+    m_Localized: (No shader packs found. Use 'Open Folder' to add packs)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555334
+    m_Localized: Select a shader pack on the left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555335
+    m_Localized: Unload
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555336
+    m_Localized: Apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555337
+    m_Localized: Select an entry to view author, source URL, and full license
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555338
+    m_Localized: Author
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555339
+    m_Localized: Copyright
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555340
+    m_Localized: Source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555341
+    m_Localized: License
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555342
+    m_Localized: License URL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555343
+    m_Localized: Modified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555344
+    m_Localized: Yes, {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555345
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555346
+    m_Localized: Used In
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555347
+    m_Localized: Fonts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555348
+    m_Localized: Icons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555349
+    m_Localized: 2D Art
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555350
+    m_Localized: 3D Models
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555351
+    m_Localized: Animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555352
+    m_Localized: Textures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555353
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555354
+    m_Localized: Sound Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555355
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555356
+    m_Localized: Libraries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555357
+    m_Localized: Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555358
+    m_Localized: Camera Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555359
+    m_Localized: Free Look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555360
+    m_Localized: Fixed Angle (Q/E Rotate)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555361
+    m_Localized: Move the mouse to look around. Hold Tab to unlock the cursor for menus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555362
+    m_Localized: Rotate the camera with Q and E. The mouse cursor stays free on screen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555363
+    m_Localized: Combat Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555364
+    m_Localized: Combat View Style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555365
+    m_Localized: Over-the-Shoulder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555366
+    m_Localized: Top-Down (40 deg)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555367
+    m_Localized: Look over the character's shoulder and aim at screen center. Active in Free Look mode.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555368
+    m_Localized: Keeps the overhead camera angle during combat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555369
+    m_Localized: Shoulder View Trigger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555370
+    m_Localized: In Combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555371
+    m_Localized: Hold Attack in Combat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555372
+    m_Localized: Always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555373
+    m_Localized: Shoulder Side
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555374
+    m_Localized: Center
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555375
+    m_Localized: Right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555376
+    m_Localized: Left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555377
+    m_Localized: Shoulder Offset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555378
+    m_Localized: Small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555379
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555380
+    m_Localized: Large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555381
+    m_Localized: Choose which shoulder the camera sits over. Center places the camera directly behind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555382
+    m_Localized: Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555383
+    m_Localized: Character Style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555384
+    m_Localized: 3D Model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555385
+    m_Localized: 2D Pixel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555386
+    m_Localized: 3D Model (Dev)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555387
+    m_Localized: Takes effect the next time the player character spawns (entering a dungeon or returning to lobby).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555388
+    m_Localized: Developer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555389
+    m_Localized: Developer Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555390
+    m_Localized: Enabled by Launch Flag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555391
+    m_Localized: Reveals individual developer feature toggles below. Changes take effect after restarting the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555392
+    m_Localized: Enabled via launch option ({0} or {1}) and cannot be turned off here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555393
+    m_Localized: 'Features forced on via launch option ({0}Name or {1}): {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555394
+    m_Localized: Enable Developer Mode?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555395
+    m_Localized: Shows experimental feature toggles. Enabled dev features may leave dev items in save data. All features start off and apply on next launch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555396
+    m_Localized: Enable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3516555397
+    m_Localized: Saved changes will take effect on next launch.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

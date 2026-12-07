@@ -17,6 +17,9 @@ namespace WitchMendokusai
 
 			InitView();
 
+			// 무인 실행(batchmode, 결정 부팅)과 일반 부팅 모두 Localization 초기화 후 로비 진입
+			yield return LanguageSettings.InitializeOnBootRoutine();
+
 			if (AppSetting.Data.UseIntro)
 			{
 				yield return StartCoroutine(Intro());

@@ -86,16 +86,16 @@ namespace WitchMendokusai
 
 		public static string Label(CreditCategory category) => category switch
 		{
-			CreditCategory.Font => "글꼴",
-			CreditCategory.Icon => "아이콘",
-			CreditCategory.Sprite => "2D 그림",
-			CreditCategory.Model3D => "3D 모델",
-			CreditCategory.Animation => "애니메이션",
-			CreditCategory.Texture => "텍스처",
-			CreditCategory.Effect => "연출",
-			CreditCategory.Sfx => "효과음",
-			CreditCategory.Music => "음악",
-			CreditCategory.Library => "라이브러리",
+			CreditCategory.Font => WMLoc.UI("setting.credits.cat_font"),
+			CreditCategory.Icon => WMLoc.UI("setting.credits.cat_icon"),
+			CreditCategory.Sprite => WMLoc.UI("setting.credits.cat_sprite"),
+			CreditCategory.Model3D => WMLoc.UI("setting.credits.cat_model3d"),
+			CreditCategory.Animation => WMLoc.UI("setting.credits.cat_animation"),
+			CreditCategory.Texture => WMLoc.UI("setting.credits.cat_texture"),
+			CreditCategory.Effect => WMLoc.UI("setting.credits.cat_effect"),
+			CreditCategory.Sfx => WMLoc.UI("setting.credits.cat_sfx"),
+			CreditCategory.Music => WMLoc.UI("setting.credits.cat_music"),
+			CreditCategory.Library => WMLoc.UI("setting.credits.cat_library"),
 			_ => category.ToString(),
 		};
 	}

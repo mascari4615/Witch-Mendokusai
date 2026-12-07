@@ -76,6 +76,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 111030ff6a6a0124b8335aa8eede91fb, type: 2}
   - {fileID: 11400000, guid: da9b9b5452acc5a4b8992153befa00bf, type: 2}
   - {fileID: 11400000, guid: e944d7894fb075043a06d8a1d049995b, type: 2}
+  - {fileID: 11400000, guid: f34ac68efb0d6cc48af17fa85db95b59, type: 2}
   - {fileID: 11400000, guid: 90888b8b83696db42974ca4b88c524ae, type: 2}
   - {fileID: 11400000, guid: 327aacace024e1c4fb6aa541c671e86b, type: 2}
   - {fileID: 11400000, guid: 6db95007fb50607409ad9e13b1318f56, type: 2}
@@ -85,14 +86,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f52e9ff0e498ba9478c9e8a993254e30, type: 2}
   - {fileID: 11400000, guid: c324d413c831b5240b4724ee6cd28156, type: 2}
   - {fileID: 11400000, guid: 969738d0158edaa4180108f9871688d2, type: 2}
+  - {fileID: 11400000, guid: 2275bdc469c54f64ab03e679abe5dcd8, type: 2}
   - {fileID: 11400000, guid: 6c57d967421f03b439276125d718c76b, type: 2}
   - {fileID: 11400000, guid: 088f42ce38ab0384cb5fc43bb636ceee, type: 2}
   - {fileID: 11400000, guid: f2ce833b71c046245868805bf4ac05ec, type: 2}
+  - {fileID: 11400000, guid: 9a28a7340b2fe4a4d9f3df0d18b42f48, type: 2}
   - {fileID: 11400000, guid: 565a90300926da048840d496f02c403b, type: 2}
   - {fileID: 11400000, guid: d071425e6c7e3d24f812527430be29fa, type: 2}
   - {fileID: 11400000, guid: e20c7ac2a17731449b615fc6228534f8, type: 2}
   - {fileID: 11400000, guid: 3c90b34179d8c6447812cd7756395c59, type: 2}
   - {fileID: 11400000, guid: abcea394050d2624091316c504a81183, type: 2}
+  - {fileID: 11400000, guid: 462750d18a9b893408031f20bbf4dd96, type: 2}
   - {fileID: 11400000, guid: 7798150df8cb4574d85185a1c6550ee6, type: 2}
   - {fileID: 11400000, guid: 53321dfb34aa5f446b9412e23ff021a2, type: 2}
   - {fileID: 11400000, guid: 02f22e2f06fdc9a4ab8c5f81857b1291, type: 2}
@@ -161,6 +165,10 @@ MonoBehaviour:
     - MinigameEntrySO
     - AchievementCategorySO
     - AchievementSO
+    - Locale
+    - Locale-ko
+    - Locale-en
+    - Preload
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 154aea50e355b0e40bc5fc4462b64350, type: 2}

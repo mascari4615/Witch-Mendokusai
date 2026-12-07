@@ -15,16 +15,16 @@ namespace WitchMendokusai
 			VisualElement header = new VisualElement();
 			header.AddToClassList("wm-setting-shaderpack-header");
 
-			Label title = new Label("쉐이더팩");
+			Label title = new Label(WMLoc.UI("setting.shaderpack.header"));
 			title.AddToClassList("wm-setting-header");
 			header.Add(title);
 
-			Button btnOpenFolder = new Button(OnOpenShaderPacksFolder) { text = "폴더 열기" };
+			Button btnOpenFolder = new Button(OnOpenShaderPacksFolder) { text = WMLoc.UI("setting.shaderpack.open_folder") };
 			btnOpenFolder.AddToClassList("wm-setting-btn");
 			btnOpenFolder.AddToClassList(NAV_CLASS);
 			header.Add(btnOpenFolder);
 
-			Button btnRescan = new Button(OnRescanShaderPacks) { text = "재스캔" };
+			Button btnRescan = new Button(OnRescanShaderPacks) { text = WMLoc.UI("setting.shaderpack.rescan") };
 			btnRescan.AddToClassList("wm-setting-btn");
 			btnRescan.AddToClassList(NAV_CLASS);
 			header.Add(btnRescan);
@@ -62,7 +62,7 @@ namespace WitchMendokusai
 
 			if (packs.Count == 0)
 			{
-				Label emptyLabel = new Label("(셰이더팩 없음, '폴더 열기' 로 셰이더팩 추가)");
+				Label emptyLabel = new Label(WMLoc.UI("setting.shaderpack.empty"));
 				emptyLabel.AddToClassList("wm-setting-shaderpack-empty");
 				shaderPackListContainer.Add(emptyLabel);
 				return;
@@ -100,7 +100,7 @@ namespace WitchMendokusai
 
 			if (selectedShaderPack == null)
 			{
-				Label hint = new Label("왼쪽에서 셰이더팩을 선택하세요");
+				Label hint = new Label(WMLoc.UI("setting.shaderpack.select_hint"));
 				hint.AddToClassList("wm-setting-shaderpack-hint");
 				shaderPackDetailContainer.Add(hint);
 				return;
@@ -131,14 +131,14 @@ namespace WitchMendokusai
 
 			if (isActive)
 			{
-				Button btnRevert = new Button(OnRevertShaderPack) { text = "언로드" };
+				Button btnRevert = new Button(OnRevertShaderPack) { text = WMLoc.UI("setting.shaderpack.unload") };
 				btnRevert.AddToClassList("wm-setting-btn");
 				btnRevert.AddToClassList(NAV_CLASS);
 				shaderPackDetailContainer.Add(btnRevert);
 			}
 			else
 			{
-				Button btnApply = new Button(OnApplyShaderPack) { text = "적용" };
+				Button btnApply = new Button(OnApplyShaderPack) { text = WMLoc.UI("setting.shaderpack.apply") };
 				btnApply.AddToClassList("wm-setting-btn");
 				btnApply.AddToClassList(NAV_CLASS);
 				shaderPackDetailContainer.Add(btnApply);

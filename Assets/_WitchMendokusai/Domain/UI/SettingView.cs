@@ -18,8 +18,6 @@ namespace WitchMendokusai
 		private const string TAB_KEY_GENERAL = "general";
 		private const string TAB_KEY_EFFECTS = "effects";
 		private const string TAB_KEY_SHADERPACKS = "shaderpacks";
-		private const string CLEAR_DATA_TEXT = "세이브 데이터 초기화";
-		private const string CLEAR_DATA_BLOCKED_TEXT = "세이브 데이터 초기화 (시작 화면에서만)";
 		private const string TOGGLE_ON_CLASS = "wm-setting-toggle-state--on";
 
 		[SerializeField] private float sliderStep = 0.05f;
@@ -91,10 +89,13 @@ namespace WitchMendokusai
 			container = frame.Root;
 			safeContent = frame.Content;
 			container.AddToClassList(USS_CLASS);
+			safeContent.RegisterCallback<GeometryChangedEvent>(_ => FitStage());
+			container.RegisterCallback<KeyDownEvent>(OnTabKeyDown, TrickleDown.TrickleDown);
 
 			BuildNavigation();
 			BuildUI();
 			BuildConfirm();
+			SubscribeLanguage();
 
 			// 초기 상태: 닫힘 (display: none 으로 처리됨)
 			IsOpen = false;
@@ -106,6 +107,7 @@ namespace WitchMendokusai
 			EventBusBridge.Unsubscribe<PlayerDespawnedEvent>(OnPlayerDespawned);
 			DevContent.Changed -= RefreshPlayerModelRow;
 			KeybindRegistry.OnChanged -= RefreshKeyRows;
+			UnsubscribeLanguage();
 			inputManager?.CancelRebind();
 
 			container?.RemoveFromHierarchy();
@@ -119,14 +121,13 @@ namespace WitchMendokusai
 			stage = new VisualElement();
 			stage.AddToClassList("wm-setting-stage");
 			safeContent.Add(stage);
-			safeContent.RegisterCallback<GeometryChangedEvent>(_ => FitStage());
 			stage.RegisterCallback<GeometryChangedEvent>(_ => FitStage());
 
-			Label titleLabel = new Label("// 설정");
+			Label titleLabel = new Label(WMLoc.UI("setting.window.title"));
 			titleLabel.AddToClassList("wm-setting-title");
 			stage.Add(titleLabel);
 
-			closeButton = KeyHint.KeyButton("닫기", "ESC", Close);
+			closeButton = KeyHint.KeyButton(WMLoc.UI("setting.window.close"), "ESC", Close);
 			closeButton.AddToClassList("wm-setting-close");
 			closeButton.AddToClassList(NAV_CLASS);
 			stage.Add(closeButton);
@@ -156,15 +157,15 @@ namespace WitchMendokusai
 			contentArea.AddToClassList("wm-setting-content-area");
 			panel.Add(contentArea);
 
-			RegisterTab(TAB_KEY_GENERAL, "환경설정", BuildGeneralContent, true);
-			RegisterTab(TAB_KEY_DISPLAY, "화면", BuildDisplayContent, true);
-			RegisterTab(TAB_KEY_KEYS, "키", BuildKeysContent);
-			RegisterTab(TAB_KEY_EFFECTS, "효과", BuildEffectsContent, true);
-			RegisterTab(TAB_KEY_SHADERPACKS, "쉐이더팩", BuildShaderPackContent);
-			RegisterTab(TAB_KEY_CREDITS, "크레딧", BuildCreditsContent);
+			RegisterTab(TAB_KEY_GENERAL, WMLoc.UI("setting.tab.general"), BuildGeneralContent, true);
+			RegisterTab(TAB_KEY_DISPLAY, WMLoc.UI("setting.tab.display"), BuildDisplayContent, true);
+			RegisterTab(TAB_KEY_KEYS, WMLoc.UI("setting.tab.keys"), BuildKeysContent);
+			RegisterTab(TAB_KEY_EFFECTS, WMLoc.UI("setting.tab.effects"), BuildEffectsContent, true);
+			RegisterTab(TAB_KEY_SHADERPACKS, WMLoc.UI("setting.tab.shaderpacks"), BuildShaderPackContent);
+			RegisterTab(TAB_KEY_CREDITS, WMLoc.UI("setting.tab.credits"), BuildCreditsContent);
 			tabBar.Add(CreateTabKeyCap("E"));
 
-			Label footer = KeyHint.KeyOnly(new Label("Q E 탭 넘기기"));
+			Label footer = KeyHint.KeyOnly(new Label(WMLoc.UI("setting.window.footer_tabs")));
 			footer.AddToClassList("wm-setting-footer");
 			stage.Add(footer);
 
@@ -172,7 +173,6 @@ namespace WitchMendokusai
 			if (Application.isMobilePlatform || inputManager.IsTouchMode)
 				tabButtons[TAB_KEY_KEYS].style.display = DisplayStyle.None;
 
-			container.RegisterCallback<KeyDownEvent>(OnTabKeyDown, TrickleDown.TrickleDown);
 			SwitchTab(TAB_KEY_GENERAL);
 		}
 
@@ -252,36 +252,41 @@ namespace WitchMendokusai
 			VisualElement content = new VisualElement();
 
 			// Audio
-			Label audioHeader = new Label("오디오");
+			Label audioHeader = new Label(WMLoc.UI("setting.general.header_audio"));
 			audioHeader.AddToClassList("wm-setting-header");
 			content.Add(audioHeader);
 
-			masterVolume = CreateSlider("마스터 볼륨", 0f, 1f, audioManager.GetVolume(AudioManager.BusType.Master));
+			masterVolume = CreateSlider(WMLoc.UI("setting.general.master_volume"), 0f, 1f, audioManager.GetVolume(AudioManager.BusType.Master));
 			masterVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.Master, evt.newValue));
 			content.Add(WrapSlider(masterVolume));
 
-			bgmVolume = CreateSlider("배경음악 (BGM)", 0f, 1f, audioManager.GetVolume(AudioManager.BusType.BGM));
+			bgmVolume = CreateSlider(WMLoc.UI("setting.general.bgm_volume"), 0f, 1f, audioManager.GetVolume(AudioManager.BusType.BGM));
 			bgmVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.BGM, evt.newValue));
 			content.Add(WrapSlider(bgmVolume));
 
-			sfxVolume = CreateSlider("효과음 (SFX)", 0f, 1f, audioManager.GetVolume(AudioManager.BusType.SFX));
+			sfxVolume = CreateSlider(WMLoc.UI("setting.general.sfx_volume"), 0f, 1f, audioManager.GetVolume(AudioManager.BusType.SFX));
 			sfxVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.SFX, evt.newValue));
 			content.Add(WrapSlider(sfxVolume));
 
 			if (KeybindRegistry.IsEnabledInThisBuild(InputEventType.Sprint))
 			{
-				Label inputHeader = new Label("이동 조작");
+				Label inputHeader = new Label(WMLoc.UI("setting.general.header_movement"));
 				inputHeader.AddToClassList("wm-setting-header");
 				content.Add(inputHeader);
-				CreateToggle("달리기 입력", SprintInput.ToggleEnabled, isOn => isOn ? "토글" : "누르는 동안", isOn => SprintInput.ToggleEnabled = isOn, content);
+				CreateToggle(
+					WMLoc.UI("setting.general.sprint_input"),
+					SprintInput.ToggleEnabled,
+					isOn => WMLoc.UI(isOn ? "setting.general.sprint_toggle" : "setting.general.sprint_hold"),
+					isOn => SprintInput.ToggleEnabled = isOn,
+					content);
 			}
-			Label touchHeader = new Label("터치 조작");
+			Label touchHeader = new Label(WMLoc.UI("setting.general.header_touch"));
 			touchHeader.AddToClassList("wm-setting-header");
 			content.Add(touchHeader);
-			CreateToggle("스틱 기울인 만큼 속도", MobileStickSettings.AnalogSpeed, DescribeStickSpeed, isOn => MobileStickSettings.AnalogSpeed = isOn, content);
+			CreateToggle(WMLoc.UI("setting.general.stick_analog"), MobileStickSettings.AnalogSpeed, DescribeStickSpeed, isOn => MobileStickSettings.AnalogSpeed = isOn, content);
 			BuildExtraSettings(content);
 			// 위험한 동작은 따로 묶음 (왼쪽 목록의 데이터 칸)
-			Label dataHeader = new Label("데이터");
+			Label dataHeader = new Label(WMLoc.UI("setting.general.header_data"));
 			dataHeader.AddToClassList("wm-setting-header");
 			content.Add(dataHeader);
 
@@ -289,7 +294,14 @@ namespace WitchMendokusai
 			buttonGroup.AddToClassList("wm-setting-buttons");
 
 			// 끼임 탈출, 던전 포기, 로비로, 게임 종료는 전체 메뉴에 (설정이 아니라 게임을 다루는 동작). 시작 화면에는 자기 종료 버튼이 있음
-			clearDataButton = new Button(() => AskConfirmWithSound("세이브 데이터를 초기화할까요?", "되돌릴 수 없습니다.", "초기화", OnClearData)) { text = CLEAR_DATA_TEXT };
+			clearDataButton = new Button(() => AskConfirmWithSound(
+				WMLoc.UI("setting.general.clear_confirm_title"),
+				WMLoc.UI("setting.general.clear_confirm_desc"),
+				WMLoc.UI("setting.general.clear_confirm_accept"),
+				OnClearData))
+			{
+				text = WMLoc.UI("setting.general.clear_data")
+			};
 			clearDataButton.AddToClassList("wm-setting-btn");
 			clearDataButton.AddToClassList("wm-setting-btn--danger");
 			clearDataButton.AddToClassList(NAV_CLASS);
@@ -304,20 +316,20 @@ namespace WitchMendokusai
 		{
 			VisualElement content = new VisualElement();
 
-			Label combatHeader = new Label("전투 효과");
+			Label combatHeader = new Label(WMLoc.UI("setting.effects.header_combat"));
 			combatHeader.AddToClassList("wm-setting-header");
 			content.Add(combatHeader);
 
-			CreateOnOffToggle("피해 숫자", CombatEffectSettings.DamageNumbers, isOn => CombatEffectSettings.DamageNumbers = isOn, content);
-			CreateOnOffToggle("피격 번쩍임", CombatEffectSettings.Flash, isOn => CombatEffectSettings.Flash = isOn, content);
-			CreateOnOffToggle("화면 흔들림", CombatEffectSettings.ScreenShake, isOn => CombatEffectSettings.ScreenShake = isOn, content);
+			CreateOnOffToggle(WMLoc.UI("setting.effects.damage_numbers"), CombatEffectSettings.DamageNumbers, isOn => CombatEffectSettings.DamageNumbers = isOn, content);
+			CreateOnOffToggle(WMLoc.UI("setting.effects.hit_flash"), CombatEffectSettings.Flash, isOn => CombatEffectSettings.Flash = isOn, content);
+			CreateOnOffToggle(WMLoc.UI("setting.effects.screen_shake"), CombatEffectSettings.ScreenShake, isOn => CombatEffectSettings.ScreenShake = isOn, content);
 			content.Add(CreateRemainsLingerSlider());
 
-			Label uiHeader = new Label("화면 효과");
+			Label uiHeader = new Label(WMLoc.UI("setting.effects.header_ui"));
 			uiHeader.AddToClassList("wm-setting-header");
 			content.Add(uiHeader);
 
-			CreateOnOffToggle("UI 연출", UIEffects.Enabled, isOn => UIEffects.Enabled = isOn, content);
+			CreateOnOffToggle(WMLoc.UI("setting.effects.ui_motion"), UIEffects.Enabled, isOn => UIEffects.Enabled = isOn, content);
 
 			return content;
 		}
@@ -325,8 +337,8 @@ namespace WitchMendokusai
 		private void CreateOnOffToggle(string label, bool value, Action<bool> onChanged, VisualElement parent)
 			=> CreateToggle(label, value, DescribeOnOff, onChanged, parent);
 
-		private static string DescribeOnOff(bool isOn) => isOn ? "켜짐" : "꺼짐";
-		private static string DescribeStickSpeed(bool isOn) => isOn ? "기울인 만큼" : "늘 최대";
+		private static string DescribeOnOff(bool isOn) => WMLoc.UI(isOn ? "setting.common.on" : "setting.common.off");
+		private static string DescribeStickSpeed(bool isOn) => WMLoc.UI(isOn ? "setting.general.stick_proportional" : "setting.general.stick_max");
 
 		private Toggle CreateToggle(string label, bool value, Func<bool, string> describe, Action<bool> onChanged, VisualElement parent)
 		{
@@ -390,7 +402,7 @@ namespace WitchMendokusai
 		private VisualElement CreateRemainsLingerSlider()
 		{
 			RemainsSettings remains = RemainsSettings.Load();
-			return CreateStepSlider("싸움 흔적 유지", remains.LingerChoices.Length, CombatEffectSettings.RemainsLingerChoice, choice => FormatLinger(remains, choice),
+			return CreateStepSlider(WMLoc.UI("setting.effects.remains_linger"), remains.LingerChoices.Length, CombatEffectSettings.RemainsLingerChoice, choice => FormatLinger(remains, choice),
 				choice => CombatEffectSettings.RemainsLingerChoice = choice, out Slider _, out Label _);
 		}
 
@@ -398,8 +410,8 @@ namespace WitchMendokusai
 		{
 			float seconds = remains.LingerSecondsAt(choice);
 			if (float.IsPositiveInfinity(seconds))
-				return "판 내내";
-			return seconds <= 0f ? "끔" : $"{Mathf.RoundToInt(seconds)}초";
+				return WMLoc.UI("setting.effects.linger_forever");
+			return seconds <= 0f ? WMLoc.UI("setting.effects.linger_off") : WMLoc.UIFormat("setting.effects.linger_seconds_format", Mathf.RoundToInt(seconds));
 		}
 
 		private string FormatVolume(float value) => Mathf.RoundToInt(value * volumeDisplayScale).ToString();
@@ -416,27 +428,6 @@ namespace WitchMendokusai
 			return slider;
 		}
 
-		// 확인 창이 뜬 사이 씬이 바뀔 수 있어 실행할 때 다시 봄
-		private void OnClearData()
-		{
-			SyncClearData();
-			if (CanClearData == false)
-			{
-				Debug.LogWarning($"[{nameof(SettingView)}] 시작 화면이 아니라 세이브 초기화 생략");
-				return;
-			}
-			dataManager.CreateNewGameData();
-		}
-
-		// 로비에서, 데이터를 다 읽은 뒤에만. 월드의 화면과 판은 옛 데이터를 들고 있어 거기서 지우면 던전 퀘스트가 빠짐
-		private bool CanClearData => LobbyManager.Instance != null && dataManager.IsDataLoaded;
-
-		private void SyncClearData()
-		{
-			clearDataButton.SetEnabled(CanClearData);
-			clearDataButton.text = CanClearData ? CLEAR_DATA_TEXT : CLEAR_DATA_BLOCKED_TEXT;
-		}
-
 		public void Open()
 		{
 			if (IsOpen) return;
@@ -451,6 +442,7 @@ namespace WitchMendokusai
 			// 개발자 창 표시 탭에서 바뀌었을 수 있음
 			SyncToggle(fpsDisplayToggle, UIFPS.IsVisible, DescribeOnOff);
 			SyncDisplayRows();
+			SyncLanguageRow();
 			SyncClearData();
 
 			masterVolume.schedule.Execute(() =>

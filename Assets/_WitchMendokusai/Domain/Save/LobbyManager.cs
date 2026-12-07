@@ -95,6 +95,8 @@ namespace WitchMendokusai
 
 			if (isReturn == false)
 			{
+				// 에디터에서 Lobby 씬 직접 시작 시에도 Localization 초기화 보장
+				yield return LanguageSettings.InitializeOnBootRoutine();
 				yield return StartCoroutine(dataManager.Init());
 			}
 			BootObserver.Enter(BootPhase.DataReady); // TASK-WM-118 B1

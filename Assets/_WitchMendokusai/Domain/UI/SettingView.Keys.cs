@@ -13,8 +13,6 @@ namespace WitchMendokusai
 	{
 		private const string TAB_KEY_KEYS = "keys";
 		private const string KEY_WAITING_CLASS = "wm-setting-key--waiting";
-		private const string KEY_WAITING_TEXT = "키를 누르세요 (ESC 취소)";
-		private const string KEY_FIXED_TEXT = "고정";
 		private const string MOVE_FIXED_KEYS = "W A S D";
 
 		private readonly Dictionary<InputEventType, Button> keyButtons = new();
@@ -26,7 +24,7 @@ namespace WitchMendokusai
 		{
 			VisualElement content = new VisualElement();
 
-			Label hint = new Label("키를 고르고 바꿀 키를 누르세요. ESC 로 취소");
+			Label hint = new Label(WMLoc.UI("setting.keys.hint"));
 			hint.AddToClassList("wm-setting-credit-hint");
 			content.Add(hint);
 
@@ -56,7 +54,7 @@ namespace WitchMendokusai
 			keyMessage.AddToClassList("wm-setting-key-message");
 			content.Add(keyMessage);
 
-			Button resetAll = new Button(OnResetAllKeys) { text = "모두 기본값" };
+			Button resetAll = new Button(OnResetAllKeys) { text = WMLoc.UI("setting.keys.reset_all") };
 			resetAll.AddToClassList("wm-setting-btn");
 			resetAll.AddToClassList(NAV_CLASS);
 			content.Add(resetAll);
@@ -89,7 +87,7 @@ namespace WitchMendokusai
 
 			if (rebindable)
 			{
-				Button reset = new Button(() => OnResetKey(entry.EventType)) { text = "기본값" };
+				Button reset = new Button(() => OnResetKey(entry.EventType)) { text = WMLoc.UI("setting.keys.reset") };
 				reset.AddToClassList("wm-setting-key-reset");
 				reset.AddToClassList(NAV_CLASS);
 				row.Add(reset);
@@ -97,7 +95,7 @@ namespace WitchMendokusai
 			}
 			else
 			{
-				Label fixedLabel = new Label(KEY_FIXED_TEXT);
+				Label fixedLabel = new Label(WMLoc.UI("setting.keys.fixed"));
 				fixedLabel.AddToClassList("wm-setting-key-fixed");
 				row.Add(fixedLabel);
 			}
@@ -121,7 +119,7 @@ namespace WitchMendokusai
 			UiSfx.Play(UiSfxEvent.Confirm);
 			keyMessage.text = "";
 			waitingKeyEvent = eventType;
-			keyButtons[eventType].text = KEY_WAITING_TEXT;
+			keyButtons[eventType].text = WMLoc.UI("setting.keys.waiting");
 			keyButtons[eventType].AddToClassList(KEY_WAITING_CLASS);
 			inputManager.BeginRebind(eventType, newPath => OnKeyCaptured(eventType, newPath), OnKeyCancelled);
 		}
@@ -140,7 +138,7 @@ namespace WitchMendokusai
 			switch (KeybindRegistry.Check(eventType, newPath, out InputEventType owner))
 			{
 				case KeybindRegistry.RebindCheck.Reserved:
-					keyMessage.text = $"{KeybindFormat.FormatPath(newPath)} 키는 쓸 수 없습니다";
+					keyMessage.text = WMLoc.UIFormat("setting.keys.reserved_format", KeybindFormat.FormatPath(newPath));
 					UiSfx.Play(UiSfxEvent.Cancel);
 					break;
 				case KeybindRegistry.RebindCheck.Ok:
@@ -160,9 +158,11 @@ namespace WitchMendokusai
 			string eventName = KeybindRegistry.GetDisplayName(eventType);
 			string currentText = KeybindFormat.FormatPath(KeybindRegistry.GetCurrentPath(eventType));
 			string newText = KeybindFormat.FormatPath(newPath);
-			AskConfirmWithSound($"'{ownerName}' 와 키를 맞바꿀까요?",
-				$"{newText} 는 지금 '{ownerName}' 키입니다. 맞바꾸면 '{eventName}' 는 {newText}, '{ownerName}' 는 {currentText} 가 됩니다.",
-				"맞바꾸기", () => inputManager.SwapKeys(eventType, owner));
+			AskConfirmWithSound(
+				WMLoc.UIFormat("setting.keys.swap_title_format", ownerName),
+				WMLoc.UIFormat("setting.keys.swap_desc_format", newText, ownerName, eventName, currentText),
+				WMLoc.UI("setting.keys.swap_accept"),
+				() => inputManager.SwapKeys(eventType, owner));
 		}
 
 		private void OnResetKey(InputEventType eventType)
@@ -189,7 +189,7 @@ namespace WitchMendokusai
 			{
 				bool isWaiting = waitingKeyEvent == pair.Key;
 				pair.Value.EnableInClassList(KEY_WAITING_CLASS, isWaiting);
-				pair.Value.text = isWaiting ? KEY_WAITING_TEXT : KeybindFormat.FormatPath(KeybindRegistry.GetCurrentPath(pair.Key));
+				pair.Value.text = isWaiting ? WMLoc.UI("setting.keys.waiting") : KeybindFormat.FormatPath(KeybindRegistry.GetCurrentPath(pair.Key));
 			}
 			foreach (KeyValuePair<InputEventType, Button> pair in keyResetButtons)
 				pair.Value.SetEnabled(KeybindRegistry.HasOverride(pair.Key));

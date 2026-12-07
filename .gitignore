@@ -159,3 +159,8 @@ bash.exe.stackdump*
 # Unity 강제 종료 뒤 남는 씬 복구본 — 남의 미저장 편집이 공개 레포로 새는 자리다.
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+
+# Localization Google Sheets 로컬 인증 자산 (OAuth ClientSecret / API Key 커밋 방지)
+/Assets/_WitchMendokusai/Core/Localization/LocalSecrets/
+/Assets/_WitchMendokusai/Core/Localization/LocalSecrets.meta
+

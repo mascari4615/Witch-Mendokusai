@@ -28,38 +28,38 @@ namespace WitchMendokusai
 		{
 			VisualElement content = new VisualElement();
 
-			Label screenHeader = new Label("화면");
+			Label screenHeader = new Label(WMLoc.UI("setting.display.header_screen"));
 			screenHeader.AddToClassList("wm-setting-header");
 			content.Add(screenHeader);
 
-			fullscreenToggle = CreateToggle("전체화면", DisplaySettings.Fullscreen, DescribeFullscreen, isOn => DisplaySettings.Fullscreen = isOn, content);
+			fullscreenToggle = CreateToggle(WMLoc.UI("setting.display.fullscreen"), DisplaySettings.Fullscreen, DescribeFullscreen, isOn => DisplaySettings.Fullscreen = isOn, content);
 			content.Add(CreateResolutionSlider());
 
-			Label graphicsHeader = new Label("그래픽");
+			Label graphicsHeader = new Label(WMLoc.UI("setting.display.header_graphics"));
 			graphicsHeader.AddToClassList("wm-setting-header");
 			content.Add(graphicsHeader);
 
 			content.Add(CreateQualitySlider());
 
-			Label frameHeader = new Label("프레임");
+			Label frameHeader = new Label(WMLoc.UI("setting.display.header_frame"));
 			frameHeader.AddToClassList("wm-setting-header");
 			content.Add(frameHeader);
 
-			CreateToggle("수직 동기", DisplaySettings.VSync, DescribeOnOff, OnVSyncChanged, content);
+			CreateToggle(WMLoc.UI("setting.display.vsync"), DisplaySettings.VSync, DescribeOnOff, OnVSyncChanged, content);
 			content.Add(CreateFrameRateSlider());
-			fpsDisplayToggle = CreateToggle("FPS 표시", UIFPS.IsVisible, DescribeOnOff, isOn => UIFPS.IsVisible = isOn, content);
+			fpsDisplayToggle = CreateToggle(WMLoc.UI("setting.display.fps_show"), UIFPS.IsVisible, DescribeOnOff, isOn => UIFPS.IsVisible = isOn, content);
 
 			RefreshFrameRateRow();
 			return content;
 		}
 
-		private static string DescribeFullscreen(bool isOn) => isOn ? "켜짐" : "꺼짐 (창 모드)";
+		private static string DescribeFullscreen(bool isOn) => WMLoc.UI(isOn ? "setting.common.on" : "setting.display.windowed");
 
 		private VisualElement CreateResolutionSlider()
 		{
 			resolutionChoices = CollectResolutions(Screen.resolutions, DisplaySettings.Resolution, minResolutionHeight);
 			int current = resolutionChoices.IndexOf(DisplaySettings.Resolution);
-			VisualElement row = CreateStepSlider("해상도", resolutionChoices.Count, current, index => FormatResolution(resolutionChoices[index]),
+			VisualElement row = CreateStepSlider(WMLoc.UI("setting.display.resolution"), resolutionChoices.Count, current, index => FormatResolution(resolutionChoices[index]),
 				ScheduleResolutionApply, out resolutionSlider, out resolutionValue);
 			// 고를 것이 하나뿐이면 (원격 화면, 이상한 드라이버) 막대를 잠금
 			if (resolutionChoices.Count < 2)
@@ -67,10 +67,15 @@ namespace WitchMendokusai
 			return row;
 		}
 
-		private static readonly string[] QUALITY_TIER_NAMES = { "낮음", "중간", "높음" };
+		private static readonly string[] QUALITY_TIER_KEYS =
+		{
+			"setting.display.quality_low",
+			"setting.display.quality_mid",
+			"setting.display.quality_high",
+		};
 
 		private VisualElement CreateQualitySlider()
-			=> CreateStepSlider("품질", QualityPreset.TIER_COUNT, QualityPreset.Tier, tier => QUALITY_TIER_NAMES[tier],
+			=> CreateStepSlider(WMLoc.UI("setting.display.quality"), QualityPreset.TIER_COUNT, QualityPreset.Tier, tier => WMLoc.UI(QUALITY_TIER_KEYS[tier]),
 				tier => QualityPreset.Tier = tier, out Slider _, out Label _);
 
 		private static string FormatResolution(Vector2Int resolution) => $"{resolution.x} x {resolution.y}";
@@ -105,7 +110,7 @@ namespace WitchMendokusai
 			// 지금 값이 선택지에 없으면 (선택지를 바꾼 뒤의 옛 값) 모니터 맞춤 칸
 			if (current < 0)
 				current = Array.IndexOf(frameRateChoices, DisplaySettings.FRAME_RATE_MONITOR);
-			VisualElement row = CreateStepSlider("FPS 제한", frameRateChoices.Length, current, index => FormatFrameRate(frameRateChoices[index]),
+			VisualElement row = CreateStepSlider(WMLoc.UI("setting.display.fps_limit"), frameRateChoices.Length, current, index => FormatFrameRate(frameRateChoices[index]),
 				index => DisplaySettings.FrameRateLimit = frameRateChoices[index], out frameRateSlider, out frameRateValue);
 			return row;
 		}
@@ -123,14 +128,14 @@ namespace WitchMendokusai
 			frameRateSlider.parent.EnableInClassList(ROW_DISABLED_CLASS, isLocked);
 			frameRateSlider.SetEnabled(isLocked == false);
 			int index = Mathf.Clamp(Mathf.RoundToInt(frameRateSlider.value), 0, frameRateChoices.Length - 1);
-			frameRateValue.text = isLocked ? "수직 동기 사용 중" : FormatFrameRate(frameRateChoices[index]);
+			frameRateValue.text = isLocked ? WMLoc.UI("setting.display.fps_vsync_locked") : FormatFrameRate(frameRateChoices[index]);
 		}
 
 		private static string FormatFrameRate(int frameRate)
 		{
 			if (frameRate == DisplaySettings.FRAME_RATE_MONITOR)
-				return "모니터 맞춤";
-			return frameRate == DisplaySettings.FRAME_RATE_UNLIMITED ? "제한 없음" : frameRate.ToString();
+				return WMLoc.UI("setting.display.fps_monitor");
+			return frameRate == DisplaySettings.FRAME_RATE_UNLIMITED ? WMLoc.UI("setting.display.fps_unlimited") : frameRate.ToString();
 		}
 
 		/// <summary> 모니터가 지원하는 해상도에서 같은 크기를 하나로, 세로가 너무 작은 것은 뺌. 지금 값은 목록에 없어도 넣음 </summary>

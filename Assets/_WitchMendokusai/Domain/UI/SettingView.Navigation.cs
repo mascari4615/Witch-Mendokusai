@@ -52,7 +52,7 @@ namespace WitchMendokusai
 
 			VisualElement buttons = new VisualElement();
 			buttons.AddToClassList("wm-setting-confirm__buttons");
-			confirmCancel = new Button(CancelConfirm) { text = "취소" };
+			confirmCancel = new Button(CancelConfirm) { text = WMLoc.UI("setting.confirm.cancel") };
 			confirmCancel.AddToClassList("wm-setting-btn");
 			confirmCancel.AddToClassList(NAV_CLASS);
 			buttons.Add(confirmCancel);

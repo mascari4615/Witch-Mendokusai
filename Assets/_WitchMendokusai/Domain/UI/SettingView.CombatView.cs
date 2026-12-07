@@ -8,8 +8,8 @@ namespace WitchMendokusai
 	public partial class SettingView
 	{
 		private static readonly ShoulderSide[] SHOULDER_SIDE_CHOICES = { ShoulderSide.Center, ShoulderSide.Right, ShoulderSide.Left };
-		private static readonly string[] SHOULDER_SIDE_NAMES = { "중앙", "오른쪽", "왼쪽" };
-		private static readonly string[] SHOULDER_OFFSET_NAMES = { "작게", "보통", "크게" };
+		private static readonly string[] SHOULDER_SIDE_KEYS = { "setting.combat_view.side_center", "setting.combat_view.side_right", "setting.combat_view.side_left" };
+		private static readonly string[] SHOULDER_OFFSET_KEYS = { "setting.combat_view.offset_small", "setting.combat_view.offset_medium", "setting.combat_view.offset_large" };
 
 		private Slider shoulderOffsetSlider;
 
@@ -19,18 +19,18 @@ namespace WitchMendokusai
 			if (Application.isMobilePlatform || inputManager.IsTouchMode)
 				return;
 
-			Label header = new Label("TPS 시점");
+			Label header = new Label(WMLoc.UI("setting.combat_view.header"));
 			header.AddToClassList("wm-setting-header");
 			parent.Add(header);
 
 			int sideIndex = System.Array.IndexOf(SHOULDER_SIDE_CHOICES, CombatViewSettings.Side);
-			parent.Add(CreateStepSlider("어깨 방향", SHOULDER_SIDE_CHOICES.Length, sideIndex, index => SHOULDER_SIDE_NAMES[index], ChooseShoulderSide, out Slider _, out Label _));
+			parent.Add(CreateStepSlider(WMLoc.UI("setting.combat_view.side"), SHOULDER_SIDE_CHOICES.Length, sideIndex, index => WMLoc.UI(SHOULDER_SIDE_KEYS[index]), ChooseShoulderSide, out Slider _, out Label _));
 
-			parent.Add(CreateStepSlider("어깨 오프셋", CombatViewSettings.OFFSET_STEP_COUNT, CombatViewSettings.OffsetStep, index => SHOULDER_OFFSET_NAMES[index], ChooseShoulderOffset, out shoulderOffsetSlider, out Label _));
+			parent.Add(CreateStepSlider(WMLoc.UI("setting.combat_view.offset"), CombatViewSettings.OFFSET_STEP_COUNT, CombatViewSettings.OffsetStep, index => WMLoc.UI(SHOULDER_OFFSET_KEYS[index]), ChooseShoulderOffset, out shoulderOffsetSlider, out Label _));
 			// 중앙이면 오프셋이 쓰이지 않아 끔
 			shoulderOffsetSlider.SetEnabled(CombatViewSettings.Side != ShoulderSide.Center);
 
-			Label sideNote = new Label("카메라가 캐릭터의 어느 쪽 어깨 위에 놓일지 고릅니다. 중앙이면 캐릭터 바로 뒤입니다.");
+			Label sideNote = new Label(WMLoc.UI("setting.combat_view.side_note"));
 			sideNote.AddToClassList("wm-setting-note");
 			parent.Add(sideNote);
 		}

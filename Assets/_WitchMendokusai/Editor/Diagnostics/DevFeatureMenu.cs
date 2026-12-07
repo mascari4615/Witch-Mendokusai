@@ -76,6 +76,12 @@ namespace WitchMendokusai.EditorTools
 		[MenuItem(FEATURES_MENU + nameof(DevFeature.ViewKeys), true)]
 		private static bool ValidateViewKeys() => ValidateChecked(DevFeature.ViewKeys);
 
+		[MenuItem(FEATURES_MENU + nameof(DevFeature.Language))]
+		private static void ToggleLanguage() => Toggle(DevFeature.Language);
+
+		[MenuItem(FEATURES_MENU + nameof(DevFeature.Language), true)]
+		private static bool ValidateLanguage() => ValidateChecked(DevFeature.Language);
+
 		private static void Toggle(DevFeature feature)
 		{
 			bool next = DevContent.GetStoredFeature(feature) == false;

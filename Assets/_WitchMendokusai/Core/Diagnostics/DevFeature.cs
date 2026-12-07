@@ -28,5 +28,7 @@ namespace WitchMendokusai
 		BuildKeys = 9,
 		// 솥 지도 N, 큰 지도 T, 카메라 F5, F6
 		ViewKeys = 10,
+		// 설정창의 언어 전환 (1단계 설정창 범위, 전체 번역 완료 전까지 개발 기능)
+		Language = 12,
 	}
 }
