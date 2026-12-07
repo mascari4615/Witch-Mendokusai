@@ -67,10 +67,16 @@ namespace WitchMendokusai.Tests
 		[TestCaseSource(nameof(CASES))]
 		public void Every_renderer_uses_an_unlit_material_with_the_base_color_texture(string entryId, string relativePath)
 		{
-			Renderer[] renderers = LoadPrefab(relativePath).GetComponentsInChildren<Renderer>(true);
+			GameObject prefab = LoadPrefab(relativePath);
+			Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
 			Assert.That(renderers, Is.Not.Empty, entryId);
+			// 눈물 패치 (링) 는 몸이 아니라 자기 셰이더를 씀. RingTearPrefabTests 가 따로 확인
+			AvatarTearDriver tearDriver = prefab.GetComponent<AvatarTearDriver>();
+			Object tearRenderer = tearDriver == null ? null : new SerializedObject(tearDriver).FindProperty("tearRenderer").objectReferenceValue;
 			foreach (Renderer renderer in renderers)
 			{
+				if (renderer == tearRenderer)
+					continue;
 				foreach (Material material in renderer.sharedMaterials)
 				{
 					Assert.That(material, Is.Not.Null, entryId + " " + renderer.name);
