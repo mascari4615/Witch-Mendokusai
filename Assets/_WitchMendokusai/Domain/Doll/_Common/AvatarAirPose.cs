@@ -16,10 +16,10 @@ namespace WitchMendokusai
 			[Min(0.01f), Tooltip("자세로 들어가고 나오는 부드러움 (초)")] public float BlendTime = 0.08f;
 			[Tooltip("오를 때 허벅지를 앞으로 드는 각. 왼, 오른")] public Vector2 RiseThigh = new(55f, 15f);
 			[Tooltip("오를 때 무릎을 접는 각. 왼, 오른")] public Vector2 RiseKnee = new(80f, 40f);
-			[Tooltip("오를 때 팔을 벌리는 각")] public float RiseArm = 35f;
+			[Tooltip("오를 때 팔을 벌리는 각")] public float RiseArm = 10f;
 			[Tooltip("떨어질 때 허벅지를 앞으로 드는 각. 왼, 오른")] public Vector2 FallThigh = new(20f, -10f);
 			[Tooltip("떨어질 때 무릎을 접는 각. 왼, 오른")] public Vector2 FallKnee = new(30f, 20f);
-			[Tooltip("떨어질 때 팔을 벌리는 각")] public float FallArm = 60f;
+			[Tooltip("떨어질 때 팔을 벌리는 각")] public float FallArm = 15f;
 		}
 
 		private Settings settings;
