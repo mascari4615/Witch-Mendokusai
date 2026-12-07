@@ -13,7 +13,7 @@ namespace WitchMendokusai.Tests
 		private const float EPSILON = 0.001f;
 		// 기준 값과 키 비율과 걷기 체감 보정 (프로필 기본값과 같은 근거). 환산 결과 7 곱하기 1.13 곱하기 0.57
 		private static readonly float EXPECTED_WALK_SPEED = 4.5087f;
-		private static readonly float EXPECTED_JUMP_HEIGHT = 4.2375f;
+		private static readonly float EXPECTED_JUMP_HEIGHT = 2.8875f;
 		private static readonly float EXPECTED_SPRINT_MULTIPLIER = 1.45f;
 		private const float ACCELERATION_SECONDS = 0.0875f;
 		private const float AIR_CONTROL = 0.25f;

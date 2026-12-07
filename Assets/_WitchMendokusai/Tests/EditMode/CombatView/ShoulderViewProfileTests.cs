@@ -45,8 +45,8 @@ namespace WitchMendokusai.Tests
 		public void Field_of_view_is_base_times_sprint_factor()
 		{
 			ShoulderViewProfile profile = new();
-			Assert.AreEqual(60f, profile.Evaluate(0f, 1f, ShoulderSide.Center, 1).FieldOfView, TOLERANCE);
-			Assert.AreEqual(78f, profile.Evaluate(0f, profile.SprintFovMultiplier, ShoulderSide.Center, 1).FieldOfView, TOLERANCE);
+			Assert.AreEqual(profile.FieldOfView, profile.Evaluate(0f, 1f, ShoulderSide.Center, 1).FieldOfView, TOLERANCE);
+			Assert.AreEqual(profile.FieldOfView * profile.SprintFovMultiplier, profile.Evaluate(0f, profile.SprintFovMultiplier, ShoulderSide.Center, 1).FieldOfView, TOLERANCE);
 		}
 
 		[Test]
@@ -91,16 +91,16 @@ namespace WitchMendokusai.Tests
 		public void Look_scale_is_one_at_base_field_of_view_and_scales_with_it()
 		{
 			ShoulderViewProfile profile = new();
-			Assert.AreEqual(1f, profile.LookScale(60f, false), TOLERANCE);
-			Assert.AreEqual(1.3f, profile.LookScale(78f, false), TOLERANCE);
+			Assert.AreEqual(1f, profile.LookScale(profile.FieldOfView, false), TOLERANCE);
+			Assert.AreEqual(1.3f, profile.LookScale(profile.FieldOfView * 1.3f, false), TOLERANCE);
 		}
 
 		[Test]
 		public void Sprinting_halves_the_look_scale_on_top_of_the_field_of_view_ratio()
 		{
 			ShoulderViewProfile profile = new();
-			Assert.AreEqual(0.5f, profile.LookScale(60f, true), TOLERANCE);
-			Assert.AreEqual(0.65f, profile.LookScale(78f, true), TOLERANCE);
+			Assert.AreEqual(0.5f, profile.LookScale(profile.FieldOfView, true), TOLERANCE);
+			Assert.AreEqual(0.65f, profile.LookScale(profile.FieldOfView * 1.3f, true), TOLERANCE);
 		}
 
 		[Test]

@@ -13,6 +13,15 @@ MonoBehaviour:
   m_Name: PlayerAvatarModels
   m_EditorClassIdentifier: WM.Domain::WitchMendokusai.PlayerAvatarModels
   entries:
+  - <Id>k__BackingField: yon_chibi
+    <DisplayName>k__BackingField: "\uC698 \uCE58\uBE44"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 4359881228698136552, guid: ac2a48032c8061e4282c89de5ae6ee2e, type: 3}
+    <Scale>k__BackingField: 1.42
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03
   - <Id>k__BackingField: yawn
     <DisplayName>k__BackingField: "\uC698"
     <IsBuiltIn>k__BackingField: 1
@@ -63,15 +72,6 @@ MonoBehaviour:
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 829650486313751307, guid: 3c93b39db48c44a44b282126926bc43e, type: 3}
     <Scale>k__BackingField: 1.41
-    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
-    <HeadBoneName>k__BackingField: Head
-    <HatWidthRatio>k__BackingField: 0.36
-    <HatSinkRatio>k__BackingField: 0.03
-  - <Id>k__BackingField: yon_chibi
-    <DisplayName>k__BackingField: "\uC698 \uCE58\uBE44"
-    <IsBuiltIn>k__BackingField: 0
-    <Prefab>k__BackingField: {fileID: 4359881228698136552, guid: ac2a48032c8061e4282c89de5ae6ee2e, type: 3}
-    <Scale>k__BackingField: 1.42
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36

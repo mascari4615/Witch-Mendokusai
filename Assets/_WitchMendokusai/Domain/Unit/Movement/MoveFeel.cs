@@ -108,11 +108,11 @@ namespace WitchMendokusai
 		private float referenceJumpApexSeconds = 0.5f;
 
 		[Header("WM 환산")]
-		[SerializeField, Min(0.1f), Tooltip("WM 모델 키 나누기 기준 캐릭터 키. 3D 모델 2.2 m, 기준 캐릭터 1.95 m. 속도와 점프 높이에 곱함")]
-		private float bodyHeightRatio = 1.13f;
+		[SerializeField, Min(0.1f), Tooltip("WM 모델 키 나누기 기준 캐릭터 키. 3D 모델 1.5 m, 기준 캐릭터 1.95 m. 속도와 점프 높이에 곱함")]
+		private float bodyHeightRatio = 0.77f;
 
 		[SerializeField, Range(0.1f, 1.5f), Tooltip("걷기 속도에만 곱하는 체감 보정. 키 비율 환산만으로는 너무 빨라서 낮춤 (사용자 2026-12-03 \"이속이 너무 빨라졌다\"). 1 이면 환산 값 그대로. 가속 시간과 점프는 안 바뀜")]
-		private float walkSpeedTuning = 0.57f;
+		private float walkSpeedTuning = 0.8365f;
 
 		[SerializeField, Min(1f), Tooltip("걷기 속도를 이 이동 속도 스탯 (알리사 28) 에서 낸 것으로 봄. 스탯이 이보다 높거나 낮으면 같은 비율로 빠르거나 느림")]
 		private float baselineMovementStat = 28f;
