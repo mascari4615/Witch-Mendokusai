@@ -31,3 +31,5 @@ MonoBehaviour:
   - Type: 7
     DataSOs: []
   <QuestData>k__BackingField: []
+  <AvatarModelId>k__BackingField: geomdaengi_chibi
+  <FacePlayerSmoothTime>k__BackingField: 0.25

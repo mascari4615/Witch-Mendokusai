@@ -39,6 +39,8 @@ namespace WitchMendokusai
 				return;
 			isBaseStarted = true;
 			base.Start();
+			if (string.IsNullOrEmpty(Data.AvatarModelId) == false)
+				gameObject.AddComponent<NPCModel3D>().Mount(this, playerProvider);
 		}
 
 		private void SyncDevVisibility()

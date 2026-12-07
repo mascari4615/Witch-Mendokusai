@@ -30,13 +30,13 @@ namespace WitchMendokusai
 	public sealed class ShoulderViewProfile
 	{
 		[field: SerializeField, Min(0.5f), Tooltip("카메라까지 로컬 거리 (m). 피치 배율 전의 값. 피치 0 에서는 0.707 배")]
-		public float BaseDistance { get; private set; } = 9.5f;
+		public float BaseDistance { get; private set; } = 7f;
 
 		[field: SerializeField, Min(0.1f), Tooltip("거리 최솟값 (m). 피치 배율로 줄어들어도 이보다 가깝지 않음")]
 		public float MinDistance { get; private set; } = 0.25f;
 
 		[field: SerializeField, Min(0f), Tooltip("발 위치에서 피벗까지 높이 (m). 머리 위쪽에 두면 캐릭터가 화면 아래쪽에 서고 시선이 멀리 감")]
-		public float PivotHeight { get; private set; } = 2.45f;
+		public float PivotHeight { get; private set; } = 2f;
 
 		[field: SerializeField, Range(20f, 100f), Tooltip("세로 FOV (도)")]
 		public float FieldOfView { get; private set; } = 68f;

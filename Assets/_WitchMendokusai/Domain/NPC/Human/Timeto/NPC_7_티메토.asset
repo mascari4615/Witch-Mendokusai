@@ -42,3 +42,5 @@ MonoBehaviour:
     - {fileID: 11400000, guid: cc1449beba6d19b4ab4c571cf3f1b51b, type: 2}
     - {fileID: 11400000, guid: f6776b59968294f4f9048a1d0c967edd, type: 2}
   <QuestData>k__BackingField: []
+  <AvatarModelId>k__BackingField: timeto_chibi
+  <FacePlayerSmoothTime>k__BackingField: 0.25

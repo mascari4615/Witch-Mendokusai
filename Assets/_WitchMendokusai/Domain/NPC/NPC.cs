@@ -24,6 +24,11 @@ namespace WitchMendokusai
 		[field: Tooltip("개발 빌드에서만 보이는 NPC. 릴리스 빌드에서는 배치돼 있어도 꺼짐")]
 		[field: SerializeField] public bool DevBuildOnly { get; private set; }
 
+		[field: Tooltip("3D 로 보일 때의 모델 (PlayerAvatarModels 의 Id). 비우면 2D 그림")]
+		[field: SerializeField] public string AvatarModelId { get; private set; }
+		[field: Tooltip("3D 모델이 플레이어 쪽으로 돌아보는 데 걸리는 부드러움 (초)")]
+		[field: SerializeField, Min(0.01f)] public float FacePlayerSmoothTime { get; private set; } = 0.25f;
+
 		public List<ItemDataBuffer> ItemDataBuffers => GetAllDataSOs(NPCPanelType.Shop).Cast<ItemDataBuffer>().ToList();
 
 		private const char ROLE_SEPARATOR = '_';

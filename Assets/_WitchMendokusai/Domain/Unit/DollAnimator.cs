@@ -10,9 +10,19 @@ namespace WitchMendokusai
 		[SerializeField] private Transform pivot;
 		[SerializeField] private Animator handAnimator;
 
+		[Header("걸음 재생 속도")]
+		[SerializeField, Min(0.01f), Tooltip("배율 1 인 치비 걷기 클립의 발이 밟는 속도 (u/s). 2026-12-07 실측 발 이동 폭 0.195, 길이 0.8 초")] private float walkClipSpeed = 0.49f;
+		[SerializeField, Min(0.01f), Tooltip("배율 1 인 치비 달리기 클립의 발이 밟는 속도 (u/s). 실측 폭 0.274, 길이 0.53 초")] private float runClipSpeed = 1.03f;
+		[SerializeField, Range(0.05f, 1f), Tooltip("이동 속도에 비례한 재생 속도에 곱함. 1 이면 발이 안 미끄러지지만 다리가 안 보일 만큼 빠름")] private float cadenceRatio = 0.3f;
+		[SerializeField, Tooltip("재생 속도의 최소, 최대")] private Vector2 playbackRange = new(0.5f, 2.5f);
+
+		[SerializeField] private AvatarAirPose.Settings airPose = new();
+
 		private static readonly int MOVE_ID = Animator.StringToHash("MOVE");
 		private static readonly int RUN_ID = Animator.StringToHash("RUN");
 		private static readonly int CHANNELING_ID = Animator.StringToHash("CHANNELING");
+		private static readonly int WALK_STATE_ID = Animator.StringToHash("Walk");
+		private static readonly int RUN_STATE_ID = Animator.StringToHash("Run");
 
 		private PlayerProvider playerProvider;
 		private InputManager inputManager;
@@ -34,6 +44,8 @@ namespace WitchMendokusai
 			animatorOf3DModel = modelAnimator;
 			modelHasRun = HasParameter(modelAnimator, RUN_ID);
 			modelHasChanneling = HasParameter(modelAnimator, CHANNELING_ID);
+			if (modelAnimator != null && modelAnimator.TryGetComponent(out AvatarAirPose _) == false)
+				modelAnimator.gameObject.AddComponent<AvatarAirPose>().Bind(airPose, () => playerProvider.CurrentObject.UnitMovement.Velocity.y);
 		}
 
 		private static bool HasParameter(Animator animator, int parameterId)
@@ -55,6 +67,16 @@ namespace WitchMendokusai
 			this.inputManager = inputManager;
 		}
 
+		// 걷기, 달리기 상태일 때만 실제 이동 속도에 비례. 다른 동작은 원래 속도
+		private float ResolvePlaybackSpeed(float horizontalSpeed)
+		{
+			int state = animatorOf3DModel.GetCurrentAnimatorStateInfo(0).shortNameHash;
+			if (state != WALK_STATE_ID && state != RUN_STATE_ID)
+				return 1f;
+			float clipSpeed = (state == RUN_STATE_ID ? runClipSpeed : walkClipSpeed) * animatorOf3DModel.transform.lossyScale.y;
+			return Mathf.Clamp(horizontalSpeed / clipSpeed * cadenceRatio, playbackRange.x, playbackRange.y);
+		}
+
 		private void Update()
 		{
 			Vector3 velocity = playerProvider.CurrentObject.UnitMovement.Velocity;
@@ -68,6 +90,7 @@ namespace WitchMendokusai
 					animatorOf3DModel.SetBool(RUN_ID, isMoving && playerProvider.CurrentObject.UnitStat[UnitStatType.IS_SPRINTING] > 0);
 				if (modelHasChanneling)
 					animatorOf3DModel.SetBool(CHANNELING_ID, isChanneling);
+				animatorOf3DModel.speed = ResolvePlaybackSpeed(new Vector2(velocity.x, velocity.z).magnitude);
 			}
 
 			if (drivesTwoDimensionalHand)
