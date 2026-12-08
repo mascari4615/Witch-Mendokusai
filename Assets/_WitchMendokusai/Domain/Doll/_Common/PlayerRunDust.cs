@@ -35,7 +35,7 @@ namespace WitchMendokusai
 		[Tooltip("발밑 높이. 캐릭터 기준점에서 위로")]
 		[SerializeField] private float footHeight = 0.05f;
 		[Tooltip("발 뒤로 얼마나 떨어져 나오나")]
-		[SerializeField] private float behindOffset = 0.15f;
+		[SerializeField] private float behindOffset = 0.1f;
 		[Tooltip("발생 자리 좌우 흔들림 폭")]
 		[SerializeField, Min(0f)] private float sideJitter = 0.22f;
 		[Tooltip("한 번 발생 먼지 수 (최소, 최대)")]
@@ -43,21 +43,21 @@ namespace WitchMendokusai
 
 		[Header("Motion")]
 		[Tooltip("이동 반대쪽으로 밀려나는 속도 (최소, 최대)")]
-		[SerializeField] private Vector2 backSpeedRange = new(0.5f, 1.4f);
+		[SerializeField] private Vector2 backSpeedRange = new(0.3f, 0.8f);
 		[Tooltip("위로 뜨는 속도 (최소, 최대)")]
-		[SerializeField] private Vector2 upSpeedRange = new(0.3f, 0.9f);
+		[SerializeField] private Vector2 upSpeedRange = new(0.4f, 1.1f);
 		[Tooltip("좌우로 퍼지는 속도. 밀려나는 속도에 곱함")]
-		[SerializeField, Min(0f)] private float sideSpread = 1.1f;
+		[SerializeField, Min(0f)] private float sideSpread = 2f;
 		[Tooltip("감속. 클수록 빨리 멈춤")]
 		[SerializeField, Min(0f)] private float drag = 4f;
 
 		[Header("Look")]
 		[Tooltip("먼지 수명 (최소, 최대, 초)")]
-		[SerializeField] private Vector2 lifetimeRange = new(0.45f, 0.7f);
+		[SerializeField] private Vector2 lifetimeRange = new(0.32f, 0.5f);
 		[Tooltip("처음 크기 (최소, 최대)")]
 		[SerializeField] private Vector2 startSizeRange = new(0.28f, 0.46f);
 		[Tooltip("수명 동안 크기 배율. 가로축 진행도 0 ~ 1")]
-		[SerializeField] private AnimationCurve sizeOverLifetime = new(new Keyframe(0f, 0.45f, 0f, 4f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.55f));
+		[SerializeField] private AnimationCurve sizeOverLifetime = new(new Keyframe(0f, 0.45f, 0f, 4f), new Keyframe(0.35f, 1f), new Keyframe(1f, 1.2f));
 		[Tooltip("수명 동안 크기 최대 배율. 위 곡선 값에 곱함")]
 		[SerializeField, Min(0f)] private float sizeGrowth = 1.5f;
 		[Tooltip("먼지 기울기 폭 (도). 크면 구름 윤곽이 돌멩이처럼 읽힘")]
@@ -252,7 +252,7 @@ namespace WitchMendokusai
 			Gradient gradient = new();
 			gradient.SetKeys(
 				new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-				new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.55f), new GradientAlphaKey(0f, 1f) });
+				new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.55f, 0.45f), new GradientAlphaKey(0f, 1f) });
 			return gradient;
 		}
 	}

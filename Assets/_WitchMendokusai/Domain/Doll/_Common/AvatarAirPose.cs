@@ -14,12 +14,12 @@ namespace WitchMendokusai
 		{
 			[Min(0f), Tooltip("세로 속도가 이보다 크면 공중으로 봄 (u/s)")] public float AirSpeed = 1.5f;
 			[Min(0.01f), Tooltip("자세로 들어가고 나오는 부드러움 (초)")] public float BlendTime = 0.08f;
-			[Tooltip("오를 때 허벅지를 앞으로 드는 각. 왼, 오른")] public Vector2 RiseThigh = new(55f, 15f);
-			[Tooltip("오를 때 무릎을 접는 각. 왼, 오른")] public Vector2 RiseKnee = new(80f, 40f);
-			[Tooltip("오를 때 팔을 벌리는 각")] public float RiseArm = 10f;
-			[Tooltip("떨어질 때 허벅지를 앞으로 드는 각. 왼, 오른")] public Vector2 FallThigh = new(20f, -10f);
-			[Tooltip("떨어질 때 무릎을 접는 각. 왼, 오른")] public Vector2 FallKnee = new(30f, 20f);
-			[Tooltip("떨어질 때 팔을 벌리는 각")] public float FallArm = 15f;
+			[Tooltip("오를 때 허벅지를 앞으로 드는 각. 왼, 오른")] public Vector2 RiseThigh = new(75f, 5f);
+			[Tooltip("오를 때 무릎을 접는 각. 왼, 오른")] public Vector2 RiseKnee = new(110f, 55f);
+			[Tooltip("오를 때 팔을 벌리는 각")] public float RiseArm = 40f;
+			[Tooltip("떨어질 때 허벅지를 앞으로 드는 각. 왼, 오른")] public Vector2 FallThigh = new(40f, -25f);
+			[Tooltip("떨어질 때 무릎을 접는 각. 왼, 오른")] public Vector2 FallKnee = new(45f, 30f);
+			[Tooltip("떨어질 때 팔을 벌리는 각")] public float FallArm = 60f;
 		}
 
 		private Settings settings;
