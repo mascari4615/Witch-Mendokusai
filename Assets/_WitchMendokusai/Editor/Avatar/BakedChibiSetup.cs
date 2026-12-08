@@ -9,9 +9,10 @@ using UnityEngine;
 namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
-	/// 얼굴이 몸 텍스처에 구워진 치비 리그 (뼈 22, 동작 8종) 를 에디터로 가져옴. 욘, 링 (표정 부품은 아직 없음). 검댕이는 표정 부품이 생겨 GeomdaengiChibiSetup 으로 옮김
+	/// 얼굴이 몸 텍스처에 구워진 치비 리그 (뼈 22, 동작 8종) 를 에디터로 가져옴. 욘, 링. 검댕이는 표정 부품이 생겨 GeomdaengiChibiSetup 으로 옮김
 	/// 캐릭터마다 다른 것은 CHARACTERS 한 줄뿐: 모델 파일, 텍스처, 등록 이름. 모델, 재질 (URP Unlit + 텍스처), 컨트롤러, 프리팹, PlayerAvatarModels 등록까지 한 번. 다시 돌려도 같은 결과 (멱등)
 	/// 프리팹은 Animator, 구운 얼굴 (AvatarFaceStatic), 반응 구동자 (피격, 사망, 승리 몸 동작). 표정 부품이 생긴 캐릭터는 TimetoChibiSetup 꼴로 옮김
+	/// 캐릭터 폴더에 벡터 얼굴 부품 (Face/) 이 있으면 AvatarShapeFaceSetup 이 구운 얼굴 대신 부품과 표정 구동자를 붙임 (링)
 	/// 캐릭터 폴더에 구운 눈물 (Tear/) 이 있으면 AvatarTearSetup 이 프리팹에 눈물 패치와 구동자를 붙임 (링)
 	/// </summary>
 	public static class BakedChibiSetup
@@ -65,9 +66,11 @@ namespace WitchMendokusai.EditorTools
 			string controllerPath = character.Folder + character.Prefix + "ChibiRig.controller";
 			AnimatorController controller = AvatarSetupCommon.BuildController(controllerPath, FbxPath(character), log);
 			GameObject prefab = BuildPrefab(character, controller, log);
-			// 프리팹을 새로 만들었으니 구운 눈물이 있는 캐릭터 (Tear/ 폴더) 는 다시 붙임
-			if (AvatarTearSetup.ApplyIfBaked(character.Folder, character.Prefix, AssetDatabase.GetAssetPath(prefab), log))
-				prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GetAssetPath(prefab));
+			// 프리팹을 새로 만들었으니 얼굴 부품 (Face/ 폴더) 과 구운 눈물 (Tear/ 폴더) 이 있는 캐릭터는 다시 붙임
+			string prefabPath = AssetDatabase.GetAssetPath(prefab);
+			AvatarShapeFaceSetup.ApplyIfBaked(character.Folder, character.Prefix, prefabPath, log);
+			AvatarTearSetup.ApplyIfBaked(character.Folder, character.Prefix, prefabPath, log);
+			prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, character.Key, character.DisplayName, prefab, HEAD_BONE, HAT_WIDTH_RATIO, HAT_SINK_RATIO, log);
 			AssetDatabase.SaveAssets();
 			AssetDatabase.ImportAsset(character.Folder + Path.GetFileNameWithoutExtension(FbxPath(character)) + ".prefab", ImportAssetOptions.ForceUpdate);

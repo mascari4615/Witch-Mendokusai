@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace WitchMendokusai.Tests
+{
+	// 표정 구동자가 키 값을 바르게 쓰는지 (표정, 깜빡임, 표정 중 깜빡임 보정), 몸을 따라 숨고 물드는지
+	public class AvatarFaceShapeDriverTests
+	{
+		private static readonly string[] SHAPES = { "determined", "sad", "surprised", "blink", "blink@determined", "blink@sad", "blink@surprised" };
+		private static readonly int BASE_COLOR_ID = Shader.PropertyToID("_BaseColor");
+
+		private GameObject host;
+		private MeshRenderer body;
+		private SkinnedMeshRenderer lid;
+		private SkinnedMeshRenderer eyeball;
+		private AvatarFaceShapeDriver driver;
+		private readonly List<Mesh> meshes = new();
+
+		[SetUp]
+		public void SetUp()
+		{
+			host = new GameObject("FaceHost");
+			body = new GameObject("Body").AddComponent<MeshRenderer>();
+			body.transform.SetParent(host.transform);
+			// 눈꺼풀에는 모든 키, 눈알에는 표정 키만 (굽기와 같음)
+			lid = Part("Lid", SHAPES);
+			eyeball = Part("Eyeball", new[] { "determined", "sad", "surprised" });
+			driver = host.AddComponent<AvatarFaceShapeDriver>();
+			SerializedObject serialized = new(driver);
+			SerializedProperty parts = serialized.FindProperty("parts");
+			parts.arraySize = 2;
+			parts.GetArrayElementAtIndex(0).objectReferenceValue = lid;
+			parts.GetArrayElementAtIndex(1).objectReferenceValue = eyeball;
+			SerializedProperty eyeballParts = serialized.FindProperty("eyeballParts");
+			eyeballParts.arraySize = 1;
+			eyeballParts.GetArrayElementAtIndex(0).objectReferenceValue = eyeball;
+			serialized.FindProperty("bodyRenderer").objectReferenceValue = body;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		[TearDown]
+		public void TearDown()
+		{
+			Object.DestroyImmediate(host);
+			foreach (Mesh mesh in meshes)
+				Object.DestroyImmediate(mesh);
+			meshes.Clear();
+		}
+
+		private SkinnedMeshRenderer Part(string name, string[] shapeNames)
+		{
+			Mesh mesh = new() { vertices = new[] { Vector3.zero, Vector3.up, Vector3.right }, triangles = new[] { 0, 1, 2 } };
+			foreach (string shapeName in shapeNames)
+				mesh.AddBlendShapeFrame(shapeName, 100f, new Vector3[3], null, null);
+			meshes.Add(mesh);
+			SkinnedMeshRenderer renderer = new GameObject(name).AddComponent<SkinnedMeshRenderer>();
+			renderer.transform.SetParent(host.transform);
+			renderer.sharedMesh = mesh;
+			renderer.enabled = false;
+			return renderer;
+		}
+
+		private static float Weight(SkinnedMeshRenderer part, string shapeName) => part.GetBlendShapeWeight(part.sharedMesh.GetBlendShapeIndex(shapeName));
+
+		[TestCase(AvatarExpression.Determined, "determined")]
+		[TestCase(AvatarExpression.Sad, "sad")]
+		[TestCase(AvatarExpression.Surprised, "surprised")]
+		public void An_expression_uses_its_own_shape_and_the_correction_is_expression_times_blink(AvatarExpression expression, string shapeName)
+		{
+			driver.Show(expression, 0.5f);
+			foreach (string other in SHAPES)
+			{
+				float expected = other == shapeName ? 100f : other == "blink" || other == "blink@" + shapeName ? 50f : 0f;
+				Assert.That(Weight(lid, other), Is.EqualTo(expected).Within(1e-4f), other);
+			}
+			Assert.That(Weight(eyeball, shapeName), Is.EqualTo(100f).Within(1e-4f), "깜빡임 키가 없는 부품도 표정은 따라감");
+		}
+
+		[TestCase(AvatarExpression.Neutral)]
+		[TestCase(AvatarExpression.Happy)]
+		[TestCase(AvatarExpression.Joy)]
+		[TestCase(AvatarExpression.Hurt)]
+		public void An_expression_without_a_shape_leaves_the_base_face_and_still_blinks(AvatarExpression expression)
+		{
+			driver.Show(AvatarExpression.Sad, 0f);
+			driver.Show(expression, 1f);
+			foreach (string shapeName in SHAPES)
+				Assert.That(Weight(lid, shapeName), Is.EqualTo(shapeName == "blink" ? 100f : 0f).Within(1e-4f), shapeName);
+		}
+
+		[Test]
+		public void A_new_expression_is_approached_over_frames()
+		{
+			SerializedObject serialized = new(driver);
+			serialized.FindProperty("expressionSpeed").floatValue = 4f;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			driver.Flash(AvatarExpression.Surprised, 10f);
+			driver.Tick(Time.time, 0.1f);
+			Assert.That(Weight(eyeball, "surprised"), Is.EqualTo(40f).Within(1e-3f));
+			driver.Tick(Time.time, 1f);
+			Assert.That(Weight(eyeball, "surprised"), Is.EqualTo(100f).Within(1e-3f));
+		}
+
+		[TestCase(AvatarExpression.Determined, true)]
+		[TestCase(AvatarExpression.Sad, false)]
+		public void The_face_blinks_by_itself_unless_it_is_crying(AvatarExpression expression, bool blinks)
+		{
+			driver.SetBaseExpression(expression);
+			// 첫 깜빡임 예정 시각 (길어야 5초 뒤) 을 넘긴 시각에서 시작해, 한 번 깜빡이는 시간의 절반 뒤
+			float later = Time.time + 60f;
+			driver.Tick(later, 1f);
+			driver.Tick(later + 0.07f, 0.07f);
+			Assert.That(Weight(lid, "blink") > 50f, Is.EqualTo(blinks));
+		}
+
+		[Test]
+		public void The_eyeball_is_hidden_only_while_the_eyes_are_shut()
+		{
+			driver.Show(AvatarExpression.Neutral, 0.5f);
+			Assert.That(lid.enabled && eyeball.enabled, Is.True, "반쯤 감음");
+			driver.Show(AvatarExpression.Sad, 1f);
+			Assert.That(lid.enabled, Is.True);
+			Assert.That(eyeball.enabled, Is.False, "다 감음");
+			driver.Show(AvatarExpression.Sad, 0f);
+			Assert.That(eyeball.enabled, Is.True, "다시 뜸");
+		}
+
+		[Test]
+		public void The_parts_hide_with_the_body_and_take_its_tint()
+		{
+			driver.Show(AvatarExpression.Neutral, 0f);
+			Assert.That(lid.enabled && eyeball.enabled, Is.True);
+
+			MaterialPropertyBlock block = new();
+			block.SetColor(BASE_COLOR_ID, Color.red);
+			body.SetPropertyBlock(block, 0);
+			body.enabled = false;
+			driver.Show(AvatarExpression.Neutral, 0f);
+
+			Assert.That(lid.enabled || eyeball.enabled, Is.False, "1인칭 숨김");
+			MaterialPropertyBlock seen = new();
+			lid.GetPropertyBlock(seen);
+			Assert.That(seen.GetColor(BASE_COLOR_ID), Is.EqualTo(Color.red));
+		}
+
+		[Test]
+		public void A_shape_missing_from_every_part_is_an_error()
+		{
+			SerializedObject serialized = new(driver);
+			serialized.FindProperty("blinkShapeName").stringValue = "wink";
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			Assert.Throws<System.InvalidOperationException>(() => driver.Show(AvatarExpression.Neutral, 0f));
+		}
+	}
+}

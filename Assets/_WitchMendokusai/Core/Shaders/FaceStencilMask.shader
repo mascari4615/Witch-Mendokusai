@@ -1,10 +1,12 @@
-// 시험용. 그리지 않고 스텐실 값만 씀. 얼굴 앞면을 덮는 얇은 판에 붙여, 눈썹이 앞머리 위로 나오되 뒤통수에서는 안 비치게 함
+// 그리지 않고 스텐실 값만 씀. 얼굴 앞면을 덮는 판 (눈썹을 앞머리 위로 냄) 과 눈구멍 모양 메시 (눈알 층을 자름) 가 씀
+// 둘이 서로의 값을 지우지 않게 쓰는 비트를 _StencilWriteMask 로 나눔
 // 앞면 (Cull Back) 만 쓰므로 판의 뒷면이 보이는 방향에서는 값이 안 써짐
 Shader "WM/Face Stencil Mask"
 {
     Properties
     {
         _StencilRef ("Stencil Ref", Range(1, 15)) = 1
+        _StencilWriteMask ("Stencil Write Mask", Range(0, 255)) = 255
     }
 
     SubShader
@@ -22,6 +24,7 @@ Shader "WM/Face Stencil Mask"
             Stencil
             {
                 Ref [_StencilRef]
+                WriteMask [_StencilWriteMask]
                 Comp Always
                 Pass Replace
             }

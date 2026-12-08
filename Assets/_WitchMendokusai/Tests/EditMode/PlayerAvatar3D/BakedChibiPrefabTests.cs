@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace WitchMendokusai.Tests
 {
-	// 얼굴이 몸 텍스처에 구워진 치비 셋 (욘, 링, 검댕이) 의 프리팹이 플레이어 아바타로 쓸 수 있게 이어졌는지 구조로 확인.
+	// 치비 셋 (욘, 링, 검댕이) 의 프리팹이 플레이어 아바타로 쓸 수 있게 이어졌는지 구조로 확인.
 	// 화면에 어떻게 보이는지는 시험이 아니라 Play 에서 정면, 뒤, 옆 그림으로 확인
 	public class BakedChibiPrefabTests
 	{
@@ -54,14 +54,14 @@ namespace WitchMendokusai.Tests
 		}
 
 		[TestCaseSource(nameof(CASES))]
-		public void The_reaction_driver_is_wired_to_the_animator_and_the_baked_face(string entryId, string relativePath)
+		public void The_reaction_driver_is_wired_to_the_animator_and_the_face(string entryId, string relativePath)
 		{
 			GameObject prefab = LoadPrefab(relativePath);
 			AvatarReactionDriver reaction = prefab.GetComponent<AvatarReactionDriver>();
 			Assert.That(reaction, Is.Not.Null, entryId);
 			SerializedObject serialized = new(reaction);
 			Assert.That(serialized.FindProperty("animator").objectReferenceValue, Is.SameAs(prefab.GetComponent<Animator>()));
-			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFaceStatic>()));
+			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFace>()));
 		}
 
 		[TestCaseSource(nameof(CASES))]
@@ -73,9 +73,11 @@ namespace WitchMendokusai.Tests
 			// 눈물 패치 (링) 는 몸이 아니라 자기 셰이더를 씀. RingTearPrefabTests 가 따로 확인
 			AvatarTearDriver tearDriver = prefab.GetComponent<AvatarTearDriver>();
 			Object tearRenderer = tearDriver == null ? null : new SerializedObject(tearDriver).FindProperty("tearRenderer").objectReferenceValue;
+			// 벡터 얼굴 부품 (링) 은 텍스처 없이 정점 색. RingFacePrefabTests 가 따로 확인
+			AvatarFaceShapeDriver shapeFace = prefab.GetComponent<AvatarFaceShapeDriver>();
 			foreach (Renderer renderer in renderers)
 			{
-				if (renderer == tearRenderer)
+				if (renderer == tearRenderer || (shapeFace != null && shapeFace.Parts.Contains(renderer)))
 					continue;
 				foreach (Material material in renderer.sharedMaterials)
 				{

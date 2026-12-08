@@ -245,16 +245,18 @@ namespace WitchMendokusai.EditorTools
 			return shared;
 		}
 
+		/// <summary> 머리뼈에 묶인 몸 메시. 뼈 없는 스키닝 렌더러 (얼굴 부품) 는 몸이 아님 </summary>
+		public static SkinnedMeshRenderer FindBody(GameObject root, Transform head) =>
+			root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(renderer => Array.IndexOf(renderer.bones, head) >= 0);
+
 		private static void AttachToPrefab(string prefabPath, Mesh patch, Material material, AvatarTearData data, StringBuilder log)
 		{
 			GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
 			try
 			{
 				Transform head = root.GetComponentsInChildren<Transform>(true).Single(node => node.name == HEAD_BONE);
-				SkinnedMeshRenderer body = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single();
+				SkinnedMeshRenderer body = FindBody(root, head);
 				int headIndex = Array.IndexOf(body.bones, head);
-				if (headIndex < 0)
-					throw new InvalidOperationException("몸 메시의 뼈 목록에 머리뼈가 없음: " + HEAD_BONE);
 				float tolerance = body.sharedMesh.bounds.size.magnitude * 1e-4f;
 				int shared = CountSharedVertices(body.sharedMesh, patch, tolerance);
 				if (shared < MIN_SHARED_VERTICES)

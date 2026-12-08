@@ -14,6 +14,9 @@ namespace WitchMendokusai.Tests
 
 		private static GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
 
+		private static SkinnedMeshRenderer Body(GameObject root) =>
+			AvatarTearSetup.FindBody(root, root.GetComponentsInChildren<Transform>(true).Single(node => node.name == "Head"));
+
 		[Test]
 		public void The_tear_driver_is_wired_to_the_face_the_body_the_patch_and_the_data()
 		{
@@ -21,8 +24,8 @@ namespace WitchMendokusai.Tests
 			AvatarTearDriver driver = prefab.GetComponent<AvatarTearDriver>();
 			Assert.That(driver, Is.Not.Null);
 			SerializedObject serialized = new(driver);
-			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFaceStatic>()));
-			Assert.That(serialized.FindProperty("bodyRenderer").objectReferenceValue, Is.SameAs(prefab.GetComponentInChildren<SkinnedMeshRenderer>(true)));
+			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFace>()));
+			Assert.That(serialized.FindProperty("bodyRenderer").objectReferenceValue, Is.SameAs(Body(prefab)));
 			Assert.That(serialized.FindProperty("data").objectReferenceValue, Is.SameAs(AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(FOLDER, "ring"))));
 			Renderer tear = (Renderer)serialized.FindProperty("tearRenderer").objectReferenceValue;
 			Assert.That(tear, Is.Not.Null);
@@ -49,7 +52,7 @@ namespace WitchMendokusai.Tests
 			GameObject instance = Object.Instantiate(Prefab());
 			try
 			{
-				SkinnedMeshRenderer body = instance.GetComponentInChildren<SkinnedMeshRenderer>(true);
+				SkinnedMeshRenderer body = Body(instance);
 				MeshFilter patch = instance.GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.name == "TearPatch");
 				// 패치는 몸 삼각형을 나눈 것이라 원래 꼭짓점이 몸 꼭짓점과 같은 메시 공간에서 겹침
 				float tolerance = body.sharedMesh.bounds.size.magnitude * 1e-4f;
@@ -74,7 +77,7 @@ namespace WitchMendokusai.Tests
 			GameObject instance = Object.Instantiate(Prefab());
 			try
 			{
-				SkinnedMeshRenderer body = instance.GetComponentInChildren<SkinnedMeshRenderer>(true);
+				SkinnedMeshRenderer body = Body(instance);
 				MeshFilter patch = instance.GetComponentsInChildren<MeshFilter>(true).Single(filter => filter.name == "TearPatch");
 				Mesh bodyMesh = body.sharedMesh;
 				Mesh patchMesh = patch.sharedMesh;
