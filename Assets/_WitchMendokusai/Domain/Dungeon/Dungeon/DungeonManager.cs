@@ -137,6 +137,7 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			gameEventManager?.UnregisterCallback(GameEventType.OnPlayerDied, EndDungeonByDefeat);
 			EventBusBridge.Unsubscribe<BossKilledEvent>(OnBossKilled);
 			SideRules?.End();
 			if (Instance == this)

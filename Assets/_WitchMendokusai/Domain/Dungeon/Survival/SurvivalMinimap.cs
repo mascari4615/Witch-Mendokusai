@@ -116,8 +116,8 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
-			inputManager.UnregisterInputEvent(InputEventType.MinimapLargeView, InputEventResponseType.Started, OnLargeKeyStarted);
-			inputManager.UnregisterInputEvent(InputEventType.MinimapLargeView, InputEventResponseType.Canceled, OnLargeKeyCanceled);
+			inputManager?.UnregisterInputEvent(InputEventType.MinimapLargeView, InputEventResponseType.Started, OnLargeKeyStarted);
+			inputManager?.UnregisterInputEvent(InputEventType.MinimapLargeView, InputEventResponseType.Canceled, OnLargeKeyCanceled);
 			if (root != null)
 				root.RemoveFromHierarchy();
 			if (largeRoot != null)

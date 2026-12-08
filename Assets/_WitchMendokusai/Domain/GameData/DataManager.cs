@@ -90,6 +90,8 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			if (WorkManager != null)
+				timeManager?.RemoveCallback(WorkManager.TickEachWorks);
 			if (Instance == this)
 				Instance = null;
 		}
