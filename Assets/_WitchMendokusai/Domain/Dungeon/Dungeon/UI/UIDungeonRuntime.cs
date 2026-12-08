@@ -64,6 +64,7 @@ namespace WitchMendokusai
 			questGrid.SetFilter(QuestType.Dungeon);
 			// 판의 목표 (보스) 아래에 지금 채우는 마도서 페이지의 재료 목표. 승리 조건은 아니고 표시만
 			questGrid.SetAlsoShow(quest => quest.Type == QuestType.MagicBookPage);
+			CacheSceneRefs();
 		}
 
 		protected override void OnOpen()
@@ -91,6 +92,8 @@ namespace WitchMendokusai
 		private void Update()
 		{
 			EnsureCardManager();
+			if (cardManager == null)
+				return;
 			bool selecting = cardManager.CurPanelType != CardPanelType.None;
 			if (selecting == isSelecting)
 				return;
@@ -98,17 +101,40 @@ namespace WitchMendokusai
 			SetHudVisible(selecting == false);
 		}
 
+		private void CacheSceneRefs()
+		{
+			if (headerGroup == null && header != null)
+				headerGroup = EnsureGroup(header);
+			CacheBattleHudGroup();
+			EnsureCardManager();
+			EnsureMonsterSpawner();
+		}
+
+		private void CacheBattleHudGroup()
+		{
+			if (battleHudGroup != null)
+				return;
+			GameObject battleHud = GameObject.Find(battleHudObjectName);
+			if (battleHud != null)
+				battleHudGroup = EnsureGroup(battleHud);
+		}
+
 		private void SetHudVisible(bool isVisible)
 		{
-			if (headerGroup == null)
+			if (headerGroup == null && header != null)
 				headerGroup = EnsureGroup(header);
-			if (battleHudGroup == null)
-				battleHudGroup = EnsureGroup(GameObject.Find(battleHudObjectName));
-			headerGroup.alpha = isVisible ? 1f : 0f;
-			battleHudGroup.alpha = isVisible ? 1f : 0f;
-			battleHudGroup.blocksRaycasts = isVisible;
-			battleHudGroup.interactable = isVisible;
-			headerGroup.interactable = isVisible;
+			CacheBattleHudGroup();
+			if (headerGroup != null)
+			{
+				headerGroup.alpha = isVisible ? 1f : 0f;
+				headerGroup.interactable = isVisible;
+			}
+			if (battleHudGroup != null)
+			{
+				battleHudGroup.alpha = isVisible ? 1f : 0f;
+				battleHudGroup.blocksRaycasts = isVisible;
+				battleHudGroup.interactable = isVisible;
+			}
 			RunEquipment.SetVisible(isVisible);
 			MasteryHud.SetVisible(isVisible);
 		}
@@ -145,6 +171,12 @@ namespace WitchMendokusai
 		{
 			if (cardManager == null)
 				cardManager = FindAnyObjectByType<CardManager>(FindObjectsInactive.Include);
+		}
+
+		private void EnsureMonsterSpawner()
+		{
+			if (monsterSpawner == null)
+				monsterSpawner = FindAnyObjectByType<MonsterSpawner>(FindObjectsInactive.Include);
 		}
 
 		private static CanvasGroup EnsureGroup(GameObject target)
@@ -208,8 +240,9 @@ namespace WitchMendokusai
 
 		private void UpdateNextEvent()
 		{
+			EnsureMonsterSpawner();
 			if (monsterSpawner == null)
-				monsterSpawner = FindAnyObjectByType<MonsterSpawner>(FindObjectsInactive.Include);
+				return;
 			SurvivalEventEntry nextEvent = monsterSpawner.NextEvent;
 			nextEventText.gameObject.SetActive(nextEvent != null);
 			if (nextEvent == null)

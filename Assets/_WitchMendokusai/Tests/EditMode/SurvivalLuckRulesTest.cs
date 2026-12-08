@@ -115,5 +115,28 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(1, rules.PickChestRewardCount(0f, 0.4f));
 			Assert.AreEqual(5, rules.PickChestRewardCount(1f, 0.4f));
 		}
+
+		[Test]
+		public void Choice_count_caps_extra_chance_at_one()
+		{
+			rules.ExtraChoiceChancePerLuck = 0.8f;
+			rules.ExtraChoiceCount = 1;
+
+			Assert.AreEqual(4, rules.ChoiceCount(3, 2f, () => 0.99f));
+		}
+
+		[Test]
+		public void Chest_reward_count_handles_boundary_rolls()
+		{
+			rules.ChestRewardCounts = new()
+			{
+				new ChestRewardCountWeight { Count = 1, Weight = 70f },
+				new ChestRewardCountWeight { Count = 3, Weight = 25f },
+				new ChestRewardCountWeight { Count = 5, Weight = 5f },
+			};
+
+			Assert.AreEqual(1, rules.PickChestRewardCount(0f, 0f));
+			Assert.AreEqual(5, rules.PickChestRewardCount(0f, 1f));
+		}
 	}
 }
