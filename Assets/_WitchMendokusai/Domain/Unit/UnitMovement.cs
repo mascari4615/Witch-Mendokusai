@@ -211,7 +211,9 @@ namespace WitchMendokusai
 			if (groundMovementTuning.Enabled)
 			{
 				posture.SetCrouching(crouchRequested, groundMovementTuning.CrouchHeightFraction);
-				unitObject.UnitStat[UnitStatType.IS_CROUCHING] = posture.IsCrouching ? 1 : 0;
+				int crouching = posture.IsCrouching ? 1 : 0;
+				if (unitObject.UnitStat[UnitStatType.IS_CROUCHING] != crouching)
+					unitObject.UnitStat[UnitStatType.IS_CROUCHING] = crouching;
 			}
 
 			motor.Tick(deltaTime);
@@ -222,7 +224,9 @@ namespace WitchMendokusai
 				OnLanded?.Invoke(jumpContributor.ConsumeLandedImpact());
 			}
 
-			unitObject.UnitStat[UnitStatType.IS_JUMPING] = jumpContributor.IsJumping ? 1 : 0;
+			int jumping = jumpContributor.IsJumping ? 1 : 0;
+			if (unitObject.UnitStat[UnitStatType.IS_JUMPING] != jumping)
+				unitObject.UnitStat[UnitStatType.IS_JUMPING] = jumping;
 		}
 
 		private InputContributor inputContributor;

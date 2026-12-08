@@ -41,7 +41,7 @@ namespace WitchMendokusai
 		{
 			Attach();
 			skills.Clear();
-			foreach (Skill skill in playerProvider.CurrentObject.SkillHandler.SkillDic.Values)
+			foreach (Skill skill in playerProvider.CurrentObject.SkillHandler.skillDic.Values)
 				skills.Add(skill);
 			hud.RefreshSkills(skills);
 		}

@@ -71,7 +71,7 @@ namespace WitchMendokusai
 
 		public void UpdateCooltimeBonus()
 		{
-			foreach (Skill skill in SkillDic.Values)
+			foreach (Skill skill in skillDic.Values)
 				skill.UpdateCooltime(coolTimeBonus: unitObject.UnitStat[UnitStatType.COOLTIME_BONUS]);
 		}
 
@@ -82,7 +82,7 @@ namespace WitchMendokusai
 
 			// 침묵 중에도 쿨타임은 흐름. 자동 시전만 막음
 			bool silenced = UnitStatus.IsSkillBlocked(unitObject);
-			foreach (KeyValuePair<int, Skill> pair in SkillDic)
+			foreach (KeyValuePair<int, Skill> pair in skillDic)
 			{
 				Skill skill = pair.Value;
 				skill.Tick();
