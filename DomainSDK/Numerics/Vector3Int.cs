@@ -123,12 +123,15 @@ namespace WitchMendokusai.Numerics
 			return Equals((Vector3Int)other);
 		}
 
-		/// <summary>Unity 와 같은 조합식.</summary>
+		/// <summary>3D 격자 좌표 공간 해시. 작은 좌표 범위에서 버킷 충돌이 몰리지 않게 소수 곱으로 분산</summary>
 		public override int GetHashCode()
 		{
-			int yHash = y.GetHashCode();
-			int zHash = z.GetHashCode();
-			return x.GetHashCode() ^ (yHash << 4) ^ (yHash >> 28) ^ (zHash >> 4) ^ (zHash << 28);
+			unchecked
+			{
+				uint hash = ((uint)x * 73856093u) ^ ((uint)y * 19349663u) ^ ((uint)z * 83492791u);
+				hash ^= hash >> 16;
+				return (int)hash;
+			}
 		}
 
 		public override string ToString() => $"({x}, {y}, {z})";

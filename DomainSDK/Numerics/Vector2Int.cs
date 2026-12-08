@@ -120,7 +120,16 @@ namespace WitchMendokusai.Numerics
 		}
 
 		/// <summary>Unity 와 같은 조합식 — 같은 격자 키가 같은 버킷에 떨어진다.</summary>
-		public override int GetHashCode() => x.GetHashCode() ^ (y.GetHashCode() << 2);
+		/// <summary>2D 격자 좌표 공간 해시. 작은 좌표 범위의 버킷 충돌을 막기 위해 소수 곱으로 분산</summary>
+		public override int GetHashCode()
+		{
+			unchecked
+			{
+				uint hash = ((uint)x * 73856093u) ^ ((uint)y * 83492791u);
+				hash ^= hash >> 16;
+				return (int)hash;
+			}
+		}
 
 		public override string ToString() => $"({x}, {y})";
 
