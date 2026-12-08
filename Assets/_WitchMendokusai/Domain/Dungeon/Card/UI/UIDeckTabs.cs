@@ -31,8 +31,21 @@ namespace WitchMendokusai
 		[SerializeField] private Color activeLine = Color.white;
 		[SerializeField] private Color idleLine = Color.gray;
 
-		private readonly List<GameObject> rows = new();
+		private sealed class RowEntry
+		{
+			public GameObject Root;
+			public RectTransform Rect;
+			public Image EquipmentIcon;
+			public TextMeshProUGUI EquipmentName;
+			public Transform ListRoot;
+			public GridLayoutGroup Grid;
+			public UIMiniCard Template;
+			public readonly List<UIMiniCard> MiniPool = new();
+		}
+
+		private readonly List<RowEntry> rows = new();
 		private readonly Dictionary<int, UIMiniCard> miniCards = new();
+		private readonly Dictionary<int, int> selectedCounts = new();
 		private bool initialized;
 		private bool isDeckTab = true;
 		private Selectable cardNeighbor;
@@ -48,36 +61,95 @@ namespace WitchMendokusai
 			SetTab(true);
 		}
 
+		private RowEntry RentRow(int index)
+		{
+			if (index < rows.Count)
+			{
+				RowEntry cached = rows[index];
+				cached.Root.SetActive(true);
+				return cached;
+			}
+			GameObject row = Instantiate(rowTemplate, rowsParent);
+			row.SetActive(true);
+			Transform list = row.transform.Find("[Block] List");
+			UIMiniCard template = list.GetChild(0).GetComponent<UIMiniCard>();
+			template.gameObject.SetActive(false);
+			RowEntry entry = new()
+			{
+				Root = row,
+				Rect = (RectTransform)row.transform,
+				EquipmentIcon = row.transform.Find("[Image] EquipmentIcon").GetComponent<Image>(),
+				EquipmentName = row.transform.Find("[Text] EquipmentName").GetComponent<TextMeshProUGUI>(),
+				ListRoot = list,
+				Grid = list.GetComponent<GridLayoutGroup>(),
+				Template = template,
+			};
+			rows.Add(entry);
+			return entry;
+		}
+
+		private static UIMiniCard RentMini(RowEntry row, int index)
+		{
+			UIMiniCard mini;
+			if (index < row.MiniPool.Count)
+			{
+				mini = row.MiniPool[index];
+			}
+			else
+			{
+				mini = Instantiate(row.Template, row.ListRoot);
+				row.MiniPool.Add(mini);
+			}
+			mini.gameObject.SetActive(true);
+			return mini;
+		}
+
 		public void SetOverview(IReadOnlyList<EquipmentData> equipments, IReadOnlyList<CardData> selectedCards, SkillTreeCatalog skillTrees)
 		{
 			Init();
-			foreach (GameObject row in rows)
-				Destroy(row);
-			rows.Clear();
 			miniCards.Clear();
-			bool isCompact = equipments.Count(item => item != null) > compactRowThreshold;
-			foreach (EquipmentData equipment in equipments.Where(item => item != null))
+			selectedCounts.Clear();
+			for (int i = 0; i < selectedCards.Count; i++)
 			{
-				GameObject row = Instantiate(rowTemplate, rowsParent);
-				row.SetActive(true);
-				rows.Add(row);
-				RectTransform rowRect = (RectTransform)row.transform;
-				rowRect.sizeDelta = new Vector2(rowRect.sizeDelta.x, isCompact ? compactRowHeight : normalRowHeight);
-				row.transform.Find("[Image] EquipmentIcon").GetComponent<Image>().sprite = equipment.Sprite;
-				row.transform.Find("[Text] EquipmentName").GetComponent<TextMeshProUGUI>().text = equipment.Name;
-				Transform list = row.transform.Find("[Block] List");
-				float cell = isCompact ? compactCell : normalCell;
-				list.GetComponent<GridLayoutGroup>().cellSize = new Vector2(cell, cell);
-				UIMiniCard template = list.GetChild(0).GetComponent<UIMiniCard>();
+				CardData selected = selectedCards[i];
+				if (selected == null)
+					continue;
+				selectedCounts[selected.ID] = selectedCounts.TryGetValue(selected.ID, out int count) ? count + 1 : 1;
+			}
+
+			int validCount = 0;
+			for (int i = 0; i < equipments.Count; i++)
+				if (equipments[i] != null)
+					validCount++;
+			bool isCompact = validCount > compactRowThreshold;
+			float rowHeight = isCompact ? compactRowHeight : normalRowHeight;
+			float cell = isCompact ? compactCell : normalCell;
+
+			int rowIndex = 0;
+			for (int i = 0; i < equipments.Count; i++)
+			{
+				EquipmentData equipment = equipments[i];
+				if (equipment == null)
+					continue;
+				RowEntry row = RentRow(rowIndex++);
+				row.Rect.sizeDelta = new Vector2(row.Rect.sizeDelta.x, rowHeight);
+				row.EquipmentIcon.sprite = equipment.Sprite;
+				row.EquipmentName.text = equipment.Name;
+				row.Grid.cellSize = new Vector2(cell, cell);
+
+				int miniIndex = 0;
 				foreach (CardData card in DeckMiniCards.Pick(skillTrees.CardsFor(equipment), selectedCards, skillTrees.Find(equipment.ID), maxMinisPerRow))
 				{
-					UIMiniCard mini = Instantiate(template, list);
-					mini.gameObject.SetActive(true);
+					UIMiniCard mini = RentMini(row, miniIndex++);
 					miniCards[card.ID] = mini;
-					mini.SetCard(card, selectedCards.Count(selected => selected.ID == card.ID));
+					int heldCount = selectedCounts.TryGetValue(card.ID, out int count) ? count : 0;
+					mini.SetCard(card, heldCount);
 				}
-				template.gameObject.SetActive(false);
+				for (int m = miniIndex; m < row.MiniPool.Count; m++)
+					row.MiniPool[m].gameObject.SetActive(false);
 			}
+			for (int r = rowIndex; r < rows.Count; r++)
+				rows[r].Root.SetActive(false);
 		}
 
 		public RectTransform ReceiptTarget(CardData card)

@@ -20,27 +20,51 @@ namespace WitchMendokusai
 		[SerializeField] private Color blockedColor = new(0.886f, 0.345f, 0.298f, 1f);
 		[SerializeField] private Color progressColor = Color.white;
 
-		private readonly List<GameObject> chips = new();
+		private sealed class ChipEntry
+		{
+			public GameObject Root;
+			public Image Icon;
+			public TextMeshProUGUI State;
+		}
+
+		private readonly List<ChipEntry> chips = new();
+
+		private ChipEntry RentChip(int index)
+		{
+			if (index < chips.Count)
+			{
+				ChipEntry cached = chips[index];
+				cached.Root.SetActive(true);
+				return cached;
+			}
+			GameObject chip = Instantiate(chipTemplate, chipsParent);
+			chip.SetActive(true);
+			ChipEntry entry = new()
+			{
+				Root = chip,
+				Icon = chip.transform.Find("[Image] Icon").GetComponent<Image>(),
+				State = chip.transform.Find("[Text] State").GetComponent<TextMeshProUGUI>(),
+			};
+			chips.Add(entry);
+			return entry;
+		}
 
 		public void Set(IReadOnlyList<CardEvolutionProgress> progressList)
 		{
-			foreach (GameObject chip in chips)
-				Destroy(chip);
-			chips.Clear();
 			chipTemplate.SetActive(false);
 			root.SetActive(progressList.Count > 0);
 			UITermIcon.Attach(label, theme, SurvivalTerm.Evolution);
 
-			foreach (CardEvolutionProgress progress in progressList)
+			for (int i = 0; i < progressList.Count; i++)
 			{
-				GameObject chip = Instantiate(chipTemplate, chipsParent);
-				chip.SetActive(true);
-				chips.Add(chip);
-				chip.transform.Find("[Image] Icon").GetComponent<Image>().sprite = progress.Card.Sprite;
-				TextMeshProUGUI state = chip.transform.Find("[Text] State").GetComponent<TextMeshProUGUI>();
-				state.text = Describe(progress);
-				state.color = progress.IsBlocked ? blockedColor : progress.IsReady ? theme.MaxColor : progressColor;
+				CardEvolutionProgress progress = progressList[i];
+				ChipEntry chip = RentChip(i);
+				chip.Icon.sprite = progress.Card.Sprite;
+				chip.State.text = Describe(progress);
+				chip.State.color = progress.IsBlocked ? blockedColor : progress.IsReady ? theme.MaxColor : progressColor;
 			}
+			for (int i = progressList.Count; i < chips.Count; i++)
+				chips[i].Root.SetActive(false);
 		}
 
 		private string Describe(CardEvolutionProgress progress)
