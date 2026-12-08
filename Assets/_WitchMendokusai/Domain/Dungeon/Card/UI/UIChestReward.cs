@@ -21,7 +21,19 @@ namespace WitchMendokusai
 		[SerializeField] private string evolutionTag = "진화 2";
 		[SerializeField] private SurvivalUIKind nyangKind = SurvivalUIKind.Speed;
 
-		private readonly List<GameObject> cells = new();
+		private sealed class CellEntry
+		{
+			public GameObject Root;
+			public RectTransform Rect;
+			public Image Diamond;
+			public Image Line;
+			public Image Icon;
+			public TextMeshProUGUI Name;
+			public GameObject Tag;
+			public TextMeshProUGUI TagText;
+		}
+
+		private readonly List<CellEntry> cells = new();
 		private CardManager cardManager;
 		private float autoCloseSeconds;
 		private float openedAt;
@@ -127,15 +139,37 @@ namespace WitchMendokusai
 			UIHideWhileChatting.Request(this, false);
 		}
 
+		private CellEntry RentCell(int index)
+		{
+			if (index < cells.Count)
+			{
+				CellEntry cached = cells[index];
+				cached.Rect.localScale = Vector3.one;
+				cached.Root.SetActive(true);
+				return cached;
+			}
+			GameObject cell = Instantiate(cellTemplate, cellsParent);
+			cell.SetActive(true);
+			Transform cellTransform = cell.transform;
+			GameObject tag = cellTransform.Find("[Block] Tag").gameObject;
+			CellEntry entry = new()
+			{
+				Root = cell,
+				Rect = (RectTransform)cellTransform,
+				Diamond = cellTransform.Find("[Image] Diamond").GetComponent<Image>(),
+				Line = cellTransform.Find("[Image] Diamond/[Image] Line").GetComponent<Image>(),
+				Icon = cellTransform.Find("[Image] Icon").GetComponent<Image>(),
+				Name = cellTransform.Find("[Text] Name").GetComponent<TextMeshProUGUI>(),
+				Tag = tag,
+				TagText = tag.GetComponentInChildren<TextMeshProUGUI>(true),
+			};
+			cells.Add(entry);
+			return entry;
+		}
+
 		private void OnChestOpened(ChestOpenedEvent openedEvent)
 		{
 			reveal.Cancel();
-			foreach (GameObject cell in cells)
-			{
-				cell.SetActive(false);
-				Destroy(cell);
-			}
-			cells.Clear();
 
 			content.SetActive(true);
 			FitRewardLayout();
@@ -147,16 +181,17 @@ namespace WitchMendokusai
 
 			bool hasEvolution = false;
 			revealEntries.Clear();
-			for (int i = 0; i < openedEvent.Rewards.Count; i++)
+			int rewardCount = openedEvent.Rewards.Count;
+			for (int i = 0; i < rewardCount; i++)
 			{
 				ChestReward reward = openedEvent.Rewards[i];
 				hasEvolution |= reward.IsEvolution;
-				GameObject cell = Instantiate(cellTemplate, cellsParent);
-				cell.SetActive(true);
-				cells.Add(cell);
-				FillCell(cell.transform, reward);
-				revealEntries.Add(new CardRevealEntry((RectTransform)cell.transform, RevealTier(reward)));
+				CellEntry cell = RentCell(i);
+				FillCell(cell, reward);
+				revealEntries.Add(new CardRevealEntry(cell.Rect, RevealTier(reward)));
 			}
+			for (int i = rewardCount; i < cells.Count; i++)
+				cells[i].Root.SetActive(false);
 
 			closeButton.Select();
 			if (UIEffects.Enabled)
@@ -167,8 +202,8 @@ namespace WitchMendokusai
 					return;
 			}
 			// 연출을 끈 설정이나 공개 스킨 없음
-			for (int i = 0; i < cells.Count; i++)
-				UIEffects.PopIn(cells[i].transform, theme.CardAppearDuration, i * theme.CardAppearInterval);
+			for (int i = 0; i < rewardCount; i++)
+				UIEffects.PopIn(cells[i].Rect, theme.CardAppearDuration, i * theme.CardAppearInterval);
 			if (hasEvolution)
 				UiSfx.Play(UiSfxEvent.Evolve);
 			burst.Play(hasEvolution ? theme.Style(SurvivalUIKind.Advanced).Main : theme.MaxColor);
@@ -179,19 +214,17 @@ namespace WitchMendokusai
 			return reward.Card != null ? UICardRevealDirector.TierOf(reward.Card, reward.IsEvolution) : CardRevealTier.Common;
 		}
 
-		private void FillCell(Transform cell, ChestReward reward)
+		private void FillCell(CellEntry cell, ChestReward reward)
 		{
 			bool isCard = reward.Card != null;
 			SurvivalUITheme.KindStyle style = theme.Style(isCard ? reward.Card.UIKind : nyangKind);
-			cell.Find("[Image] Diamond").GetComponent<Image>().color = style.Dark;
-			cell.Find("[Image] Diamond/[Image] Line").GetComponent<Image>().color = style.Main;
-			cell.Find("[Image] Icon").GetComponent<Image>().sprite = isCard ? reward.Card.Sprite : nyangSprite;
-			cell.Find("[Text] Name").GetComponent<TextMeshProUGUI>().text = isCard ? reward.Card.Name : $"{reward.Nyang} {nyangName}";
-			GameObject tag = cell.Find("[Block] Tag").gameObject;
-			tag.SetActive(reward.IsEvolution);
-			TextMeshProUGUI tagText = tag.GetComponentInChildren<TextMeshProUGUI>(true);
-			tagText.text = evolutionTag;
-			UITermIcon.Attach(tagText, theme, SurvivalTerm.Evolution);
+			cell.Diamond.color = style.Dark;
+			cell.Line.color = style.Main;
+			cell.Icon.sprite = isCard ? reward.Card.Sprite : nyangSprite;
+			cell.Name.text = isCard ? reward.Card.Name : $"{reward.Nyang} {nyangName}";
+			cell.Tag.SetActive(reward.IsEvolution);
+			cell.TagText.text = evolutionTag;
+			UITermIcon.Attach(cell.TagText, theme, SurvivalTerm.Evolution);
 		}
 	}
 }
