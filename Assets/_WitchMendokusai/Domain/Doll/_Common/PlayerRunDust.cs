@@ -60,6 +60,8 @@ namespace WitchMendokusai
 		[SerializeField] private AnimationCurve sizeOverLifetime = new(new Keyframe(0f, 0.45f, 0f, 4f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.55f));
 		[Tooltip("수명 동안 크기 최대 배율. 위 곡선 값에 곱함")]
 		[SerializeField, Min(0f)] private float sizeGrowth = 1.5f;
+		[Tooltip("먼지 기울기 폭 (도). 크면 구름 윤곽이 돌멩이처럼 읽힘")]
+		[SerializeField, Range(0f, 180f)] private float tiltRange = 20f;
 		[Tooltip("먼지 색")]
 		[SerializeField] private Color dustColor = new(0.97f, 0.93f, 0.84f, 0.92f);
 		[Tooltip("수명 동안 진하기. 끝으로 갈수록 옅어짐")]
@@ -174,7 +176,7 @@ namespace WitchMendokusai
 					+ Vector3.up * UnityEngine.Random.Range(upSpeedRange.x, upSpeedRange.y);
 				emitParams.startLifetime = UnityEngine.Random.Range(lifetimeRange.x, lifetimeRange.y);
 				emitParams.startSize = UnityEngine.Random.Range(startSizeRange.x, startSizeRange.y) * strength;
-				emitParams.rotation = UnityEngine.Random.Range(0f, 360f);
+				emitParams.rotation = UnityEngine.Random.Range(-tiltRange, tiltRange);
 				system.Emit(emitParams, 1);
 			}
 		}
