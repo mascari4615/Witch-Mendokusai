@@ -43,7 +43,14 @@ namespace WitchMendokusai
 
 		[SerializeField] private string battleHudObjectName = "[Block] Lower";
 
+		private const int INITIAL_CARD_POOL_SIZE = 8;
+		private const int INITIAL_ITEM_POOL_SIZE = 4;
+
 		private readonly List<UIMiniCard> entries = new();
+		private readonly List<UIMiniCard> cardPool = new();
+		private readonly List<UIMiniCard> itemPool = new();
+		private GridLayoutGroup cardGrid;
+		private GridLayoutGroup itemGrid;
 		private CanvasGroup battleHudGroup;
 		private TextMeshProUGUI pageText;
 		private Vector2 cardArea;
@@ -79,6 +86,8 @@ namespace WitchMendokusai
 			SetBattleHudVisible(true);
 			UIHideWhileChatting.Request(this, false);
 		}
+
+		private void OnDestroy() => DOTween.Kill(this);
 
 		private void CacheBattleHudGroup()
 		{
@@ -118,6 +127,10 @@ namespace WitchMendokusai
 			entryTemplate.gameObject.SetActive(false);
 			cardArea = ((RectTransform)cardParent).rect.size;
 			itemArea = ((RectTransform)itemParent).rect.size;
+			cardGrid = cardParent.GetComponent<GridLayoutGroup>();
+			itemGrid = itemParent.GetComponent<GridLayoutGroup>();
+			PrewarmPool(cardPool, cardParent, INITIAL_CARD_POOL_SIZE);
+			PrewarmPool(itemPool, itemParent, INITIAL_ITEM_POOL_SIZE);
 		}
 
 		public override void UpdateUI()
@@ -156,33 +169,67 @@ namespace WitchMendokusai
 			image.raycastTarget = false;
 		}
 
+		private void PrewarmPool(List<UIMiniCard> pool, Transform parent, int count)
+		{
+			for (int i = pool.Count; i < count; i++)
+			{
+				UIMiniCard entry = Instantiate(entryTemplate, parent);
+				entry.gameObject.SetActive(false);
+				pool.Add(entry);
+			}
+		}
+
+		private UIMiniCard RentEntry(List<UIMiniCard> pool, Transform parent, int index)
+		{
+			UIMiniCard entry;
+			if (index < pool.Count)
+			{
+				entry = pool[index];
+			}
+			else
+			{
+				entry = Instantiate(entryTemplate, parent);
+				pool.Add(entry);
+			}
+			entry.transform.localScale = Vector3.one;
+			entry.gameObject.SetActive(true);
+			return entry;
+		}
+
+		private static void DisableUnused(List<UIMiniCard> pool, int usedCount)
+		{
+			for (int i = usedCount; i < pool.Count; i++)
+				pool[i].gameObject.SetActive(false);
+		}
+
 		private void RebuildEntries()
 		{
-			foreach (UIMiniCard entry in entries)
-				Destroy(entry.gameObject);
 			entries.Clear();
 
 			IReadOnlyList<CardData> selected = soManager.SelectedCardBuffer.Data;
+			int cardEntryCount = 0;
 			foreach (IGrouping<int, CardData> group in selected.Where(card => card != null).GroupBy(card => card.ID))
 			{
-				UIMiniCard entry = Instantiate(entryTemplate, cardParent);
-				entry.gameObject.SetActive(true);
+				UIMiniCard entry = RentEntry(cardPool, cardParent, cardEntryCount);
 				entry.SetCard(group.First(), group.Count());
 				entries.Add(entry);
+				cardEntryCount++;
 			}
-			FitGrid(cardParent, cardArea, entries.Count);
-			int cardEntryCount = entries.Count;
+			DisableUnused(cardPool, cardEntryCount);
+			FitGrid(cardParent, cardGrid, cardArea, cardEntryCount);
 			cardCountText.text = $"{selected.Count}회 강화";
 
 			ItemDataBuffer buffer = soManager.DungeonItemBuffer;
+			int itemEntryCount = 0;
 			foreach (ItemData itemData in buffer.Data.Where(item => item != null).GroupBy(item => item.ID).Select(group => group.First()))
 			{
-				UIMiniCard entry = Instantiate(entryTemplate, itemParent);
-				entry.gameObject.SetActive(true);
+				UIMiniCard entry = RentEntry(itemPool, itemParent, itemEntryCount);
 				entry.SetItem(itemData, buffer.itemCountDic.TryGetValue(itemData.ID, out int count) ? count : 1);
 				entries.Add(entry);
+				itemEntryCount++;
 			}
-			FitGrid(itemParent, itemArea, entries.Count - cardEntryCount);
+			DisableUnused(itemPool, itemEntryCount);
+			FitGrid(itemParent, itemGrid, itemArea, itemEntryCount);
 			pageText.text = PageLine(questManager.CurrentMagicBookPage);
 		}
 
@@ -208,9 +255,8 @@ namespace WitchMendokusai
 		}
 
 		// 넘친 줄의 겹침 방지. 묶음 전체를 줄여 제 영역 안에 배치
-		private static void FitGrid(Transform parent, Vector2 area, int count)
+		private static void FitGrid(Transform parent, GridLayoutGroup grid, Vector2 area, int count)
 		{
-			GridLayoutGroup grid = parent.GetComponent<GridLayoutGroup>();
 			GridFit fit = GridFit.Compute(count, area, grid.cellSize, grid.spacing);
 			grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
 			grid.constraintCount = fit.Columns;
