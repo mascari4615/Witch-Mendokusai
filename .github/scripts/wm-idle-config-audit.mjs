@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const ownPath = (path) => /^(Assets\/_WitchMendokusai|DomainSDK)\//.test(path);
-const ownName = (name) => /^(WM\.|WitchMendokusai\.|Gwan\.)/.test(name);
+const ownName = (name) => /^(WM\.|WitchMendokusai\.)/.test(name);
 const workflowPath = '.github/workflows/wm-idle-build.yml';
 const stringToken = /@"(?:[^"]|"")*"|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
 const blank = (text) => text.replace(/[^\r\n]/g, ' ');
