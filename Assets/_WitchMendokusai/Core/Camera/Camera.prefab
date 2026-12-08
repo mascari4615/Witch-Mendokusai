@@ -988,7 +988,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 8649990791437948141}
     CustomLookAtTarget: 1
   Lens:
-    FieldOfView: 50
+    FieldOfView: 45
     OrthographicSize: 6
     NearClipPlane: 0.3
     FarClipPlane: 100
@@ -1019,7 +1019,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 886251e9a18ece04ea8e61686c173e1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  CameraDistance: 9.5
+  CameraDistance: 7
   DeadZoneDepth: 0
   Composition:
     ScreenPosition: {x: 0, y: 0}
@@ -1080,12 +1080,12 @@ MonoBehaviour:
   <CinemachineCamera>k__BackingField: {fileID: 1171458456755304594}
   positionComposer: {fileID: 6449674615429622753}
   minZoom: 3.8
-  maxZoom: 19
+  maxZoom: 13
   zoomWheelSensitivity: 3
   zoomSmoothTime: 0.12
   adjustPitchWithZoom: 1
-  pitchAtFarZoom: 13
-  pitchAtNearZoom: 0
+  pitchAtFarZoom: 30
+  pitchAtNearZoom: 6
   targetOffsetBonusAtNear: {x: 0, y: 0.5, z: 0}
 --- !u!114 &8063760352781042478
 MonoBehaviour:
