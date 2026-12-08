@@ -25,7 +25,17 @@ namespace WitchMendokusai
 		[SerializeField] private float normalFontSize = 52f;
 		[SerializeField] private SurvivalUITheme theme;
 		[SerializeField] private UIBurst difficultyBurst;
+		private static readonly WaitForSeconds LoopWait = new(.05f);
+
 		private DungeonDifficulty lastDifficulty;
+		private bool difficultyInitialized;
+		private int lastDisplayedTimeSeconds = int.MinValue;
+		private bool lastDisplayedBossText;
+		private int lastDifficultyRemainSeconds = int.MinValue;
+		private bool lastDifficultyHard;
+		private int lastNextEventSeconds = int.MinValue;
+		private SurvivalEventType lastNextEventType;
+		private bool lastNextEventVisible;
 		[SerializeField] private TextMeshProUGUI nextEventText;
 		[SerializeField] private string eliteLabel = "다음 정예";
 		[SerializeField] private string swarmLabel = "다음 웨이브";
@@ -69,6 +79,13 @@ namespace WitchMendokusai
 
 		protected override void OnOpen()
 		{
+			difficultyInitialized = false;
+			lastDisplayedTimeSeconds = int.MinValue;
+			lastDisplayedBossText = false;
+			lastDifficultyRemainSeconds = int.MinValue;
+			lastDifficultyHard = false;
+			lastNextEventSeconds = int.MinValue;
+			lastNextEventVisible = false;
 			StartLoop();
 		}
 
@@ -200,19 +217,24 @@ namespace WitchMendokusai
 
 		private IEnumerator Loop()
 		{
-			WaitForSeconds wait = new(.05f);
-
 			while (true)
 			{
 				UpdateUI();
-				yield return wait;
+				yield return LoopWait;
 			}
 		}
 
 		private void UpdateTime(TimeSpan timeSpan)
 		{
 			progressBar.fillAmount = 1 - (float)(timeSpan.TotalSeconds / dungeonManager.Context.InitialDungeonTime.TotalSeconds);
-			timeText.text = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss ? "보스전" : timeSpan.ToString(@"mm\:ss");
+			bool isBoss = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss;
+			int displaySeconds = (int)timeSpan.TotalSeconds;
+			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds)
+			{
+				lastDisplayedBossText = isBoss;
+				lastDisplayedTimeSeconds = displaySeconds;
+				timeText.text = isBoss ? "보스전" : timeSpan.ToString(@"mm\:ss");
+			}
 		}
 
 		private void UpdateDifficulty(DungeonDifficulty curDifficulty)
@@ -224,7 +246,14 @@ namespace WitchMendokusai
 			difficultyText.fontSize = isHard ? hardFontSize : normalFontSize;
 			double elapsedSeconds = dungeonManager.Context.ElapsedTime.TotalSeconds;
 			double stepSeconds = dungeonManager.Context.DifficultyStepSeconds;
-			difficultyRemainText.text = isHard ? string.Empty : TimeSpan.FromSeconds(stepSeconds - elapsedSeconds % stepSeconds).ToString(@"m\:ss");
+			double remainSeconds = stepSeconds - elapsedSeconds % stepSeconds;
+			int remainWholeSeconds = (int)remainSeconds;
+			if (difficultyInitialized == false || isHard != lastDifficultyHard || remainWholeSeconds != lastDifficultyRemainSeconds)
+			{
+				lastDifficultyHard = isHard;
+				lastDifficultyRemainSeconds = remainWholeSeconds;
+				difficultyRemainText.text = isHard ? string.Empty : TimeSpan.FromSeconds(remainSeconds).ToString(@"m\:ss");
+			}
 			Color haloColor = difficultyColor;
 			haloColor.a = UIEffects.Enabled ? Mathf.Lerp(haloMinAlpha, haloMaxAlpha, Mathf.PingPong(Time.unscaledTime * haloPulseSpeed, 1f)) : haloMinAlpha;
 			difficultyHalo.color = haloColor;
@@ -233,9 +262,13 @@ namespace WitchMendokusai
 				lastDifficulty = curDifficulty;
 				difficultyBurst.Play(difficultyColor);
 				UIEffects.Punch(difficultyText.transform, theme.PunchAmount, theme.PunchDuration);
+				difficultyText.text = DungeonDifficultyText.Name(curDifficulty);
 			}
-
-			difficultyText.text = DungeonDifficultyText.Name(curDifficulty);
+			else if (difficultyInitialized == false)
+			{
+				difficultyText.text = DungeonDifficultyText.Name(curDifficulty);
+			}
+			difficultyInitialized = true;
 		}
 
 		private void UpdateNextEvent()
@@ -244,15 +277,32 @@ namespace WitchMendokusai
 			if (monsterSpawner == null)
 				return;
 			SurvivalEventEntry nextEvent = monsterSpawner.NextEvent;
-			nextEventText.gameObject.SetActive(nextEvent != null);
-			if (nextEvent == null)
+			bool hasEvent = nextEvent != null;
+			if (hasEvent == false)
+			{
+				if (lastNextEventVisible)
+				{
+					lastNextEventVisible = false;
+					lastNextEventSeconds = int.MinValue;
+				}
+				nextEventText.gameObject.SetActive(false);
 				return;
+			}
+			if (lastNextEventVisible == false)
+				nextEventText.gameObject.SetActive(true);
 			float remain = Mathf.Max(0f, nextEvent.Time - (float)dungeonManager.Context.ElapsedTime.TotalSeconds);
+			int remainWholeSeconds = (int)remain;
 			bool isElite = nextEvent.Type == SurvivalEventType.Elite;
-			string label = isElite ? eliteLabel : swarmLabel;
-			UITermIcon.Attach(nextEventText, theme, isElite ? SurvivalTerm.NextElite : SurvivalTerm.NextWave);
-			string remainText = TimeSpan.FromSeconds(remain).ToString(@"m\:ss");
-			nextEventText.text = $"{label} {remainText}";
+			if (lastNextEventVisible == false || nextEvent.Type != lastNextEventType || remainWholeSeconds != lastNextEventSeconds)
+			{
+				lastNextEventVisible = true;
+				lastNextEventType = nextEvent.Type;
+				lastNextEventSeconds = remainWholeSeconds;
+				string label = isElite ? eliteLabel : swarmLabel;
+				UITermIcon.Attach(nextEventText, theme, isElite ? SurvivalTerm.NextElite : SurvivalTerm.NextWave);
+				string remainText = TimeSpan.FromSeconds(remain).ToString(@"m\:ss");
+				nextEventText.text = $"{label} {remainText}";
+			}
 			nextEventText.color = remain <= nextEvent.AnnounceLead ? nextEventSoonColor : nextEventNormalColor;
 		}
 

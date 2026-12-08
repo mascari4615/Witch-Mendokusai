@@ -72,9 +72,11 @@ namespace WitchMendokusai
 				CurSlotIndex = filteredQuests.Count - 1;
 
 			int activeSlotCount = 0;
-			foreach (UIQuestSlot slot in Slots.Cast<UIQuestSlot>())
+			for (int i = 0; i < Slots.Count; i++)
 			{
-				RuntimeQuest quest = filteredQuests.ElementAtOrDefault(slot.Index);
+				if (Slots[i] is not UIQuestSlot slot)
+					continue;
+				RuntimeQuest quest = slot.Index >= 0 && slot.Index < filteredQuests.Count ? filteredQuests[slot.Index] : null;
 
 				if (quest == null)
 				{
