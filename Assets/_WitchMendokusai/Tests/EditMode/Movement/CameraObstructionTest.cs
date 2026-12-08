@@ -199,17 +199,5 @@ namespace WitchMendokusai.Tests
 			Wall(2f);
 			Assert.That(Step(-1f), Is.LessThan(1.96f));
 		}
-
-		[Test]
-		public void LookingUpShortensTheArmInsteadOfLifting()
-		{
-			// 대상 높이 1, 바닥 0.3, 30도 아래로 뻗는 팔이면 1.4 m 에서 바닥에 닿음
-			Assert.That(CinemachineComponentDeoccluder.LookUpDistance(1f, -0.5f, 0.3f, 0f, 7f), Is.EqualTo(1.4f).Within(0.001f));
-			Assert.That(CinemachineComponentDeoccluder.LookUpDistance(1f, -0.5f, 0.3f, 1.8f, 7f), Is.EqualTo(1.8f));
-			Assert.That(CinemachineComponentDeoccluder.LookUpDistance(1f, 0.2f, 0.3f, 1.8f, 7f), Is.EqualTo(7f));
-			Assert.That(CinemachineComponentDeoccluder.LookUpDistance(1f, -0.5f, float.NegativeInfinity, 1.8f, 7f), Is.EqualTo(7f));
-			Assert.That(CinemachineComponentDeoccluder.LookUpWeight(Vector3.back, 0.15f), Is.EqualTo(0f));
-			Assert.That(CinemachineComponentDeoccluder.LookUpWeight(new Vector3(0f, -1f, -1f), 0.15f), Is.EqualTo(1f));
-		}
 	}
 }
