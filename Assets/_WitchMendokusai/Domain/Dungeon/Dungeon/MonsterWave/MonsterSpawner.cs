@@ -26,6 +26,8 @@ namespace WitchMendokusai
 		[SerializeField] private GameObject spawnCirclePrefab;
 		private readonly List<MonsterWaveInstance> waves = new();
 		[SerializeField] private float spawnDelay = .2f;
+		private WaitForSeconds cachedSpawnWait;
+		private float cachedSpawnDelay = -1f;
 		[SerializeField] private Vector2 spawnDistanceRange = new(10f, 15f);
 		[SerializeField] private float despawnDistance = 50f;
 		[SerializeField, Min(0f)] private float visibilityPadding = 2f;
@@ -58,6 +60,16 @@ namespace WitchMendokusai
 		// → SceneLifetimeScope Build 중 Lazy 재진입. 비-container 경로로 순환 엣지 제거
 		// (fix#1 SettingView 미러 원리, TASK-WM-078, 2026-05-16).
 		public void SetDungeonManager(DungeonManager dungeonManager) => this.dungeonManager = dungeonManager;
+
+		private WaitForSeconds SpawnWait()
+		{
+			if (cachedSpawnWait == null || Mathf.Approximately(cachedSpawnDelay, spawnDelay) == false)
+			{
+				cachedSpawnDelay = spawnDelay;
+				cachedSpawnWait = new WaitForSeconds(spawnDelay);
+			}
+			return cachedSpawnWait;
+		}
 
 		public void InitWaves(Dungeon curDungeon)
 		{
@@ -200,7 +212,7 @@ namespace WitchMendokusai
 			spawnCircle.SetActive(true);
 			ObjectBufferManager.AddObject(ObjectType.SpawnCircle, spawnCircle);
 
-			yield return new WaitForSeconds(spawnDelay);
+			yield return SpawnWait();
 			pendingSpawns = Mathf.Max(0, pendingSpawns - 1);
 
 			GameObject monsterObject = objectPoolManager.Spawn(monster.Prefab);
@@ -356,7 +368,7 @@ namespace WitchMendokusai
 			spawnCircle.SetActive(true);
 			ObjectBufferManager.AddObject(ObjectType.SpawnCircle, spawnCircle);
 
-			yield return new WaitForSeconds(spawnDelay);
+			yield return SpawnWait();
 			pendingSpawns = Mathf.Max(0, pendingSpawns - 1);
 
 			GameObject monsterObject = objectPoolManager.Spawn(monster.Prefab);
