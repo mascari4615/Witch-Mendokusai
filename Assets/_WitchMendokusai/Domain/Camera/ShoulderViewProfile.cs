@@ -39,7 +39,7 @@ namespace WitchMendokusai
 		public float PivotHeight { get; private set; } = 2f;
 
 		[field: SerializeField, Min(0f), Tooltip("가장 가까이 당겼을 때의 피벗 높이 (m). 얼굴 높이에 두면 확대할 때 인물이 화면 가운데로 옴")]
-		public float NearPivotHeight { get; private set; } = 1.1f;
+		public float NearPivotHeight { get; private set; } = 0.9f;
 
 		[field: SerializeField, Range(20f, 100f), Tooltip("세로 FOV (도)")]
 		public float FieldOfView { get; private set; } = 68f;
