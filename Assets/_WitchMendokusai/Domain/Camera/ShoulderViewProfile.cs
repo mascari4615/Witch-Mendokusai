@@ -23,7 +23,7 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 어깨 너머 자유 시점의 수치 묶음과 값 선택 규칙. 값의 주인은 CameraManager 인스펙터
 	/// 단위는 월드 미터. 기준 키 1.5 m (치비). 2.2 m 모델에 맞춘 거리 14 m, 피벗 3.6 m (2026-12-06 사용자 "답답하다, 더 넓게") 를 키 비율로 줄여 화면 속 인물 크기를 유지
-	/// 어깨 x 는 0 (중앙). 휠로 0.5 ~ 1.8 배 조절
+	/// 어깨 x 는 0 (중앙). 휠로 0.4 ~ 2.2 배 조절. 당길수록 피벗이 얼굴 높이로 내려감
 	/// 벽 처리는 여기 없음. CinemachineComponentDeoccluder 가 맡음 (당길 땐 즉시, 풀 땐 SmoothDamp)
 	/// </summary>
 	[Serializable]
@@ -37,6 +37,9 @@ namespace WitchMendokusai
 
 		[field: SerializeField, Min(0f), Tooltip("발 위치에서 피벗까지 높이 (m). 머리 위쪽에 두면 캐릭터가 화면 아래쪽에 서고 시선이 멀리 감")]
 		public float PivotHeight { get; private set; } = 2f;
+
+		[field: SerializeField, Min(0f), Tooltip("가장 가까이 당겼을 때의 피벗 높이 (m). 얼굴 높이에 두면 확대할 때 인물이 화면 가운데로 옴")]
+		public float NearPivotHeight { get; private set; } = 1.1f;
 
 		[field: SerializeField, Range(20f, 100f), Tooltip("세로 FOV (도)")]
 		public float FieldOfView { get; private set; } = 68f;
@@ -88,6 +91,10 @@ namespace WitchMendokusai
 		/// <summary> 마우스 감도 배수. FOV 가 넓은 만큼 곱하고 (기준 FOV 대비), 달리는 중이면 SprintLookScale 도 곱함 </summary>
 		public float LookScale(float currentFieldOfView, bool isSprinting)
 			=> currentFieldOfView / FieldOfView * (isSprinting ? SprintLookScale : 1f);
+
+		/// <summary> 휠 배율에 따른 피벗 높이. 1 (기본 거리) 이상은 PivotHeight, minZoomRatio 로 당길수록 NearPivotHeight 로 내려감 </summary>
+		public float PivotHeightAt(float zoomRatio, float minZoomRatio)
+			=> Mathf.Lerp(NearPivotHeight, PivotHeight, Mathf.InverseLerp(minZoomRatio, 1f, zoomRatio));
 
 		public float ClampPitch(float pitchDegrees) => Mathf.Clamp(pitchDegrees, MinPitch, MaxPitch);
 	}

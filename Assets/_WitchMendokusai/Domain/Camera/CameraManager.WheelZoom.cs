@@ -16,11 +16,11 @@ namespace WitchMendokusai
 		[Tooltip("휠 한 칸당 거리 변화 비율. 0.1 이면 한 칸에 현재 거리의 10% 만큼 가까워지거나 멀어짐")]
 		[SerializeField, Range(0.01f, 0.5f)] private float wheelZoomRatioPerNotch = 0.1f;
 
-		[Tooltip("기본 거리 대비 가장 가까운 비율. 0.5 면 기본의 절반까지 확대")]
-		[SerializeField, Range(0.1f, 1f)] private float wheelZoomMinRatio = 0.5f;
+		[Tooltip("기본 거리 대비 가장 가까운 비율. 0.4 면 기본의 40% 거리까지 확대")]
+		[SerializeField, Range(0.1f, 1f)] private float wheelZoomMinRatio = 0.4f;
 
 		[Tooltip("기본 거리 대비 가장 먼 비율. 카메라 자체의 최대 줌 (MCamera maxZoom) 이 더 작으면 그쪽이 우선")]
-		[SerializeField, Min(1f)] private float wheelZoomMaxRatio = 1.6f;
+		[SerializeField, Min(1f)] private float wheelZoomMaxRatio = 2f;
 
 		[Tooltip("던전에서 가장 가까운 비율")]
 		[SerializeField, Range(0.1f, 1f)] private float dungeonWheelZoomMinRatio = 0.6f;
@@ -30,10 +30,10 @@ namespace WitchMendokusai
 
 		[Header("휠 줌 (어깨 시점)")]
 		[Tooltip("어깨 시점 거리의 가장 가까운 비율. 0.5 면 기본 거리의 절반까지 확대")]
-		[SerializeField, Range(0.1f, 1f)] private float shoulderWheelZoomMinRatio = 0.5f;
+		[SerializeField, Range(0.1f, 1f)] private float shoulderWheelZoomMinRatio = 0.4f;
 
 		[Tooltip("어깨 시점 거리의 가장 먼 비율")]
-		[SerializeField, Min(1f)] private float shoulderWheelZoomMaxRatio = 1.8f;
+		[SerializeField, Min(1f)] private float shoulderWheelZoomMaxRatio = 2.2f;
 
 		[Tooltip("어깨 시점 휠 줌이 목표 거리를 따라가는 시간 (초)")]
 		[SerializeField, Min(0.01f)] private float shoulderWheelZoomSmoothTime = 0.12f;

@@ -179,7 +179,7 @@ namespace WitchMendokusai
 
 			// 따라가는 점 (던전은 머리, 마을은 발) 이 달라도 피벗이 플레이어 발 위 PivotHeight 가 되게, 따라가는 점 기준으로 환산
 			Transform follow = shoulderCamera.CinemachineCamera.Follow;
-			Vector3 pivot = target.position + Vector3.up * shoulder.PivotHeight;
+			Vector3 pivot = target.position + Vector3.up * shoulderProfile.PivotHeightAt(shoulderZoomCurrent, shoulderWheelZoomMinRatio);
 			Vector3 lateral = Quaternion.Euler(0f, yaw, 0f) * (Vector3.right * shoulder.LateralOffset);
 			Vector3 shoulderOffset = Quaternion.Inverse(follow.rotation) * (pivot + lateral - follow.position);
 

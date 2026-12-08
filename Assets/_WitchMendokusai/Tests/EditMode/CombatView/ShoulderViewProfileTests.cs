@@ -16,6 +16,15 @@ namespace WitchMendokusai.Tests
 			=> Assert.AreEqual(expected, ShoulderViewProfile.DistanceScale(pitch), TOLERANCE);
 
 		[Test]
+		public void PivotHeightLowersToFaceOnlyWhenZoomedIn()
+		{
+			ShoulderViewProfile profile = new();
+			Assert.AreEqual(profile.NearPivotHeight, profile.PivotHeightAt(0.4f, 0.4f), TOLERANCE);
+			Assert.AreEqual(profile.PivotHeight, profile.PivotHeightAt(1f, 0.4f), TOLERANCE);
+			Assert.AreEqual(profile.PivotHeight, profile.PivotHeightAt(2.2f, 0.4f), TOLERANCE);
+		}
+
+		[Test]
 		public void Level_view_distance_is_base_times_scale()
 		{
 			ShoulderViewProfile profile = new();

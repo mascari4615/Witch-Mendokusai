@@ -1031,7 +1031,7 @@ MonoBehaviour:
       Size: {x: 0.154, y: 0.199}
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
-  TargetOffset: {x: 0, y: 0, z: 0}
+  TargetOffset: {x: 0, y: 0.6, z: 0}
   Damping: {x: 0.2, y: 0.2, z: 0.2}
   Lookahead:
     Enabled: 0
@@ -1079,14 +1079,14 @@ MonoBehaviour:
   <BlendStyle>k__BackingField: 1
   <CinemachineCamera>k__BackingField: {fileID: 1171458456755304594}
   positionComposer: {fileID: 6449674615429622753}
-  minZoom: 4
-  maxZoom: 16
+  minZoom: 3.8
+  maxZoom: 19
   zoomWheelSensitivity: 3
   zoomSmoothTime: 0.12
   adjustPitchWithZoom: 1
   pitchAtFarZoom: 13
   pitchAtNearZoom: 0
-  targetOffsetBonusAtNear: {x: 0, y: 1, z: 0}
+  targetOffsetBonusAtNear: {x: 0, y: 0.5, z: 0}
 --- !u!114 &8063760352781042478
 MonoBehaviour:
   m_ObjectHideFlags: 0
