@@ -20,6 +20,8 @@ namespace WitchMendokusai
 
 		private IObjectResolver container;
 		private readonly Dictionary<string, ObjectPool> poolDic = new();
+		// 프리팹·인스턴스 EntityId -> 소속 풀. Spawn/Despawn 마다 Unity native Object.name 문자열 할당을 피함
+		private readonly Dictionary<EntityId, ObjectPool> poolByEntityId = new();
 
 		[Inject]
 		public void Construct(IObjectResolver container)
@@ -46,6 +48,7 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			poolByEntityId.Clear();
 			if (Instance == this)
 				Instance = null;
 		}
@@ -55,12 +58,16 @@ namespace WitchMendokusai
 			if (targetObject == null)
 				return;
 
-			string objectName = GetActualObjectName(targetObject);
-
-			if (poolDic.TryGetValue(objectName, out ObjectPool pool) == false)
+			EntityId entityId = targetObject.GetEntityId();
+			if (poolByEntityId.TryGetValue(entityId, out ObjectPool pool) == false)
 			{
-				pool = new ObjectPool(targetObject, objectName, this, transform);
-				poolDic[objectName] = pool;
+				string objectName = GetActualObjectName(targetObject);
+				if (poolDic.TryGetValue(objectName, out pool) == false)
+				{
+					pool = new ObjectPool(targetObject, objectName, this, transform);
+					poolDic[objectName] = pool;
+				}
+				poolByEntityId[entityId] = pool;
 			}
 
 			pool.ReplaceDeadTemplate(targetObject);
@@ -69,19 +76,23 @@ namespace WitchMendokusai
 
 		public GameObject Spawn(GameObject targetObject)
 		{
-			string objectName = GetActualObjectName(targetObject);
-
-			if (poolDic.TryGetValue(objectName, out ObjectPool pool))
+			EntityId entityId = targetObject.GetEntityId();
+			if (poolByEntityId.TryGetValue(entityId, out ObjectPool pool))
 			{
 				pool.ReplaceDeadTemplate(targetObject);
 				return pool.Pop();
 			}
-			else
+
+			string objectName = GetActualObjectName(targetObject);
+			if (poolDic.TryGetValue(objectName, out pool) == false)
 			{
-				poolDic[objectName] = new ObjectPool(targetObject, objectName, this, transform);
-				poolDic[objectName].CreateObject(1);
-				return poolDic[objectName].Pop();
+				pool = new ObjectPool(targetObject, objectName, this, transform);
+				poolDic[objectName] = pool;
+				pool.CreateObject(1);
 			}
+			poolByEntityId[entityId] = pool;
+			pool.ReplaceDeadTemplate(targetObject);
+			return pool.Pop();
 		}
 
 		public GameObject Spawn(GameObject targetObject, Vector3 position, Quaternion rotation = default)
@@ -120,8 +131,6 @@ namespace WitchMendokusai
 		// ObjectPool
 		private class ObjectPool
 		{
-			private static readonly Dictionary<ObjectPool, Transform> ObjectParent = new();
-
 			// 처음 Despawn 된 씬 물체가 원본이 될 수 있음. 그 씬이 내려가면 (월드에서 로비로) 파괴돼 ReplaceDeadTemplate 로 바꿈
 			private GameObject prefab;
 			private readonly string poolName;
@@ -132,6 +141,7 @@ namespace WitchMendokusai
 			private readonly ObjectPoolManager manager;
 			private IObjectResolver Container => manager.container;
 			private readonly Transform managerTransform;
+			private Transform parentTransform;
 
 			public ObjectPool(GameObject prefab, string poolName, ObjectPoolManager manager, Transform managerTransform)
 			{
@@ -157,9 +167,11 @@ namespace WitchMendokusai
 				if (wasActive)
 					prefab.SetActive(false);
 
+				Transform parent = GetObjectParent();
 				for (int i = 0; i < count; i++)
 				{
-					GameObject g = Instantiate(prefab, GetObjectParent(this));
+					GameObject g = Instantiate(prefab, parent);
+					manager.poolByEntityId[g.GetEntityId()] = this;
 					// InjectGameObject = VContainer 표준 cascade primitive (자식 재귀 + inactive 포함).
 					Container.InjectGameObject(g);
 					Push(g);
@@ -183,6 +195,12 @@ namespace WitchMendokusai
 				stack.Push(targetObject);
 				pooled.Add(targetObject);
 
+				Transform parent = GetObjectParent();
+				if (targetObject.transform.parent == parent)
+				{
+					return;
+				}
+
 				// 활성화/비활성화 이후, 부모 오브젝트를 변경하기 위해 1프레임 대기 - 2025.03.19 22:23
 				UniTask.DelayFrame(1).ContinueWith(() =>
 				{
@@ -204,9 +222,9 @@ namespace WitchMendokusai
 						return;
 					}
 
-					if (targetObject.transform.parent != GetObjectParent(this))
+					if (targetObject.transform.parent != parent)
 					{
-						targetObject.transform.SetParent(GetObjectParent(this));
+						targetObject.transform.SetParent(parent);
 					}
 				}).Forget();
 			}
@@ -230,17 +248,16 @@ namespace WitchMendokusai
 				return o;
 			}
 
-			private static Transform GetObjectParent(ObjectPool objectPool)
+			private Transform GetObjectParent()
 			{
-				if (ObjectParent.ContainsKey(objectPool) == false)
+				if (parentTransform == null)
 				{
-					GameObject poolParentObject = new($"[{nameof(ObjectPool)}] {objectPool.poolName}");
-					poolParentObject.transform.SetParent(objectPool.managerTransform);
-
-					ObjectParent[objectPool] = poolParentObject.transform;
+					GameObject poolParentObject = new($"[{nameof(ObjectPool)}] {poolName}");
+					poolParentObject.transform.SetParent(managerTransform);
+					parentTransform = poolParentObject.transform;
 				}
 
-				return ObjectParent[objectPool];
+				return parentTransform;
 			}
 		}
 	}

@@ -46,13 +46,15 @@ namespace WitchMendokusai
 
 		public static void ClearObjects(ObjectType type)
 		{
-			for (int i = bufferDic[type].Count - 1; i >= 0; i--)
+			List<GameObject> list = bufferDic[type];
+			for (int i = list.Count - 1; i >= 0; i--)
 			{
-				GameObject obj = bufferDic[type][i];
-				obj.SetActive(false);
+				GameObject obj = list[i];
+				if (obj != null)
+					obj.SetActive(false);
 			}
 
-			bufferDic[type].Clear();
+			list.Clear();
 		}
 
 		public static List<GameObject> GetObjects(ObjectType type)
@@ -63,11 +65,15 @@ namespace WitchMendokusai
 		public static List<GameObject> GetObjectsWithDistance(ObjectType type, Vector3 position, float maxDistance)
 		{
 			List<GameObject> targetObjects = new();
+			float maxDistanceSqr = maxDistance * maxDistance;
+			List<GameObject> list = bufferDic[type];
 
-			foreach (GameObject obj in bufferDic[type])
+			for (int i = 0; i < list.Count; i++)
 			{
-				float distance = Vector3.Distance(obj.transform.position, position);
-				if (distance < maxDistance)
+				GameObject obj = list[i];
+				if (obj == null)
+					continue;
+				if ((obj.transform.position - position).sqrMagnitude < maxDistanceSqr)
 					targetObjects.Add(obj);
 			}
 
