@@ -56,10 +56,10 @@ namespace WitchMendokusai
 
 		protected bool IsPlayerFar()
 		{
-			float distance = Vector3.Distance(playerProvider.Current.transform.position, unitObject.transform.position);
-			bool isPlayerFar = distance > attackRange;
-
-			return isPlayerFar;
+			if (attackRange < 0f)
+				return true;
+			Vector3 delta = playerProvider.Current.transform.position - unitObject.transform.position;
+			return delta.sqrMagnitude > attackRange * attackRange;
 		}
 
 		private BTState MoveToDestination()

@@ -105,10 +105,10 @@ namespace WitchMendokusai
 
 		protected bool IsPlayerFar()
 		{
-			float distance = Vector3.Distance(playerProvider.Current.transform.position, unitObject.transform.position);
-			bool isPlayerFar = distance > attackRange;
-
-			return isPlayerFar;
+			if (attackRange < 0f)
+				return true;
+			Vector3 delta = playerProvider.Current.transform.position - unitObject.transform.position;
+			return delta.sqrMagnitude > attackRange * attackRange;
 		}
 
 		private BTState UpdateMovementDirection()
@@ -260,7 +260,7 @@ namespace WitchMendokusai
 			stopTrail = null;
 			// 벽에 박기가 꺼졌으면 (기본, 보스 돌진) 지금과 같은 숨 고르기
 			// 미끄러지며 지형에 닿았어도 주인공이 돌진 앞에 붙어 있으면 주인공에게 막힌 것
-			bool isPlayerAhead = Vector3.Distance(playerProvider.Current.transform.position, unitObject.transform.position) <= telegraphWidth;
+			bool isPlayerAhead = telegraphWidth >= 0f && (playerProvider.Current.transform.position - unitObject.transform.position).sqrMagnitude <= telegraphWidth * telegraphWidth;
 			slammedTerrain = slammedTerrain && isPlayerAhead == false;
 			bool isSlam = look != null && look.WallSlamSeconds > 0f && slammedTerrain;
 			float rest = look != null ? look.RecoveryAfter(slammedTerrain) : dashPostDelay;

@@ -46,8 +46,8 @@ namespace WitchMendokusai
 		/// <summary> 플레이어가 fleeRange 안이면 도주, 밖이면 배회. (FSMWisp.CanSeePlayer 의 역) </summary>
 		private void UpdateFleeTransition()
 		{
-			float distance = Vector3.Distance(UnitObject.transform.position, playerProvider.Current.transform.position);
-			if (distance < fleeRange)
+			bool isNear = fleeRange > 0f && (UnitObject.transform.position - playerProvider.Current.transform.position).sqrMagnitude < fleeRange * fleeRange;
+			if (isNear)
 			{
 				if (IsCurState(FSMStateCommon.Flee) == false)
 					ChangeState(FSMStateCommon.Flee);

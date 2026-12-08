@@ -49,8 +49,10 @@ namespace WitchMendokusai
 			if (MonsterTemperamentDriver.HoldsAttack(unitObject))
 				return true;
 			// BT_Dash.IsPlayerFar 와 같은 재기 (높이 포함). 다르면 돌진이 만들어진 뒤 곧장 다가감
-			float distance = Vector3.Distance(playerProvider.Current.transform.position, unitObject.transform.position);
-			return distance > attack.TriggerRange;
+			if (attack.TriggerRange < 0f)
+				return true;
+			Vector3 delta = playerProvider.Current.transform.position - unitObject.transform.position;
+			return delta.sqrMagnitude > attack.TriggerRange * attack.TriggerRange;
 		}
 
 		private void OnDashEnd()

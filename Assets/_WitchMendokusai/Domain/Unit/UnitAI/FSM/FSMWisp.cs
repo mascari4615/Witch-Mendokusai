@@ -39,7 +39,7 @@ namespace WitchMendokusai
 
 		private void CanSeePlayer()
 		{
-			if (Vector3.Distance(UnitObject.transform.position, playerProvider.Current.transform.position) < attackRange)
+			if (attackRange > 0f && (UnitObject.transform.position - playerProvider.Current.transform.position).sqrMagnitude < attackRange * attackRange)
 			{
 				if (IsCurState(FSMStateCommon.Attack) == false)
 					ChangeState(FSMStateCommon.Attack);
