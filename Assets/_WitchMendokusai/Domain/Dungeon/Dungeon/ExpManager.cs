@@ -25,6 +25,7 @@ namespace WitchMendokusai
 		}
 
 		private UnitStat PlayerStat => playerProvider.Current.UnitStat;
+		private UnitStat subscribedStat;
 		private SurvivalRunRules RunRules => resourceManager.SurvivalRunRules;
 		// 던전 선택 규칙의 경험치 요구 배율. 판 시작에 DungeonManager 가 정함
 		private float requirementMultiplier = 1f;
@@ -35,8 +36,15 @@ namespace WitchMendokusai
 
 		private void Start()
 		{
-			PlayerStat.AddListener(UnitStatType.EXP_CUR, UpdateLevel);
+			subscribedStat = PlayerStat;
+			subscribedStat.AddListener(UnitStatType.EXP_CUR, UpdateLevel);
 			Init();
+		}
+
+		private void OnDestroy()
+		{
+			subscribedStat?.RemoveListener(UnitStatType.EXP_CUR, UpdateLevel);
+			subscribedStat = null;
 		}
 
 		public void Init()

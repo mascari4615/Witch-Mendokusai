@@ -16,11 +16,19 @@ namespace WitchMendokusai
 		}
 
 		private UnitStat PlayerStat => playerProvider.Current.UnitStat;
+		private UnitStat subscribedStat;
 
 		private void Start()
 		{
-			PlayerStat.AddListener(UnitStatType.EXP_COLLIDER_SCALE, UpdateEquipment);
+			subscribedStat = PlayerStat;
+			subscribedStat.AddListener(UnitStatType.EXP_COLLIDER_SCALE, UpdateEquipment);
 			UpdateEquipment();
+		}
+
+		private void OnDestroy()
+		{
+			subscribedStat?.RemoveListener(UnitStatType.EXP_COLLIDER_SCALE, UpdateEquipment);
+			subscribedStat = null;
 		}
 
 		public void UpdateEquipment()
