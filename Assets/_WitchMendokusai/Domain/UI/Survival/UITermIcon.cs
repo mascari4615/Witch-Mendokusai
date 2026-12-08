@@ -12,6 +12,9 @@ namespace WitchMendokusai
 		private RectTransform iconRect;
 		private Image image;
 		private string lastText;
+		private float lastFontSize = -1f;
+		private Color lastColor;
+		private bool hasAppliedColor;
 
 		public static void Attach(TextMeshProUGUI label, SurvivalUITheme theme, SurvivalTerm term)
 		{
@@ -21,7 +24,9 @@ namespace WitchMendokusai
 				termIcon = label.gameObject.AddComponent<UITermIcon>();
 				termIcon.Build(label, theme);
 			}
-			termIcon.image.sprite = theme.TermIcon(term);
+			Sprite nextSprite = theme.TermIcon(term);
+			if (termIcon.image.sprite != nextSprite)
+				termIcon.image.sprite = nextSprite;
 		}
 
 		private void Build(TextMeshProUGUI targetLabel, SurvivalUITheme targetTheme)
@@ -39,35 +44,50 @@ namespace WitchMendokusai
 			image.preserveAspect = true;
 		}
 
-		private void OnEnable() => lastText = null;
+		private void OnEnable()
+		{
+			lastText = null;
+			lastFontSize = -1f;
+			hasAppliedColor = false;
+		}
 
 		private void LateUpdate()
 		{
 			string text = label.text;
 			bool hasText = string.IsNullOrEmpty(text) == false;
-			image.enabled = hasText;
+			if (image.enabled != hasText)
+				image.enabled = hasText;
 			if (hasText == false)
 				return;
 
-			float size = label.fontSize * theme.TermIconSizeRatio;
-			float gap = label.fontSize * theme.TermIconGapRatio;
-			Vector4 margin = label.margin;
-			if (Mathf.Approximately(margin.x, size + gap) == false)
+			float fontSize = label.fontSize;
+			bool layoutDirty = text != lastText || Mathf.Approximately(fontSize, lastFontSize) == false;
+			if (layoutDirty)
 			{
-				margin.x = size + gap;
-				label.margin = margin;
-				lastText = null;
-			}
-			if (text != lastText)
-			{
+				float size = fontSize * theme.TermIconSizeRatio;
+				float gap = fontSize * theme.TermIconGapRatio;
+				Vector4 margin = label.margin;
+				if (Mathf.Approximately(margin.x, size + gap) == false)
+				{
+					margin.x = size + gap;
+					label.margin = margin;
+				}
 				lastText = text;
+				lastFontSize = fontSize;
 				label.ForceMeshUpdate();
+
+				Bounds bounds = label.textBounds;
+				iconRect.sizeDelta = new Vector2(size, size);
+				iconRect.anchoredPosition = new Vector2(bounds.min.x - gap - size * 0.5f, bounds.center.y);
 			}
 
-			Bounds bounds = label.textBounds;
-			iconRect.sizeDelta = new Vector2(size, size);
-			iconRect.anchoredPosition = new Vector2(bounds.min.x - gap - size * 0.5f, bounds.center.y);
-			image.color = label.color;
+			Color labelColor = label.color;
+			if (hasAppliedColor == false || labelColor != lastColor)
+			{
+				hasAppliedColor = true;
+				lastColor = labelColor;
+				image.color = labelColor;
+			}
 		}
 	}
 }
