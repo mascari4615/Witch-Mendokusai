@@ -18,9 +18,15 @@ namespace WitchMendokusai
 		[SerializeField] private float lerpSpeed = 5f;
 		[SerializeField] private bool isExpType;
 		[SerializeField] private string textFormat = "{0}";
-		private Coroutine routine;
 
 		private Stat<T> currentStat;
+		private bool isLerping;
+		private float lerpOrigin;
+		private float lerpTarget;
+		private float lerpT;
+		private int lastTextValue;
+		private int lastMaxValue;
+		private bool hasAppliedText;
 
 		private int Text => currentStat[textType];
 		private int Cur => currentStat[curType];
@@ -36,9 +42,13 @@ namespace WitchMendokusai
 			}
 
 			currentStat = stat;
+			hasAppliedText = false;
 
 			if (stat == null)
+			{
+				isLerping = false;
 				return;
+			}
 
 			stat.AddListener(textType, UpdateUI);
 			stat.AddListener(curType, UpdateUI);
@@ -49,60 +59,68 @@ namespace WitchMendokusai
 
 		public void UpdateUI()
 		{
-			if (gameObject.activeSelf == false)
-			{
-				float target = (Max == 0) ? 0 : ((float)Cur / Max);
-				bar.fillAmount = target;
-				text.text = string.Format(textFormat, Text, Max);
-			}
-			else
-			{
-				if (routine != null)
-					StopCoroutine(routine);
-				routine = StartCoroutine(UpdateBarLerp());
+			if (currentStat == null)
+				return;
 
-				text.text = string.Format(textFormat, Text, Max);
+			int curMax = Max;
+			int curText = Text;
+			float target = curMax == 0 ? 0f : Mathf.Clamp01((float)Cur / curMax);
+
+			if (hasAppliedText == false || curText != lastTextValue || curMax != lastMaxValue)
+			{
+				hasAppliedText = true;
+				lastTextValue = curText;
+				lastMaxValue = curMax;
+				text.text = string.Format(textFormat, curText, curMax);
 			}
+
+			if (gameObject.activeInHierarchy == false)
+			{
+				isLerping = false;
+				bar.fillAmount = target;
+				return;
+			}
+
+			float origin = bar.fillAmount;
+			if (isExpType && origin > target)
+				origin = 0f;
+
+			if (Mathf.Approximately(origin, target))
+			{
+				isLerping = false;
+				bar.fillAmount = target;
+				return;
+			}
+
+			lerpOrigin = origin;
+			lerpTarget = target;
+			lerpT = 0f;
+			isLerping = true;
 		}
 
-		private IEnumerator UpdateBarLerp()
+		private void Update()
 		{
-			float t = 0;
-			float origin = bar.fillAmount;
-			float target = (Max == 0) ? 0 : ((float)Cur / Max);
+			if (isLerping == false)
+				return;
 
-			if (isExpType)
-				if (origin > target)
-					origin = 0;
-
-			if (target > 1)
-				target = 1;
-			else if (target < 0)
-				target = 0;
-
-			if (origin == target)
+			lerpT += Time.deltaTime * lerpSpeed;
+			if (lerpT >= 1f)
 			{
-				bar.fillAmount = target;
-				yield break;
+				bar.fillAmount = lerpTarget;
+				isLerping = false;
+				return;
 			}
-
-			while (true)
-			{
-				bar.fillAmount = Mathf.Lerp(origin, target, t);
-				t += Time.deltaTime * lerpSpeed;
-				yield return null;
-
-				if (t >= 1)
-				{
-					bar.fillAmount = target;
-					break;
-				}
-			}
+			bar.fillAmount = Mathf.Lerp(lerpOrigin, lerpTarget, lerpT);
 		}
 
 		private void OnDisable()
 		{
-			StopAllCoroutines();
+			isLerping = false;
+		}
+
+		protected virtual void OnDestroy()
+		{
+			BindStat(null);
 		}
 	}
 }

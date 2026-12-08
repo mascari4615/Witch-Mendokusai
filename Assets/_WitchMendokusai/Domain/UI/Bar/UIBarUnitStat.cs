@@ -10,8 +10,9 @@ namespace WitchMendokusai
 			EventBusBridge.Subscribe<PlayerDespawnedEvent>(OnDespawned);
 		}
 
-		private void OnDestroy()
+		protected override void OnDestroy()
 		{
+			base.OnDestroy();
 			EventBusBridge.Unsubscribe<PlayerObjectBoundEvent>(OnObjectBound);
 			EventBusBridge.Unsubscribe<PlayerDespawnedEvent>(OnDespawned);
 		}
