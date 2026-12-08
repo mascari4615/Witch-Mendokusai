@@ -4,11 +4,12 @@ using UnityEngine.Rendering;
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 달리는 동안 발밑에서 작은 먼지 구름이 퐁퐁 남 (사용자 2026-11-18 "달릴 때 뽈뽈뽈 하고 연기")
+	/// 발을 디딜 때마다 발밑에서 먼지 구름이 퐁 터짐 (사용자 2026-11-18 "달릴 때 뽈뽈뽈 하고 연기", 2026-12-08 크게 다시)
+	/// - 3D 모델이면 DollAnimator 의 발 디딤에 맞추고, 2D 그림이면 간격으로 냄
 	/// - 공유 ParticleSystem 하나에 Emit 만. 먼지마다 오브젝트 없음
 	/// - 땅에 닿아 있고 실제로 움직일 때만. 달리기는 IS_SPRINTING 스탯으로 판정
 	/// - 먼지는 이동 반대쪽으로 조금 밀려 남고, 커지면서 옅어짐
-	/// - 걸을 때는 walkEmitInterval 이 0 이면 없음
+	/// - 걸을 때는 walkEmitInterval 이 0 이면 없음 (발 디딤 방식에서도 같음)
 	/// </summary>
 	[RequireComponent(typeof(PlayerObject))]
 	public class PlayerRunDust : MonoBehaviour
@@ -18,7 +19,7 @@ namespace WitchMendokusai
 		[Tooltip("먼지 재질. 알파 합성 파티클 재질 (가산이면 먼지가 빛처럼 보임)")]
 		[SerializeField] private Material dustMaterial;
 		[Tooltip("한 번에 남아 있을 수 있는 먼지 수. 넘치면 그 먼지는 생략")]
-		[SerializeField, Min(1)] private int maxParticles = 48;
+		[SerializeField, Min(1)] private int maxParticles = 96;
 
 		[Header("Timing")]
 		[Tooltip("달릴 때 먼지 사이 간격 (초)")]
@@ -26,7 +27,7 @@ namespace WitchMendokusai
 		[Tooltip("걸을 때 먼지 사이 간격 (초). 0 이면 걸을 때 먼지 없음")]
 		[SerializeField, Min(0f)] private float walkEmitInterval = 0f;
 		[Tooltip("걸을 때 먼지 크기와 진하기 배율")]
-		[SerializeField, Range(0f, 1f)] private float walkStrength = 0.5f;
+		[SerializeField, Range(0f, 1f)] private float walkStrength = 0.7f;
 		[Tooltip("이 속도 (초당) 이상으로 움직일 때만 먼지")]
 		[SerializeField, Min(0f)] private float minMoveSpeed = 0.5f;
 
@@ -36,45 +37,49 @@ namespace WitchMendokusai
 		[Tooltip("발 뒤로 얼마나 떨어져 나오나")]
 		[SerializeField] private float behindOffset = 0.15f;
 		[Tooltip("발생 자리 좌우 흔들림 폭")]
-		[SerializeField, Min(0f)] private float sideJitter = 0.12f;
+		[SerializeField, Min(0f)] private float sideJitter = 0.22f;
 		[Tooltip("한 번 발생 먼지 수 (최소, 최대)")]
-		[SerializeField] private Vector2Int countRange = new(1, 2);
+		[SerializeField] private Vector2Int countRange = new(5, 7);
 
 		[Header("Motion")]
 		[Tooltip("이동 반대쪽으로 밀려나는 속도 (최소, 최대)")]
-		[SerializeField] private Vector2 backSpeedRange = new(0.4f, 0.9f);
+		[SerializeField] private Vector2 backSpeedRange = new(0.5f, 1.4f);
 		[Tooltip("위로 뜨는 속도 (최소, 최대)")]
-		[SerializeField] private Vector2 upSpeedRange = new(0.15f, 0.4f);
+		[SerializeField] private Vector2 upSpeedRange = new(0.3f, 0.9f);
 		[Tooltip("좌우로 퍼지는 속도. 밀려나는 속도에 곱함")]
-		[SerializeField, Min(0f)] private float sideSpread = 0.5f;
+		[SerializeField, Min(0f)] private float sideSpread = 1.1f;
 		[Tooltip("감속. 클수록 빨리 멈춤")]
-		[SerializeField, Min(0f)] private float drag = 3f;
+		[SerializeField, Min(0f)] private float drag = 4f;
 
 		[Header("Look")]
 		[Tooltip("먼지 수명 (최소, 최대, 초)")]
-		[SerializeField] private Vector2 lifetimeRange = new(0.35f, 0.55f);
+		[SerializeField] private Vector2 lifetimeRange = new(0.45f, 0.7f);
 		[Tooltip("처음 크기 (최소, 최대)")]
-		[SerializeField] private Vector2 startSizeRange = new(0.18f, 0.28f);
+		[SerializeField] private Vector2 startSizeRange = new(0.28f, 0.46f);
 		[Tooltip("수명 동안 크기 배율. 가로축 진행도 0 ~ 1")]
-		[SerializeField] private AnimationCurve sizeOverLifetime = AnimationCurve.EaseInOut(0f, 0.6f, 1f, 1f);
+		[SerializeField] private AnimationCurve sizeOverLifetime = new(new Keyframe(0f, 0.45f, 0f, 4f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.55f));
 		[Tooltip("수명 동안 크기 최대 배율. 위 곡선 값에 곱함")]
-		[SerializeField, Min(0f)] private float sizeGrowth = 2.2f;
+		[SerializeField, Min(0f)] private float sizeGrowth = 1.5f;
 		[Tooltip("먼지 색")]
-		[SerializeField] private Color dustColor = new(0.86f, 0.81f, 0.72f, 0.55f);
+		[SerializeField] private Color dustColor = new(0.97f, 0.93f, 0.84f, 0.92f);
 		[Tooltip("수명 동안 진하기. 끝으로 갈수록 옅어짐")]
 		[SerializeField] private Gradient fadeOverLifetime = CreateDefaultFade();
 
 		private PlayerObject playerObject;
 		private ParticleSystem dust;
 		private float emitTimer;
+		private DollAnimator dollAnimator;
 
 		private void Awake()
 		{
 			playerObject = GetComponent<PlayerObject>();
+			dollAnimator = GetComponentInChildren<DollAnimator>(true);
+			dollAnimator.Stepped += OnStepped;
 		}
 
 		private void OnDestroy()
 		{
+			dollAnimator.Stepped -= OnStepped;
 			if (dust != null)
 				Destroy(dust.gameObject);
 		}
@@ -88,8 +93,17 @@ namespace WitchMendokusai
 		}
 #endif
 
+		private void OnStepped(bool isRun)
+		{
+			if (CurrentInterval(out float strength) > 0f)
+				Emit(strength);
+		}
+
 		private void Update()
 		{
+			if (dollAnimator.HasModelSteps)
+				return;
+
 			float interval = CurrentInterval(out float strength);
 			if (interval <= 0f)
 			{
@@ -236,7 +250,7 @@ namespace WitchMendokusai
 			Gradient gradient = new();
 			gradient.SetKeys(
 				new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-				new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.7f, 0.4f), new GradientAlphaKey(0f, 1f) });
+				new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.55f), new GradientAlphaKey(0f, 1f) });
 			return gradient;
 		}
 	}

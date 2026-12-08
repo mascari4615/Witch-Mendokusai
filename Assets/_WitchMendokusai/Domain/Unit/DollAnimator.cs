@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using VContainer;
 
@@ -13,8 +14,14 @@ namespace WitchMendokusai
 		[Header("걸음 재생 속도")]
 		[SerializeField, Min(0.01f), Tooltip("배율 1 인 치비 걷기 클립의 발이 밟는 속도 (u/s). 2026-12-07 실측 발 이동 폭 0.195, 길이 0.8 초")] private float walkClipSpeed = 0.49f;
 		[SerializeField, Min(0.01f), Tooltip("배율 1 인 치비 달리기 클립의 발이 밟는 속도 (u/s). 실측 폭 0.274, 길이 0.53 초")] private float runClipSpeed = 1.03f;
-		[SerializeField, Range(0.05f, 1f), Tooltip("이동 속도에 비례한 재생 속도에 곱함. 1 이면 발이 안 미끄러지지만 다리가 안 보일 만큼 빠름")] private float cadenceRatio = 0.3f;
+		[SerializeField, Range(0.05f, 1f), Tooltip("걷기: 이동 속도에 비례한 재생 속도에 곱함. 1 이면 발이 안 미끄러지지만 다리가 안 보일 만큼 빠름. 0.18 이면 한 주기 약 0.7 초")] private float walkCadenceRatio = 0.18f;
+		[SerializeField, Range(0.05f, 1f), Tooltip("달리기: 위와 같음. 0.22 면 한 주기 약 0.55 초")] private float runCadenceRatio = 0.22f;
 		[SerializeField, Tooltip("재생 속도의 최소, 최대")] private Vector2 playbackRange = new(0.5f, 2.5f);
+
+
+		[Header("발 디딤")]
+		[SerializeField, Range(0f, 0.5f), Tooltip("걷기 클립에서 첫 발이 닿는 지점 (주기 비율). 다음 발은 반 주기 뒤")] private float walkContactPhase = 0.25f;
+		[SerializeField, Range(0f, 0.5f), Tooltip("달리기 클립에서 첫 발이 닿는 지점 (주기 비율)")] private float runContactPhase = 0f;
 
 		[SerializeField] private AvatarAirPose.Settings airPose = new();
 
@@ -32,6 +39,14 @@ namespace WitchMendokusai
 		// 3D 모델의 컨트롤러가 RUN (달리기), CHANNELING (공격 자세) 불을 가졌을 때만 구동. 모델마다 컨트롤러가 달라 없는 파라미터에 쓰면 경고가 남
 		private bool modelHasRun;
 		private bool modelHasChanneling;
+
+		/// <summary>3D 모델의 발이 땅에 닿는 순간. 인자는 달리기 여부</summary>
+		public event Action<bool> Stepped = delegate { };
+		/// <summary>발 디딤을 3D 모델 동작에서 알 수 있는가. 2D 그림이면 false</summary>
+		public bool HasModelSteps => animatorOf3DModel != null;
+
+		private int lastStepState;
+		private int lastStepCount;
 
 		/// <summary>
 		/// 3D 모델이나 2D 그림 중 하나만 보이게 함. 3D 면 2D 묶음 (pivot) 을 꺼서 모자와 잔상까지 같이 숨기고,
@@ -74,7 +89,26 @@ namespace WitchMendokusai
 			if (state != WALK_STATE_ID && state != RUN_STATE_ID)
 				return 1f;
 			float clipSpeed = (state == RUN_STATE_ID ? runClipSpeed : walkClipSpeed) * animatorOf3DModel.transform.lossyScale.y;
+			float cadenceRatio = state == RUN_STATE_ID ? runCadenceRatio : walkCadenceRatio;
 			return Mathf.Clamp(horizontalSpeed / clipSpeed * cadenceRatio, playbackRange.x, playbackRange.y);
+		}
+
+		// 걷기, 달리기 주기가 접지 지점을 지날 때마다 Stepped. 상태가 막 바뀐 프레임은 세기만 다시 시작
+		private void DetectStep()
+		{
+			AnimatorStateInfo info = animatorOf3DModel.GetCurrentAnimatorStateInfo(0);
+			int state = info.shortNameHash;
+			if (state != WALK_STATE_ID && state != RUN_STATE_ID)
+			{
+				lastStepState = 0;
+				return;
+			}
+			bool isRun = state == RUN_STATE_ID;
+			int count = Mathf.FloorToInt((info.normalizedTime - (isRun ? runContactPhase : walkContactPhase)) * 2f);
+			if (state == lastStepState && count > lastStepCount)
+				Stepped(isRun);
+			lastStepState = state;
+			lastStepCount = count;
 		}
 
 		private void Update()
@@ -91,6 +125,7 @@ namespace WitchMendokusai
 				if (modelHasChanneling)
 					animatorOf3DModel.SetBool(CHANNELING_ID, isChanneling);
 				animatorOf3DModel.speed = ResolvePlaybackSpeed(new Vector2(velocity.x, velocity.z).magnitude);
+				DetectStep();
 			}
 
 			if (drivesTwoDimensionalHand)
