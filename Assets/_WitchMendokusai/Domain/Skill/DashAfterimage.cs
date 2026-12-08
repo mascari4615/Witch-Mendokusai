@@ -18,6 +18,7 @@ namespace WitchMendokusai
 
 		private static IEnumerator Emit(UnitObject unit, MonsterDeathStyle style, int count, float interval, Color tint)
 		{
+			WaitForSeconds wait = new(interval);
 			for (int i = 0; i < count; i++)
 			{
 				if (unit == null)
@@ -28,7 +29,7 @@ namespace WitchMendokusai
 					AvatarAfterimageLook look = AvatarAfterimageLook.FromDeathStyle(style, tint);
 					if (AvatarAfterimageDriver.Instance.Emit(body3D.Renderers, look) == 0)
 						yield break;
-					yield return new WaitForSeconds(interval);
+					yield return wait;
 					continue;
 				}
 				if (CollectParts(unit) == 0)
@@ -39,7 +40,7 @@ namespace WitchMendokusai
 					pose.Color *= tint;
 					MonsterDeathGhost.Play(pose, style);
 				}
-				yield return new WaitForSeconds(interval);
+				yield return wait;
 			}
 		}
 
