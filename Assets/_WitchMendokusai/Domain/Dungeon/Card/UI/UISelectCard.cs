@@ -238,17 +238,19 @@ namespace WitchMendokusai
 		{
 			actions.Refresh();
 			actions.SetUpTarget(cardSelectButtons[0].Selectable);
-			for (int i = 0; i < count && i < cardSelectButtons.Count; i++)
+			int visibleCount = Mathf.Min(count, cardSelectButtons.Count);
+			for (int i = 0; i < visibleCount; i++)
 			{
 				cardSelectButtons[i].SetNavigation(new Navigation
 				{
 					mode = Navigation.Mode.Explicit,
 					selectOnLeft = i > 0 ? cardSelectButtons[i - 1].Selectable : null,
-					selectOnRight = i < count - 1 ? cardSelectButtons[i + 1].Selectable : deckTabs.CurrentTabButton,
+					selectOnRight = i < visibleCount - 1 ? cardSelectButtons[i + 1].Selectable : deckTabs.CurrentTabButton,
 					selectOnDown = actions.FirstEnabled,
 				});
 			}
-			deckTabs.SetCardNeighbor(cardSelectButtons[Mathf.Min(count, cardSelectButtons.Count) - 1].Selectable);
+			if (visibleCount > 0)
+				deckTabs.SetCardNeighbor(cardSelectButtons[visibleCount - 1].Selectable);
 		}
 
 		public void SetSkillTree(SkillTree tree, EquipmentData equipment, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> offeredCards) => deckTabs.SetSkillTree(tree, equipment, selectedCards, offeredCards);

@@ -80,15 +80,23 @@ namespace WitchMendokusai
 			UIHideWhileChatting.Request(this, false);
 		}
 
+		private void CacheBattleHudGroup()
+		{
+			if (battleHudGroup != null)
+				return;
+			GameObject battleHud = GameObject.Find(battleHudObjectName);
+			if (battleHud == null)
+				return;
+			battleHudGroup = battleHud.GetComponent<CanvasGroup>();
+			if (battleHudGroup == null)
+				battleHudGroup = battleHud.AddComponent<CanvasGroup>();
+		}
+
 		private void SetBattleHudVisible(bool isVisible)
 		{
+			CacheBattleHudGroup();
 			if (battleHudGroup == null)
-			{
-				GameObject battleHud = GameObject.Find(battleHudObjectName);
-				battleHudGroup = battleHud.GetComponent<CanvasGroup>();
-				if (battleHudGroup == null)
-					battleHudGroup = battleHud.AddComponent<CanvasGroup>();
-			}
+				return;
 			battleHudGroup.alpha = isVisible ? 1f : 0f;
 			battleHudGroup.blocksRaycasts = isVisible;
 			battleHudGroup.interactable = isVisible;
@@ -105,6 +113,7 @@ namespace WitchMendokusai
 		{
 			BuildBackdrop();
 			BuildPageLine();
+			CacheBattleHudGroup();
 			retryButton.onClick.AddListener(Retry);
 			entryTemplate.gameObject.SetActive(false);
 			cardArea = ((RectTransform)cardParent).rect.size;

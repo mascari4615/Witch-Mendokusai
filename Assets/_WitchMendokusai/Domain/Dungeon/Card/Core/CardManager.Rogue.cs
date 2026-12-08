@@ -94,7 +94,7 @@ namespace WitchMendokusai
 			RerollsLeft--;
 			List<CardData> previous = new(offeredCards);
 			List<CardData> candidates = AvailableCards(curDeckIndex);
-			int choiceCount = Math.Min(CardsPerChoice, candidates.Count);
+			int choiceCount = RollChoiceCount(candidates.Count);
 			offeredCards.Clear();
 			DrawWithFormCardsFirst(candidates.Where(card => previous.Contains(card) == false).ToList(), choiceCount);
 			DrawOfferedCards(candidates.Where(card => offeredCards.Contains(card) == false).ToList(), choiceCount);
@@ -245,7 +245,7 @@ namespace WitchMendokusai
 		{
 			SurvivalRunRules rules = RunRules;
 			List<ChestReward> rewards = new();
-			int rewardCount = PickChestRewardCount(rules);
+			int rewardCount = rules.PickChestRewardCount(EffectiveLuck, Random.value);
 
 			CardData evolution = FindReadyEvolution(rules);
 			if (evolution != null)
@@ -268,22 +268,6 @@ namespace WitchMendokusai
 				rewards.Add(new ChestReward { Card = card });
 			}
 			return rewards;
-		}
-
-		private static int PickChestRewardCount(SurvivalRunRules rules)
-		{
-			List<ChestRewardCountWeight> entries = rules.ChestRewardCounts;
-			float total = 0f;
-			foreach (ChestRewardCountWeight entry in entries)
-				total += entry.Weight;
-			float roll = Random.value * total;
-			foreach (ChestRewardCountWeight entry in entries)
-			{
-				roll -= entry.Weight;
-				if (roll <= 0f)
-					return entry.Count;
-			}
-			return entries[^1].Count;
 		}
 
 		private List<CardData> ChestCardPool()

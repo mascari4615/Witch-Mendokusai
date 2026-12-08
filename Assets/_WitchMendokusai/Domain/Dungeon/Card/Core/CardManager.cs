@@ -285,7 +285,7 @@ namespace WitchMendokusai
 			}
 
 			offeredCards.Clear();
-			int choiceCount = Math.Min(CardsPerChoice, candidates.Count);
+			int choiceCount = RollChoiceCount(candidates.Count);
 			DrawWithFormCardsFirst(candidates, choiceCount);
 			ShowOfferedCards();
 		}
@@ -425,10 +425,15 @@ namespace WitchMendokusai
 			return 0;
 		}
 
+		private float EffectiveLuck => UpgradeData.Luck + DungeonManagerBridge.SideEffect.ChoiceLuck;
+
+		private int RollChoiceCount(int candidateCount)
+			=> Math.Min(RunRules.ChoiceCount(CardsPerChoice, EffectiveLuck, () => Random.value), candidateCount);
+
 		private int PickWeightedIndex(List<CardData> candidates)
 		{
 			// 선택지 감소 제약의 고유 규칙: 희귀도 운
-			float permanentLuck = UpgradeData.Luck + DungeonManagerBridge.SideEffect.ChoiceLuck;
+			float permanentLuck = EffectiveLuck;
 			List<float> weights = new(candidates.Count);
 			float total = 0f;
 			foreach (CardData card in candidates)
