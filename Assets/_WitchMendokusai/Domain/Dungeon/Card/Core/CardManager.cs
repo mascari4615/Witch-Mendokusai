@@ -142,6 +142,11 @@ namespace WitchMendokusai
 		public void Reset()
 		{
 			CancelSelection();
+			// 첫 레벨업 전투 중 카드 패널 생성 멈춤(423ms 실측) 방지: 던전 입장 암전 구간에서 미리 확정
+			using (CostLog.Measure("StartDungeon.Init.CardPanels"))
+			{
+				EnsureCardPanels();
+			}
 			ResetRunChoices();
 
 			// ClearCardEffect

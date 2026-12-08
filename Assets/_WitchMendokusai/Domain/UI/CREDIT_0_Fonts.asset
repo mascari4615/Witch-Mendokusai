@@ -245,6 +245,21 @@ MonoBehaviour:
     <UsedIn>k__BackingField: '플레이어와 인형 애니메이션 클립'
     <AssetPaths>k__BackingField:
     - 'Assets/_WitchMendokusai/Lab/Animation/Universal Animation Library[Standard]'
+  - <Id>k__BackingField: quaternius-base-characters
+    <Category>k__BackingField: 3
+    <Name>k__BackingField: 'Universal Base Characters Kit (Free)'
+    <Author>k__BackingField: 'Quaternius'
+    <SourceUrl>k__BackingField: 'https://quaternius.com'
+    <LicenseName>k__BackingField: 'CC0 1.0'
+    <LicenseUrl>k__BackingField: 'https://creativecommons.org/publicdomain/zero/1.0/'
+    <License>k__BackingField: {fileID: 4900000, guid: 432e0d71fd8848dc8a3eadb2b853a239, type: 3}
+    <CopyrightNotice>k__BackingField: ''
+    <AttributionRequired>k__BackingField: 0
+    <Modified>k__BackingField: 0
+    <ModificationNote>k__BackingField: ''
+    <UsedIn>k__BackingField: '3D 대화 무대 기본 인물 메시'
+    <AssetPaths>k__BackingField:
+    - 'Assets/_WitchMendokusai/App/DialogueStage3D/Art/QuaterniusBase'
   - <Id>k__BackingField: kenney-pattern-pack-2
     <Category>k__BackingField: 5
     <Name>k__BackingField: 'Pattern Pack 2'
@@ -473,7 +488,8 @@ MonoBehaviour:
     <ModificationNote>k__BackingField: ''
     <UsedIn>k__BackingField: '소리 재생'
     <AssetPaths>k__BackingField:
-    - 'Assets/Plugins/FMOD'
+    - 'Assets/Resources/FMOD'
+    - 'FMODAssets'
   - <Id>k__BackingField: dotween
     <Category>k__BackingField: 9
     <Name>k__BackingField: 'DOTween'
