@@ -268,6 +268,8 @@ namespace WitchMendokusai
 		[Min(0.5f), Tooltip("일반 몬스터 점 크기 (UI px)")] public float MinimapMonsterDotSize = 3f;
 		[Min(0.5f), Tooltip("정예 점 크기 (UI px)")] public float MinimapEliteDotSize = 6f;
 		[Min(0.5f), Tooltip("보스 점 크기 (UI px)")] public float MinimapBossDotSize = 9f;
+		[Range(0f, 0.5f), Tooltip("미니맵 보스 점 맥동 크기 비율")] public float MinimapBossPulseAmplitude = 0.22f;
+		[Min(0f), Tooltip("미니맵 보스 점 맥동 빠르기 (초당 라디안)")] public float MinimapBossPulseSpeed = 5f;
 		[Min(0.5f), Tooltip("특수 아이템 마름모 크기 (UI px)")] public float MinimapItemDotSize = 7f;
 		[Min(0.5f), Tooltip("보물 상자 마름모 크기 (UI px)")] public float MinimapChestDotSize = 9f;
 

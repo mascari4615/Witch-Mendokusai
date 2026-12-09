@@ -201,6 +201,18 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Minimap_boss_dot_pulses_around_base_size()
+		{
+			Assert.AreEqual(9f, SurvivalMinimap.ComputeBossDotSize(9f, 1f, 0f, 5f), 0.0001f);
+			float peakTime = Mathf.PI * 0.5f / 5f;
+			Assert.AreEqual(9f * 1.22f, SurvivalMinimap.ComputeBossDotSize(9f, peakTime, 0.22f, 5f), 0.0001f);
+			SurvivalFeelConfig config = AssetDatabase.LoadAssetAtPath<SurvivalFeelConfig>("Assets/_WitchMendokusai/Domain/Dungeon/Survival/SurvivalFeelConfig.asset");
+			Assert.IsNotNull(config);
+			Assert.Greater(config.MinimapBossPulseAmplitude, 0f);
+			Assert.Greater(config.MinimapBossPulseSpeed, 0f);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

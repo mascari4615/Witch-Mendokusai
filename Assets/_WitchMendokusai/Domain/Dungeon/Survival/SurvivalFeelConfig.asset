@@ -365,6 +365,8 @@ MonoBehaviour:
   MinimapMonsterDotSize: 3
   MinimapEliteDotSize: 6
   MinimapBossDotSize: 9
+  MinimapBossPulseAmplitude: 0.22
+  MinimapBossPulseSpeed: 5
   MinimapItemDotSize: 7
   MinimapChestDotSize: 9
   Upgrade:

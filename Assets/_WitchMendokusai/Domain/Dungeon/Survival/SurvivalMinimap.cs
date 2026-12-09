@@ -84,6 +84,7 @@ namespace WitchMendokusai
 		private Color bossColor = Color.white;
 		private Color itemColor = Color.white;
 		private Color chestColor = Color.white;
+		private float cachedMapObjectDotSize = -1f;
 
 		private SurvivalFeelConfig Config => resourceManager.SurvivalFeel;
 
@@ -357,9 +358,25 @@ namespace WitchMendokusai
 			DrawSet(context, view.MonsterDots, middle, radius, config.MinimapMonsterDotSize, monsterColor, false);
 			DrawSet(context, view.ItemDots, middle, radius, config.MinimapItemDotSize, itemColor, true);
 			DrawSet(context, view.ChestDots, middle, radius, config.MinimapChestDotSize, chestColor, true);
-			DrawSet(context, view.MapObjectDots, middle, radius, MapObjectSettings.Load().MinimapDotSize, Color.white, false, view.MapObjectColors);
+			DrawSet(context, view.MapObjectDots, middle, radius, GetMapObjectDotSize(), Color.white, false, view.MapObjectColors);
 			DrawSet(context, view.EliteDots, middle, radius, config.MinimapEliteDotSize, eliteColor, false);
-			DrawSet(context, view.BossDots, middle, radius, config.MinimapBossDotSize, bossColor, false);
+			float bossSize = ComputeBossDotSize(config.MinimapBossDotSize, Time.unscaledTime, config.MinimapBossPulseAmplitude, config.MinimapBossPulseSpeed);
+			DrawSet(context, view.BossDots, middle, radius, bossSize, bossColor, false);
+		}
+
+		// 미니맵 보스 점 맥동 크기
+		public static float ComputeBossDotSize(float baseSize, float time, float amplitude, float speed)
+		{
+			if (amplitude <= 0f || speed <= 0f)
+				return baseSize;
+			return baseSize * (1f + Mathf.Sin(time * speed) * amplitude);
+		}
+
+		private float GetMapObjectDotSize()
+		{
+			if (cachedMapObjectDotSize < 0f)
+				cachedMapObjectDotSize = MapObjectSettings.Load().MinimapDotSize;
+			return cachedMapObjectDotSize;
 		}
 
 		// 점 하나에 꼭짓점 넷. 네모 (몬스터) 또는 마름모 (아이템). colors 가 있으면 점마다 그 색
