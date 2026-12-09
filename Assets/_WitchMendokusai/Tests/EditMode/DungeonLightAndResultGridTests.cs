@@ -128,5 +128,14 @@ namespace WitchMendokusai.Tests
 			Color lowPulsed = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.15f, 0.25f, 7f, 0f, peakTime);
 			Assert.Greater(lowPulsed.r, baseColor.r);
 		}
+
+		[Test]
+		public void DungeonRuntime_NextEventPulse_ActivatesOnlyWhenSoonAndEnabled()
+		{
+			float peakTime = Mathf.PI * 0.5f / 6f;
+			Assert.AreEqual(1f, UIDungeonRuntime.ComputeNextEventPulseScale(false, true, peakTime, 0.08f, 6f), 0.0001f);
+			Assert.AreEqual(1f, UIDungeonRuntime.ComputeNextEventPulseScale(true, false, peakTime, 0.08f, 6f), 0.0001f);
+			Assert.AreEqual(1.08f, UIDungeonRuntime.ComputeNextEventPulseScale(true, true, peakTime, 0.08f, 6f), 0.0001f);
+		}
 	}
 }

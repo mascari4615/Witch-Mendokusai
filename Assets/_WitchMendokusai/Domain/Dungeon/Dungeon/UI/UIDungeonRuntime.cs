@@ -41,6 +41,9 @@ namespace WitchMendokusai
 		[SerializeField] private string swarmLabel = "다음 웨이브";
 		[SerializeField] private Color nextEventNormalColor = new(0.902f, 0.902f, 0.914f, 1f);
 		[SerializeField] private Color nextEventSoonColor = new(0.878f, 0.604f, 0.18f, 1f);
+		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
+		[SerializeField, Min(0f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 속도 (초당 라디안)")] private float nextEventSoonPulseSpeed = 6f;
+		private Vector3 nextEventRestScale = Vector3.one;
 		private MonsterSpawner monsterSpawner;
 		[SerializeField] private string battleHudObjectName = "[Block] Lower";
 		private CardManager cardManager;
@@ -74,6 +77,8 @@ namespace WitchMendokusai
 			questGrid.SetFilter(QuestType.Dungeon);
 			// 판의 목표 (보스) 아래에 지금 채우는 마도서 페이지의 재료 목표. 승리 조건은 아니고 표시만
 			questGrid.SetAlsoShow(quest => quest.Type == QuestType.MagicBookPage);
+			if (nextEventText != null)
+				nextEventRestScale = nextEventText.transform.localScale;
 			CacheSceneRefs();
 		}
 
@@ -284,6 +289,7 @@ namespace WitchMendokusai
 				{
 					lastNextEventVisible = false;
 					lastNextEventSeconds = int.MinValue;
+					nextEventText.transform.localScale = nextEventRestScale;
 				}
 				nextEventText.gameObject.SetActive(false);
 				return;
@@ -293,17 +299,30 @@ namespace WitchMendokusai
 			float remain = Mathf.Max(0f, nextEvent.Time - (float)dungeonManager.Context.ElapsedTime.TotalSeconds);
 			int remainWholeSeconds = (int)remain;
 			bool isElite = nextEvent.Type == SurvivalEventType.Elite;
-			if (lastNextEventVisible == false || nextEvent.Type != lastNextEventType || remainWholeSeconds != lastNextEventSeconds)
+			bool typeChanged = lastNextEventVisible == false || nextEvent.Type != lastNextEventType;
+			if (typeChanged || remainWholeSeconds != lastNextEventSeconds)
 			{
 				lastNextEventVisible = true;
 				lastNextEventType = nextEvent.Type;
 				lastNextEventSeconds = remainWholeSeconds;
 				string label = isElite ? eliteLabel : swarmLabel;
-				UITermIcon.Attach(nextEventText, theme, isElite ? SurvivalTerm.NextElite : SurvivalTerm.NextWave);
+				if (typeChanged)
+					UITermIcon.Attach(nextEventText, theme, isElite ? SurvivalTerm.NextElite : SurvivalTerm.NextWave);
 				string remainText = TimeSpan.FromSeconds(remain).ToString(@"m\:ss");
 				nextEventText.text = $"{label} {remainText}";
 			}
-			nextEventText.color = remain <= nextEvent.AnnounceLead ? nextEventSoonColor : nextEventNormalColor;
+			bool isSoon = remain <= nextEvent.AnnounceLead;
+			nextEventText.color = isSoon ? nextEventSoonColor : nextEventNormalColor;
+			float pulse = ComputeNextEventPulseScale(isSoon, UIEffects.Enabled, Time.unscaledTime, nextEventSoonPulseAmplitude, nextEventSoonPulseSpeed);
+			nextEventText.transform.localScale = nextEventRestScale * pulse;
+		}
+
+		// 다음 정예와 웨이브 임박 시 글자 맥동 크기 배율
+		public static float ComputeNextEventPulseScale(bool isSoon, bool effectsEnabled, float time, float amplitude, float speed)
+		{
+			if (isSoon == false || effectsEnabled == false || amplitude <= 0f || speed <= 0f)
+				return 1f;
+			return 1f + (0.5f + 0.5f * Mathf.Sin(time * speed)) * amplitude;
 		}
 
 		public override void UpdateUI()
