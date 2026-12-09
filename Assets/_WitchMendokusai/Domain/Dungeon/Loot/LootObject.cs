@@ -7,10 +7,19 @@ namespace WitchMendokusai
 {
 	public abstract class LootObject : MonoBehaviour
 	{
+		private enum PullMode
+		{
+			None = 0,
+			Curve = 1,
+			Magnet = 2,
+		}
+
 		[SerializeField, Tooltip("자석으로 끌려올 때 초당 이동 거리")] private float moveSpeed = 1f;
 		[SerializeField, Min(0f), Tooltip("자석으로 끌려올 때 이 거리 안이면 획득")] private float pickupDistance = 0.3f;
 
-		private Coroutine _moveLoop;
+		private PullMode pullMode;
+		private Vector3 pullStartOffset;
+		private float pullElapsed;
 		private Collider pickupCollider;
 		private bool pickupColliderEnabled;
 
@@ -23,7 +32,7 @@ namespace WitchMendokusai
 		[Inject] internal ResourceManager resourceManager;
 
 		/// <summary>주인공에게 끌려가는 중 (자석, 줍기 범위). 곧 사라짐</summary>
-		public bool IsBeingPulled => _moveLoop != null;
+		public bool IsBeingPulled => pullMode != PullMode.None;
 
 		private void Awake()
 		{
@@ -33,8 +42,7 @@ namespace WitchMendokusai
 
 		private void OnEnable()
 		{
-			StopAllCoroutines();
-			_moveLoop = null;
+			pullMode = PullMode.None;
 			if (pickupCollider != null)
 				pickupCollider.enabled = pickupColliderEnabled;
 			ObjectBufferManager.AddObject(ObjectType.Drop, gameObject);
@@ -42,13 +50,13 @@ namespace WitchMendokusai
 
 		public void OnTriggerEnter(Collider other)
 		{
-			if (_moveLoop != null)
+			if (pullMode != PullMode.None)
 				return;
 
 			if (other.CompareTag("PlayerExpCollider") &&
 				LayeredDungeonTerrain.BlocksBodies(transform.position, playerProvider.Current.transform.position) == false)
 			{
-				BeginPull(PullLoop());
+				BeginPull(PullMode.Curve);
 			}
 		}
 
@@ -59,57 +67,53 @@ namespace WitchMendokusai
 		}
 
 		// 자석. 거리가 멀어 곡선 대신 일정 속도로 끌림
-		public void Equip() => BeginPull(MoveLoop());
+		public void Equip() => BeginPull(PullMode.Magnet);
 
-		private void BeginPull(IEnumerator loop)
+		private void BeginPull(PullMode mode)
 		{
-			if (_moveLoop != null)
+			if (pullMode != PullMode.None)
 				return;
 
 			// 흡수 중인 전리품의 중복 접촉 검사 생략
 			if (pickupCollider != null)
 				pickupCollider.enabled = false;
-			_moveLoop = StartCoroutine(loop);
-		}
-
-		// 줍기 범위 안. 처음 바깥으로 살짝 튀었다가 빨려 옴 (mc28)
-		private IEnumerator PullLoop()
-		{
-			Vector3 startOffset = transform.position - playerProvider.Current.transform.position;
-			float elapsed = 0f;
-			while (true)
+			pullMode = mode;
+			if (mode == PullMode.Curve)
 			{
-				SurvivalFeelConfig config = resourceManager.SurvivalFeel;
-				elapsed += Time.deltaTime;
-				float ratio = Mathf.Clamp01(elapsed / config.PickupPullSeconds);
-				float progress = config.PickupPullCurve.Evaluate(ratio);
-				transform.position = playerProvider.Current.transform.position + startOffset * (1f - progress);
-				if (ratio >= 1f)
-				{
-					Effect();
-					_moveLoop = null;
-					yield break;
-				}
-				yield return null;
+				pullStartOffset = transform.position - playerProvider.Current.transform.position;
+				pullElapsed = 0f;
 			}
 		}
 
-		private IEnumerator MoveLoop()
+		protected virtual void Update()
 		{
-			while (true)
+			if (pullMode == PullMode.None)
+				return;
+
+			if (pullMode == PullMode.Curve)
 			{
-				Vector3 target = playerProvider.Current.transform.position;
-				Vector3 nextPosition = Vector3.MoveTowards(transform.position, target, moveSpeed * Time.deltaTime);
-				transform.position = nextPosition;
-
-				if ((nextPosition - target).sqrMagnitude <= pickupDistance * pickupDistance)
+				// 줍기 범위 안. 처음 바깥으로 살짝 튀었다가 빨려 옴 (mc28)
+				SurvivalFeelConfig config = resourceManager.SurvivalFeel;
+				pullElapsed += Time.deltaTime;
+				float ratio = Mathf.Clamp01(pullElapsed / config.PickupPullSeconds);
+				float progress = config.PickupPullCurve.Evaluate(ratio);
+				transform.position = playerProvider.Current.transform.position + pullStartOffset * (1f - progress);
+				if (ratio >= 1f)
 				{
+					pullMode = PullMode.None;
 					Effect();
-					_moveLoop = null;
-					break;
 				}
+				return;
+			}
 
-				yield return null;
+			Vector3 target = playerProvider.Current.transform.position;
+			Vector3 nextPosition = Vector3.MoveTowards(transform.position, target, moveSpeed * Time.deltaTime);
+			transform.position = nextPosition;
+
+			if ((nextPosition - target).sqrMagnitude <= pickupDistance * pickupDistance)
+			{
+				pullMode = PullMode.None;
+				Effect();
 			}
 		}
 
@@ -122,6 +126,7 @@ namespace WitchMendokusai
 
 		protected virtual void OnDisable()
 		{
+			pullMode = PullMode.None;
 			ObjectBufferManager.RemoveObject(ObjectType.Drop, gameObject);
 		}
 	}

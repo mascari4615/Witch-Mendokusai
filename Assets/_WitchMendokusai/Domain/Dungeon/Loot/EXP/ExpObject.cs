@@ -15,6 +15,15 @@ namespace WitchMendokusai
 		private static Material[] tierMaterials = new Material[0];
 		private static int spawnCounter;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			motionOrbs.Clear();
+			sourceMaterial = null;
+			tierMaterials = new Material[0];
+			spawnCounter = 0;
+		}
+
 		[SerializeField] private int amount;
 		private int value;
 		private List<ExpObject> registry;
@@ -22,6 +31,7 @@ namespace WitchMendokusai
 		private Transform meshTransform;
 		private float tierScale = 1f;
 		private float phase;
+		private int motionIndex = -1;
 
 		public int BaseAmount => amount;
 		public int Value => value;
@@ -37,8 +47,11 @@ namespace WitchMendokusai
 			phase = ExpOrbMotion.PhaseOf(spawnCounter++);
 			ApplyTier(config);
 			ApplyMotion(config, Time.time);
-			if (motionOrbs.Contains(this) == false)
+			if (motionIndex < 0)
+			{
+				motionIndex = motionOrbs.Count;
 				motionOrbs.Add(this);
+			}
 		}
 
 		public void AddValue(int addedValue, SurvivalFeelConfig config)
@@ -130,7 +143,15 @@ namespace WitchMendokusai
 		{
 			base.OnDisable();
 			registry?.Remove(this);
-			motionOrbs.Remove(this);
+			if (motionIndex >= 0 && motionIndex < motionOrbs.Count)
+			{
+				int lastIndex = motionOrbs.Count - 1;
+				ExpObject last = motionOrbs[lastIndex];
+				motionOrbs[motionIndex] = last;
+				last.motionIndex = motionIndex;
+				motionOrbs.RemoveAt(lastIndex);
+			}
+			motionIndex = -1;
 		}
 	}
 }

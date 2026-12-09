@@ -28,8 +28,9 @@ namespace WitchMendokusai
 			phase = Random.value;
 		}
 
-		private void Update()
+		protected override void Update()
 		{
+			base.Update();
 			float time = Time.time + phase;
 			coinTransform.localRotation = Quaternion.Euler(90f, time * spinSpeed, 0f);
 			coinTransform.localPosition = Vector3.up * Mathf.Sin(time * bobFrequency * Mathf.PI * 2f) * bobHeight;
