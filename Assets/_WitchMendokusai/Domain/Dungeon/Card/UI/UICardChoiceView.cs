@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -62,7 +61,7 @@ namespace WitchMendokusai
 			ShowTier(UICardRevealDirector.TierOf(card));
 			SetFormFace(formLook);
 
-			int current = selectedCards.Count(selected => selected.ID == card.ID);
+			int current = CountSelected(selectedCards, card.ID);
 			string action = current == 0 ? "획득" : "강화";
 			stackText.text = $"{action} {current} → {Mathf.Min(current + 1, card.MaxStack)} / {card.MaxStack}회";
 			UpdateMeter(card.MaxStack, current, style.Main);
@@ -74,6 +73,15 @@ namespace WitchMendokusai
 				conditionIcon.sprite = advanced.Sprite;
 				conditionText.text = condition;
 			}
+		}
+
+		private static int CountSelected(IReadOnlyList<CardData> selectedCards, int cardId)
+		{
+			int count = 0;
+			for (int i = 0; i < selectedCards.Count; i++)
+				if (selectedCards[i].ID == cardId)
+					count++;
+			return count;
 		}
 
 		// 형태 카드가 아니면 null 이거나 감춘 상태

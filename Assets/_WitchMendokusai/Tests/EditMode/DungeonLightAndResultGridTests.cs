@@ -102,5 +102,31 @@ namespace WitchMendokusai.Tests
 			Object.DestroyImmediate(signature);
 			Object.DestroyImmediate(gained);
 		}
+
+		[Test]
+		public void BossHpBar_HitPunchScale_PeaksOnHitAndReturnsToOne()
+		{
+			Assert.AreEqual(1f, UIBossHpBar.ComputeHitPunchScale(0f, 0.045f), 0.0001f);
+			Assert.AreEqual(1.045f, UIBossHpBar.ComputeHitPunchScale(1f, 0.045f), 0.0001f);
+			Assert.AreEqual(1.045f, UIBossHpBar.ComputeHitPunchScale(2f, 0.045f), 0.0001f);
+		}
+
+		[Test]
+		public void BossHpBar_VisualColor_BlendsHitFlashAndLowHpPulse()
+		{
+			Color baseColor = new(0.8f, 0.1f, 0.1f, 1f);
+			Color lowColor = new(1f, 0.22f, 0.22f, 1f);
+			Color flashColor = new(1f, 0.92f, 0.72f, 1f);
+
+			Color normal = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.7f, 0.25f, 7f, 0f, 0f);
+			Assert.AreEqual(baseColor, normal);
+
+			Color flashed = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.7f, 0.25f, 7f, 1f, 0f);
+			Assert.AreEqual(flashColor, flashed);
+
+			float peakTime = Mathf.PI * 0.5f / 7f;
+			Color lowPulsed = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.15f, 0.25f, 7f, 0f, peakTime);
+			Assert.Greater(lowPulsed.r, baseColor.r);
+		}
 	}
 }
