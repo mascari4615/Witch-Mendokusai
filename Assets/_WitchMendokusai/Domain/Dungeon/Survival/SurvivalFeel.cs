@@ -25,6 +25,7 @@ namespace WitchMendokusai
 		private float shakeEnergy;
 		private float nextSmallShakeTime;
 		private float nextKillHitstopTime;
+		private float nextCritHitstopTime;
 		private float nextAuraTime;
 		private float nextEliteRingTime;
 		private float burstWindowEnd;
@@ -151,6 +152,11 @@ namespace WitchMendokusai
 			for (int i = elites.Count - 1; i >= 0; i--)
 			{
 				MonsterObject elite = elites[i];
+				if (elite == null || elite.gameObject.activeInHierarchy == false)
+				{
+					elites.RemoveAt(i);
+					continue;
+				}
 				EmitShards(shards, elite.transform.position, config.EliteAura, config.EliteAura.Color);
 				if (ring)
 					EmitRing(rings, elite.transform.position, config.EliteAura, config.EliteAura.Color);
@@ -164,13 +170,21 @@ namespace WitchMendokusai
 		public void OnMonsterHit(Vector3 position, DamageInfo damageInfo)
 		{
 			SurvivalFeelConfig config = Config;
-			RequestSmallShake(config.Hit.Shake);
+			bool isCritical = damageInfo.type == DamageType.Critical;
+			FeelMoment moment = isCritical ? config.CriticalHit : config.Hit;
+			RequestSmallShake(moment.Shake);
+			if (isCritical && moment.Hitstop > 0f && Time.unscaledTime >= nextCritHitstopTime)
+			{
+				nextCritHitstopTime = Time.unscaledTime + config.CritHitstopInterval;
+				timeManager.HitStop(moment.Hitstop, moment.HitstopScale);
+			}
 			if (TakeBurst() == false)
 				return;
-			Color hitColor = HitColor(damageInfo.equipmentDataId);
-			EmitShards(shards, position, config.Hit, hitColor);
-			EmitFlash(position + Vector3.up * config.ImpactHeight, config.Hit, hitColor);
-			EmitImpactRing(position + Vector3.up * config.ImpactHeight, config.Hit, hitColor);
+			Color hitColor = isCritical ? moment.Color : HitColor(damageInfo.equipmentDataId);
+			Vector3 impactPos = position + Vector3.up * config.ImpactHeight;
+			EmitShards(shards, position, moment, hitColor);
+			EmitFlash(impactPos, moment, hitColor);
+			EmitImpactRing(impactPos, moment, hitColor);
 		}
 
 		// 플레이어 탄이 나간 순간의 총구 섬광. 탄이 많아도 화면이 하얗게 덮이지 않게 초당 상한
@@ -199,6 +213,9 @@ namespace WitchMendokusai
 			}
 		}
 
+		public static float KillChainVisualScale(int step, float scalePerStep)
+			=> 1f + Mathf.Max(0, step) * Mathf.Max(0f, scalePerStep);
+
 		public void OnMonsterKilled(Vector3 position)
 		{
 			SurvivalFeelConfig config = Config;
@@ -210,10 +227,12 @@ namespace WitchMendokusai
 			}
 			if (TakeBurst() == false)
 				return;
-			EmitShards(shards, position, config.Kill, config.Kill.Color);
-			EmitRing(rings, position, config.Kill, config.Kill.Color);
-			EmitFlash(position + Vector3.up * config.ImpactHeight, config.Kill, config.Kill.Color);
-			EmitImpactRing(position + Vector3.up * config.ImpactHeight, config.Kill, config.Kill.Color);
+			float chainScale = KillChainVisualScale(killChainStep, config.KillChainVisualScalePerStep);
+			Vector3 impactPos = position + Vector3.up * config.ImpactHeight;
+			EmitShards(shards, position, config.Kill, config.Kill.Color, chainScale);
+			EmitRing(rings, position, config.Kill, config.Kill.Color, chainScale);
+			EmitFlash(impactPos, config.Kill, config.Kill.Color, chainScale);
+			EmitImpactRing(impactPos, config.Kill, config.Kill.Color, chainScale);
 		}
 
 		public void OnEliteKilled(Vector3 position) => PlayMoment(Config.EliteKill, position, false);
@@ -305,6 +324,12 @@ namespace WitchMendokusai
 				timeManager.HitStop(moment.Hitstop, moment.HitstopScale);
 			EmitShards(unscaled ? unscaledShards : shards, position, moment, moment.Color);
 			EmitRing(unscaled ? unscaledRings : rings, position, moment, moment.Color);
+			if (unscaled == false)
+			{
+				Vector3 impactPos = position + Vector3.up * Config.ImpactHeight;
+				EmitFlash(impactPos, moment, moment.Color);
+				EmitImpactRing(impactPos, moment, moment.Color);
+			}
 		}
 
 		private void RequestSmallShake(float amplitude)
@@ -344,7 +369,7 @@ namespace WitchMendokusai
 			return config.DefaultHitColor;
 		}
 
-		private void EmitShards(ParticleSystem system, Vector3 position, FeelMoment moment, Color color)
+		private void EmitShards(ParticleSystem system, Vector3 position, FeelMoment moment, Color color, float sizeScale = 1f)
 		{
 			if (moment.Shards <= 0)
 				return;
@@ -362,12 +387,12 @@ namespace WitchMendokusai
 				Vector3 direction = ShardSpread.Direction(i, moment.Shards, burstTurn, Random.value * config.ShardAngleJitter, Random.value * config.ShardLift);
 				emitParams.position = origin + direction * (config.ShardOriginSpread * Random.value);
 				emitParams.velocity = direction * (moment.ShardSpeed * Random.Range(0.5f, 1f));
-				emitParams.startSize = moment.ShardSize * Random.Range(0.6f, 1.2f);
+				emitParams.startSize = moment.ShardSize * sizeScale * Random.Range(0.6f, 1.2f);
 				system.Emit(emitParams, 1);
 			}
 		}
 
-		private void EmitFlash(Vector3 position, FeelMoment moment, Color color)
+		private void EmitFlash(Vector3 position, FeelMoment moment, Color color, float sizeScale = 1f)
 		{
 			if (moment.FlashSize <= 0f)
 				return;
@@ -375,7 +400,7 @@ namespace WitchMendokusai
 			{
 				position = position,
 				velocity = Vector3.zero,
-				startSize = moment.FlashSize,
+				startSize = moment.FlashSize * sizeScale,
 				startLifetime = moment.FlashLife,
 				startColor = color,
 				applyShapeToPosition = false,
@@ -383,7 +408,7 @@ namespace WitchMendokusai
 			flashes.Emit(emitParams, 1);
 		}
 
-		private void EmitImpactRing(Vector3 position, FeelMoment moment, Color color)
+		private void EmitImpactRing(Vector3 position, FeelMoment moment, Color color, float sizeScale = 1f)
 		{
 			if (moment.RingSize <= 0f)
 				return;
@@ -391,7 +416,7 @@ namespace WitchMendokusai
 			{
 				position = position,
 				velocity = Vector3.zero,
-				startSize = moment.RingSize,
+				startSize = moment.RingSize * sizeScale,
 				startLifetime = moment.RingLife,
 				startColor = color,
 				applyShapeToPosition = false,
@@ -399,7 +424,7 @@ namespace WitchMendokusai
 			impactRings.Emit(emitParams, 1);
 		}
 
-		private void EmitRing(ParticleSystem system, Vector3 position, FeelMoment moment, Color color)
+		private void EmitRing(ParticleSystem system, Vector3 position, FeelMoment moment, Color color, float sizeScale = 1f)
 		{
 			if (moment.RingSize <= 0f)
 				return;
@@ -407,7 +432,7 @@ namespace WitchMendokusai
 			{
 				position = position + Vector3.up * 0.08f,
 				velocity = Vector3.zero,
-				startSize = moment.RingSize,
+				startSize = moment.RingSize * sizeScale,
 				startLifetime = moment.RingLife,
 				startColor = color,
 				applyShapeToPosition = false,

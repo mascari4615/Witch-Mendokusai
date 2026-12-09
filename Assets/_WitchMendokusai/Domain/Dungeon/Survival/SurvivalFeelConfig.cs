@@ -111,6 +111,7 @@ namespace WitchMendokusai
 
 		[Header("Rate limit")]
 		[Min(0f), Tooltip("처치 전역 정지 최소 간격")] public float KillHitstopInterval = 1.2f;
+		[Min(0f), Tooltip("치명타 전역 정지 최소 간격")] public float CritHitstopInterval = 0.35f;
 		[Min(0), Tooltip("초당 조각 터뜨리기 상한. 넘으면 고리와 조각을 생략")] public int BurstsPerSecond = 30;
 		[Min(1)] public int MaxParticles = 800;
 		[Min(0.1f), Tooltip("엘리트 주변 조각 주기")] public float EliteAuraInterval = 0.12f;
@@ -141,6 +142,8 @@ namespace WitchMendokusai
 		public int KillChainMaxStep = 4;
 		[Tooltip("연쇄 칸마다 쓸 음계 (옥타브 안 반음, 오름차순)")]
 		public List<int> KillChainScale = new() { 0, 2, 4, 7, 9 };
+		[Min(0f), Tooltip("처치 연쇄 한 칸마다 처치 이펙트 크기 증가 배율")]
+		public float KillChainVisualScalePerStep = 0.12f;
 
 		[Header("Pickup pull (mc28)")]
 		[Tooltip("줍기 범위에 닿은 전리품이 끌려오는 곡선. 가로는 시간 비율, 세로 0 은 처음 자리, 1 은 플레이어, 음수는 바깥으로 튐. 기본 최저 -0.34")]
@@ -149,14 +152,15 @@ namespace WitchMendokusai
 
 		[Header("Moments")]
 		public FeelMoment Hit = new() { Shake = 0.05f, Shards = 8, ShardSpeed = 9f, ShardLife = 0.3f, ShardSize = 0.32f, FlashSize = 2.8f, FlashLife = 0.13f, RingSize = 2.4f, RingLife = 0.2f };
+		public FeelMoment CriticalHit = new() { Shake = 0.14f, Hitstop = 0.024f, HitstopScale = 0.15f, Shards = 14, ShardSpeed = 12f, ShardLife = 0.36f, ShardSize = 0.42f, FlashSize = 4.2f, FlashLife = 0.16f, RingSize = 3.6f, RingLife = 0.26f, Color = new Color(1f, 0.84f, 0.25f, 1f) };
 		public FeelMoment Kill = new() { Shake = 0.05f, Hitstop = 0.03f, HitstopScale = 0.2f, Shards = 6, ShardSpeed = 5f, ShardLife = 0.32f, ShardSize = 0.16f, RingSize = 1.6f, RingLife = 0.22f, Color = new Color(1f, 0.95f, 0.75f, 1f) };
 		public FeelMoment EliteAura = new() { Shards = 1, ShardSpeed = 1.2f, ShardLife = 0.5f, ShardSize = 0.16f, RingSize = 3f, RingLife = 0.7f, Color = new Color(1f, 0.72f, 0.3f, 1f) };
-		public FeelMoment EliteKill = new() { Shake = 0.45f, Hitstop = 0.1f, HitstopScale = 0.05f, Shards = 40, ShardSpeed = 9f, ShardLife = 0.6f, ShardSize = 0.26f, RingSize = 7f, RingLife = 0.45f, Color = new Color(1f, 0.72f, 0.3f, 1f) };
+		public FeelMoment EliteKill = new() { Shake = 0.45f, Hitstop = 0.1f, HitstopScale = 0.05f, Shards = 40, ShardSpeed = 9f, ShardLife = 0.6f, ShardSize = 0.26f, FlashSize = 5.5f, FlashLife = 0.2f, RingSize = 7f, RingLife = 0.45f, Color = new Color(1f, 0.72f, 0.3f, 1f) };
 		public FeelMoment ExpPickup = new() { Shards = 2, ShardSpeed = 2.5f, ShardLife = 0.2f, ShardSize = 0.09f, Color = new Color(1f, 0.85f, 0.35f, 1f) };
 		public FeelMoment LevelUp = new() { Shake = 0.25f, Shards = 36, ShardSpeed = 7f, ShardLife = 0.8f, ShardSize = 0.22f, RingSize = 8f, RingLife = 0.7f, Color = new Color(0.65f, 0.9f, 1f, 1f) };
 		public FeelMoment SwarmStart = new() { Shake = 0.3f, RingSize = 22f, RingLife = 0.6f, Color = new Color(1f, 0.4f, 0.35f, 1f) };
-		public FeelMoment BossSpawn = new() { Shake = 0.8f, Hitstop = 0.14f, HitstopScale = 0.05f, Shards = 60, ShardSpeed = 11f, ShardLife = 0.8f, ShardSize = 0.3f, RingSize = 14f, RingLife = 0.7f, Color = new Color(1f, 0.35f, 0.3f, 1f) };
-		public FeelMoment BossKill = new() { Shake = 1.1f, Hitstop = 0.28f, HitstopScale = 0.04f, Shards = 120, ShardSpeed = 14f, ShardLife = 1.2f, ShardSize = 0.34f, RingSize = 20f, RingLife = 0.9f, Color = new Color(1f, 0.9f, 0.55f, 1f) };
+		public FeelMoment BossSpawn = new() { Shake = 0.8f, Hitstop = 0.14f, HitstopScale = 0.05f, Shards = 60, ShardSpeed = 11f, ShardLife = 0.8f, ShardSize = 0.3f, FlashSize = 8f, FlashLife = 0.28f, RingSize = 14f, RingLife = 0.7f, Color = new Color(1f, 0.35f, 0.3f, 1f) };
+		public FeelMoment BossKill = new() { Shake = 1.1f, Hitstop = 0.28f, HitstopScale = 0.04f, Shards = 120, ShardSpeed = 14f, ShardLife = 1.2f, ShardSize = 0.34f, FlashSize = 11f, FlashLife = 0.35f, RingSize = 20f, RingLife = 0.9f, Color = new Color(1f, 0.9f, 0.55f, 1f) };
 		public FeelMoment PlayerDeath = new() { Shake = 0.7f, Shards = 50, ShardSpeed = 8f, ShardLife = 0.9f, ShardSize = 0.26f, RingSize = 8f, RingLife = 0.6f, Color = new Color(1f, 0.3f, 0.3f, 1f) };
 		public FeelMoment FreezePick = new() { Shake = 0.1f, Shards = 24, ShardSpeed = 6f, ShardLife = 0.5f, ShardSize = 0.2f, RingSize = 12f, RingLife = 0.5f, Color = new Color(0.45f, 0.75f, 1f, 1f) };
 		public FeelMoment ClearPick = new() { Shake = 0.2f, Shards = 40, ShardSpeed = 9f, ShardLife = 0.5f, ShardSize = 0.22f, RingSize = 16f, RingLife = 0.45f, Color = new Color(1f, 0.9f, 0.4f, 1f) };

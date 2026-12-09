@@ -24,6 +24,8 @@ MonoBehaviour:
   ShakeDecay: 2.5
   SmallShakeInterval: 0.12
   KillHitstopInterval: 1.2
+  CritHitstopInterval: 0.35
+  KillChainVisualScalePerStep: 0.12
   BurstsPerSecond: 30
   MaxParticles: 800
   EliteAuraInterval: 0.12
@@ -48,6 +50,19 @@ MonoBehaviour:
     RingSize: 2.4
     RingLife: 0.2
     Color: {r: 1, g: 1, b: 1, a: 1}
+  CriticalHit:
+    Shake: 0.14
+    Hitstop: 0.024
+    HitstopScale: 0.15
+    Shards: 14
+    ShardSpeed: 12
+    ShardLife: 0.36
+    ShardSize: 0.42
+    FlashSize: 4.2
+    FlashLife: 0.16
+    RingSize: 3.6
+    RingLife: 0.26
+    Color: {r: 1, g: 0.84, b: 0.25, a: 1}
   Kill:
     Shake: 0.05
     Hitstop: 0.03
@@ -80,6 +95,8 @@ MonoBehaviour:
     ShardSpeed: 9
     ShardLife: 0.6
     ShardSize: 0.26
+    FlashSize: 5.5
+    FlashLife: 0.2
     RingSize: 7
     RingLife: 0.45
     Color: {r: 1, g: 0.72, b: 0.3, a: 1}
@@ -124,6 +141,8 @@ MonoBehaviour:
     ShardSpeed: 11
     ShardLife: 0.8
     ShardSize: 0.3
+    FlashSize: 8
+    FlashLife: 0.28
     RingSize: 14
     RingLife: 0.7
     Color: {r: 1, g: 0.35, b: 0.3, a: 1}
@@ -135,6 +154,8 @@ MonoBehaviour:
     ShardSpeed: 14
     ShardLife: 1.2
     ShardSize: 0.34
+    FlashSize: 11
+    FlashLife: 0.35
     RingSize: 20
     RingLife: 0.9
     Color: {r: 1, g: 0.9, b: 0.55, a: 1}

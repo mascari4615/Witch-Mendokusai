@@ -119,6 +119,36 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Critical_hit_moment_exceeds_normal_hit_impact()
+		{
+			SurvivalFeelConfig config = AssetDatabase.LoadAssetAtPath<SurvivalFeelConfig>("Assets/_WitchMendokusai/Domain/Dungeon/Survival/SurvivalFeelConfig.asset");
+			Assert.IsNotNull(config);
+			Assert.Greater(config.CriticalHit.Shake, config.Hit.Shake);
+			Assert.Greater(config.CriticalHit.Shards, config.Hit.Shards);
+			Assert.Greater(config.CriticalHit.FlashSize, config.Hit.FlashSize);
+			Assert.Greater(config.CriticalHit.RingSize, config.Hit.RingSize);
+		}
+
+		[Test]
+		public void Elite_and_boss_moments_have_camera_facing_flash()
+		{
+			SurvivalFeelConfig config = AssetDatabase.LoadAssetAtPath<SurvivalFeelConfig>("Assets/_WitchMendokusai/Domain/Dungeon/Survival/SurvivalFeelConfig.asset");
+			Assert.IsNotNull(config);
+			Assert.Greater(config.EliteKill.FlashSize, 0f);
+			Assert.Greater(config.BossSpawn.FlashSize, 0f);
+			Assert.Greater(config.BossKill.FlashSize, 0f);
+		}
+
+		[Test]
+		public void Kill_chain_visual_scale_grows_with_step()
+		{
+			Assert.AreEqual(1f, SurvivalFeel.KillChainVisualScale(0, 0.12f), 0.0001f);
+			Assert.AreEqual(1f, SurvivalFeel.KillChainVisualScale(-2, 0.12f), 0.0001f);
+			Assert.AreEqual(1f, SurvivalFeel.KillChainVisualScale(3, 0f), 0.0001f);
+			Assert.AreEqual(1.48f, SurvivalFeel.KillChainVisualScale(4, 0.12f), 0.0001f);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)
