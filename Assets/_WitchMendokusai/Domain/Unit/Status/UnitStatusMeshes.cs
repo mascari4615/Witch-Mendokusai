@@ -11,6 +11,13 @@ namespace WitchMendokusai
 		private static readonly Dictionary<(int, float, float), Mesh> stars = new();
 		private static readonly Dictionary<(int, float), Mesh> rings = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			stars.Clear();
+			rings.Clear();
+		}
+
 		// 별: 앞뒤 면 (가운데가 볼록) 과 옆면. 앞은 -z (카메라를 볼 때 LookRotation 의 앞)
 		public static Mesh Star(int points, float innerRatio, float depth)
 		{

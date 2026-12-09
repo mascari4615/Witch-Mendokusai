@@ -17,6 +17,13 @@ namespace WitchMendokusai
 		private static readonly Dictionary<MonsterObject, Link> links = new();
 		private static readonly List<MonsterObject> stale = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			links.Clear();
+			stale.Clear();
+		}
+
 		public static void Register(MonsterObject boss, MonsterObject part, float damageShare)
 		{
 			Prune();

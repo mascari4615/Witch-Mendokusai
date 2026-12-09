@@ -75,6 +75,9 @@ namespace WitchMendokusai
 		private readonly List<SpriteRenderer> hidShadows = new();
 		private static readonly HashSet<GameObject> hiddenMonsters = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStaticHiddenMonsters() => hiddenMonsters.Clear();
+
 		// 자동 조준이 거를 것. 숨은 몸이 없으면 바로 끝
 		public static bool IsHiddenMonster(GameObject candidate) => hiddenMonsters.Count > 0 && hiddenMonsters.Contains(candidate);
 

@@ -10,6 +10,13 @@ namespace WitchMendokusai
 		private static readonly Dictionary<string, Mesh> meshes = new();
 		private static MaterialPropertyBlock propertyBlock;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			meshes.Clear();
+			propertyBlock = null;
+		}
+
 		public static void Build(MapObjectModel model, Transform parent, MapObjectSettings settings)
 		{
 			GameObject root = new("Model");
