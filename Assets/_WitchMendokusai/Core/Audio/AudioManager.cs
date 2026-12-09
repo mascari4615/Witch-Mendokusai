@@ -272,6 +272,28 @@ namespace WitchMendokusai
 			}
 		}
 
+		public void PlaySfx(string eventPath, float pitch)
+		{
+			if (Mathf.Approximately(pitch, 1f))
+			{
+				PlaySfx(eventPath);
+				return;
+			}
+			if (audioReady == false || string.IsNullOrEmpty(eventPath))
+				return;
+			try
+			{
+				EventInstance instance = RuntimeManager.CreateInstance(eventPath);
+				instance.setPitch(pitch);
+				instance.start();
+				instance.release();
+			}
+			catch (EventNotFoundException)
+			{
+				Debug.LogWarning($"[AudioManager] FMOD event not found: '{eventPath}', sfx skip");
+			}
+		}
+
 		// 앞 곡은 페이드로 내보내고 새 곡 시작. 경로가 비면 조용히 둠
 		private void StartMusicEvent(string eventPath)
 		{

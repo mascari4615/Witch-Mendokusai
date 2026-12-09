@@ -97,5 +97,14 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(0.65f, DamageAudioFeedback.ComputeBaseHitVolume(DamageType.Critical, 0.65f), 0.0001f);
 			Assert.AreEqual(0f, DamageAudioFeedback.ComputeBaseHitVolume(DamageType.Critical, -0.5f), 0.0001f);
 		}
+
+		[Test]
+		public void UiSfx_ComputePitch_AppliesBoundedJitter()
+		{
+			Assert.AreEqual(1f, UiSfx.ComputePitch(0f, 1f), 0.0001f);
+			Assert.AreEqual(1.03f, UiSfx.ComputePitch(0.03f, 1f), 0.0001f);
+			Assert.AreEqual(0.97f, UiSfx.ComputePitch(0.03f, -1f), 0.0001f);
+			Assert.AreEqual(1.03f, UiSfx.ComputePitch(0.03f, 5f), 0.0001f);
+		}
 	}
 }

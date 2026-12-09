@@ -47,7 +47,18 @@ namespace WitchMendokusai
 			Played.Invoke(sfxEvent);
 
 			if (AudioManager.TryGetExistingInstance(out AudioManager audioManager))
-				audioManager.PlaySfx(entry.EventPath);
+			{
+				float pitch = ComputePitch(entry.PitchJitter, UnityEngine.Random.Range(-1f, 1f));
+				audioManager.PlaySfx(entry.EventPath, pitch);
+			}
+		}
+
+		// UI 효과음 음높이 흔들림 계산 (randomUnit 은 -1 ~ 1)
+		public static float ComputePitch(float pitchJitter, float randomUnit)
+		{
+			if (pitchJitter <= 0f)
+				return 1f;
+			return 1f + Mathf.Clamp(randomUnit, -1f, 1f) * pitchJitter;
 		}
 	}
 }
