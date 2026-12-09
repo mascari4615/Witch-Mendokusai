@@ -18,6 +18,7 @@ namespace WitchMendokusai
 		[SerializeField] private string blockedText = "막힘";
 		[SerializeField] private string progressFormat = "{0}/{1}";
 		[SerializeField] private Color blockedColor = new(0.886f, 0.345f, 0.298f, 1f);
+		[SerializeField] private Color nearReadyColor = new(1f, 0.82f, 0.35f, 1f);
 		[SerializeField] private Color progressColor = Color.white;
 
 		private sealed class ChipEntry
@@ -28,6 +29,7 @@ namespace WitchMendokusai
 		}
 
 		private readonly List<ChipEntry> chips = new();
+		private bool termAttached;
 
 		private ChipEntry RentChip(int index)
 		{
@@ -53,7 +55,11 @@ namespace WitchMendokusai
 		{
 			chipTemplate.SetActive(false);
 			root.SetActive(progressList.Count > 0);
-			UITermIcon.Attach(label, theme, SurvivalTerm.Evolution);
+			if (termAttached == false)
+			{
+				termAttached = true;
+				UITermIcon.Attach(label, theme, SurvivalTerm.Evolution);
+			}
 
 			for (int i = 0; i < progressList.Count; i++)
 			{
@@ -61,11 +67,16 @@ namespace WitchMendokusai
 				ChipEntry chip = RentChip(i);
 				chip.Icon.sprite = progress.Card.Sprite;
 				chip.State.text = Describe(progress);
-				chip.State.color = progress.IsBlocked ? blockedColor : progress.IsReady ? theme.MaxColor : progressColor;
+				bool nearReady = IsNearReady(progress.Current, progress.Required, progress.IsOwned, progress.IsReady, progress.IsBlocked);
+				chip.State.color = progress.IsBlocked ? blockedColor : progress.IsReady ? theme.MaxColor : nearReady ? nearReadyColor : progressColor;
 			}
 			for (int i = progressList.Count; i < chips.Count; i++)
 				chips[i].Root.SetActive(false);
 		}
+
+		// 진화 조건이 1단계만 남은 임박 상태 판정
+		public static bool IsNearReady(int current, int required, bool isOwned, bool isReady, bool isBlocked)
+			=> isOwned == false && isReady == false && isBlocked == false && required > 1 && current == required - 1;
 
 		private string Describe(CardEvolutionProgress progress)
 		{

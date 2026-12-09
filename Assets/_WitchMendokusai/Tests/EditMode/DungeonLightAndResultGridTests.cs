@@ -161,5 +161,16 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(18f, UIChoiceCard.ComputeTargetLift(false, true, 18f), 0.0001f);
 			Assert.AreEqual(18f, UIChoiceCard.ComputeTargetLift(true, true, 18f), 0.0001f);
 		}
+
+		[Test]
+		public void EvolutionStrip_IsNearReady_HighlightsOneStepRemainingOnly()
+		{
+			Assert.IsTrue(UIEvolutionStrip.IsNearReady(4, 5, false, false, false));
+			Assert.IsFalse(UIEvolutionStrip.IsNearReady(3, 5, false, false, false));
+			Assert.IsFalse(UIEvolutionStrip.IsNearReady(5, 5, false, true, false));
+			Assert.IsFalse(UIEvolutionStrip.IsNearReady(4, 5, true, false, false));
+			Assert.IsFalse(UIEvolutionStrip.IsNearReady(4, 5, false, false, true));
+			Assert.IsFalse(UIEvolutionStrip.IsNearReady(0, 1, false, false, false));
+		}
 	}
 }
