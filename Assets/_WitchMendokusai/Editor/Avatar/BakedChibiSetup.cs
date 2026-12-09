@@ -30,7 +30,7 @@ namespace WitchMendokusai.EditorTools
 		private const string MODELS_ASSET = "Assets/_WitchMendokusai/Domain/Doll/_Common/Resources/PlayerAvatarModels.asset";
 		private const string CLIP_PREFIX = "Armature|";
 		private const string HEAD_BONE = "Head";
-		private const string BODY_SHADER_NAME = "Universal Render Pipeline/Unlit";
+		private const string BODY_SHADER_NAME = "WM/Avatar Unlit";
 		private const float HAT_WIDTH_RATIO = 0.36f;
 		private const float HAT_SINK_RATIO = 0.03f;
 		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };

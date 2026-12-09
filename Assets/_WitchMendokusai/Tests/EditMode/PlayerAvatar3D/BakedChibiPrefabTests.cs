@@ -83,7 +83,7 @@ namespace WitchMendokusai.Tests
 				foreach (Material material in renderer.sharedMaterials)
 				{
 					Assert.That(material, Is.Not.Null, entryId + " " + renderer.name);
-					Assert.That(material.shader.name, Is.EqualTo("Universal Render Pipeline/Unlit"), entryId);
+					Assert.That(material.shader.name, Is.EqualTo("WM/Avatar Unlit"), entryId);
 					Assert.That(material.GetTexture("_BaseMap"), Is.Not.Null, entryId + " 텍스처");
 				}
 			}
