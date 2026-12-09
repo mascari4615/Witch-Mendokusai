@@ -14,6 +14,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("한 번에 채우는 양 (최대 체력 비율)"), Range(0f, 1f)] private float healRatio = 0.2f;
 		[SerializeField, Tooltip("퍼지는 고리")] private CombatFx pulseFx;
 		[SerializeField, Tooltip("고리가 보이는 초"), Min(0.05f)] private float pulseSeconds = 0.45f;
+		[SerializeField, Tooltip("치유가 적용됐을 때 재생할 효과음")] private CombatSfxEvent healSfx = CombatSfxEvent.Heal;
 
 		public override string KindName => "치유 파동";
 
@@ -44,14 +45,22 @@ namespace WitchMendokusai
 			// 고리는 그 자리에 남김. 몸을 따라가면 0.45초 안에 풀에서 다른 몬스터로 다시 나온 몸을 따라감
 			if (pulseFx != null)
 				pulseFx.Play(new CombatFxContext { Position = center, Radius = radius, Seconds = pulseSeconds });
+			bool healedAny = false;
 			foreach (GameObject candidate in ObjectBufferManager.GetObjects(ObjectType.Monster))
 			{
+				if (candidate == null || candidate.activeInHierarchy == false)
+					continue;
 				if (IsNear(center, candidate.transform.position, radius) == false || candidate.TryGetComponent(out MonsterObject ally) == false || CanReceive(monster, ally) == false)
 					continue;
 				int amount = HealAmount(ally.UnitStat[UnitStatType.HP_MAX], ally.UnitStat[UnitStatType.HP_CUR], healRatio);
 				if (amount > 0)
+				{
 					ally.ReceiveHeal(amount);
+					healedAny = true;
+				}
 			}
+			if (healedAny)
+				CombatSfx.Play(healSfx, center);
 		}
 
 		private static bool IsNear(Vector3 center, Vector3 position, float radius)

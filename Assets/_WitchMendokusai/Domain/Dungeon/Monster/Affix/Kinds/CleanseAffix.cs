@@ -11,6 +11,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("지울 상태이상")] private UnitStatusType status = UnitStatusType.Brand;
 		[SerializeField, Tooltip("지우는 순간 주인공 자리 그림. 비우면 없음")] private CombatFx cleanseFx;
 		[SerializeField, Min(0.1f)] private float cleanseFxRadius = 1.2f;
+		[SerializeField, Tooltip("상태이상 해제 시 재생할 효과음")] private CombatSfxEvent cleanseSfx = CombatSfxEvent.Heal;
 
 		public override string KindName => "쓰러지면 해제";
 
@@ -22,6 +23,7 @@ namespace WitchMendokusai
 			if (player == null || player.IsAlive == false || UnitStatus.Has(player, status) == false)
 				return;
 			UnitStatus.Consume(player, status);
+			CombatSfx.Play(cleanseSfx, player.transform.position);
 			if (cleanseFx != null)
 				cleanseFx.Play(new CombatFxContext { Position = player.transform.position, Follow = player.transform, Radius = cleanseFxRadius });
 		}

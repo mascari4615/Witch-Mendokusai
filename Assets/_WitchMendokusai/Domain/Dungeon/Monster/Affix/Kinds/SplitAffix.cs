@@ -11,6 +11,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("갈라져 나오는 몬스터. 분열 특징이 없는 것")] private Monster child;
 		[SerializeField, Tooltip("갈라지는 수"), Min(1)] private int count = 2;
 		[SerializeField, Tooltip("쓰러진 자리에서 퍼지는 거리 (m)"), Min(0f)] private float spread = 1.1f;
+		[SerializeField, Tooltip("분열 시 재생할 효과음")] private CombatSfxEvent splitSfx = CombatSfxEvent.MonsterPop;
 
 		public override string KindName => "분열";
 
@@ -25,6 +26,7 @@ namespace WitchMendokusai
 		{
 			if (child == null)
 				return;
+			CombatSfx.Play(splitSfx, position);
 			for (int i = 0; i < count; i++)
 				SummonMonsterAttack.SpawnMonster(child, SpotAround(position, i, count, spread));
 		}
