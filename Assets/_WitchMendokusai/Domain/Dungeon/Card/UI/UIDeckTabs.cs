@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -196,6 +195,8 @@ namespace WitchMendokusai
 
 		public void ShowInfo(CardData card, string description)
 		{
+			if (card == null)
+				return;
 			infoName.text = card.Name;
 			infoText.text = description;
 			skillTreeTab.Preview(card);
