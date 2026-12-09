@@ -213,6 +213,16 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Low_health_vignette_intensifies_as_hp_drops()
+		{
+			Assert.AreEqual(0f, SurvivalLowHealthVignette.ComputeLowHealthTarget(0.5f, 0.3f, 0.35f, 0.35f, 1.1f, 0f), 0.0001f);
+			float mild = SurvivalLowHealthVignette.ComputeLowHealthTarget(0.25f, 0.3f, 0.35f, 0f, 1.1f, 0f);
+			float critical = SurvivalLowHealthVignette.ComputeLowHealthTarget(0.05f, 0.3f, 0.35f, 0f, 1.1f, 0f);
+			Assert.Greater(mild, 0.35f);
+			Assert.Greater(critical, mild);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

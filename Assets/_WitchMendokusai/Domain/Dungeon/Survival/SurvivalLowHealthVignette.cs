@@ -15,8 +15,14 @@ namespace WitchMendokusai
 		private PlayerProvider playerProvider;
 		private Image image;
 		private Image hitImage;
+		private Texture2D edgeTexture;
+		private Sprite edgeSprite;
+		private Texture2D hitTexture;
+		private Sprite hitSprite;
 		private float weight;
 		private float hitPeak;
+		private float lastEdgeAlpha = -1f;
+		private float lastHitAlpha = -1f;
 		// 피격 뒤 경과 (FeelTime). 녹화 중에도 실제 속도
 		private float hitAge = float.PositiveInfinity;
 
@@ -34,8 +40,20 @@ namespace WitchMendokusai
 			canvas.renderMode = RenderMode.ScreenSpaceOverlay;
 			canvas.sortingOrder = config.LowHealthSortingOrder;
 
-			image = BuildEdgeImage("Edge", canvasObject.transform, config.LowHealthInnerRadius, config.LowHealthEdgePower);
-			hitImage = BuildEdgeImage("Hit edge", canvasObject.transform, config.PlayerHit.EdgeInnerRadius, config.LowHealthEdgePower);
+			image = BuildEdgeImage("Edge", canvasObject.transform, config.LowHealthInnerRadius, config.LowHealthEdgePower, out edgeTexture, out edgeSprite);
+			hitImage = BuildEdgeImage("Hit edge", canvasObject.transform, config.PlayerHit.EdgeInnerRadius, config.LowHealthEdgePower, out hitTexture, out hitSprite);
+		}
+
+		private void OnDestroy()
+		{
+			if (edgeSprite != null)
+				Destroy(edgeSprite);
+			if (edgeTexture != null)
+				Destroy(edgeTexture);
+			if (hitSprite != null)
+				Destroy(hitSprite);
+			if (hitTexture != null)
+				Destroy(hitTexture);
 		}
 
 		/// <summary> 피격 직후 가장자리 번쩍임. 사라지는 중에 오면 더 짙은 쪽으로 다시 시작 </summary>
@@ -58,7 +76,7 @@ namespace WitchMendokusai
 			return hitPeak * (1f - fade) * (1f - fade);
 		}
 
-		private static Image BuildEdgeImage(string imageName, Transform parent, float innerRadius, float power)
+		private static Image BuildEdgeImage(string imageName, Transform parent, float innerRadius, float power, out Texture2D texture, out Sprite sprite)
 		{
 			GameObject imageObject = new(imageName, typeof(RectTransform), typeof(Image));
 			RectTransform rect = (RectTransform)imageObject.transform;
@@ -69,14 +87,15 @@ namespace WitchMendokusai
 			rect.offsetMax = Vector2.zero;
 			Image edgeImage = imageObject.GetComponent<Image>();
 			edgeImage.raycastTarget = false;
-			edgeImage.sprite = BuildEdgeSprite(innerRadius, power);
+			sprite = BuildEdgeSprite(innerRadius, power, out texture);
+			edgeImage.sprite = sprite;
 			edgeImage.color = Color.clear;
 			return edgeImage;
 		}
 
-		private static Sprite BuildEdgeSprite(float innerRadius, float power)
+		private static Sprite BuildEdgeSprite(float innerRadius, float power, out Texture2D texture)
 		{
-			Texture2D texture = new(TEXTURE_SIZE, TEXTURE_SIZE, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "LowHealthEdge" };
+			texture = new Texture2D(TEXTURE_SIZE, TEXTURE_SIZE, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "LowHealthEdge" };
 			Color[] pixels = new Color[TEXTURE_SIZE * TEXTURE_SIZE];
 			float half = (TEXTURE_SIZE - 1) * 0.5f;
 			for (int y = 0; y < TEXTURE_SIZE; y++)
@@ -95,6 +114,17 @@ namespace WitchMendokusai
 			return Sprite.Create(texture, new Rect(0, 0, TEXTURE_SIZE, TEXTURE_SIZE), new Vector2(0.5f, 0.5f));
 		}
 
+		// 저체력 경고 목표 세기 (체력이 낮을수록 심장 박동 속도 가속)
+		public static float ComputeLowHealthTarget(float hpRatio, float threshold, float minWeight, float pulseDepth, float pulseSpeed, float time)
+		{
+			if (threshold <= 0f || hpRatio >= threshold)
+				return 0f;
+			float danger = Mathf.Clamp01(1f - hpRatio / threshold);
+			float speed = pulseSpeed * Mathf.Lerp(1f, 1.6f, danger);
+			float pulse = 1f - pulseDepth * (0.5f + 0.5f * Mathf.Sin(time * speed * Mathf.PI * 2f));
+			return Mathf.Lerp(minWeight, 1f, danger) * pulse;
+		}
+
 		private void Update()
 		{
 			if (image == null)
@@ -106,22 +136,27 @@ namespace WitchMendokusai
 			if (config.LowHealthWarning && inRun && player != null && player.UnitStat[UnitStatType.HP_MAX] > 0)
 			{
 				float ratio = (float)player.UnitStat[UnitStatType.HP_CUR] / player.UnitStat[UnitStatType.HP_MAX];
-				if (ratio < config.LowHealthThreshold)
-				{
-					float danger = 1f - ratio / config.LowHealthThreshold;
-					float pulse = 1f - config.LowHealthPulseDepth * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * config.LowHealthPulseSpeed * Mathf.PI * 2f));
-					target = Mathf.Lerp(config.LowHealthMinWeight, 1f, danger) * pulse;
-				}
+				target = ComputeLowHealthTarget(ratio, config.LowHealthThreshold, config.LowHealthMinWeight, config.LowHealthPulseDepth, config.LowHealthPulseSpeed, Time.unscaledTime);
 			}
 			weight = Mathf.MoveTowards(weight, target, config.LowHealthFadeSpeed * Time.unscaledDeltaTime);
-			Color color = config.LowHealthColor;
-			color.a *= weight * config.LowHealthMaxAlpha;
-			image.color = color;
+			float edgeAlpha = config.LowHealthColor.a * weight * config.LowHealthMaxAlpha;
+			if (Mathf.Approximately(edgeAlpha, lastEdgeAlpha) == false)
+			{
+				lastEdgeAlpha = edgeAlpha;
+				Color color = config.LowHealthColor;
+				color.a = edgeAlpha;
+				image.color = color;
+			}
 
-			Color hitColor = config.PlayerHit.EdgeColor;
-			hitColor.a *= inRun ? HitAlpha() : 0f;
+			float hitAlpha = config.PlayerHit.EdgeColor.a * (inRun ? HitAlpha() : 0f);
 			hitAge += FeelTime.Delta;
-			hitImage.color = hitColor;
+			if (Mathf.Approximately(hitAlpha, lastHitAlpha) == false)
+			{
+				lastHitAlpha = hitAlpha;
+				Color hitColor = config.PlayerHit.EdgeColor;
+				hitColor.a = hitAlpha;
+				hitImage.color = hitColor;
+			}
 		}
 	}
 }
