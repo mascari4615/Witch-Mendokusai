@@ -12246,8 +12246,8 @@ MonoBehaviour:
   headRenderer: {fileID: 6211528932960658215}
   bodyRenderer: {fileID: 8384957213776914705}
   invincibleBlinkInterval: 0.1
-  cameraFadeStartDistance: 2
-  cameraFadeEndDistance: 1
+  cameraFadeStartDistance: 0.7
+  cameraFadeEndDistance: 0.3
 --- !u!114 &6262708460998372854
 MonoBehaviour:
   m_ObjectHideFlags: 0
