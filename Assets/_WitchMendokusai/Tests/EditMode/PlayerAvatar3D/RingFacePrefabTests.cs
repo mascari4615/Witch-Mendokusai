@@ -83,6 +83,35 @@ namespace WitchMendokusai.Tests
 			}
 		}
 
+		[Test]
+		public void Ring_shows_all_twelve_expressions_the_three_it_has_and_the_base_face_for_the_rest()
+		{
+			GameObject instance = Object.Instantiate(Prefab());
+			try
+			{
+				AvatarFaceShapeDriver driver = instance.GetComponent<AvatarFaceShapeDriver>();
+				string[] poses = { "determined", "sad", "surprised" };
+				foreach (AvatarExpression expression in (AvatarExpression[])System.Enum.GetValues(typeof(AvatarExpression)))
+				{
+					string own = AvatarFaceShapeDriver.DefaultShapeName(expression);
+					Assert.DoesNotThrow(() => driver.Show(expression, 0f), expression.ToString());
+					foreach (SkinnedMeshRenderer part in driver.Parts)
+					{
+						foreach (string pose in poses)
+						{
+							int shape = part.sharedMesh.GetBlendShapeIndex(pose);
+							if (shape >= 0)
+								Assert.That(part.GetBlendShapeWeight(shape), Is.EqualTo(pose == own ? 100f : 0f).Within(1e-3f), part.name + " " + expression + " " + pose);
+						}
+					}
+				}
+			}
+			finally
+			{
+				Object.DestroyImmediate(instance);
+			}
+		}
+
 		// 셰이프 키가 가장 많이 옮기는 꼭짓점의 거리. 키가 없으면 -1
 		private static float LargestMove(Mesh mesh, string shapeName)
 		{

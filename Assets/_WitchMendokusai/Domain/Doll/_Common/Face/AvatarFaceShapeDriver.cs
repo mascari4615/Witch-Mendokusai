@@ -8,7 +8,8 @@ namespace WitchMendokusai
 	/// 3D 아바타 얼굴의 표정을 한 벌 부품 메시의 블렌드셰이프로 만듦. 부품 (눈 층, 입, 눈썹, 주름) 은 갈아 끼우지 않고 키 값만 바뀜
 	/// - 표정표는 표정마다 쓸 키 이름 하나 (비우면 기본 얼굴). 표정이 바뀌면 키 값이 expressionSpeed 로 따라감
 	/// - 깜빡임은 blink 키. 표정 중 깜빡임은 보정 키 "blink@표정" 에 (표정 값 x 깜빡임 값) 을 더 씀 (굽기의 rig.weights 와 같은 식)
-	/// - 키가 부품마다 다 있지는 않음 (눈알은 blink 가 없음). 모든 부품에 없는 이름은 오류
+	/// - 키가 부품마다 다 있지는 않음 (눈알은 blink 가 없음). blink 키가 어느 부품에도 없으면 오류 (얼굴이 아님)
+	/// - 표정 키 (포즈와 blink@포즈 한 쌍) 가 어느 부품에도 없는 표정, 표정표에 없는 표정은 한 번만 경고하고 기본 얼굴. 캐릭터마다 FBX 가 가진 표정 수가 달라도 안 죽음
 	/// - 부품은 프리팹에서 꺼 두고 몸 렌더러를 따라 켬. 그래서 PlayerAvatar.Renderers (1인칭 숨김, 색 합성, 잔상) 에 안 들어가며, 몸의 색 (_BaseColor 속성 블록) 은 여기서 따라 씀
 	/// - 눈을 거의 다 감으면 눈알 부품을 끔. 눈구멍 마스크가 닫혀도 곡면을 옆에서 보면 얇은 틈으로 흰자가 비침
 	/// </summary>
@@ -42,21 +43,13 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("부품 가운데 눈알 층 (흰자, 홍채, 동공, 하이라이트, 아래 눈꺼풀 선)")] private SkinnedMeshRenderer[] eyeballParts = Array.Empty<SkinnedMeshRenderer>();
 		[SerializeField, Range(0.5f, 1f), Tooltip("깜빡임 세기가 이 값 이상이면 눈알 층을 끔")] private float eyesShutBlink = 0.85f;
 		[SerializeField, Tooltip("몸 렌더러. 꺼져 있으면 부품도 끄고 (1인칭 숨김), 이 렌더러의 색을 부품도 따라감")] private Renderer bodyRenderer;
-		[SerializeField, Tooltip("표정표. 모든 표정이 한 번씩 있어야 함. 기쁨, 환희, 아픔은 아직 모양이 없어 기본 얼굴")]
-		private Look[] looks =
-		{
-			new(AvatarExpression.Neutral, string.Empty),
-			new(AvatarExpression.Happy, string.Empty),
-			new(AvatarExpression.Joy, string.Empty),
-			new(AvatarExpression.Determined, "determined"),
-			new(AvatarExpression.Hurt, string.Empty),
-			new(AvatarExpression.Surprised, "surprised"),
-			new(AvatarExpression.Sad, "sad"),
-		};
+		[SerializeField, Tooltip("표정표. 표정마다 한 줄 (같은 표정이 두 번이면 오류). 표에 없거나 키가 FBX 에 없는 표정은 기본 얼굴. 기본 값은 표정 이름의 소문자 (DefaultLooks)")]
+		private Look[] looks = DefaultLooks();
 		[SerializeField, Tooltip("깜빡임 블렌드셰이프 이름. 표정 보정 키는 이 이름 뒤에 @표정")] private string blinkShapeName = "blink";
 		[SerializeField, Min(0.1f), Tooltip("표정이 바뀔 때 키 값이 따라가는 빠르기 (초당 0 에서 1 사이 변화량)")] private float expressionSpeed = 8f;
 
 		private readonly Dictionary<AvatarExpression, int> poseByExpression = new();
+		private readonly HashSet<string> warned = new();
 		private PartShapes[] partShapes;
 		private float[] poseWeights;
 		private MaterialPropertyBlock bodyBlock;
@@ -65,6 +58,19 @@ namespace WitchMendokusai
 		private bool isInitialized;
 
 		public IReadOnlyList<SkinnedMeshRenderer> Parts => parts;
+
+		/// <summary> 얼굴 FBX 의 블렌드셰이프 이름 규칙: 표정 이름의 소문자. 기본 표정 (Neutral) 은 키가 없는 기본 얼굴 </summary>
+		public static string DefaultShapeName(AvatarExpression expression) => expression == AvatarExpression.Neutral ? string.Empty : expression.ToString().ToLowerInvariant();
+
+		/// <summary> 표정 열거형 전부에 규칙 이름을 붙인 표. 새 표정이 열거형에 생기면 따라 늘어남 </summary>
+		public static Look[] DefaultLooks()
+		{
+			AvatarExpression[] expressions = (AvatarExpression[])Enum.GetValues(typeof(AvatarExpression));
+			Look[] defaults = new Look[expressions.Length];
+			for (int index = 0; index < expressions.Length; index++)
+				defaults[index] = new Look(expressions[index], DefaultShapeName(expressions[index]));
+			return defaults;
+		}
 
 		private void Awake() => EnsureInitialized();
 
@@ -92,11 +98,19 @@ namespace WitchMendokusai
 			Write(blink);
 		}
 
+		// 표정표에 없는 표정은 기본 얼굴 (-1)
 		private int PoseOf(AvatarExpression expression)
 		{
-			if (poseByExpression.TryGetValue(expression, out int pose) == false)
-				throw new InvalidOperationException($"{name}: 표정 {expression} 가 표정표에 없음");
-			return pose;
+			if (poseByExpression.TryGetValue(expression, out int pose))
+				return pose;
+			WarnOnce($"{name}: 표정 {expression} 가 표정표에 없어 기본 얼굴로 둠");
+			return -1;
+		}
+
+		private void WarnOnce(string message)
+		{
+			if (warned.Add(message))
+				Debug.LogWarning(message);
 		}
 
 		private void EnsureInitialized()
@@ -107,7 +121,7 @@ namespace WitchMendokusai
 				throw new InvalidOperationException($"{name}: 얼굴 부품이나 몸 렌더러가 비어 있음");
 
 			List<string> poseNames = new();
-			poseByExpression.Clear();
+			Dictionary<AvatarExpression, int> declaredPose = new();
 			foreach (Look look in looks)
 			{
 				int pose = -1;
@@ -120,9 +134,9 @@ namespace WitchMendokusai
 						poseNames.Add(look.ShapeName);
 					}
 				}
-				if (poseByExpression.ContainsKey(look.Expression))
+				if (declaredPose.ContainsKey(look.Expression))
 					throw new InvalidOperationException($"{name}: 표정 {look.Expression} 가 표정표에 두 번 있음");
-				poseByExpression.Add(look.Expression, pose);
+				declaredPose.Add(look.Expression, pose);
 			}
 
 			HashSet<string> found = new();
@@ -140,12 +154,18 @@ namespace WitchMendokusai
 				}
 				partShapes[partIndex] = shapes;
 			}
-			foreach (string poseName in poseNames)
-			{
-				Require(found, poseName);
-				Require(found, blinkShapeName + "@" + poseName);
-			}
 			Require(found, blinkShapeName);
+			// 포즈 키와 보정 키 (blink@포즈) 가 한 쌍으로 있어야 쓸 수 있는 표정. 없으면 기본 얼굴
+			bool[] usable = new bool[poseNames.Count];
+			for (int pose = 0; pose < poseNames.Count; pose++)
+			{
+				usable[pose] = found.Contains(poseNames[pose]) && found.Contains(blinkShapeName + "@" + poseNames[pose]);
+				if (usable[pose] == false)
+					WarnOnce($"{name}: 표정 키 '{poseNames[pose]}' 나 '{blinkShapeName}@{poseNames[pose]}' 가 어느 얼굴 부품에도 없어 기본 얼굴로 둠");
+			}
+			poseByExpression.Clear();
+			foreach (KeyValuePair<AvatarExpression, int> declared in declaredPose)
+				poseByExpression.Add(declared.Key, declared.Value >= 0 && usable[declared.Value] ? declared.Value : -1);
 
 			poseWeights = new float[poseNames.Count];
 			bodyBlock = new MaterialPropertyBlock();

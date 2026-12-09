@@ -18,7 +18,6 @@ namespace WitchMendokusai.EditorTools
 	/// </summary>
 	public static class AvatarTearSetup
 	{
-		private const string ROOT = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/";
 		private const string TEAR_FOLDER = "Tear/";
 		private const string PATCH_OBJECT_NAME = "TearPatch";
 		private const string SHADER_NAME = "WM/Avatar Tear";
@@ -46,7 +45,8 @@ namespace WitchMendokusai.EditorTools
 		private static void RunFromMenu()
 		{
 			StringBuilder log = new();
-			Apply(ROOT + "Ring/", "ring", ROOT + "Ring/RingChibiRig.prefab", log);
+			AvatarFaceCharacter ring = AvatarFaceCharacters.Ring;
+			Apply(ring.Folder, ring.Id, ring.RigPrefabPath, log);
 			AssetDatabase.SaveAssets();
 			Debug.Log(log.ToString());
 		}

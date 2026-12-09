@@ -17,15 +17,16 @@ namespace WitchMendokusai.EditorTools
 	/// </summary>
 	public static class BakedChibiSetup
 	{
+		// 폴더와 파일 이름 앞은 얼굴 캐릭터 표 (AvatarFaceCharacters) 와 같은 자리
 		private sealed class Character
 		{
 			public string Key;
 			public string DisplayName;
-			public string Folder;
-			public string Prefix;
+			public AvatarFaceCharacter Face;
+			public string Folder => Face.Folder;
+			public string Prefix => Face.Id;
 		}
 
-		private const string ROOT = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/";
 		private const string MODELS_ASSET = "Assets/_WitchMendokusai/Domain/Doll/_Common/Resources/PlayerAvatarModels.asset";
 		private const string CLIP_PREFIX = "Armature|";
 		private const string HEAD_BONE = "Head";
@@ -34,11 +35,11 @@ namespace WitchMendokusai.EditorTools
 		private const float HAT_SINK_RATIO = 0.03f;
 		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };
 
-		// Prefix 는 파일 이름 앞 (yon 이면 YonChibiRig.fbx, yon_basecolor.jpg). 모델 파일 이름은 Folder 안에 이미 있어야 함
+		// 파일 이름 앞은 캐릭터 Id (yon 이면 YonChibiRig.fbx, yon_basecolor.jpg). 모델 파일 이름은 폴더 안에 이미 있어야 함
 		private static readonly Character[] CHARACTERS =
 		{
-			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Folder = ROOT + "Yon/", Prefix = "yon" },
-			new Character { Key = "ring_chibi", DisplayName = "링 치비", Folder = ROOT + "Ring/", Prefix = "ring" },
+			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Face = AvatarFaceCharacters.Yon },
+			new Character { Key = "ring_chibi", DisplayName = "링 치비", Face = AvatarFaceCharacters.Ring },
 		};
 
 		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring)")]

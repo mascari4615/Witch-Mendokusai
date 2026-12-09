@@ -139,7 +139,8 @@ namespace WitchMendokusai.Tests
 		public void All_seven_expressions_resolve_to_the_expected_parts()
 		{
 			SerializedProperty looks = serialized.FindProperty("looks");
-			Assert.That(looks.arraySize, Is.EqualTo(Enum.GetValues(typeof(AvatarExpression)).Length), "enum 값마다 한 칸");
+			// 옛 부품 구동자 캐릭터는 처음 7표정만 모양이 있음. 새 5개 (Sparkle 이후) 는 새 얼굴 (AvatarFaceShapeDriver) 캐릭터의 것
+			Assert.That(looks.arraySize, Is.EqualTo(EXPECTED_LOOKS.Count), "처음 7표정마다 한 칸");
 			HashSet<AvatarExpression> seen = new();
 			for (int index = 0; index < looks.arraySize; index++)
 			{

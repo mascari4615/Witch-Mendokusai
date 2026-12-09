@@ -82,6 +82,11 @@ namespace WitchMendokusai.Tests
 		[TestCase(AvatarExpression.Happy)]
 		[TestCase(AvatarExpression.Joy)]
 		[TestCase(AvatarExpression.Hurt)]
+		[TestCase(AvatarExpression.Sparkle)]
+		[TestCase(AvatarExpression.Smug)]
+		[TestCase(AvatarExpression.Angry)]
+		[TestCase(AvatarExpression.Sweat)]
+		[TestCase(AvatarExpression.Sleepy)]
 		public void An_expression_without_a_shape_leaves_the_base_face_and_still_blinks(AvatarExpression expression)
 		{
 			driver.Show(AvatarExpression.Sad, 0f);

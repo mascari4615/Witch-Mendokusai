@@ -4,7 +4,13 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	/// <summary> 3D 아바타 얼굴이 짓는 표정. 모양은 AvatarFaceDriver 의 표정표 (프리팹에 든 값) 가 정함 </summary>
+	/// <summary>
+	/// 3D 아바타 얼굴이 짓는 표정. 모양은 각 얼굴 구동자의 표정표 (프리팹에 든 값) 가 정함
+	/// - 값은 프리팹에 정수로 저장되므로 앞의 7개 (0 에서 6) 는 바꾸지 않고, 새 값은 맨 뒤에 더함
+	/// - 시안 12종과의 대응 (표정 시트 칸 이름): Neutral 기본, Happy ^ ^ 웃음, Joy 크게 웃음, Determined 단호, Hurt X 눈, Surprised 놀람, Sad 눈물,
+	///   Sparkle 반짝, Smug 의기양양, Angry 화남 힘줄, Sweat 땀, Sleepy 졸림 방울
+	/// - AvatarFaceShapeDriver 의 블렌드셰이프 이름은 기본으로 값 이름의 소문자 (Hurt 는 hurt). 얼굴 FBX 에 그 키가 없으면 기본 얼굴
+	/// </summary>
 	public enum AvatarExpression
 	{
 		Neutral = 0,
@@ -14,6 +20,11 @@ namespace WitchMendokusai
 		Hurt = 4,
 		Surprised = 5,
 		Sad = 6,
+		Sparkle = 7,
+		Smug = 8,
+		Angry = 9,
+		Sweat = 10,
+		Sleepy = 11,
 	}
 
 	/// <summary>

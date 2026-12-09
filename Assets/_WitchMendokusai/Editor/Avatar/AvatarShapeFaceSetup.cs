@@ -11,14 +11,14 @@ namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
 	/// 벡터 얼굴 부품 (Blender 내보내기: memo facearch tools/head_face_export.py) 을 치비 프리팹에 붙임. 다시 돌려도 같은 결과 (멱등)
-	/// 캐릭터 폴더의 Face/&lt;Name&gt;Face.fbx 가 있으면 붙음. 메시 이름의 층 (mask, sclera, iris ...) 이 재질을 정함
+	/// 캐릭터 (AvatarFaceCharacters 표) 폴더의 Face/&lt;Name&gt;Face.fbx 가 있으면 붙음. 메시 이름의 층 (mask, sclera, iris ...) 이 재질을 정함. 캐릭터마다 메뉴 한 줄, 파일이 없으면 이유를 대며 멈춤
 	/// 1. 모델 가져오기: 리그와 같은 축과 크기. 삼각형 순서가 곧 칠하는 순서라 메시 최적화를 끔
 	/// 2. 층마다 재질: 그리기 순서와 스텐실 (눈알 층은 눈구멍 안에서만, 아래 눈꺼풀 선은 홍채 위에서만)
 	/// 3. 프리팹: 부품을 Head 뼈 아래 Face 노드 (몸의 바인드 포즈) 에 놓음. 렌더러는 꺼 둠. 구운 얼굴 (AvatarFaceStatic) 을 AvatarFaceShapeDriver 로 갈고 반응과 눈물 구동자를 다시 이음
+	/// 4. 표정표: 얼굴 FBX 가 가진 키로 12 표정의 키 이름을 다시 정함 (AvatarFaceLooks). 없는 키의 표정은 기본 얼굴
 	/// </summary>
 	public static class AvatarShapeFaceSetup
 	{
-		private const string ROOT = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/";
 		private const string FACE_FOLDER = "Face/";
 		private const string FACE_OBJECT_NAME = "Face";
 		private const string PART_SHADER_NAME = "WM/Avatar Face Part";
@@ -62,19 +62,52 @@ namespace WitchMendokusai.EditorTools
 		};
 
 		[MenuItem("WM/Avatar/Setup Shape Face (Ring)")]
-		private static void RunFromMenu() => Debug.Log(RunRing());
+		private static void RunRingFromMenu() => RunFromMenu(AvatarFaceCharacters.Ring);
+
+		[MenuItem("WM/Avatar/Setup Shape Face (Yon)")]
+		private static void RunYonFromMenu() => RunFromMenu(AvatarFaceCharacters.Yon);
+
+		[MenuItem("WM/Avatar/Setup Shape Face (Alisa)")]
+		private static void RunAlisaFromMenu() => RunFromMenu(AvatarFaceCharacters.Alisa);
+
+		[MenuItem("WM/Avatar/Setup Shape Face (Timeto)")]
+		private static void RunTimetoFromMenu() => RunFromMenu(AvatarFaceCharacters.Timeto);
+
+		private static void RunFromMenu(AvatarFaceCharacter character)
+		{
+			if (TryRun(character, out string message))
+				Debug.Log(message);
+			else
+				Debug.LogWarning(message);
+		}
 
 		/// <summary> 링의 프리팹은 다시 만들지 않고 얼굴 부품과 눈물만 다시 붙임 </summary>
 		public static string RunRing()
 		{
-			StringBuilder log = new();
+			TryRun(AvatarFaceCharacters.Ring, out string message);
+			return message;
+		}
+
+		/// <summary>
+		/// 캐릭터의 프리팹은 다시 만들지 않고 얼굴 부품과 눈물 (구워져 있으면) 만 다시 붙임.
+		/// 파일이 모자라거나 리그에 옛 얼굴 구동자가 있으면 아무 자산도 만들지 않고 이유를 message 에 담아 false
+		/// </summary>
+		public static bool TryRun(AvatarFaceCharacter character, out string message)
+		{
 			AssetDatabase.Refresh();
-			const string RING_FOLDER = ROOT + "Ring/";
-			const string RING_PREFAB_PATH = RING_FOLDER + "RingChibiRig.prefab";
-			Apply(RING_FOLDER, "ring", RING_PREFAB_PATH, log);
-			AvatarTearSetup.ApplyIfBaked(RING_FOLDER, "ring", RING_PREFAB_PATH, log);
+			List<string> blockers = character.Blockers();
+			if (blockers.Count > 0)
+			{
+				message = "[face " + character.Id + "] 중단, 아무것도 만들지 않음: " + string.Join(" / ", blockers);
+				return false;
+			}
+			StringBuilder log = new();
+			Apply(character.Folder, character.Id, character.RigPrefabPath, log);
+			if (AvatarTearSetup.ApplyIfBaked(character.Folder, character.Id, character.RigPrefabPath, log) == false)
+				log.Append("[tear " + character.Id + "] 눈물 파일 없음, 건너뜀 (" + character.TearJsonPath + "); ");
 			AssetDatabase.SaveAssets();
-			return log.ToString();
+			message = log.ToString();
+			return true;
 		}
 
 		private static string Pascal(string prefix) => char.ToUpper(prefix[0]) + prefix.Substring(1);
@@ -230,6 +263,7 @@ namespace WitchMendokusai.EditorTools
 				for (int i = 0; i < eyeball.Length; i++)
 					eyeballList.GetArrayElementAtIndex(i).objectReferenceValue = eyeball[i];
 				serialized.FindProperty("bodyRenderer").objectReferenceValue = body;
+				WriteLooks(serialized, parts.Select(part => part.mesh), log);
 				serialized.ApplyModifiedPropertiesWithoutUndo();
 
 				Assign(root.GetComponent<AvatarReactionDriver>(), "face", driver);
@@ -241,6 +275,21 @@ namespace WitchMendokusai.EditorTools
 			{
 				PrefabUtility.UnloadPrefabContents(root);
 			}
+		}
+
+		// 표정표를 얼굴 FBX 의 키로 다시 씀. 모든 표정이 한 줄씩이고 키가 없는 표정은 빈 이름 (기본 얼굴)
+		private static void WriteLooks(SerializedObject serialized, IEnumerable<Mesh> meshes, StringBuilder log)
+		{
+			List<(AvatarExpression expression, string shapeName)> looks = AvatarFaceLooks.Resolve(AvatarFaceLooks.KeyNames(meshes), serialized.FindProperty("blinkShapeName").stringValue, out List<AvatarExpression> missing);
+			SerializedProperty list = serialized.FindProperty("looks");
+			list.arraySize = looks.Count;
+			for (int index = 0; index < looks.Count; index++)
+			{
+				SerializedProperty look = list.GetArrayElementAtIndex(index);
+				AvatarSetupCommon.Back(look, "Expression").enumValueIndex = Array.IndexOf((AvatarExpression[])Enum.GetValues(typeof(AvatarExpression)), looks[index].expression);
+				AvatarSetupCommon.Back(look, "ShapeName").stringValue = looks[index].shapeName;
+			}
+			log.Append("looks " + (looks.Count - missing.Count) + "/" + looks.Count + " (키 없어 기본 얼굴: " + string.Join(", ", missing) + "); ");
 		}
 
 		// 눈물 구동자는 눈물이 구워진 캐릭터에만 있음
