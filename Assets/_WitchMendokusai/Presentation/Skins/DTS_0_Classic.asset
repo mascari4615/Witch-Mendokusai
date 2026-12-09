@@ -15,13 +15,14 @@ MonoBehaviour:
   <SkinId>k__BackingField: classic
   <TextPrefab>k__BackingField: {fileID: 4697300371457149707, guid: 71c2164e18f3b9a4d87a5951d3caf40d, type: 3}
   <FontSize>k__BackingField: 25
-  <CriticalScale>k__BackingField: 1
+  <CriticalScale>k__BackingField: 1.28
   <CriticalPrefix>k__BackingField: "\uD06C\uB9AC\uD2F0\uCEEC!\n"
   <NormalColor>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
   <CriticalColor>k__BackingField: {r: 1, g: 0.43137255, b: 0.3372549, a: 1}
-  <HealColor>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <HealColor>k__BackingField: {r: 0.36, g: 0.96, b: 0.58, a: 1}
   <WarningColor>k__BackingField: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   <Lifetime>k__BackingField: 0.85
   <Rise>k__BackingField: 42
   <LaneSpacing>k__BackingField: 64
   <ImpactScale>k__BackingField: 1.24
+  <CriticalImpactScale>k__BackingField: 1.52

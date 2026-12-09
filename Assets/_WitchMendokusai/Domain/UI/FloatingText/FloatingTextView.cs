@@ -43,6 +43,7 @@ namespace WitchMendokusai
 			// 상태이상 틱이면 그 종류 줄, 아니면 null
 			public UnitStatusStyle Status;
 			public float Phase;
+			public bool IsCritical;
 		}
 
 		[Inject]
@@ -183,8 +184,25 @@ namespace WitchMendokusai
 			};
 			item.Icon.enabled = false;
 			item.Object.SetActive(true);
-			active.Add(new ActiveText { Instance = item, Skin = ActiveSkin, WorldPosition = worldPosition.GetValueOrDefault(), HasWorldPosition = worldPosition.HasValue, TargetId = targetId });
+			active.Add(new ActiveText { Instance = item, Skin = ActiveSkin, WorldPosition = worldPosition.GetValueOrDefault(), HasWorldPosition = worldPosition.HasValue, TargetId = targetId, IsCritical = textType == TextType.Critical });
 			return item;
+		}
+
+		// 피해 숫자 상승 진행도 (초반 빠르게 떠오르고 후반 천천히 머묾)
+		public static float ComputeRiseProgress(float progress)
+		{
+			float clamped = Mathf.Clamp01(progress);
+			float inverse = 1f - clamped;
+			return 1f - inverse * inverse;
+		}
+
+		// 피해 숫자 초반 펀치 크기 배율 (치명타는 더 크게 튀어 오름)
+		public static float ComputePopScale(bool isCritical, float progress, float impactScale, float criticalImpactScale)
+		{
+			float startScale = isCritical ? Mathf.Max(impactScale, criticalImpactScale) : impactScale;
+			float popWindow = isCritical ? 0.22f : 0.18f;
+			float t = Mathf.Clamp01(progress / popWindow);
+			return Mathf.Lerp(startScale, 1f, t);
 		}
 
 		private void LateUpdate()
@@ -210,7 +228,7 @@ namespace WitchMendokusai
 				float spacing = text.Skin.LaneSpacing;
 				float horizontal = text.Lane == 0 ? 0f : (text.Lane % 2 == 0 ? -spacing : spacing);
 				RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform, screen, null, out Vector2 position);
-				float rise = text.Skin.Rise * progress;
+				float rise = text.Skin.Rise * ComputeRiseProgress(progress);
 				float alpha = 1f - Mathf.Clamp01((progress - 0.65f) / 0.35f);
 				UnitStatusStyle status = text.Status;
 				if (status != null)
@@ -224,7 +242,7 @@ namespace WitchMendokusai
 					text.Instance.Icon.color = iconColor;
 				}
 				text.Instance.Rect.anchoredPosition = position + new Vector2(horizontal, 18f + text.Lane * spacing + rise);
-				text.Instance.Rect.localScale = Vector3.one * Mathf.Lerp(text.Skin.ImpactScale, 1f, Mathf.Clamp01(progress / 0.18f));
+				text.Instance.Rect.localScale = Vector3.one * ComputePopScale(text.IsCritical, progress, text.Skin.ImpactScale, text.Skin.CriticalImpactScale);
 				text.Instance.Label.alpha = alpha;
 				active[i] = text;
 			}

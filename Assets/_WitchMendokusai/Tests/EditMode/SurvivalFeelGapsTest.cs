@@ -178,6 +178,29 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Damage_text_skin_distinguishes_critical_and_heal()
+		{
+			WitchMendokusai.Presentation.DamageTextSkin skin = AssetDatabase.LoadAssetAtPath<WitchMendokusai.Presentation.DamageTextSkin>("Assets/_WitchMendokusai/Presentation/Skins/DTS_0_Classic.asset");
+			Assert.IsNotNull(skin);
+			Assert.Greater(skin.CriticalScale, 1f);
+			Assert.Greater(skin.CriticalImpactScale, skin.ImpactScale);
+			Assert.AreNotEqual(skin.NormalColor, skin.HealColor);
+		}
+
+		[Test]
+		public void Floating_text_pop_scale_and_rise_ease_out()
+		{
+			Assert.AreEqual(0f, FloatingTextView.ComputeRiseProgress(0f), 0.0001f);
+			Assert.Greater(FloatingTextView.ComputeRiseProgress(0.5f), 0.5f);
+			Assert.AreEqual(1f, FloatingTextView.ComputeRiseProgress(1f), 0.0001f);
+
+			float critStart = FloatingTextView.ComputePopScale(true, 0f, 1.24f, 1.52f);
+			float normalStart = FloatingTextView.ComputePopScale(false, 0f, 1.24f, 1.52f);
+			Assert.Greater(critStart, normalStart);
+			Assert.AreEqual(1f, FloatingTextView.ComputePopScale(true, 0.5f, 1.24f, 1.52f), 0.0001f);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)
