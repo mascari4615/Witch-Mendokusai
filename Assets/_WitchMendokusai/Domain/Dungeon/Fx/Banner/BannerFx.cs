@@ -73,6 +73,8 @@ namespace WitchMendokusai
 
 		protected override Action Play(CombatFxRunner runner, CombatFxContext context)
 		{
+			if (UIRoot.Instance == null || UIRoot.Instance.OverlayLayer == null)
+				return delegate { };
 			string key = SlotKey;
 			if (active.TryGetValue(key, out Action previous))
 				previous.Invoke();

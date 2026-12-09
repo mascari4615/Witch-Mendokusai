@@ -163,6 +163,8 @@ namespace WitchMendokusai
 				Tag = tag,
 				TagText = tag.GetComponentInChildren<TextMeshProUGUI>(true),
 			};
+			entry.TagText.text = evolutionTag;
+			UITermIcon.Attach(entry.TagText, theme, SurvivalTerm.Evolution);
 			cells.Add(entry);
 			return entry;
 		}
@@ -223,8 +225,6 @@ namespace WitchMendokusai
 			cell.Icon.sprite = isCard ? reward.Card.Sprite : nyangSprite;
 			cell.Name.text = isCard ? reward.Card.Name : $"{reward.Nyang} {nyangName}";
 			cell.Tag.SetActive(reward.IsEvolution);
-			cell.TagText.text = evolutionTag;
-			UITermIcon.Attach(cell.TagText, theme, SurvivalTerm.Evolution);
 		}
 	}
 }
