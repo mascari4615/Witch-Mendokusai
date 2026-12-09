@@ -245,6 +245,17 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Fishing_rig_resolve_aim_handles_zero_distance()
+		{
+			Vector3 forward = VillageFishingRig.ResolveAim(Vector3.zero, Vector3.zero, Vector3.right);
+			Assert.AreEqual(Vector3.right, forward);
+			Vector3 worldFallback = VillageFishingRig.ResolveAim(Vector3.zero, Vector3.zero, Vector3.up);
+			Assert.AreEqual(Vector3.forward, worldFallback);
+			Vector3 normal = VillageFishingRig.ResolveAim(Vector3.zero, new Vector3(0f, 5f, 3f), Vector3.right);
+			Assert.AreEqual(Vector3.forward, normal);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

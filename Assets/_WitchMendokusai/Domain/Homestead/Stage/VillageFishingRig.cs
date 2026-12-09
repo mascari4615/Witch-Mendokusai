@@ -113,9 +113,7 @@ namespace WitchMendokusai
 		{
 			angler = caster;
 			water = target;
-			aim = target - caster.position;
-			aim.y = 0f;
-			aim = aim.normalized;
+			aim = ResolveAim(caster.position, target, caster.forward);
 			leap = -1f;
 			ringTimer = 0f;
 			gameObject.SetActive(true);
@@ -130,6 +128,18 @@ namespace WitchMendokusai
 		}
 
 		public void Stop() => gameObject.SetActive(false);
+
+		// 수평 캐스팅 방향 계산 (대상과 겹칠 때는 시전자 정면, 그것도 영벡터면 월드 전방으로 보정)
+		public static Vector3 ResolveAim(Vector3 casterPosition, Vector3 targetPosition, Vector3 casterForward)
+		{
+			Vector3 delta = targetPosition - casterPosition;
+			delta.y = 0f;
+			if (delta.sqrMagnitude > 0.0001f)
+				return delta.normalized;
+			Vector3 fallback = casterForward;
+			fallback.y = 0f;
+			return fallback.sqrMagnitude > 0.0001f ? fallback.normalized : Vector3.forward;
+		}
 
 		// 고기가 물에서 튀어 머리 위로
 		public void Land(Sprite sprite)
