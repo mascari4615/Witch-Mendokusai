@@ -251,6 +251,9 @@ namespace WitchMendokusai
 		[Range(0f, 1f)] public float OffscreenNearOpacity = 1f;
 		[Range(0f, 1f)] public float OffscreenFarOpacity = 0.55f;
 		[Min(0.01f), Tooltip("보스 표식 크기 배율")] public float OffscreenBossScale = 1.25f;
+		[Range(0f, 1f), Tooltip("화면 밖 보스 표식 맥동 시작 근접도 (0 멂, 1 가까움)")] public float OffscreenBossPulseNearThreshold = 0.35f;
+		[Range(0f, 0.5f), Tooltip("화면 밖 보스 표식 근접 맥동 크기 비율")] public float OffscreenBossPulseAmplitude = 0.14f;
+		[Min(0f), Tooltip("화면 밖 보스 표식 근접 맥동 빠르기 (초당 라디안)")] public float OffscreenBossPulseSpeed = 6f;
 		[Min(1), Tooltip("표식이 새로 잡힌 뒤 튀기 시작할 때까지 기다리는 프레임 수")] public int OffscreenPopDelayFrames = 2;
 		[Tooltip("보물 상자, 적 정지, 화면 청소 같은 줍는 특수 아이템도 표시")] public bool OffscreenShowItems = true;
 		[Min(0.01f), Tooltip("특수 아이템 표식 크기 배율")] public float OffscreenItemScale = 0.9f;

@@ -71,6 +71,12 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("발동 충격파가 가장자리에서 퍼지는 거리 (월드 단위)")] private float shockDistance = 0.9f;
 		[SerializeField, Tooltip("발동 충격파 굵기의 절반 (월드 단위)")] private float shockWidth = 0.06f;
 
+		[Header("발동 임박 강조")]
+		[SerializeField, Range(0f, 1f), Tooltip("진행도가 이 값을 넘으면 발동 직전 강조 시작. 1 이면 끔")] private float urgencyThreshold = 0.78f;
+		[SerializeField, Min(1f), Tooltip("발동 직전 가장자리 맥동 빠르기 배율")] private float urgencyPulseMultiplier = 2.2f;
+		[SerializeField, Min(1f), Tooltip("발동 직전 가장자리 맥동 깊이 배율")] private float urgencyPulseAmountBoost = 1.6f;
+		[SerializeField, Min(1f), Tooltip("발동 직전 밝은 심과 앞선 빛 세기 배율")] private float urgencyCoreBoost = 1.45f;
+
 		[Header("소리")]
 		[SerializeField, Tooltip("끄면 이 겉모습을 쓰는 예고는 시작음과 끝음이 없음")] private bool playSfx = true;
 
@@ -114,6 +120,10 @@ namespace WitchMendokusai
 		public float FlashEdgeBoost => flashEdgeBoost;
 		public float ShockDistance => shockDistance;
 		public float ShockWidth => shockWidth;
+		public float UrgencyThreshold => urgencyThreshold;
+		public float UrgencyPulseMultiplier => urgencyPulseMultiplier;
+		public float UrgencyPulseAmountBoost => urgencyPulseAmountBoost;
+		public float UrgencyCoreBoost => urgencyCoreBoost;
 		public bool PlaySfx => playSfx;
 	}
 }

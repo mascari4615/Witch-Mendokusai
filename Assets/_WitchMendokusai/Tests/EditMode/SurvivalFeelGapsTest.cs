@@ -149,6 +149,35 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Ground_telegraph_urgency_ramps_only_past_threshold()
+		{
+			Assert.AreEqual(0f, GroundTelegraph.ComputeUrgencyFactor(0.5f, 0.78f), 0.0001f);
+			Assert.AreEqual(0f, GroundTelegraph.ComputeUrgencyFactor(0.78f, 0.78f), 0.0001f);
+			Assert.AreEqual(0.5f, GroundTelegraph.ComputeUrgencyFactor(0.89f, 0.78f), 0.0001f);
+			Assert.AreEqual(1f, GroundTelegraph.ComputeUrgencyFactor(1f, 0.78f), 0.0001f);
+			Assert.AreEqual(0f, GroundTelegraph.ComputeUrgencyFactor(0.95f, 1f), 0.0001f);
+		}
+
+		[Test]
+		public void Offscreen_boss_pulse_activates_when_approaching()
+		{
+			Assert.AreEqual(1f, SurvivalOffscreenMarkers.ComputeBossPulseScale(0.2f, 1f, 0.35f, 0.14f, 6f), 0.0001f);
+			float peakTime = Mathf.PI * 0.5f / 6f;
+			float nearPeak = SurvivalOffscreenMarkers.ComputeBossPulseScale(1f, peakTime, 0.35f, 0.14f, 6f);
+			Assert.AreEqual(1.14f, nearPeak, 0.0001f);
+		}
+
+		[Test]
+		public void Offscreen_boss_pulse_config_values_are_positive()
+		{
+			SurvivalFeelConfig config = AssetDatabase.LoadAssetAtPath<SurvivalFeelConfig>("Assets/_WitchMendokusai/Domain/Dungeon/Survival/SurvivalFeelConfig.asset");
+			Assert.IsNotNull(config);
+			Assert.Greater(config.OffscreenBossPulseAmplitude, 0f);
+			Assert.Greater(config.OffscreenBossPulseSpeed, 0f);
+			Assert.Less(config.OffscreenBossPulseNearThreshold, 1f);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

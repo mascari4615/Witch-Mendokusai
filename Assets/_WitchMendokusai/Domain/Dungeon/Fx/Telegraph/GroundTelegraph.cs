@@ -73,6 +73,22 @@ namespace WitchMendokusai
 		// 재생 중인 판. 씬이 바뀌어 실행기와 함께 파괴된 판은 세지 않음 (null 로 걸러냄)
 		private static readonly System.Collections.Generic.List<GameObject> activePlates = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetState()
+		{
+			activePlates.Clear();
+			plateMesh = null;
+			propertyBlock = null;
+		}
+
+		// 발동 임박 구간 (threshold ~ 1) 진입 비율 (0 ~ 1)
+		public static float ComputeUrgencyFactor(float progress, float threshold)
+		{
+			if (threshold >= 1f || progress <= threshold)
+				return 0f;
+			return Mathf.Clamp01((progress - threshold) / (1f - threshold));
+		}
+
 		[Header("겉모습")]
 		[SerializeField, Tooltip("색, 굵기, 채움 방식, 끝 번쩍임 한 벌. 원과 띠가 같은 겉모습 에셋을 같이 씀")] private TelegraphStyle style;
 
@@ -219,9 +235,15 @@ namespace WitchMendokusai
 			propertyBlock.SetColor(FlashColorId, style.FlashColor);
 			propertyBlock.SetFloat(MembraneCenterId, style.MembraneCenter);
 			propertyBlock.SetFloat(FillDepthShadeId, style.FillDepthShade);
+			float clampedProgress = Mathf.Clamp01(progress);
+			float urgency = flash <= 0f ? ComputeUrgencyFactor(clampedProgress, style.UrgencyThreshold) : 0f;
+			float coreIntensity = style.CoreIntensity * Mathf.Lerp(1f, style.UrgencyCoreBoost, urgency);
+			float pulseAmount = Mathf.Clamp01(style.PulseAmount * Mathf.Lerp(1f, style.UrgencyPulseAmountBoost, urgency));
+			float pulseSpeed = style.PulseSpeed * Mathf.Lerp(1f, style.UrgencyPulseMultiplier, urgency);
+
 			propertyBlock.SetFloat(EdgeWidthId, style.EdgeWidth);
 			propertyBlock.SetFloat(CoreWidthId, style.CoreWidth);
-			propertyBlock.SetFloat(CoreIntensityId, style.CoreIntensity);
+			propertyBlock.SetFloat(CoreIntensityId, coreIntensity);
 			propertyBlock.SetFloat(GlowWidthId, style.GlowWidth);
 			propertyBlock.SetFloat(GlowStrengthId, style.GlowStrength);
 			propertyBlock.SetFloat(GlowInnerId, style.GlowInner);
@@ -229,8 +251,8 @@ namespace WitchMendokusai
 			propertyBlock.SetFloat(FrontWidthId, style.FrontWidth);
 			propertyBlock.SetFloat(FrontGlowWidthId, style.FrontGlowWidth);
 			propertyBlock.SetFloat(FrontGlowAddId, style.FrontGlowAdd);
-			propertyBlock.SetFloat(PulseAmountId, style.PulseAmount);
-			propertyBlock.SetFloat(PulseSpeedId, style.PulseSpeed);
+			propertyBlock.SetFloat(PulseAmountId, pulseAmount);
+			propertyBlock.SetFloat(PulseSpeedId, pulseSpeed);
 			propertyBlock.SetFloat(PatternFilledBoostId, style.PatternFilledBoost);
 			propertyBlock.SetFloat(PatternGlowId, style.PatternGlow);
 			propertyBlock.SetFloat(SparkSpacingId, style.SparkSpacing);
@@ -240,7 +262,7 @@ namespace WitchMendokusai
 			propertyBlock.SetFloat(SparkTwinkleSpeedId, style.SparkTwinkleSpeed);
 			propertyBlock.SetFloat(SparkStrengthId, style.SparkStrength);
 			propertyBlock.SetFloat(CornerRadiusId, CornerRadius);
-			propertyBlock.SetFloat(ProgressId, Mathf.Clamp01(progress));
+			propertyBlock.SetFloat(ProgressId, clampedProgress);
 			propertyBlock.SetFloat(AppearId, appear);
 			propertyBlock.SetFloat(FlashId, flash);
 			propertyBlock.SetFloat(FlashStrengthId, style.FlashStrength);

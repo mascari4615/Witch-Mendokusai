@@ -351,6 +351,9 @@ MonoBehaviour:
   OffscreenNearOpacity: 1
   OffscreenFarOpacity: 0.55
   OffscreenBossScale: 1.25
+  OffscreenBossPulseNearThreshold: 0.35
+  OffscreenBossPulseAmplitude: 0.14
+  OffscreenBossPulseSpeed: 6
   OffscreenPopDelayFrames: 2
   OffscreenShowItems: 1
   OffscreenItemScale: 0.9

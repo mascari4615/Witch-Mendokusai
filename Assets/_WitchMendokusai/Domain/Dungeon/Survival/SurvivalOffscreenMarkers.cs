@@ -67,6 +67,7 @@ namespace WitchMendokusai
 		private readonly List<Candidate> candidates = new();
 		private readonly ComponentLookup<GameItemObject> itemLookup = new();
 		private readonly Comparison<Candidate> candidateOrder = CompareCandidates;
+		private float cachedMapObjectScale = -1f;
 
 		private SurvivalFeelConfig Config => resourceManager.SurvivalFeel;
 
@@ -376,6 +377,8 @@ namespace WitchMendokusai
 			// 1 가까움, 0 멂
 			float nearness = Mathf.InverseLerp(config.OffscreenFarDistance, config.OffscreenNearDistance, candidate.Distance);
 			float scale = Mathf.Lerp(config.OffscreenFarScale, config.OffscreenNearScale, nearness) * KindScale(config, candidate.Kind);
+			if (candidate.Kind == MarkerKind.Boss)
+				scale *= ComputeBossPulseScale(nearness, Time.unscaledTime, config.OffscreenBossPulseNearThreshold, config.OffscreenBossPulseAmplitude, config.OffscreenBossPulseSpeed);
 			marker.Element.style.left = candidate.Position.x;
 			marker.Element.style.top = candidate.Position.y;
 			marker.Element.style.scale = new Scale(new Vector2(scale, scale));
@@ -383,12 +386,28 @@ namespace WitchMendokusai
 			marker.Pivot.style.rotate = new UnityEngine.UIElements.Rotate(new Angle(candidate.Angle, AngleUnit.Degree));
 		}
 
-		private static float KindScale(SurvivalFeelConfig config, MarkerKind kind) => kind switch
+		// 화면 밖 보스가 가까워질 때 맥동 크기 배율
+		public static float ComputeBossPulseScale(float nearness, float time, float threshold, float amplitude, float speed)
+		{
+			if (nearness <= threshold || amplitude <= 0f || speed <= 0f)
+				return 1f;
+			float weight = Mathf.Clamp01((nearness - threshold) / Mathf.Max(0.0001f, 1f - threshold));
+			return 1f + Mathf.Sin(time * speed) * amplitude * weight;
+		}
+
+		private float KindScale(SurvivalFeelConfig config, MarkerKind kind) => kind switch
 		{
 			MarkerKind.Boss => config.OffscreenBossScale,
 			MarkerKind.Item => config.OffscreenItemScale,
-			MarkerKind.MapObject => MapObjectSettings.Load().OffscreenScale,
+			MarkerKind.MapObject => GetMapObjectScale(),
 			_ => 1f,
 		};
+
+		private float GetMapObjectScale()
+		{
+			if (cachedMapObjectScale < 0f)
+				cachedMapObjectScale = MapObjectSettings.Load().OffscreenScale;
+			return cachedMapObjectScale;
+		}
 	}
 }
