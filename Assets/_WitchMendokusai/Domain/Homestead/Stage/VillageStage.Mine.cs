@@ -164,7 +164,12 @@ namespace WitchMendokusai
 		private void LayFloor()
 		{
 			foreach (NodeView view in mineNodes)
-				Destroy(view.Root);
+			{
+				if (view.Body != null)
+					restPoses.Remove(view.Body.transform);
+				if (view.Root != null)
+					Destroy(view.Root);
+			}
 			mineNodes.Clear();
 			Random random = new(run.Depth * 7919 + 13);
 			List<Vector2> placed = new();

@@ -40,22 +40,31 @@ namespace WitchMendokusai
 
 			uiManager.SpeechBubble.Show(context.Fisherman, biteSprite, context.Data.InputWindow);
 
-			// 타이밍 입력 윈도우 — 입력 즉시 종료
+			// 타이밍 입력 윈도우. 코루틴이 도중 중단돼도 입력 구독을 반드시 해제
 			bool caught = false;
 			Action onCatch = () => caught = true;
 			inputManager.RegisterInputEvent(InputEventType.Submit, InputEventResponseType.Performed, onCatch);
-
-			float elapsed = 0f;
-			while (elapsed < context.Data.InputWindow && caught == false)
+			try
 			{
-				elapsed += Time.deltaTime;
-				yield return null;
+				float elapsed = 0f;
+				while (elapsed < context.Data.InputWindow && caught == false)
+				{
+					elapsed += Time.deltaTime;
+					yield return null;
+				}
+			}
+			finally
+			{
+				if (inputManager != null)
+					inputManager.UnregisterInputEvent(InputEventType.Submit, InputEventResponseType.Performed, onCatch);
 			}
 
-			inputManager.UnregisterInputEvent(InputEventType.Submit, InputEventResponseType.Performed, onCatch);
-
-			// 실패 피드백
-			if (caught == false)
+			// 성공과 실패 피드백
+			if (caught)
+			{
+				UiSfx.Play(UiSfxEvent.Confirm);
+			}
+			else
 			{
 				CombatSfx.Play(missSfx, context.Fisherman.position);
 
