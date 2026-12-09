@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -49,6 +48,10 @@ namespace WitchMendokusai
 		private readonly List<UIMiniCard> entries = new();
 		private readonly List<UIMiniCard> cardPool = new();
 		private readonly List<UIMiniCard> itemPool = new();
+		private readonly List<CardData> uniqueCards = new();
+		private readonly Dictionary<int, int> cardCounts = new();
+		private readonly List<ItemData> uniqueItems = new();
+		private readonly HashSet<int> seenItemIds = new();
 		private GridLayoutGroup cardGrid;
 		private GridLayoutGroup itemGrid;
 		private CanvasGroup battleHudGroup;
@@ -111,10 +114,15 @@ namespace WitchMendokusai
 			battleHudGroup.interactable = isVisible;
 		}
 
-		public void Retry() => dungeonManager.Retry();
+		public void Retry()
+		{
+			UiSfx.Play(UiSfxEvent.Confirm);
+			dungeonManager.Retry();
+		}
 
 		public void Continue()
 		{
+			UiSfx.Play(UiSfxEvent.Confirm);
 			dungeonManager.Continue();
 		}
 
@@ -207,29 +215,50 @@ namespace WitchMendokusai
 			entries.Clear();
 
 			IReadOnlyList<CardData> selected = soManager.SelectedCardBuffer.Data;
-			int cardEntryCount = 0;
-			foreach (IGrouping<int, CardData> group in selected.Where(card => card != null).GroupBy(card => card.ID))
+			uniqueCards.Clear();
+			cardCounts.Clear();
+			for (int i = 0; i < selected.Count; i++)
 			{
-				UIMiniCard entry = RentEntry(cardPool, cardParent, cardEntryCount);
-				entry.SetCard(group.First(), group.Count());
-				entries.Add(entry);
-				cardEntryCount++;
+				CardData card = selected[i];
+				if (card == null)
+					continue;
+				if (cardCounts.TryGetValue(card.ID, out int count))
+					cardCounts[card.ID] = count + 1;
+				else
+				{
+					cardCounts[card.ID] = 1;
+					uniqueCards.Add(card);
+				}
 			}
-			DisableUnused(cardPool, cardEntryCount);
-			FitGrid(cardParent, cardGrid, cardArea, cardEntryCount);
+			for (int i = 0; i < uniqueCards.Count; i++)
+			{
+				CardData card = uniqueCards[i];
+				UIMiniCard entry = RentEntry(cardPool, cardParent, i);
+				entry.SetCard(card, cardCounts[card.ID]);
+				entries.Add(entry);
+			}
+			DisableUnused(cardPool, uniqueCards.Count);
+			FitGrid(cardParent, cardGrid, cardArea, uniqueCards.Count);
 			cardCountText.text = $"{selected.Count}회 강화";
 
 			ItemDataBuffer buffer = soManager.DungeonItemBuffer;
-			int itemEntryCount = 0;
-			foreach (ItemData itemData in buffer.Data.Where(item => item != null).GroupBy(item => item.ID).Select(group => group.First()))
+			uniqueItems.Clear();
+			seenItemIds.Clear();
+			for (int i = 0; i < buffer.Data.Count; i++)
 			{
-				UIMiniCard entry = RentEntry(itemPool, itemParent, itemEntryCount);
+				ItemData itemData = buffer.Data[i];
+				if (itemData != null && seenItemIds.Add(itemData.ID))
+					uniqueItems.Add(itemData);
+			}
+			for (int i = 0; i < uniqueItems.Count; i++)
+			{
+				ItemData itemData = uniqueItems[i];
+				UIMiniCard entry = RentEntry(itemPool, itemParent, i);
 				entry.SetItem(itemData, buffer.itemCountDic.TryGetValue(itemData.ID, out int count) ? count : 1);
 				entries.Add(entry);
-				itemEntryCount++;
 			}
-			DisableUnused(itemPool, itemEntryCount);
-			FitGrid(itemParent, itemGrid, itemArea, itemEntryCount);
+			DisableUnused(itemPool, uniqueItems.Count);
+			FitGrid(itemParent, itemGrid, itemArea, uniqueItems.Count);
 			pageText.text = PageLine(questManager.CurrentMagicBookPage);
 		}
 
@@ -251,7 +280,13 @@ namespace WitchMendokusai
 		{
 			if (page == null)
 				return string.Empty;
-			return $"{page.Name}  {string.Join(", ", page.Criteria.Select(CriteriaText.LineOf))}";
+			int count = page.Criteria.Count;
+			if (count == 0)
+				return page.Name;
+			string[] lines = new string[count];
+			for (int i = 0; i < count; i++)
+				lines[i] = CriteriaText.LineOf(page.Criteria[i]);
+			return $"{page.Name}  {string.Join(", ", lines)}";
 		}
 
 		// 넘친 줄의 겹침 방지. 묶음 전체를 줄여 제 영역 안에 배치
