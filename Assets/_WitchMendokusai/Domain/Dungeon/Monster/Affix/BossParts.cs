@@ -26,6 +26,8 @@ namespace WitchMendokusai
 
 		public static void Register(MonsterObject boss, MonsterObject part, float damageShare)
 		{
+			if (boss == null || part == null)
+				return;
 			Prune();
 			links[part] = new Link { Boss = boss, Kind = part.UnitData, DamageShare = damageShare };
 		}
