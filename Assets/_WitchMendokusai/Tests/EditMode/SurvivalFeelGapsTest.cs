@@ -234,6 +234,17 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Enrage_affix_and_boss_parts_math_are_bounded()
+		{
+			Assert.AreEqual(0, EnrageAffix.ComputeEnragedSpeed(0, 1.6f));
+			Assert.AreEqual(16, EnrageAffix.ComputeEnragedSpeed(10, 1.6f));
+			Assert.AreEqual(10, EnrageAffix.ComputeEnragedSpeed(10, 0.5f));
+			Assert.AreEqual(0, BossParts.SharedDamage(100, 0f));
+			Assert.AreEqual(1, BossParts.SharedDamage(1, 0.1f));
+			Assert.AreEqual(25, BossParts.SharedDamage(100, 0.25f));
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

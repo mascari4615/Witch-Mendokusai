@@ -12,10 +12,14 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("화나면 몸 색에 곱함")] private Color angryTint = new(1f, 0.55f, 0.5f, 1f);
 		[SerializeField, Tooltip("화날 때 몸 부풀림 배율"), Min(1f)] private float punch = 1.35f;
 		[SerializeField, Tooltip("부풀림이 돌아오는 초"), Min(0.05f)] private float punchSeconds = 0.3f;
+		[SerializeField, Tooltip("분노 발동 시 재생할 경고음")] private CombatSfxEvent enrageSfx = CombatSfxEvent.Warning;
 
 		public override string KindName => "분노";
 
 		public static bool ShouldEnrage(int maxHealth, int currentHealth, float below) => maxHealth > 0 && currentHealth > 0 && currentHealth < maxHealth * below;
+
+		public static int ComputeEnragedSpeed(int currentSpeed, float speedMultiplier)
+			=> currentSpeed > 0 ? Mathf.CeilToInt(currentSpeed * Mathf.Max(1f, speedMultiplier)) : 0;
 
 		// 기억의 IsOn 은 이미 화남
 		public override void OnHurt(MonsterObject monster, AffixMemory memory, DamageInfo damageInfo)
@@ -23,9 +27,11 @@ namespace WitchMendokusai
 			if (memory.IsOn || ShouldEnrage(monster.UnitStat[UnitStatType.HP_MAX], monster.UnitStat[UnitStatType.HP_CUR], below) == false)
 				return;
 			memory.IsOn = true;
-			monster.UnitStat[UnitStatType.MOVEMENT_SPEED] = Mathf.CeilToInt(monster.UnitStat[UnitStatType.MOVEMENT_SPEED] * speedMultiplier);
-			monster.SpriteRenderer.color *= angryTint;
+			monster.UnitStat[UnitStatType.MOVEMENT_SPEED] = ComputeEnragedSpeed(monster.UnitStat[UnitStatType.MOVEMENT_SPEED], speedMultiplier);
+			if (monster.SpriteRenderer != null)
+				monster.SpriteRenderer.color *= angryTint;
 			monster.Health.PunchScale(punch, punchSeconds);
+			CombatSfx.Play(enrageSfx, monster.transform.position);
 		}
 	}
 }
