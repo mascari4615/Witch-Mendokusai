@@ -7,6 +7,10 @@ namespace WitchMendokusai
 	[CreateAssetMenu(fileName = "AF_PartBody", menuName = "WM/Monster/Affix/PartBody")]
 	public sealed class PartBodyAffix : MonsterAffix
 	{
+		[SerializeField, Tooltip("부위 파괴 시 재생할 효과음")] private CombatSfxEvent partBreakSfx = CombatSfxEvent.ClearBlast;
+		[SerializeField, Tooltip("부위 파괴 시 주인 보스 몸 움찔 배율"), Min(1f)] private float bossBreakPunch = 1.2f;
+		[SerializeField, Tooltip("주인 보스 몸 움찔 지속 시간 (초)"), Min(0.05f)] private float bossBreakPunchSeconds = 0.25f;
+
 		public override string KindName => "보스 부위";
 
 		public override void OnHurt(MonsterObject monster, AffixMemory memory, DamageInfo damageInfo)
@@ -38,7 +42,15 @@ namespace WitchMendokusai
 			ObjectPoolManager.Instance.Despawn(monster.gameObject);
 		}
 
-		public override void OnDeath(MonsterObject monster, AffixMemory memory, Vector3 position) => BossParts.Forget(monster);
+		public override void OnDeath(MonsterObject monster, AffixMemory memory, Vector3 position)
+		{
+			if (BossParts.TryGetBoss(monster, out MonsterObject boss, out _))
+			{
+				boss.Health.PunchScale(bossBreakPunch, bossBreakPunchSeconds);
+				CombatSfx.Play(partBreakSfx, position);
+			}
+			BossParts.Forget(monster);
+		}
 
 		public override void Validate(Monster owner, List<string> errors)
 		{
