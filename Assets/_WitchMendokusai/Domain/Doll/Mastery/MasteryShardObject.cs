@@ -78,8 +78,10 @@ namespace WitchMendokusai
 			return mesh;
 		}
 
-		private void Update()
+		// 끌어당김 (LootObject.Update) 도 같이 돌아야 줍기가 됨
+		protected override void Update()
 		{
+			base.Update();
 			float time = Time.time + phase;
 			float pop = popCurve.Evaluate(Mathf.Clamp01((Time.time - spawnTime) / popSeconds));
 			shardTransform.localScale = Vector3.one * (pop * visualScale);
