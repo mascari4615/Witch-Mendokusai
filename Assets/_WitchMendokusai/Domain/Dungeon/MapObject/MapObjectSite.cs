@@ -33,6 +33,7 @@ namespace WitchMendokusai
 		private IMapObjectHost host;
 		private LineRenderer progressLine;
 		private float markerRadius;
+		private float cachedProgressRadiusRatio = -1f;
 		private float holdProgress;
 		private float holdAge;
 
@@ -80,7 +81,11 @@ namespace WitchMendokusai
 			if (State != MapObjectSiteState.Ready)
 				return;
 			if (host.TryActivate(this) == false)
+			{
+				UiSfx.Play(UiSfxEvent.Blocked);
 				return;
+			}
+			UiSfx.Play(UiSfxEvent.Confirm);
 			if (Data.HasHold)
 			{
 				State = MapObjectSiteState.Holding;
@@ -126,6 +131,7 @@ namespace WitchMendokusai
 			holdProgress = 0f;
 			IsCompletionBlocked = false;
 			SetProgressVisible(false);
+			UiSfx.Play(UiSfxEvent.Confirm);
 			FinishUse();
 		}
 
@@ -164,9 +170,13 @@ namespace WitchMendokusai
 		{
 			if (progressLine == null)
 				return;
-			float ratio = Data.HoldSeconds > 0f ? Mathf.Clamp01(holdProgress / Data.HoldSeconds) : 0f;
 			int segments = progressLine.positionCount;
-			float radius = markerRadius * MapObjectSettings.Load().HoldProgressRadiusRatio;
+			if (segments <= 1)
+				return;
+			if (cachedProgressRadiusRatio < 0f)
+				cachedProgressRadiusRatio = MapObjectSettings.Load().HoldProgressRadiusRatio;
+			float ratio = Data.HoldSeconds > 0f ? Mathf.Clamp01(holdProgress / Data.HoldSeconds) : 0f;
+			float radius = markerRadius * cachedProgressRadiusRatio;
 			for (int i = 0; i < segments; i++)
 			{
 				float angle = Mathf.PI * 0.5f - Mathf.PI * 2f * ratio * i / (segments - 1);
@@ -177,6 +187,7 @@ namespace WitchMendokusai
 		// 선 표식 (GroundLine). 머무름 오브젝트는 같은 재질의 진행 호를 하나 더
 		public void BuildMarker(MapObjectSettings settings)
 		{
+			cachedProgressRadiusRatio = settings.HoldProgressRadiusRatio;
 			LineRenderer line = GroundLine.Make(transform, "Marker", settings.MarkerMaterial, Data.MarkerColor, Data.MarkerWidth);
 			switch (Data.MarkerShape)
 			{
