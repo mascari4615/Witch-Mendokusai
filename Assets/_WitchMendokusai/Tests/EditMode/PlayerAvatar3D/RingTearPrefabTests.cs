@@ -47,6 +47,21 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void The_shut_lid_reaches_the_lower_lid_so_no_water_is_left_on_the_closed_eye()
+		{
+			AvatarTearData data = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(FOLDER, "ring"));
+			float lowestLower = float.MinValue;
+			foreach (float edge in data.LowerLid)
+				lowestLower = Mathf.Max(lowestLower, edge);
+			for (int i = 0; i < AvatarTearData.ARC_SAMPLES; i++)
+			{
+				Assert.That(data.ShutLid[i], Is.LessThanOrEqualTo(lowestLower + 0.01f), "아래 눈꺼풀의 가장 낮은 점보다 더 내려가지 않음: " + i);
+				Assert.That(data.ShutLid[i], Is.GreaterThanOrEqualTo(data.UpperLid[i]), "감으면 내려옴 (y 는 아래로): " + i);
+				Assert.That(data.ShutLid[i], Is.GreaterThanOrEqualTo(data.LowerLid[i] - 1e-3f), "아래 눈꺼풀 선까지: " + i);
+			}
+		}
+
+		[Test]
 		public void The_patch_sits_on_the_skin_at_the_bind_pose()
 		{
 			GameObject instance = Object.Instantiate(Prefab());

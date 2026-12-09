@@ -2070,7 +2070,6 @@ MonoBehaviour:
   - {fileID: 5033788810512122749}
   - {fileID: 8011725387741745569}
   eyesShutBlink: 0.95
-  unblinkingExpressions: 06000000i
   bodyRenderer: {fileID: 4311986397960105598}
   looks:
   - <Expression>k__BackingField: 0

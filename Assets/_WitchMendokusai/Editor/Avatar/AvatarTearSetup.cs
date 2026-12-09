@@ -33,6 +33,7 @@ namespace WitchMendokusai.EditorTools
 			public float[] xRange;
 			public float[] arc;
 			public float[] lid;
+			public float[] shutLid;
 			public float[] iris;
 			public float[] anchor;
 			public float side;
@@ -216,7 +217,7 @@ namespace WitchMendokusai.EditorTools
 				data = ScriptableObject.CreateInstance<AvatarTearData>();
 				AssetDatabase.CreateAsset(data, path);
 			}
-			data.EditorAssign(new Vector2(bake.xRange[0], bake.xRange[1]), bake.arc, bake.lid, new Vector3(bake.iris[0], bake.iris[1], bake.iris[2]),
+			data.EditorAssign(new Vector2(bake.xRange[0], bake.xRange[1]), bake.arc, bake.lid, bake.shutLid, new Vector3(bake.iris[0], bake.iris[1], bake.iris[2]),
 				new Vector2(bake.anchor[0], bake.anchor[1]), bake.side, bake.unitWidth, bake.pathLength, bake.gravity,
 				gradientX * meshPerBake, gradientY * meshPerBake, right, up, front);
 			data.Validate();

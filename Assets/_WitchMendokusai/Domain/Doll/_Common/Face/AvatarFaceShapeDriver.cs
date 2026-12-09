@@ -41,7 +41,6 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("얼굴 부품 전부 (눈 마스크 포함)")] private SkinnedMeshRenderer[] parts = Array.Empty<SkinnedMeshRenderer>();
 		[SerializeField, Tooltip("부품 가운데 눈알 층 (흰자, 홍채, 동공, 하이라이트, 아래 눈꺼풀 선)")] private SkinnedMeshRenderer[] eyeballParts = Array.Empty<SkinnedMeshRenderer>();
 		[SerializeField, Range(0.5f, 1f), Tooltip("깜빡임 세기가 이 값 이상이면 눈알 층을 끔")] private float eyesShutBlink = 0.85f;
-		[SerializeField, Tooltip("스스로 깜빡이지 않는 표정. 눈물이 흐르는 표정은 감으면 고인 눈물이 눈꺼풀 위에 남음")] private AvatarExpression[] unblinkingExpressions = { AvatarExpression.Sad };
 		[SerializeField, Tooltip("몸 렌더러. 꺼져 있으면 부품도 끄고 (1인칭 숨김), 이 렌더러의 색을 부품도 따라감")] private Renderer bodyRenderer;
 		[SerializeField, Tooltip("표정표. 모든 표정이 한 번씩 있어야 함. 기쁨, 환희, 아픔은 아직 모양이 없어 기본 얼굴")]
 		private Look[] looks =
@@ -80,7 +79,7 @@ namespace WitchMendokusai
 			int target = PoseOf(expression);
 			for (int pose = 0; pose < poseWeights.Length; pose++)
 				poseWeights[pose] = Mathf.MoveTowards(poseWeights[pose], pose == target ? 1f : 0f, expressionSpeed * deltaTime);
-			Write(UpdateBlink(now, Array.IndexOf(unblinkingExpressions, expression) < 0));
+			Write(UpdateBlink(now, true));
 		}
 
 		/// <summary> 표정과 깜빡임 세기 (0 에서 1) 를 바로 씀. 시험과 화면 확인용이며 다음 Tick 이 덮음 </summary>
@@ -171,6 +170,7 @@ namespace WitchMendokusai
 
 		private void Write(float blink)
 		{
+			Blink = blink;
 			bool shown = bodyRenderer.enabled;
 			foreach (PartShapes shapes in partShapes)
 			{

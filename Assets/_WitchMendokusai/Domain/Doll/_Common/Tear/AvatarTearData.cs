@@ -20,6 +20,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("아래 눈꺼풀 선과 윗눈꺼풀 표본이 덮는 x 범위")] private Vector2 xRange;
 		[SerializeField, Tooltip("아래 눈꺼풀 선의 y, xRange 를 고르게 나눈 곳마다")] private float[] lowerLid = new float[ARC_SAMPLES];
 		[SerializeField, Tooltip("윗눈꺼풀 가장자리의 y, 같은 x 마다")] private float[] upperLid = new float[ARC_SAMPLES];
+		[SerializeField, Tooltip("눈을 감았을 때 윗눈꺼풀 가장자리의 y, 같은 x 마다. 깜빡임 세기만큼 upperLid 에서 여기로 옮겨 씀")] private float[] shutLid = new float[ARC_SAMPLES];
 		[SerializeField, Tooltip("홍채 중심 x, y 와 반지름")] private Vector3 iris;
 		[SerializeField, Tooltip("눈물이 시작하는 아래 눈꺼풀 위의 점")] private Vector2 anchor;
 		[SerializeField, Tooltip("오른쪽 칸 +1, 왼쪽 칸 -1")] private float side = 1f;
@@ -40,6 +41,7 @@ namespace WitchMendokusai
 		public Vector2 XRange => xRange;
 		public float[] LowerLid => lowerLid;
 		public float[] UpperLid => upperLid;
+		public float[] ShutLid => shutLid;
 		public Vector3 Iris => iris;
 		public Vector2 Anchor => anchor;
 		public float Side => side;
@@ -58,8 +60,13 @@ namespace WitchMendokusai
 		/// <summary> 표본 수와 범위가 셰이더와 시간 흐름이 기대하는 모양인지. 아니면 이유를 담아 바로 실패 </summary>
 		public void Validate()
 		{
-			if (lowerLid == null || lowerLid.Length != ARC_SAMPLES || upperLid == null || upperLid.Length != ARC_SAMPLES)
+			if (lowerLid == null || lowerLid.Length != ARC_SAMPLES || upperLid == null || upperLid.Length != ARC_SAMPLES || shutLid == null || shutLid.Length != ARC_SAMPLES)
 				throw new InvalidOperationException($"{name}: 눈꺼풀 표본은 {ARC_SAMPLES} 개여야 함");
+			bool shutLidBaked = false;
+			foreach (float edge in shutLid)
+				shutLidBaked |= edge != 0f;
+			if (shutLidBaked == false)
+				throw new InvalidOperationException($"{name}: 눈 감은 윗선이 구워지지 않음 (눈물 설정을 다시 돌릴 것)");
 			if (gravity == null || gravity.Length != GRAVITY_SAMPLES)
 				throw new InvalidOperationException($"{name}: 경사 표본은 {GRAVITY_SAMPLES} 개여야 함");
 			if (xRange.y <= xRange.x)
@@ -70,12 +77,13 @@ namespace WitchMendokusai
 
 #if UNITY_EDITOR
 		/// <summary> 에디터 설정 전용: 굽기 JSON 과 메시에서 맞춘 값으로 채움 </summary>
-		public void EditorAssign(Vector2 bakedXRange, float[] bakedLowerLid, float[] bakedUpperLid, Vector3 bakedIris, Vector2 bakedAnchor, float bakedSide, float bakedUnitWidth,
+		public void EditorAssign(Vector2 bakedXRange, float[] bakedLowerLid, float[] bakedUpperLid, float[] bakedShutLid, Vector3 bakedIris, Vector2 bakedAnchor, float bakedSide, float bakedUnitWidth,
 			float bakedPathLength, float[] bakedGravity, Vector3 fittedEyeGradientX, Vector3 fittedEyeGradientY, Vector3 fittedRight, Vector3 fittedUp, Vector3 fittedFront)
 		{
 			xRange = bakedXRange;
 			lowerLid = bakedLowerLid;
 			upperLid = bakedUpperLid;
+			shutLid = bakedShutLid;
 			iris = bakedIris;
 			anchor = bakedAnchor;
 			side = bakedSide;

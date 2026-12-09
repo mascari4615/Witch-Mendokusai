@@ -7,9 +7,11 @@ namespace WitchMendokusai
 	/// 3D 아바타의 볼에 흐르는 눈물을 켜고 움직임. 얼굴 표정 (AvatarFace.Current) 이 우는 표정이면 켜고, 운 지 몇 초인지로 시간 흐름 (TearTimeline) 을 읽어 셰이더에 씀
 	/// - 표정을 정하지 않고 읽기만 함. AvatarFace, AvatarReactionDriver 는 이 구동자를 모름
 	/// - 우는 표정이 시작된 순간이 0 초. 그래서 늘 고임이 차오르는 것부터 보임
+	/// - 눈 위의 물은 눈꺼풀에 가려지므로 얼굴의 깜빡임 세기 (AvatarFace.Blink) 도 읽음. 얼굴이 그 프레임 값을 정한 뒤에 돌도록 실행 순서를 뒤로
 	/// - 몸 렌더러가 꺼지면 (1인칭 숨김) 같이 끔. 눈물 렌더러는 이 구동자가 켜고 끄므로 프리팹에서 꺼 둠 (PlayerAvatar.Renderers 에 안 들어가게)
 	/// - 그리기 값은 TearPropertyWriter 가 MaterialPropertyBlock 으로 씀 (재질 복제 없음)
 	/// </summary>
+	[DefaultExecutionOrder(1)]
 	public sealed class AvatarTearDriver : MonoBehaviour
 	{
 		[SerializeField, Tooltip("표정을 읽을 얼굴")] private AvatarFace face;
@@ -65,7 +67,7 @@ namespace WitchMendokusai
 		public void Show(float tearSeconds)
 		{
 			tearTimeline.Evaluate(tearSeconds, frame);
-			writer.Write(tearRenderer, frame, tearSeconds);
+			writer.Write(tearRenderer, frame, tearSeconds, face.Blink);
 		}
 
 		/// <summary> 한 바퀴 길이 (초). 화면 확인이 고를 시각의 기준 </summary>

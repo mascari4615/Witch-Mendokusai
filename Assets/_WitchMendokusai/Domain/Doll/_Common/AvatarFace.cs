@@ -22,6 +22,9 @@ namespace WitchMendokusai
 
 		public AvatarExpression Current => activeExpression;
 
+		/// <summary> 지금 화면의 깜빡임 세기 (0 이면 눈 뜸, 1 이면 감김). 눈꺼풀에 붙는 것 (눈물) 이 읽음 </summary>
+		public float Blink { get; protected set; }
+
 		/// <summary> 평소 표정. Flash 가 끝나면 이 표정으로 돌아옴 </summary>
 		public void SetBaseExpression(AvatarExpression expression)
 		{
@@ -56,7 +59,9 @@ namespace WitchMendokusai
 		}
 
 		/// <summary> 깜빡임 세기 (0 이면 눈 뜸, 1 이면 감김). blinkAllowed 가 false 면 새 깜빡임을 시작하지 않음 (이미 진행 중이면 끝까지) </summary>
-		protected float UpdateBlink(float now, bool blinkAllowed)
+		protected float UpdateBlink(float now, bool blinkAllowed) => Blink = AdvanceBlink(now, blinkAllowed);
+
+		private float AdvanceBlink(float now, bool blinkAllowed)
 		{
 			if (isBlinking == false && blinkAllowed && now >= nextBlinkTime)
 			{

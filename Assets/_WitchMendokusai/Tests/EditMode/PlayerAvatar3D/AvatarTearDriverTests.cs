@@ -28,8 +28,8 @@ namespace WitchMendokusai.Tests
 			tear = new GameObject("Tear").AddComponent<MeshRenderer>();
 			tear.transform.SetParent(host.transform);
 			data = ScriptableObject.CreateInstance<AvatarTearData>();
-			data.EditorAssign(new Vector2(-0.3f, 0.3f), Enumerable.Repeat(0.2f, AvatarTearData.ARC_SAMPLES).ToArray(), Enumerable.Repeat(-0.1f, AvatarTearData.ARC_SAMPLES).ToArray(),
-				new Vector3(-0.1f, 0f, 0.2f), new Vector2(0.03f, 0.19f), 1f, 11f, 7.4f, Enumerable.Repeat(0.8f, AvatarTearData.GRAVITY_SAMPLES).ToArray(),
+			data.EditorAssign(new Vector2(-0.3f, 0.3f), Enumerable.Repeat(0.2f, AvatarTearData.ARC_SAMPLES).ToArray(), Enumerable.Range(0, AvatarTearData.ARC_SAMPLES).Select(i => -0.4f + i * 0.01f).ToArray(),
+				Enumerable.Range(0, AvatarTearData.ARC_SAMPLES).Select(i => 0.1f + i * 0.02f).ToArray(), new Vector3(-0.1f, 0f, 0.2f), new Vector2(0.03f, 0.19f), 1f, 11f, 7.4f, Enumerable.Repeat(0.8f, AvatarTearData.GRAVITY_SAMPLES).ToArray(),
 				new Vector3(0.09f, 0f, 0f), new Vector3(0f, -0.09f, 0f), Vector3.right, Vector3.up, Vector3.back);
 			driver = host.AddComponent<AvatarTearDriver>();
 			SerializedObject serialized = new(driver);
@@ -99,6 +99,38 @@ namespace WitchMendokusai.Tests
 			body.enabled = true;
 			driver.Tick(1.2f);
 			Assert.That(driver.IsShowing, Is.True);
+		}
+
+		[TestCase(0f)]
+		[TestCase(0.5f)]
+		[TestCase(1f)]
+		public void The_upper_lid_the_water_is_cut_by_follows_the_blink(float blink)
+		{
+			face.SetBaseExpression(AvatarExpression.Sad);
+			typeof(AvatarFace).GetProperty(nameof(AvatarFace.Blink)).GetSetMethod(true).Invoke(face, new object[] { blink });
+			driver.Tick(1f);
+			MaterialPropertyBlock block = new();
+			tear.GetPropertyBlock(block);
+			// 표본마다 값이 달라 순서나 패킹이 틀리면 걸림. 윗선 (0) 에서 감은 선 (1) 으로 깜빡임만큼 옮겨 감
+			Vector4[] packed = block.GetVectorArray("_Lid");
+			for (int i = 0; i < AvatarTearData.ARC_SAMPLES; i++)
+				Assert.That(packed[i / 4][i % 4], Is.EqualTo(Mathf.Lerp(data.UpperLid[i], data.ShutLid[i], blink)).Within(1e-5f), "표본 " + i);
+		}
+
+		[Test]
+		public void The_tear_reads_the_blink_after_every_face_has_written_it()
+		{
+			// 같은 프레임의 깜빡임을 읽으려면 얼굴 구동자들보다 늦게 돌아야 함. 아니면 눈물이 한 프레임 늦게 눈꺼풀을 따라감
+			int tearOrder = ExecutionOrder(typeof(AvatarTearDriver));
+			foreach (System.Type faceType in new[] { typeof(AvatarFaceShapeDriver), typeof(AvatarFaceVectorDriver), typeof(AvatarFacePartDriver), typeof(AvatarFaceDriver), typeof(AvatarFaceStatic) })
+				Assert.That(tearOrder, Is.GreaterThan(ExecutionOrder(faceType)), faceType.Name);
+		}
+
+		// [DefaultExecutionOrder] 의 값. 없으면 기본 0
+		private static int ExecutionOrder(System.Type type)
+		{
+			DefaultExecutionOrder attribute = (DefaultExecutionOrder)System.Attribute.GetCustomAttribute(type, typeof(DefaultExecutionOrder));
+			return attribute == null ? 0 : attribute.order;
 		}
 
 		[Test]

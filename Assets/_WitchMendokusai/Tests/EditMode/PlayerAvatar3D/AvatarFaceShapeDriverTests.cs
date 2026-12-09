@@ -103,16 +103,17 @@ namespace WitchMendokusai.Tests
 			Assert.That(Weight(eyeball, "surprised"), Is.EqualTo(100f).Within(1e-3f));
 		}
 
-		[TestCase(AvatarExpression.Determined, true)]
-		[TestCase(AvatarExpression.Sad, false)]
-		public void The_face_blinks_by_itself_unless_it_is_crying(AvatarExpression expression, bool blinks)
+		[TestCase(AvatarExpression.Determined)]
+		[TestCase(AvatarExpression.Sad)]
+		public void The_face_blinks_by_itself_even_while_crying(AvatarExpression expression)
 		{
 			driver.SetBaseExpression(expression);
 			// 첫 깜빡임 예정 시각 (길어야 5초 뒤) 을 넘긴 시각에서 시작해, 한 번 깜빡이는 시간의 절반 뒤
 			float later = Time.time + 60f;
 			driver.Tick(later, 1f);
 			driver.Tick(later + 0.07f, 0.07f);
-			Assert.That(Weight(lid, "blink") > 50f, Is.EqualTo(blinks));
+			Assert.That(Weight(lid, "blink"), Is.GreaterThan(50f));
+			Assert.That(driver.Blink, Is.EqualTo(Weight(lid, "blink") / 100f).Within(1e-4f), "눈꺼풀에 붙는 것이 읽는 값은 메시에 쓴 값");
 		}
 
 		[Test]
