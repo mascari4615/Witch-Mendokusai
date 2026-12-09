@@ -10,6 +10,9 @@ namespace WitchMendokusai
 	{
 		public static AudioManager Instance { get; private set; }
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => Instance = null;
+
 		public static bool TryGetExistingInstance(out AudioManager mgr)
 		{
 			mgr = Instance;
@@ -95,6 +98,21 @@ namespace WitchMendokusai
 				Instance = null;
 				SceneManager.sceneLoaded -= OnSceneLoaded;
 			}
+			if (audioReady)
+			{
+				ReleaseEvent(ref bgmEvent);
+				ReleaseEvent(ref ambientEvent);
+				ReleaseEvent(ref sfxVolumeTestEvent);
+			}
+		}
+
+		private static void ReleaseEvent(ref EventInstance instance)
+		{
+			if (instance.isValid() == false)
+				return;
+			instance.stop(FMOD.Studio.STOP_MODE.IMMEDIATE);
+			instance.release();
+			instance.clearHandle();
 		}
 
 		private void Start()
