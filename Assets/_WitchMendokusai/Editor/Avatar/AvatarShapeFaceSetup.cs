@@ -59,6 +59,8 @@ namespace WitchMendokusai.EditorTools
 			new() { Name = "mouth" },
 			new() { Name = "crease" },
 			new() { Name = "brow" },
+			// 표정 기호 (반짝이, 땀방울, 힘줄, 방울). 얼굴 위에 떠 있는 납작한 색 도형, 스텐실 없이 맨 마지막
+			new() { Name = "symbol" },
 		};
 
 		[MenuItem("WM/Avatar/Setup Shape Face (Ring)")]

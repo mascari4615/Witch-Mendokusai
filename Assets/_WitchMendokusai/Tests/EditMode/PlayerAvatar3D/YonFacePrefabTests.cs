@@ -13,8 +13,8 @@ namespace WitchMendokusai.Tests
 		private const string FOLDER = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/Yon/";
 		private const string PREFAB_PATH = FOLDER + "YonChibiRig.prefab";
 
-		// 욘이 가진 표정 키 (character.json expressions 와 같게). 지금은 기본 얼굴과 깜빡임뿐
-		private static readonly string[] Poses = { };
+		// 욘이 가진 표정 키 (character.json expressions 와 같게). 열거형 12종 중 기본 얼굴 말고 11개
+		private static readonly string[] Poses = { "happy", "joy", "determined", "hurt", "surprised", "sad", "sparkle", "smug", "angry", "sweat", "sleepy" };
 
 		private static GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
 
@@ -40,8 +40,8 @@ namespace WitchMendokusai.Tests
 		public void Every_part_sits_under_the_head_bone_hidden_with_its_layer_material_before_the_tear()
 		{
 			List<SkinnedMeshRenderer> parts = Parts(Prefab());
-			// 눈 둘 x (흰자, 홍채, 동공, 하이라이트, 윗눈꺼풀, 마스크, 선) + 입 + 눈썹 둘 + 주름 둘
-			Assert.That(parts.Count, Is.EqualTo(19));
+			// 눈 둘 x (흰자, 홍채, 동공, 하이라이트, 윗눈꺼풀, 마스크, 선) + 입 + 눈썹 둘 + 주름 둘 + 기호 다섯 (반짝이, 놀람 줄, 힘줄, 땀방울, 방울)
+			Assert.That(parts.Count, Is.EqualTo(24));
 			foreach (SkinnedMeshRenderer part in parts)
 			{
 				Assert.That(part.transform.parent.parent.name, Is.EqualTo("Head"), part.name);
@@ -49,7 +49,7 @@ namespace WitchMendokusai.Tests
 				string layer = AvatarShapeFaceSetup.LayerOf(part.name);
 				Assert.That(part.sharedMaterial, Is.SameAs(AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(FOLDER, "yon", layer))), part.name);
 				Assert.That(part.sharedMaterial.shader.name, Is.EqualTo(layer == "mask" ? "WM/Face Stencil Mask" : "WM/Avatar Face Part"), part.name);
-				Assert.That(part.sharedMaterial.renderQueue, Is.InRange(2501, 2510), part.name + " 은 불투명 뒤, 효과 앞");
+				Assert.That(part.sharedMaterial.renderQueue, Is.InRange(2501, 2511), part.name + " 은 불투명 뒤, 효과 앞");
 				Assert.That(part.sharedMesh.colors32.Length, Is.EqualTo(part.sharedMesh.vertexCount), part.name + " 정점 색");
 			}
 			int Queue(string layer) => AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(FOLDER, "yon", layer)).renderQueue;
@@ -118,6 +118,30 @@ namespace WitchMendokusai.Tests
 			{
 				Object.DestroyImmediate(instance);
 			}
+		}
+
+		[Test]
+		public void The_symbols_are_folded_to_a_point_until_their_expression_and_grow_with_it()
+		{
+			string[] keys = { "sparkle", "surprised", "angry", "sweat", "sleepy" };
+			List<SkinnedMeshRenderer> parts = Parts(Prefab());
+			foreach (string key in keys)
+			{
+				SkinnedMeshRenderer part = parts.Single(candidate => candidate.name == "symbol_" + key);
+				Assert.That(AvatarShapeFaceSetup.LayerOf(part.name), Is.EqualTo("symbol"), part.name);
+				Assert.That(LargestMove(part.sharedMesh, key), Is.GreaterThan(0.005f), part.name + " 은 표정에서 커짐 (미터, 도형 크기)");
+				for (int index = 0; index < part.sharedMesh.blendShapeCount; index++)
+					Assert.That(part.sharedMesh.GetBlendShapeName(index), Is.EqualTo(key), part.name + " 키는 자기 표정 하나");
+			}
+		}
+
+		[Test]
+		public void The_tear_is_baked_and_its_driver_uses_the_shape_face()
+		{
+			GameObject prefab = Prefab();
+			AvatarTearDriver tearDriver = prefab.GetComponent<AvatarTearDriver>();
+			Assert.That(tearDriver, Is.Not.Null, "눈물이 구워진 캐릭터는 눈물 구동자가 있음");
+			Assert.That(new SerializedObject(tearDriver).FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFaceShapeDriver>()));
 		}
 
 		// 셰이프 키가 가장 많이 옮기는 꼭짓점의 거리. 키가 없으면 -1
