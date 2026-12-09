@@ -63,7 +63,7 @@ namespace WitchMendokusai.EditorTools
 		public static readonly AvatarFaceCharacter Ring = new("ring", ROOT + "Ring/");
 		public static readonly AvatarFaceCharacter Yon = new("yon", ROOT + "Yon/");
 		public static readonly AvatarFaceCharacter Alisa = new("alisa", IMPL + "Alisa/Model3D/ChibiRig/");
-		public static readonly AvatarFaceCharacter Timeto = new("timeto", IMPL + "TimetoDummy/Model3D/ChibiRig/");
+		public static readonly AvatarFaceCharacter Timeto = new("timeto", ROOT + "Timeto/");
 
 		public static readonly IReadOnlyList<AvatarFaceCharacter> All = new[] { Ring, Yon, Alisa, Timeto };
 	}

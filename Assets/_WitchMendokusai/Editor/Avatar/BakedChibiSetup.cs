@@ -40,17 +40,27 @@ namespace WitchMendokusai.EditorTools
 		{
 			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Face = AvatarFaceCharacters.Yon },
 			new Character { Key = "ring_chibi", DisplayName = "링 치비", Face = AvatarFaceCharacters.Ring },
+			// 티메토의 새 얼굴 부품판. 옛 티메토 (TimetoDummy 폴더, timeto_chibi, TimetoChibiSetup) 는 그대로 두고 새 폴더에 따로 둠
+			new Character { Key = "timeto_face_chibi", DisplayName = "티메토 치비 (얼굴 부품)", Face = AvatarFaceCharacters.Timeto },
 		};
 
-		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring)")]
+		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring, Timeto)")]
 		private static void RunFromMenu() => Debug.Log(RunAll());
 
-		public static string RunAll()
+		public static string RunAll() => RunKeys(null);
+
+		/// <summary> 티메토만. 욘과 링의 프리팹은 건드리지 않음 (헤드리스와 시험이 쓴다) </summary>
+		public static string RunTimeto() => RunKeys("timeto_face_chibi");
+
+		private static string RunKeys(string onlyKey)
 		{
 			StringBuilder log = new();
 			AssetDatabase.Refresh();
 			foreach (Character character in CHARACTERS)
-				Run(character, log);
+			{
+				if (onlyKey == null || character.Key == onlyKey)
+					Run(character, log);
+			}
 			AssetDatabase.SaveAssets();
 			return log.ToString();
 		}
