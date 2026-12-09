@@ -13,8 +13,9 @@ namespace WitchMendokusai
 	{
 		private static readonly int FADE_ID = Shader.PropertyToID("_WM_AvatarFade");
 
-		private readonly MaterialPropertyBlock block = new();
 		private readonly List<Material> materials = new();
+		// MaterialPropertyBlock 은 MonoBehaviour 생성자 (필드 초기값) 에서 만들 수 없어 처음 쓸 때 만듦
+		private MaterialPropertyBlock block;
 		private float appliedFade;
 		private bool forceWrite = true;
 
@@ -43,6 +44,7 @@ namespace WitchMendokusai
 
 		private void Write(IReadOnlyList<Renderer> renderers, float fade)
 		{
+			block ??= new MaterialPropertyBlock();
 			for (int rendererIndex = 0; rendererIndex < renderers.Count; rendererIndex++)
 			{
 				Renderer renderer = renderers[rendererIndex];

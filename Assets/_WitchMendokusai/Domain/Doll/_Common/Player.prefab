@@ -1891,6 +1891,8 @@ MonoBehaviour:
   <HeadAnchor>k__BackingField: {fileID: 719466480940623808}
   headRenderer: {fileID: 8321919602916171231}
   bodyRenderer: {fileID: 5613304670366075000}
+  cameraFadeStartDistance: 2
+  cameraFadeEndDistance: 1
 --- !u!114 &200384828261594185
 MonoBehaviour:
   m_ObjectHideFlags: 0
