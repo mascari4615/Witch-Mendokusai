@@ -27,7 +27,10 @@ namespace WitchMendokusai
 			public float VolumeJitter => volumeJitter;
 		}
 
+		[SerializeField, Range(0f, 1f), Tooltip("같은 사건이 동시에 겹칠 때 음량을 줄이는 세기 (0 감쇠 없음)")] private float polyphonyAttenuation = 0.35f;
 		[SerializeField] private List<Entry> entries = new();
+
+		public float PolyphonyAttenuation => polyphonyAttenuation;
 
 		private Dictionary<CombatSfxEvent, Entry> lookup;
 

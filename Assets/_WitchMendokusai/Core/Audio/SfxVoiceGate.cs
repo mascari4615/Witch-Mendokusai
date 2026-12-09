@@ -23,7 +23,7 @@ namespace WitchMendokusai
 		private static void ResetState() => voicesByPath.Clear();
 
 		// 자리가 있으면 위치 재생하고 true. 상한이 차 있거나 간격 안이면 새 소리를 내지 않고 false
-		public static bool TryPlay(string eventPath, Vector3 position, int maxVoices, float minIntervalSeconds, float pitch, float volume)
+		public static bool TryPlay(string eventPath, Vector3 position, int maxVoices, float minIntervalSeconds, float pitch, float volume, float polyphonyAttenuation = 0f)
 		{
 			if (voicesByPath.TryGetValue(eventPath, out Voices voices) == false)
 			{
@@ -47,15 +47,24 @@ namespace WitchMendokusai
 				Debug.LogWarning($"[SfxVoiceGate] FMOD event not found: '{eventPath}', sfx skip");
 				return false;
 			}
+			float finalVolume = ComputePolyphonyVolume(volume, voices.Playing.Count, polyphonyAttenuation);
 			instance.set3DAttributes(position.To3DAttributes());
 			instance.setPitch(pitch);
-			instance.setVolume(volume);
+			instance.setVolume(finalVolume);
 			instance.start();
 			// release 해도 끝날 때까지 소리는 남고, 끝나면 핸들이 무효가 되어 IsFinished 가 거둠
 			instance.release();
 			voices.Playing.Add(instance);
 			voices.LastStartTime = now;
 			return true;
+		}
+
+		// 동시 발음 수에 따른 음량 감쇠 (단독 발음은 원음 그대로, 겹칠수록 완만히 줄여 뭉개짐 방지)
+		public static float ComputePolyphonyVolume(float baseVolume, int playingCount, float attenuation)
+		{
+			if (playingCount <= 0 || attenuation <= 0f)
+				return baseVolume;
+			return baseVolume / Mathf.Sqrt(1f + playingCount * attenuation);
 		}
 
 		public static bool CanStart(int playingCount, int maxVoices, float now, float lastStartTime, float minIntervalSeconds)

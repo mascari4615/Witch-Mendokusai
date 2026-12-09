@@ -50,5 +50,44 @@ namespace WitchMendokusai.Tests
 				Assert.IsTrue(paths.Contains(entry.EventPath), sfxEvent + ": " + entry.EventPath);
 			}
 		}
+
+		[Test]
+		public void PolyphonyVolume_KeepsSingleVoiceAndAttenuatesOverlap()
+		{
+			Assert.AreEqual(1f, SfxVoiceGate.ComputePolyphonyVolume(1f, 0, 0.35f), 0.0001f);
+			Assert.AreEqual(1f, SfxVoiceGate.ComputePolyphonyVolume(1f, 4, 0f), 0.0001f);
+			float oneOverlap = SfxVoiceGate.ComputePolyphonyVolume(1f, 1, 0.35f);
+			float fourOverlaps = SfxVoiceGate.ComputePolyphonyVolume(1f, 4, 0.35f);
+			Assert.Less(oneOverlap, 1f);
+			Assert.Less(fourOverlaps, oneOverlap);
+			Assert.Greater(fourOverlaps, 0.5f);
+		}
+
+		[Test]
+		public void RapidCombatPositionalEntries_HaveVoiceLimitsAndAttenuation()
+		{
+			CombatSfxTable table = Resources.Load<CombatSfxTable>(nameof(CombatSfxTable));
+			Assert.IsNotNull(table, nameof(CombatSfxTable));
+			Assert.Greater(table.PolyphonyAttenuation, 0f);
+			CombatSfxEvent[] rapidEvents =
+			{
+				CombatSfxEvent.TelegraphCharge,
+				CombatSfxEvent.TelegraphFire,
+				CombatSfxEvent.MonsterPop,
+				CombatSfxEvent.WeaponThrow,
+				CombatSfxEvent.WeaponSwing,
+				CombatSfxEvent.WeaponZap,
+				CombatSfxEvent.WeaponSplash,
+				CombatSfxEvent.WeaponHitLight,
+				CombatSfxEvent.MonsterHit,
+				CombatSfxEvent.MonsterDie,
+				CombatSfxEvent.CriticalHit,
+			};
+			for (int i = 0; i < rapidEvents.Length; i++)
+			{
+				Assert.IsTrue(table.TryGetEntry(rapidEvents[i], out CombatSfxTable.Entry entry), rapidEvents[i].ToString());
+				Assert.Greater(entry.MaxVoices, 0, rapidEvents[i].ToString());
+			}
+		}
 	}
 }

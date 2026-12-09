@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 033c9d2f4be0473180f5cd5be83039da, type: 3}
   m_Name: CombatSfxTable
   m_EditorClassIdentifier: 
+  polyphonyAttenuation: 0.35
   entries:
   - sfxEvent: 0
     eventPath: event:/SFX/Combat/Warning
@@ -37,10 +38,12 @@ MonoBehaviour:
     eventPath: event:/SFX/Combat/TelegraphCharge
     minIntervalSeconds: 0.1
     playAtPosition: 1
+    maxVoices: 4
   - sfxEvent: 6
     eventPath: event:/SFX/Combat/TelegraphFire
     minIntervalSeconds: 0.1
     playAtPosition: 1
+    maxVoices: 4
   - sfxEvent: 7
     eventPath: event:/SFX/Combat/PlayerHit
     minIntervalSeconds: 0.1
@@ -77,26 +80,32 @@ MonoBehaviour:
     eventPath: event:/SFX/Combat/MonsterPop
     minIntervalSeconds: 0.04
     playAtPosition: 1
+    maxVoices: 5
   - sfxEvent: 16
     eventPath: event:/SFX/Combat/WeaponThrow
     minIntervalSeconds: 0.05
     playAtPosition: 1
+    maxVoices: 5
   - sfxEvent: 17
     eventPath: event:/SFX/Combat/WeaponSwing
     minIntervalSeconds: 0.05
     playAtPosition: 1
+    maxVoices: 5
   - sfxEvent: 18
     eventPath: event:/SFX/Combat/WeaponZap
     minIntervalSeconds: 0.05
     playAtPosition: 1
+    maxVoices: 5
   - sfxEvent: 19
     eventPath: event:/SFX/Combat/WeaponSplash
     minIntervalSeconds: 0.05
     playAtPosition: 1
+    maxVoices: 5
   - sfxEvent: 20
     eventPath: event:/SFX/Combat/WeaponHitLight
     minIntervalSeconds: 0.04
     playAtPosition: 1
+    maxVoices: 6
   - sfxEvent: 21
     eventPath: event:/SFX/Monster/Hit
     minIntervalSeconds: 0.03

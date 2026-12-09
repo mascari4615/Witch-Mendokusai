@@ -61,7 +61,7 @@ namespace WitchMendokusai
 			// 수백 마리가 한꺼번에 내는 소리는 동시 발음 상한이 간격까지 맡음
 			if (atPosition && entry.MaxVoices > 0)
 			{
-				return SfxVoiceGate.TryPlay(entry.EventPath, position.Value, entry.MaxVoices, entry.MinIntervalSeconds, pitch, volume);
+				return SfxVoiceGate.TryPlay(entry.EventPath, position.Value, entry.MaxVoices, entry.MinIntervalSeconds, pitch, volume, table.PolyphonyAttenuation);
 			}
 
 			float now = Time.unscaledTime;
