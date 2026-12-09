@@ -42,6 +42,14 @@ namespace WitchMendokusai
 		[Tooltip("땅 높이를 재는 광선 시작 높이. 카메라 위로 (m)")]
 		[SerializeField, Min(0f)] private float groundProbeHeight = 40f;
 
+		[Header("Look up")]
+		[Tooltip("올려다볼 때 땅 위로 남길 높이 (m). 이보다 낮아지지 않게 카메라를 대상 쪽으로 당김")]
+		[SerializeField, Min(0f)] private float lookUpClearance = 0.3f;
+		[Tooltip("올려다볼 때 당겨도 남길 최소 거리 (m)")]
+		[SerializeField, Min(0f)] private float lookUpMinDistance = 1.8f;
+		[Tooltip("띄우기에서 당기기로 다 넘어가는 올려다보는 정도 (카메라에서 대상으로의 방향 y)")]
+		[SerializeField, Range(0.01f, 0.5f)] private float lookUpBlendRange = 0.15f;
+
 
 		[Header("Debug")]
 		[Tooltip("Scene view 에 카메라-LookAt 선·hit 지점·구체 표시. Play 중 Scene view 에서 보임. Game view 도 보고 싶으면 Game 탭 상단 Gizmos 토글 ON.")]
@@ -106,7 +114,9 @@ namespace WitchMendokusai
 				vcamState.currentLift = Mathf.SmoothDamp(vcamState.currentLift, lift, ref vcamState.liftVelocity, smoothingTime, Mathf.Infinity, deltaTime);
 			}
 
-			Vector3 delta = state.RawPosition + (Vector3.up * vcamState.currentLift) - target;
+			// 올려다볼 때 (카메라가 대상보다 아래) 위로 띄우면 대상이 화면 밖으로 밀림. 띄우기를 줄이고 아래에서 거리를 당김
+			float lookUp = LookUpWeight(state.RawPosition - target, lookUpBlendRange);
+			Vector3 delta = state.RawPosition + (Vector3.up * (vcamState.currentLift * (1f - lookUp))) - target;
 			float desiredDistance = delta.magnitude;
 			if (desiredDistance < 0.0001f)
 				return;
@@ -115,6 +125,11 @@ namespace WitchMendokusai
 			float occludedDistance = SafeDistance(target, direction, probeRadius, desiredDistance, true);
 			if (vcam.TryGetComponent(out MCamera camera) && camera.OrbitProfile?.LimitDistance != null)
 				occludedDistance = Mathf.Min(occludedDistance, camera.OrbitProfile.LimitDistance(target, direction, desiredDistance));
+
+			// lift 가 0 이면 땅이 충분히 아래라 당길 일이 없음
+			float floorHeight = lift > 0f ? state.RawPosition.y + lift - groundClearance + lookUpClearance : float.NegativeInfinity;
+			if (lookUp > 0f)
+				occludedDistance = Mathf.Min(occludedDistance, LookUpDistance(target.y, direction.y, floorHeight, lookUpMinDistance, desiredDistance));
 
 			if (hasState == false)
 			{
@@ -190,7 +205,11 @@ namespace WitchMendokusai
 
 			stateByVcam[vcam] = vcamState;
 
-			state.RawPosition = target + (direction * vcamState.currentDistance);
+			Vector3 position = target + (direction * vcamState.currentDistance);
+			// 최소 거리에서도 땅 밑이면 마지막으로 띄움
+			if (lookUp > 0f)
+				position.y = Mathf.Max(position.y, floorHeight);
+			state.RawPosition = position;
 
 			if (showDebugGizmos)
 			{
@@ -229,11 +248,24 @@ namespace WitchMendokusai
 			return distance;
 		}
 
+		/// <summary> 카메라가 대상보다 아래인 정도. 0 이면 수평 위, 1 이면 당기기만 사용 </summary>
+		public static float LookUpWeight(Vector3 fromTarget, float blendRange)
+			=> Mathf.Clamp01(-fromTarget.normalized.y / blendRange);
+
+		/// <summary> 대상에서 direction 으로 나갈 때 floorHeight 위에 남는 거리 </summary>
+		public static float LookUpDistance(float targetHeight, float directionY, float floorHeight, float minimum, float desired)
+		{
+			if (directionY >= 0f || float.IsNegativeInfinity(floorHeight))
+				return desired;
+			float limit = (targetHeight - floorHeight) / -directionY;
+			return Mathf.Min(desired, Mathf.Max(minimum, limit));
+		}
+
 		// 카메라 자리 위아래의 CameraLiftGround 중 가장 높은 땅 기준, 띄울 높이 (m). 없으면 0
 		private float GroundLift(Vector3 position)
 		{
 			Vector3 origin = position + (Vector3.up * groundProbeHeight);
-			int count = Physics.RaycastNonAlloc(origin, Vector3.down, HIT_BUFFER, groundProbeHeight + groundClearance, broadMask, QueryTriggerInteraction.Ignore);
+			int count = Physics.RaycastNonAlloc(origin, Vector3.down, HIT_BUFFER, groundProbeHeight * 2f, broadMask, QueryTriggerInteraction.Ignore);
 			float lift = 0f;
 			for (int index = 0; index < count; index++)
 			{
