@@ -89,5 +89,13 @@ namespace WitchMendokusai.Tests
 				Assert.Greater(entry.MaxVoices, 0, rapidEvents[i].ToString());
 			}
 		}
+
+		[Test]
+		public void DamageAudioFeedback_BaseHitVolume_DucksOnCriticalOnly()
+		{
+			Assert.AreEqual(1f, DamageAudioFeedback.ComputeBaseHitVolume(DamageType.Normal, 0.65f), 0.0001f);
+			Assert.AreEqual(0.65f, DamageAudioFeedback.ComputeBaseHitVolume(DamageType.Critical, 0.65f), 0.0001f);
+			Assert.AreEqual(0f, DamageAudioFeedback.ComputeBaseHitVolume(DamageType.Critical, -0.5f), 0.0001f);
+		}
 	}
 }
