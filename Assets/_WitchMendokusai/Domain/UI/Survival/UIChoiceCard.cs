@@ -21,6 +21,7 @@ namespace WitchMendokusai
 
 		private SurvivalUIKind kind;
 		private bool isSelected;
+		private bool isHovered;
 		private Tween moveTween;
 
 		public SurvivalUITheme Theme => theme;
@@ -40,6 +41,7 @@ namespace WitchMendokusai
 		{
 			isSelected = true;
 			ApplyState();
+			Move(ComputeTargetLift(isSelected, isHovered, theme.HoverLift));
 			if (eventData != null)
 				burst.Play(theme.Style(kind).Main, 8);
 		}
@@ -48,15 +50,25 @@ namespace WitchMendokusai
 		{
 			isSelected = false;
 			ApplyState();
+			Move(ComputeTargetLift(isSelected, isHovered, theme.HoverLift));
 		}
 
 		public void OnPointerEnter(PointerEventData eventData)
 		{
+			isHovered = true;
 			button.Select();
-			Move(theme.HoverLift);
+			Move(ComputeTargetLift(isSelected, isHovered, theme.HoverLift));
 		}
 
-		public void OnPointerExit(PointerEventData eventData) => Move(0f);
+		public void OnPointerExit(PointerEventData eventData)
+		{
+			isHovered = false;
+			Move(ComputeTargetLift(isSelected, isHovered, theme.HoverLift));
+		}
+
+		// 선택 또는 마우스 호버 상태에 따른 카드 상승 높이
+		public static float ComputeTargetLift(bool isSelected, bool isHovered, float hoverLift)
+			=> (isSelected || isHovered) ? hoverLift : 0f;
 
 		private void Update()
 		{
@@ -71,6 +83,7 @@ namespace WitchMendokusai
 			transform.localScale = Vector3.one;
 			lifted.anchoredPosition = Vector2.zero;
 			isSelected = false;
+			isHovered = false;
 			ApplyState();
 		}
 

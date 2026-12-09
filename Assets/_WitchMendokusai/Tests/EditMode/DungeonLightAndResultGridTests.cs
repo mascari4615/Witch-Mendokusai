@@ -152,5 +152,14 @@ namespace WitchMendokusai.Tests
 			Assert.IsTrue(hud.SlotRow[0].ClassListContains(RunEquipmentHud.USS_SLOT_POP));
 			Object.DestroyImmediate(signature);
 		}
+
+		[Test]
+		public void ChoiceCard_TargetLift_AppliesForKeyboardSelectAndMouseHover()
+		{
+			Assert.AreEqual(0f, UIChoiceCard.ComputeTargetLift(false, false, 18f), 0.0001f);
+			Assert.AreEqual(18f, UIChoiceCard.ComputeTargetLift(true, false, 18f), 0.0001f);
+			Assert.AreEqual(18f, UIChoiceCard.ComputeTargetLift(false, true, 18f), 0.0001f);
+			Assert.AreEqual(18f, UIChoiceCard.ComputeTargetLift(true, true, 18f), 0.0001f);
+		}
 	}
 }
