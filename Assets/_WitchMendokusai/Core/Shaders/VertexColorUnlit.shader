@@ -7,6 +7,7 @@ Shader "WM/Vertex Color Unlit"
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
         _StencilRef ("Stencil Ref", Range(0, 15)) = 0
+        [HideInInspector] _WM_AvatarFade ("Avatar fade (set per renderer)", Float) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil Comp", Float) = 8
     }
 
@@ -33,6 +34,11 @@ Shader "WM/Vertex Color Unlit"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "WMAvatarFade.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                float _WM_AvatarFade;
+            CBUFFER_END
 
             struct Attributes
             {
@@ -56,6 +62,7 @@ Shader "WM/Vertex Color Unlit"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
                 return input.color;
             }
             ENDHLSL

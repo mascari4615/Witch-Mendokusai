@@ -9,6 +9,11 @@ namespace WitchMendokusai
 		private readonly PlayerBodyColors bodyColors = new();
 		private PlayerAvatarBody3D body3D;
 		private bool isBackFacing;
+		private readonly AvatarCameraFade cameraFade = new();
+
+		[Header("Camera Fade")]
+		[SerializeField, Tooltip("카메라가 인물 경계 상자에서 이 거리 안으로 들어오면 점무늬로 비우기 시작")] private float cameraFadeStartDistance = 2f;
+		[SerializeField, Tooltip("이 거리 안에서는 인물을 다 비움")] private float cameraFadeEndDistance = 1f;
 
 		/// <summary> 3D 아바타 몸 반응 알림 (승리 등). 아바타의 AvatarReactionDriver 가 받음. 2D 표현이면 받는 쪽이 없음 </summary>
 		public event Action<AvatarReaction> OnAvatarReaction = delegate { };
@@ -43,7 +48,17 @@ namespace WitchMendokusai
 				return;
 			}
 			bodyColors.Bind(avatar.Renderers);
+			cameraFade.MarkDirty();
 			body3D = avatar.Is3D ? new PlayerAvatarBody3D(avatar, bodyColors, headRenderer, transform) : null;
+		}
+
+		// 카메라가 가까우면 3D 모델을 점무늬로 비움. 카메라 이동이 끝난 뒤의 값을 쓰려고 LateUpdate 에서
+		private void UpdateCameraFade()
+		{
+			Camera camera = Camera.main;
+			if (IsAvatar3D == false || camera == null || avatar.TryGetBounds(out Bounds bounds) == false)
+				return;
+			cameraFade.Update(avatar.Renderers, bounds, camera.transform.position, cameraFadeStartDistance, cameraFadeEndDistance);
 		}
 
 		/// <summary>
@@ -54,6 +69,7 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
+			UpdateCameraFade();
 			if (isBackFacing == false)
 				return;
 			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false || cameraManager.IsSweepView == false)

@@ -14,6 +14,7 @@ Shader "WM/Avatar Tear"
     Properties
     {
         _Milk ("Milk (0 clear, 1 anime white)", Range(0, 1)) = 0.55
+        [HideInInspector] _WM_AvatarFade ("Avatar fade (set per renderer)", Float) = 0
     }
 
     SubShader
@@ -34,9 +35,11 @@ Shader "WM/Avatar Tear"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/_WitchMendokusai/Core/Shaders/WMAvatarFade.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float _Milk;
+                float _WM_AvatarFade;
             CBUFFER_END
 
             // TearPropertyWriter 가 MaterialPropertyBlock 으로 씀
@@ -191,6 +194,7 @@ Shader "WM/Avatar Tear"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
                 float2 sd = input.pathUV;
                 float2 e = input.eyeUV;
                 float3 N = normalize(input.normalOS);

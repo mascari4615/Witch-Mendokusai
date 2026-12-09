@@ -10,6 +10,7 @@ Shader "WM/Avatar Face Part"
         _BaseColor ("Tint", Color) = (1, 1, 1, 1)
         _LineWidth ("Line Width", Float) = 0
         _LineSoft ("Line Soft", Float) = 0
+        [HideInInspector] _WM_AvatarFade ("Avatar fade (set per renderer)", Float) = 0
         _StencilRef ("Stencil Ref", Range(0, 255)) = 0
         _StencilReadMask ("Stencil Read Mask", Range(0, 255)) = 255
         _StencilWriteMask ("Stencil Write Mask", Range(0, 255)) = 255
@@ -44,11 +45,13 @@ Shader "WM/Avatar Face Part"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            #include "Assets/_WitchMendokusai/Core/Shaders/WMAvatarFade.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 float _LineWidth;
                 float _LineSoft;
+                float _WM_AvatarFade;
             CBUFFER_END
 
             struct Attributes
@@ -81,6 +84,7 @@ Shader "WM/Avatar Face Part"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
                 half4 color = input.color * _BaseColor;
                 if (_LineWidth > 0)
                     color.a *= 1 - smoothstep(_LineWidth - _LineSoft, _LineWidth + _LineSoft, input.uv.x);
