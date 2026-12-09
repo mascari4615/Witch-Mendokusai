@@ -137,5 +137,20 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(1f, UIDungeonRuntime.ComputeNextEventPulseScale(true, false, peakTime, 0.08f, 6f), 0.0001f);
 			Assert.AreEqual(1.08f, UIDungeonRuntime.ComputeNextEventPulseScale(true, true, peakTime, 0.08f, 6f), 0.0001f);
 		}
+
+		[Test]
+		public void RunEquipmentHud_PopsWhenEquipmentLevelsUp()
+		{
+			EquipmentData signature = ScriptableObject.CreateInstance<EquipmentData>();
+			RunEquipmentHud hud = new();
+			hud.RefreshEquipments(new[] { signature }, new[] { 1 }, 3);
+			Assert.IsFalse(hud.SlotRow[0].ClassListContains(RunEquipmentHud.USS_SLOT_POP));
+
+			hud.SetVisible(false);
+			hud.RefreshEquipments(new[] { signature }, new[] { 2 }, 3);
+			hud.SetVisible(true);
+			Assert.IsTrue(hud.SlotRow[0].ClassListContains(RunEquipmentHud.USS_SLOT_POP));
+			Object.DestroyImmediate(signature);
+		}
 	}
 }

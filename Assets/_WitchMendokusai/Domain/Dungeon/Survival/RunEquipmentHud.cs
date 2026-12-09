@@ -105,8 +105,8 @@ namespace WitchMendokusai
 
 				slots[i].SetEquipment(equipment, level);
 				slots[i].Root.EnableInClassList(USS_SLOT_SIGNATURE, i == 0);
-				// 처음 채울 때는 연출 없음. 판 도중 새로 생긴 장비만 튐
-				if (hasShownOnce && equipment != null && previous == null)
+				// 처음 채울 때는 연출 없음. 판 도중 새로 생긴 장비나 레벨이 오른 장비만 튐
+				if (hasShownOnce && equipment != null && (previous == null || level > previousLevel))
 					pendingPops.Add(i);
 			}
 
