@@ -18,6 +18,15 @@ namespace WitchMendokusai
 		private static readonly Dictionary<ParticleShape, Texture2D> shapes = new();
 		private const int SHAPE_PIXELS = 64;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			glow = null;
+			sparkle = null;
+			band = null;
+			shapes.Clear();
+		}
+
 		/// <summary>입자 모양 텍스처. 흰색, 색은 사용처에서 tint</summary>
 		public static Texture2D Shape(ParticleShape shape)
 		{

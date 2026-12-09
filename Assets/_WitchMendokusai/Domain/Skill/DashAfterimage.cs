@@ -11,6 +11,9 @@ namespace WitchMendokusai
 	{
 		private static readonly List<SpriteRenderer> parts = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => parts.Clear();
+
 		public static void Play(UnitObject unit, MonsterDeathStyle style, int count, float interval, Color tint)
 		{
 			CombatFxRunner.Instance.Run(Emit(unit, style, count, interval, tint));

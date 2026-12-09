@@ -15,6 +15,13 @@ namespace WitchMendokusai
 		private static readonly List<OcclusionFadeTarget> ACTIVE_TARGETS = new();
 		private static MaterialPropertyBlock propertyBlock;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			ACTIVE_TARGETS.Clear();
+			propertyBlock = null;
+		}
+
 		public static IReadOnlyList<OcclusionFadeTarget> ActiveTargets => ACTIVE_TARGETS;
 
 		private Renderer[] renderers;

@@ -12,6 +12,14 @@ namespace WitchMendokusai
 		private static Mesh sphereMesh;
 		private static readonly Dictionary<Color32, Mesh> quadMeshes = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics()
+		{
+			sphereMesh = null;
+			quadMeshes.Clear();
+			coreBlock = null;
+		}
+
 		private Transform root;
 		private Transform core;
 		private Transform halo;
