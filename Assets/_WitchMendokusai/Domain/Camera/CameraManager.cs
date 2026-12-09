@@ -46,8 +46,8 @@ namespace WitchMendokusai
 		[SerializeField] private float touchPitchSensitivity = 0.12f;
 		[Tooltip("pitch 추종 부드러움 (클수록 즉각적).")]
 		[SerializeField] private float pitchSmooth = 30f;
-		[Tooltip("pitch 하한 (위로 본 한계, 음수 = 위).")]
-		[SerializeField] private float minPitch = -60f;
+		[Tooltip("pitch 하한 (위로 본 한계, 음수 = 위). 지면 위 카메라는 이 각도를 넘으면 몸 안으로 들어가 하늘만 보임 (-30 은 사진 비교로 고른 값: 인물이 선명하고 주변 하늘도 보임. -35 는 화면을 덮는 반투명 덩어리)")]
+		[SerializeField] private float minPitch = -30f;
 		[Tooltip("pitch 상한 (아래로 본 한계).")]
 		[SerializeField] private float maxPitch = 70f;
 		[Tooltip("폰 던전에서 시점 훑기를 막는다. 전투 중 버튼을 살짝 벗어난 손가락이 시점과 스틱의 앞 방향을 돌리지 않게")]

@@ -255,7 +255,7 @@ MonoBehaviour:
   touchYawSensitivity: 0.15
   touchPitchSensitivity: 0.12
   pitchSmooth: 30
-  minPitch: -60
+  minPitch: -30
   maxPitch: 70
   firstPersonPriority: 50
   firstPersonEyeHeight: 0.45
