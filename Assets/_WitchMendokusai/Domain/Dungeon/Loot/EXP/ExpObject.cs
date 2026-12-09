@@ -97,14 +97,13 @@ namespace WitchMendokusai
 			if (tierMaterials.Length <= tierIndex)
 				System.Array.Resize(ref tierMaterials, tierIndex + 1);
 			Material material = tierMaterials[tierIndex];
-			if (material == null)
-			{
-				material = new Material(sourceMaterial) { name = "EXP Tier " + tierIndex, enableInstancing = true };
-				tierMaterials[tierIndex] = material;
-			}
+			if (material != null)
+				return material;
+			material = new Material(sourceMaterial) { name = "EXP Tier " + tierIndex, enableInstancing = true };
 			material.SetColor(BASE_COLOR_ID, tier.Color);
 			material.SetColor(LEGACY_COLOR_ID, tier.Color);
 			material.SetColor(EMISSION_COLOR_ID, tier.Color * (tier.Emission * emissionScale));
+			tierMaterials[tierIndex] = material;
 			return material;
 		}
 
