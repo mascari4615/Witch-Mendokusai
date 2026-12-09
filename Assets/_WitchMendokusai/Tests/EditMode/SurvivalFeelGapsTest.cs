@@ -223,6 +223,17 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Monster_body_fx_safe_inverse_scale_guards_zero_parent()
+		{
+			Vector3 safe = MonsterBodyFx.ComputeSafeInverseScale(Vector3.zero, 2f);
+			Assert.AreEqual(Vector3.zero, safe);
+			Vector3 normal = MonsterBodyFx.ComputeSafeInverseScale(new Vector3(2f, 4f, -2f), 2f);
+			Assert.AreEqual(1f, normal.x, 0.0001f);
+			Assert.AreEqual(0.5f, normal.y, 0.0001f);
+			Assert.AreEqual(-1f, normal.z, 0.0001f);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

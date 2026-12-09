@@ -18,6 +18,9 @@ namespace WitchMendokusai
 
 		private static Mesh discMesh;
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => discMesh = null;
+
 		private readonly List<SpriteRenderer> pieces = new();
 		private MonsterBodyFxStyle style;
 		private MeshRenderer glow;
@@ -60,7 +63,10 @@ namespace WitchMendokusai
 		{
 			if (style == null)
 				return;
-			Transform view = Camera.main.transform;
+			Camera mainCamera = Camera.main;
+			if (mainCamera == null)
+				return;
+			Transform view = mainCamera.transform;
 			float time = Time.time;
 			if (style.HasGlow)
 			{
@@ -113,12 +119,18 @@ namespace WitchMendokusai
 			}
 		}
 
-		// 몸 루트 배율이 달라도 효과 크기는 스타일 값 그대로
+		// 몸 루트 배율이 달라도 효과 크기는 스타일 값 그대로 (0 배율 NaN 방어)
 		private static void SetWorldScale(Transform target, float size)
 		{
 			Vector3 parent = target.parent.lossyScale;
-			target.localScale = new Vector3(size / parent.x, size / parent.y, size / parent.z);
+			target.localScale = ComputeSafeInverseScale(parent, size);
 		}
+
+		// 부모 배율이 0에 가까워도 무한대나 NaN 없이 안전한 역배율 계산
+		public static Vector3 ComputeSafeInverseScale(Vector3 parentScale, float size) => new(
+			Mathf.Abs(parentScale.x) > 0.0001f ? size / parentScale.x : 0f,
+			Mathf.Abs(parentScale.y) > 0.0001f ? size / parentScale.y : 0f,
+			Mathf.Abs(parentScale.z) > 0.0001f ? size / parentScale.z : 0f);
 
 		private MeshRenderer CreateDisc(string discName)
 		{
