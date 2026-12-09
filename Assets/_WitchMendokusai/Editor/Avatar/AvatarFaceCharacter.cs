@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -18,11 +19,14 @@ namespace WitchMendokusai.EditorTools
 		public string Id { get; }
 		/// <summary> 리그가 있는 폴더. 슬래시로 끝남 </summary>
 		public string Folder { get; }
+		/// <summary> 몸 피부 메시를 가리키는 GameObject 이름. 머리뼈에 걸린 렌더러가 여럿인 리그 (알리사: 귀, 머리카락, 안경이 다 머리뼈) 에서 얼굴이 놓일 몸을 고름. 렌더러가 하나뿐이면 null </summary>
+		public string BodyMeshName { get; }
 
-		public AvatarFaceCharacter(string id, string folder)
+		public AvatarFaceCharacter(string id, string folder, string bodyMeshName = null)
 		{
 			Id = id;
 			Folder = folder;
+			BodyMeshName = bodyMeshName;
 		}
 
 		public string RigPrefabPath => Folder + char.ToUpper(Id[0]) + Id.Substring(1) + RIG_PREFAB_SUFFIX;
@@ -62,9 +66,12 @@ namespace WitchMendokusai.EditorTools
 
 		public static readonly AvatarFaceCharacter Ring = new("ring", ROOT + "Ring/");
 		public static readonly AvatarFaceCharacter Yon = new("yon", ROOT + "Yon/");
-		public static readonly AvatarFaceCharacter Alisa = new("alisa", IMPL + "Alisa/Model3D/ChibiRig/");
+		public static readonly AvatarFaceCharacter Alisa = new("alisa", ROOT + "Alisa/", "Fitted head on common mannequin Render");
 		public static readonly AvatarFaceCharacter Timeto = new("timeto", ROOT + "Timeto/");
 
 		public static readonly IReadOnlyList<AvatarFaceCharacter> All = new[] { Ring, Yon, Alisa, Timeto };
+
+		/// <summary> 이 리그 프리팹 경로의 캐릭터가 정한 몸 메시 이름. 표에 없거나 정하지 않았으면 null </summary>
+		public static string BodyMeshNameForPrefab(string prefabPath) => All.FirstOrDefault(character => character.RigPrefabPath == prefabPath)?.BodyMeshName;
 	}
 }

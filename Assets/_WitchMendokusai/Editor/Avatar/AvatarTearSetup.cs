@@ -250,13 +250,24 @@ namespace WitchMendokusai.EditorTools
 		public static SkinnedMeshRenderer FindBody(GameObject root, Transform head) =>
 			root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(renderer => Array.IndexOf(renderer.bones, head) >= 0);
 
+		/// <summary>
+		/// 머리뼈에 걸린 렌더러가 여럿인 리그 (알리사: 귀, 머리카락, 안경, 리본이 다 머리뼈) 는 이름으로 몸 피부 메시를 고름.
+		/// bodyMeshName 이 null 이면 위의 하나뿐인 경우와 같음. 이름이 없거나 둘이면 Single 이 던짐
+		/// </summary>
+		public static SkinnedMeshRenderer FindBody(GameObject root, Transform head, string bodyMeshName)
+		{
+			if (bodyMeshName == null)
+				return FindBody(root, head);
+			return root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(renderer => renderer.name == bodyMeshName && Array.IndexOf(renderer.bones, head) >= 0);
+		}
+
 		private static void AttachToPrefab(string prefabPath, Mesh patch, Material material, AvatarTearData data, StringBuilder log)
 		{
 			GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
 			try
 			{
 				Transform head = root.GetComponentsInChildren<Transform>(true).Single(node => node.name == HEAD_BONE);
-				SkinnedMeshRenderer body = FindBody(root, head);
+				SkinnedMeshRenderer body = FindBody(root, head, AvatarFaceCharacters.BodyMeshNameForPrefab(prefabPath));
 				int headIndex = Array.IndexOf(body.bones, head);
 				float tolerance = body.sharedMesh.bounds.size.magnitude * 1e-4f;
 				int shared = CountSharedVertices(body.sharedMesh, patch, tolerance);

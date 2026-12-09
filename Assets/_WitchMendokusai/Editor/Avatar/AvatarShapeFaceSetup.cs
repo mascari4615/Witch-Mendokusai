@@ -214,7 +214,7 @@ namespace WitchMendokusai.EditorTools
 			try
 			{
 				Transform head = root.GetComponentsInChildren<Transform>(true).Single(node => node.name == HEAD_BONE);
-				SkinnedMeshRenderer body = AvatarTearSetup.FindBody(root, head);
+				SkinnedMeshRenderer body = AvatarTearSetup.FindBody(root, head, AvatarFaceCharacters.BodyMeshNameForPrefab(prefabPath));
 
 				Transform old = head.Find(FACE_OBJECT_NAME);
 				if (old != null)
