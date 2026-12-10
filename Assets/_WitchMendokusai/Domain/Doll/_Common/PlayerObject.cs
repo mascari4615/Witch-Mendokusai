@@ -179,6 +179,68 @@ namespace WitchMendokusai
 		// 피해를 대신 맞는 보호막 (방패). 있는 동안 피격 연출과 피격 무적을 시작하지 않고 보호막이 먼저 막음
 		private readonly List<IDamageAbsorber> absorbers = new();
 
+		private float justDashUntilTime = float.NegativeInfinity;
+		private float justDashSlowDuration;
+		private float justDashSlowScale = 1f;
+		private float justDashInvincibleSeconds;
+		private int justDashCritBonus;
+		private float justDashCritBuffSeconds;
+		private float justDashCritBuffRemaining;
+		private int appliedJustDashCritBonus;
+
+		public void BeginJustDash(float windowSeconds, float slowDuration, float slowScale, float invincibleSeconds, int critBonus, float critBuffSeconds)
+		{
+			justDashUntilTime = Time.time + windowSeconds;
+			justDashSlowDuration = slowDuration;
+			justDashSlowScale = slowScale;
+			justDashInvincibleSeconds = invincibleSeconds;
+			justDashCritBonus = critBonus;
+			justDashCritBuffSeconds = critBuffSeconds;
+		}
+
+		public static bool IsInJustDashWindow(float now, float windowUntilTime) => now <= windowUntilTime;
+
+		private bool TryTriggerJustDash()
+		{
+			if (IsInJustDashWindow(Time.time, justDashUntilTime) == false)
+				return false;
+			justDashUntilTime = float.NegativeInfinity;
+			if (justDashInvincibleSeconds > 0f)
+				GrantInvincibility(justDashInvincibleSeconds);
+			if (justDashSlowDuration > 0f && timeManager != null)
+				timeManager.HitStop(justDashSlowDuration, justDashSlowScale);
+			if (justDashCritBonus > 0 && justDashCritBuffSeconds > 0f && UnitStat != null)
+			{
+				RemoveJustDashCritBuff();
+				appliedJustDashCritBonus = justDashCritBonus;
+				UnitStat[UnitStatType.CRITICAL_CHANCE] += appliedJustDashCritBonus;
+				justDashCritBuffRemaining = justDashCritBuffSeconds;
+			}
+			CombatSfx.Play(CombatSfxEvent.Freeze, transform.position, 1.35f, 0.9f);
+			if (SurvivalFeel.Instance != null && resourceManager != null && resourceManager.SurvivalFeel != null)
+				SurvivalFeel.Instance.OnCustomMoment(resourceManager.SurvivalFeel.CriticalHit, transform.position);
+			return true;
+		}
+
+		private void RemoveJustDashCritBuff()
+		{
+			if (appliedJustDashCritBonus == 0)
+				return;
+			if (UnitStat != null)
+				UnitStat[UnitStatType.CRITICAL_CHANCE] -= appliedJustDashCritBonus;
+			appliedJustDashCritBonus = 0;
+			justDashCritBuffRemaining = 0f;
+		}
+
+		private void TickJustDashBuff()
+		{
+			if (appliedJustDashCritBonus == 0)
+				return;
+			justDashCritBuffRemaining -= Time.deltaTime;
+			if (justDashCritBuffRemaining <= 0f)
+				RemoveJustDashCritBuff();
+		}
+
 		public void AddAbsorber(IDamageAbsorber absorber) => absorbers.Add(absorber);
 		public void RemoveAbsorber(IDamageAbsorber absorber) => absorbers.Remove(absorber);
 
@@ -207,6 +269,8 @@ namespace WitchMendokusai
 				return;
 
 			// 피격 무적 중에는 보호막을 깎지 않음
+			if (damageInfo.ignoreInvincible == false && invincibleRoutine == null && TryTriggerJustDash())
+				return;
 			if (damageInfo.ignoreInvincible == false && invincibleRoutine == null && TryAbsorb(damageInfo))
 				return;
 
@@ -268,8 +332,12 @@ namespace WitchMendokusai
 			DevContent.Changed -= HandleAvatarSettingsChanged;
 			// 꺼질 때 코루틴이 멈추므로 몸 색이 번쩍인 채 남지 않게
 			ReleaseBodyFlash();
+			RemoveJustDashCritBuff();
+			justDashUntilTime = float.NegativeInfinity;
 			invincibleRoutine = null;
 		}
+
+		private void Update() => TickJustDashBuff();
 
 		private void HandleDamageEffects(DamageInfo damageInfo)
 		{

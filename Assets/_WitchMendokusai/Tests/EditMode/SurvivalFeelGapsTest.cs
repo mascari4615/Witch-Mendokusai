@@ -297,6 +297,19 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Just_dash_window_and_elite_finisher_rules_work()
+		{
+			Assert.IsTrue(PlayerObject.IsInJustDashWindow(1.1f, 1.18f));
+			Assert.IsFalse(PlayerObject.IsInJustDashWindow(1.2f, 1.18f));
+
+			Assert.IsTrue(Dash.CanExecuteElite(true, false, 15, 100, 0.15f));
+			Assert.IsFalse(Dash.CanExecuteElite(true, false, 16, 100, 0.15f));
+			Assert.IsFalse(Dash.CanExecuteElite(true, true, 10, 100, 0.15f));
+			Assert.IsFalse(Dash.CanExecuteElite(false, false, 10, 100, 0.15f));
+			Assert.IsFalse(Dash.CanExecuteElite(true, false, 0, 100, 0.15f));
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)
