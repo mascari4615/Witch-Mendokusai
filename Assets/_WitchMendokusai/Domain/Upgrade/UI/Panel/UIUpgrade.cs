@@ -131,7 +131,8 @@ namespace WitchMendokusai
 		{
 			SetBattleHudVisible(false);
 			UpdateUI();
-			upgradeGridUI.CurSlot.Select();
+			if (upgradeGridUI.CurSlot != null)
+				upgradeGridUI.CurSlot.Select();
 			for (int i = 0; i < upgradeGridUI.Slots.Count; i++)
 				(upgradeGridUI.Slots[i] as UIUpgradeSlot).PlayAppear(i);
 		}
@@ -143,6 +144,8 @@ namespace WitchMendokusai
 			if (battleHudGroup == null)
 			{
 				GameObject battleHud = GameObject.Find(battleHudObjectName);
+				if (battleHud == null)
+					return;
 				battleHudGroup = battleHud.GetComponent<CanvasGroup>();
 				if (battleHudGroup == null)
 					battleHudGroup = battleHud.AddComponent<CanvasGroup>();
