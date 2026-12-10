@@ -35,6 +35,8 @@ namespace WitchMendokusai
 		// 진행도 셈. 전에는 static 확장 (RuntimeQuestExtensions) 이 DataManager.Instance 를 찾던 것. 일하는 중이면 그 일의 진행, 아니면 조건의 평균
 		public float ProgressOf(RuntimeQuest quest)
 		{
+			if (quest == null)
+				return 0f;
 			if (quest.State == RuntimeQuestState.Working)
 			{
 				if (dataManager.WorkManager.TryGetWorkByQuestGuid(quest.Guid, out Work work))
@@ -57,6 +59,8 @@ namespace WitchMendokusai
 
 		public string ProgressTextOf(RuntimeQuest quest)
 		{
+			if (quest == null)
+				return string.Empty;
 			if (quest.State == RuntimeQuestState.Working)
 			{
 				if (dataManager.WorkManager.TryGetWorkByQuestGuid(quest.Guid, out Work work))
