@@ -103,3 +103,12 @@ MonoBehaviour:
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
     <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: alisa_face_chibi
+    <DisplayName>k__BackingField: "알리사 치비 (얼굴 부품)"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 8020616272789117212, guid: 677f0b720535244469f85fa35757536b, type: 3}
+    <Scale>k__BackingField: 1.22
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.36
+    <HatSinkRatio>k__BackingField: 0.03

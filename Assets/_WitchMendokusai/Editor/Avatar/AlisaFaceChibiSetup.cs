@@ -10,7 +10,7 @@ namespace WitchMendokusai.EditorTools
 	/// <summary>
 	/// 알리사의 새 3D 얼굴판 치비 (정점 색 몸 + 뼈대 + 동작 8종 + 얼굴 부품 FBX) 를 Avatars3D/Alisa/ 폴더에 만듦. 옛 텍스처판 (AlisaChibiSetup, Impl/Alisa/Model3D/ChibiRig, 플레이어 목록의 alisa_chibi) 은 건드리지 않고 나란히 둠
 	/// 순서: 모델 가져오기 설정 (재질을 기존 치비 toon 재질에 연결, 동작 이름과 반복), 컨트롤러, 프리팹 (구운 얼굴 자리표시 + 반응 구동자 + 포니테일과 치마 흔들림), 얼굴 부품과 눈물 붙이기
-	/// PlayerAvatarModels 에는 등록하지 않음: 플레이어 목록에서 옛 알리사를 바꿀지 나란히 둘지는 사용자 결정. 등록은 RegisterEntry 한 줄
+	/// PlayerAvatarModels 에는 옛 알리사 (alisa_chibi) 옆에 한 칸 더 (alisa_face_chibi) 올림, 교체가 아님. 기본 선택과 옛 칸은 그대로. 옛 알리사를 대체할지는 사용자 판정 전이고 크기 1.22 (옛 칸과 같은 값) 도 임시 기본값
 	/// 다시 돌려도 같은 결과 (멱등)
 	/// </summary>
 	public static class AlisaFaceChibiSetup
@@ -26,6 +26,12 @@ namespace WitchMendokusai.EditorTools
 		private static readonly float SKIRT_DAMPING = 8f;
 		private const string CLIP_PREFIX = "Armature|";
 		private const string HEAD_BONE = "Head";
+		private const string MODELS_ASSET = "Assets/_WitchMendokusai/Domain/Doll/_Common/Resources/PlayerAvatarModels.asset";
+		// 플레이어 목록 칸 이름: 티메토의 timeto_face_chibi 와 같은 규칙 (<캐릭터>_face_chibi). 사용자 판정 전의 임시 등록
+		public const string ENTRY_ID = "alisa_face_chibi";
+		private const string ENTRY_DISPLAY_NAME = "알리사 치비 (얼굴 부품)";
+		private const float HAT_WIDTH_RATIO = 0.36f;
+		private const float HAT_SINK_RATIO = 0.03f;
 		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };
 
 		private static AvatarFaceCharacter Character => AvatarFaceCharacters.Alisa;
@@ -48,6 +54,8 @@ namespace WitchMendokusai.EditorTools
 			AvatarTearSetup.ApplyIfBaked(Character.Folder, Character.Id, PrefabPath, log);
 			AssetDatabase.SaveAssets();
 			AssetDatabase.ImportAsset(PrefabPath, ImportAssetOptions.ForceUpdate);
+			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, ENTRY_ID, ENTRY_DISPLAY_NAME, AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath), HEAD_BONE, HAT_WIDTH_RATIO, HAT_SINK_RATIO, log);
+			AssetDatabase.SaveAssets();
 			return log.ToString();
 		}
 

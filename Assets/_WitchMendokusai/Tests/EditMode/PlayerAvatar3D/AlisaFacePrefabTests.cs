@@ -191,11 +191,22 @@ namespace WitchMendokusai.Tests
 			Assert.That(entry.Prefab, Is.SameAs(old));
 		}
 
+		// 사용자 판정 전의 임시 등록: 새 알리사는 옛 알리사 옆에 한 칸 더 있을 뿐, 교체도 기본 선택 변경도 아님
 		[Test]
-		public void The_new_prefab_is_not_in_the_player_list_yet_because_switching_over_is_the_users_decision()
+		public void The_player_list_has_both_the_old_and_the_new_alisa_and_the_default_is_unchanged()
 		{
-			GameObject prefab = Prefab();
-			Assert.That(PlayerAvatarModels.Load().Entries.Any(entry => entry.Prefab == prefab), Is.False);
+			PlayerAvatarModels models = PlayerAvatarModels.Load();
+			PlayerAvatarModels.Entry old = models.Entries.Single(candidate => candidate.Id == OLD_ENTRY_ID);
+			PlayerAvatarModels.Entry added = models.Entries.Single(candidate => candidate.Id == AlisaFaceChibiSetup.ENTRY_ID);
+			Assert.That(AlisaFaceChibiSetup.ENTRY_ID, Is.EqualTo("alisa_face_chibi"), "티메토 timeto_face_chibi 와 같은 이름 규칙");
+			Assert.That(old.Prefab, Is.SameAs(AssetDatabase.LoadAssetAtPath<GameObject>(OLD_PREFAB_PATH)), "옛 칸은 옛 프리팹 그대로");
+			Assert.That(added.Prefab, Is.SameAs(Prefab()), "새 칸은 새 프리팹");
+			Assert.That(added.Prefab, Is.Not.SameAs(old.Prefab));
+			Assert.That(added.HeadBoneName, Is.EqualTo("Head"));
+			Assert.That(added.IsBuiltIn, Is.False);
+			Assert.That(models.Entries.Select(entry => entry.Id), Is.Unique);
+			Assert.That(models.Entries[0].Id, Is.EqualTo("yon_chibi"), "첫 칸 (기본 선택) 은 그대로");
+			Assert.That(models.Entries.Count(entry => entry.Prefab == added.Prefab), Is.EqualTo(1), "새 프리팹은 한 칸에만");
 		}
 
 		// 셰이프 키가 가장 많이 옮기는 꼭짓점의 거리. 키가 없으면 -1
