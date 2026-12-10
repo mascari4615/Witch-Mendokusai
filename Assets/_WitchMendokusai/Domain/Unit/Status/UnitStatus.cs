@@ -179,7 +179,12 @@ namespace WitchMendokusai
 			int refreshed = UnitStatusRules.Refresh(current, milliseconds);
 			target.UnitStat[statType] = refreshed;
 			status.TotalMilliseconds[index] = refreshed;
-			status.Stacks[index] = UnitStatusRules.NextStacks(status.Stacks[index], current > 0, Config.Style(type).MaxStacks);
+			int maxStacks = Config.Style(type).MaxStacks;
+			int previousStacks = current > 0 ? status.Stacks[index] : 0;
+			int nextStacks = UnitStatusRules.NextStacks(status.Stacks[index], current > 0, maxStacks);
+			status.Stacks[index] = nextStacks;
+			if (IsMaxStackReached(previousStacks, nextStacks, maxStacks))
+				CombatSfx.Play(CombatSfxEvent.WeaponHitLight, target.transform.position);
 			status.Sources[index] = source;
 			// 무기가 직접 걸면 연쇄가 새로 시작. 전염이면 받은 횟수가 쌓임
 			status.Generations[index] = generation;
@@ -190,6 +195,10 @@ namespace WitchMendokusai
 
 			UnitStatusDriver.Instance.Track(status);
 		}
+
+		// 다중 중첩 상태이상이 최대 중첩에 처음 도달한 순간인지 판정
+		public static bool IsMaxStackReached(int previousStacks, int nextStacks, int maxStacks)
+			=> maxStacks > 1 && previousStacks < maxStacks && nextStacks >= maxStacks;
 
 		// 얼음처럼 그림 움직임을 멈추는 종류가 하나라도 걸렸으면 정지
 		internal void SetAnimationStopped(bool stopped)

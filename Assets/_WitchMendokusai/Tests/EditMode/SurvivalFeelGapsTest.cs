@@ -256,6 +256,15 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Unit_status_max_stack_reached_triggers_once_at_cap()
+		{
+			Assert.IsFalse(UnitStatus.IsMaxStackReached(0, 1, 1));
+			Assert.IsFalse(UnitStatus.IsMaxStackReached(1, 2, 5));
+			Assert.IsTrue(UnitStatus.IsMaxStackReached(4, 5, 5));
+			Assert.IsFalse(UnitStatus.IsMaxStackReached(5, 5, 5));
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)
