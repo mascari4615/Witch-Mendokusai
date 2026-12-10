@@ -10,6 +10,8 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("부위 파괴 시 재생할 효과음")] private CombatSfxEvent partBreakSfx = CombatSfxEvent.ClearBlast;
 		[SerializeField, Tooltip("부위 파괴 시 주인 보스 몸 움찔 배율"), Min(1f)] private float bossBreakPunch = 1.2f;
 		[SerializeField, Tooltip("주인 보스 몸 움찔 지속 시간 (초)"), Min(0.05f)] private float bossBreakPunchSeconds = 0.25f;
+		[SerializeField, Tooltip("부위 파괴 시 주인 보스 그로기(기절과 취약) 지속 시간 (초)"), Min(0f)] private float bossGroggySeconds = 3f;
+		[SerializeField, Tooltip("그로기 중 주인 보스에 걸 취약 상태이상")] private UnitStatusType bossGroggyVulnerability = UnitStatusType.Mark;
 
 		public override string KindName => "보스 부위";
 
@@ -47,6 +49,11 @@ namespace WitchMendokusai
 			if (BossParts.TryGetBoss(monster, out MonsterObject boss, out _))
 			{
 				boss.Health.PunchScale(bossBreakPunch, bossBreakPunchSeconds);
+				if (bossGroggySeconds > 0f)
+				{
+					UnitStatus.Apply(boss, UnitStatusType.Stun, monster, bossGroggySeconds);
+					UnitStatus.Apply(boss, bossGroggyVulnerability, monster, bossGroggySeconds);
+				}
 				CombatSfx.Play(partBreakSfx, position);
 			}
 			BossParts.Forget(monster);
