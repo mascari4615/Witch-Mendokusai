@@ -15,9 +15,13 @@ namespace WitchMendokusai
 			uiRoot.OverlayLayer.Add(toast);
 		}
 
-		private void DestroyToast() => toast.RemoveFromHierarchy();
+		private void DestroyToast() => toast?.RemoveFromHierarchy();
 
 		private void OnUnlocked(AchievementUnlockedEvent evt) =>
-			uiRoot.Toasts.Enqueue(toast, () => toast.Show(SOHelper.Get<AchievementSO>(evt.AchievementId), evt.Tier), toast.Hide);
+			uiRoot.Toasts.Enqueue(toast, () =>
+			{
+				UiSfx.Play(UiSfxEvent.Confirm);
+				toast.Show(SOHelper.Get<AchievementSO>(evt.AchievementId), evt.Tier);
+			}, toast.Hide);
 	}
 }
