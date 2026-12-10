@@ -10,6 +10,9 @@ namespace WitchMendokusai
 		private static readonly Plane[] viewPlanes = new Plane[6];
 		private static readonly List<GameObject> targets = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => targets.Clear();
+
 		protected override void OnEffect()
 		{
 			CombatSfx.Play(CombatSfxEvent.ClearBlast);
@@ -25,7 +28,8 @@ namespace WitchMendokusai
 					continue;
 				if (FloorItemRules.ClearsTarget(monster.UnitData.Type == MonsterType.Boss, monster.IsElite) == false)
 					continue;
-				if (ThreatReach.Contains(origin, monster.SpriteRenderer.bounds, viewPlanes, 0f) == false)
+				Bounds bounds = monster.SpriteRenderer != null ? monster.SpriteRenderer.bounds : new Bounds(monster.transform.position, Vector3.one);
+				if (ThreatReach.Contains(origin, bounds, viewPlanes, 0f) == false)
 					continue;
 
 				monster.ReceiveDamage(new DamageInfo

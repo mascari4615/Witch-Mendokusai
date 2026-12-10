@@ -9,6 +9,9 @@ namespace WitchMendokusai
 		private static readonly Plane[] viewPlanes = new Plane[6];
 		private static readonly List<GameObject> targets = new();
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => targets.Clear();
+
 		protected override void OnEffect()
 		{
 			CombatSfx.Play(CombatSfxEvent.Freeze);
@@ -26,11 +29,12 @@ namespace WitchMendokusai
 			targets.AddRange(ObjectBufferManager.GetObjects(ObjectType.Monster));
 			foreach (GameObject target in targets)
 			{
-				// 몬스터 목록은 MonsterObject 만 등록
-				MonsterObject monster = target.GetComponent<MonsterObject>();
+				if (target == null || target.activeInHierarchy == false || target.TryGetComponent(out MonsterObject monster) == false)
+					continue;
 				if (monster.IsAlive == false)
 					continue;
-				if (ThreatReach.Contains(origin, monster.SpriteRenderer.bounds, viewPlanes, 0f) == false)
+				Bounds bounds = monster.SpriteRenderer != null ? monster.SpriteRenderer.bounds : new Bounds(monster.transform.position, Vector3.one);
+				if (ThreatReach.Contains(origin, bounds, viewPlanes, 0f) == false)
 					continue;
 				UnitStatus.Apply(monster, UnitStatusType.Freeze, playerProvider.CurrentObject, seconds);
 			}
