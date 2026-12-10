@@ -172,5 +172,14 @@ namespace WitchMendokusai.Tests
 			Assert.IsFalse(UIEvolutionStrip.IsNearReady(4, 5, false, false, true));
 			Assert.IsFalse(UIEvolutionStrip.IsNearReady(0, 1, false, false, false));
 		}
+
+		[Test]
+		public void SceneLoading_DisplayProgress_RampsSmoothlyAndCapsAtOne()
+		{
+			Assert.AreEqual(0f, UISceneLoading.ComputeDisplayProgress(0.9f, 0f, 1f), 0.0001f);
+			Assert.AreEqual(0.5f, UISceneLoading.ComputeDisplayProgress(0.9f, 0.5f, 1f), 0.0001f);
+			Assert.AreEqual(0.5f, UISceneLoading.ComputeDisplayProgress(0.45f, 1f, 1f), 0.0001f);
+			Assert.AreEqual(1f, UISceneLoading.ComputeDisplayProgress(0.9f, 1.5f, 1f), 0.0001f);
+		}
 	}
 }
