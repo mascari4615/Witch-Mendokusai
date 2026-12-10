@@ -300,6 +300,7 @@ namespace WitchMendokusai
 		private void GrantChestCard(CardData card)
 		{
 			soManager.SelectedCardBuffer.Add(card);
+			SyncSynergyAndOverclockBonuses();
 			ApplyCardForm(card);
 			if (card.AwakeningEffectPrefab != null && awakeningEffect == null)
 			{

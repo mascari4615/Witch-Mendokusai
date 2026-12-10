@@ -67,11 +67,21 @@ namespace WitchMendokusai
 			UpdateMeter(card.MaxStack, current, style.Main);
 
 			bool hasCondition = CardChoiceText.TryGetCondition(card, selectedCards, deckCards, out CardData advanced, out string condition);
-			conditionRoot.SetActive(hasCondition);
+			string synergyPreview = null;
+			bool hasSynergyActivation = hasCondition == false
+				&& CardSynergyRules.TryFormatSynergyPreview(card, selectedCards, out synergyPreview, out bool activatesNewTier)
+				&& activatesNewTier;
+			conditionRoot.SetActive(hasCondition || hasSynergyActivation);
 			if (hasCondition)
 			{
+				conditionIcon.gameObject.SetActive(true);
 				conditionIcon.sprite = advanced.Sprite;
 				conditionText.text = condition;
+			}
+			else if (hasSynergyActivation)
+			{
+				conditionIcon.gameObject.SetActive(false);
+				conditionText.text = synergyPreview;
 			}
 		}
 

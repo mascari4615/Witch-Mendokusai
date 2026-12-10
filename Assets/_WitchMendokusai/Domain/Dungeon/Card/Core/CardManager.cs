@@ -116,6 +116,7 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			ResetSynergyAndOverclockBonuses();
 			gameEventManager?.UnregisterCallback(GameEventType.OnLevelUp, LevelUp);
 			EventBusBridge.Unsubscribe<ChestPickedUpEvent>(HandleChestPickedUp);
 		}
@@ -148,6 +149,7 @@ namespace WitchMendokusai
 				EnsureCardPanels();
 			}
 			ResetRunChoices();
+			ResetSynergyAndOverclockBonuses();
 
 			// ClearCardEffect
 			CardBuffer selectedCardBuffer = soManager.SelectedCardBuffer;
@@ -314,6 +316,7 @@ namespace WitchMendokusai
 			CardBuffer selectedCardBuffer = soManager.SelectedCardBuffer;
 
 			selectedCardBuffer.Add(card);
+			SyncSynergyAndOverclockBonuses();
 			ApplyCardForm(card);
 			if (card.AwakeningEffectPrefab != null)
 			{
@@ -350,6 +353,7 @@ namespace WitchMendokusai
 				player.ReceiveHeal(heal);
 			if (nyang > 0)
 				dataManager.GameStat[GameStatType.NYANG] += nyang;
+			GrantOverclock(levelUpCount);
 			EventBusBridge.Publish(new LevelUpConvertedEvent { Heal = heal, Nyang = nyang });
 		}
 

@@ -44,7 +44,10 @@ namespace WitchMendokusai
 				if (valid == false || related == false)
 					continue;
 
-				text.Append($"\n{advanced.Name} 조건 {before} → {after} / {required}회");
+				if (after >= required)
+					text.Append($"\n{advanced.Name} 진화 해금! ({after} / {required}회)");
+				else
+					text.Append($"\n{advanced.Name} 조건 {before} → {after} / {required}회");
 				if (includeRequirements)
 				{
 					foreach (CardData.Requirement requirement in advanced.Requirements)
@@ -53,6 +56,8 @@ namespace WitchMendokusai
 				}
 				break;
 			}
+			if (CardSynergyRules.TryFormatSynergyPreview(card, selectedCards, out string synergyText, out bool activatesSynergy) && activatesSynergy)
+				text.Append($"\n{synergyText}");
 			return text.ToString();
 		}
 
@@ -88,7 +93,9 @@ namespace WitchMendokusai
 				if (valid == false || related == false)
 					continue;
 				advancedCard = advanced;
-				text = $"{advanced.Name} 조건 {before} → {after} / {required}회";
+				text = after >= required
+					? $"{advanced.Name} 진화 해금! ({after} / {required}회)"
+					: $"{advanced.Name} 조건 {before} → {after} / {required}회";
 				return true;
 			}
 			return false;
