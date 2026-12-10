@@ -50,6 +50,9 @@ namespace WitchMendokusai
 				phaseIndex = next;
 				hasRetried = false;
 				ApplyBody();
+				if (SurvivalFeel.Instance != null)
+					SurvivalFeel.Instance.OnBossSpawned(unitObject.transform.position);
+				CombatSfx.Play(CombatSfxEvent.ClearBlast, unitObject.transform.position);
 				Begin(attack.Phases[next].Entrance);
 			}
 			if (IsEntranceOver())

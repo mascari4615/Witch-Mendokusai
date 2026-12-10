@@ -47,6 +47,9 @@ namespace WitchMendokusai
 		}
 
 		public float DifficultyProgress => (float)(ElapsedTime.TotalSeconds % DifficultyStepSeconds / DifficultyStepSeconds);
+		public bool IsOvertime => ElapsedTime > InitialDungeonTime;
+		public double OvertimeSeconds => IsOvertime ? (ElapsedTime - InitialDungeonTime).TotalSeconds : 0d;
+		public OvertimeScalingSnapshot OvertimeScaling => OvertimeScalingRules.Evaluate(OvertimeSeconds);
 
 		public void UpdateTime()
 		{
