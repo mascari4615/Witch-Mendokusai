@@ -56,6 +56,7 @@ namespace WitchMendokusai
 		private GridLayoutGroup itemGrid;
 		private CanvasGroup battleHudGroup;
 		private TextMeshProUGUI pageText;
+		private TextMeshProUGUI damageReportText;
 		private Vector2 cardArea;
 		private Vector2 itemArea;
 
@@ -149,7 +150,8 @@ namespace WitchMendokusai
 
 			string title = cleared ? clearTitle : defeatTitle;
 			// 단계 0은 기본 판이라 제목에 단계 미표시
-			titleText.text = dungeonManager.CurDungeon.HasThreatLevels && record.ThreatLevel > 0 ? string.Format(threatTitleFormat, title, record.ThreatLevel) : title;
+			string resolvedTitle = dungeonManager.CurDungeon.HasThreatLevels && record.ThreatLevel > 0 ? string.Format(threatTitleFormat, title, record.ThreatLevel) : title;
+			titleText.text = record.IsNewRecord ? $"{resolvedTitle}  NEW RECORD" : resolvedTitle;
 			titleText.color = cleared ? clearTitleColor : defeatTitleColor;
 			difficultyText.text = DungeonDifficultyText.Name(record.Difficulty);
 			difficultyRing.color = theme.Difficulty(record.Difficulty);
@@ -260,6 +262,33 @@ namespace WitchMendokusai
 			DisableUnused(itemPool, uniqueItems.Count);
 			FitGrid(itemParent, itemGrid, itemArea, uniqueItems.Count);
 			pageText.text = PageLine(questManager.CurrentMagicBookPage);
+			if (damageReportText != null)
+				damageReportText.text = FormatDamageReport(dungeonManager.Result, ResolveEquipmentName);
+		}
+
+		private string ResolveEquipmentName(int equipmentId)
+		{
+			if (equipmentId == DamageInfo.NO_DATA_ID)
+				return "스킬";
+			EquipmentData data = SOHelper.Get<EquipmentData>(equipmentId);
+			return data != null && string.IsNullOrEmpty(data.Name) == false ? data.Name : "기타";
+		}
+
+		// 상위 무기별 DPS 기여도와 최대 일격 한 줄 요약
+		public static string FormatDamageReport(DungeonRecord record, Func<int, string> resolveEquipmentName)
+		{
+			if (record.TotalDamage <= 0 || record.EquipmentDamages == null || record.EquipmentDamages.Length == 0)
+				return string.Empty;
+			string[] parts = new string[record.EquipmentDamages.Length];
+			for (int i = 0; i < record.EquipmentDamages.Length; i++)
+			{
+				EquipmentDamageSummary item = record.EquipmentDamages[i];
+				string name = resolveEquipmentName != null ? resolveEquipmentName(item.EquipmentId) : "장비";
+				int sharePercent = Mathf.RoundToInt(item.ShareRatio * 100f);
+				parts[i] = $"{name} {sharePercent}% ({Mathf.RoundToInt(item.Dps):N0}/s)";
+			}
+			string report = $"화력  {string.Join(", ", parts)}";
+			return record.MaxSingleHit > 0 ? $"{report}  |  최대 일격 {record.MaxSingleHit:N0}" : report;
 		}
 
 		// 마도서 페이지 진행 한 줄. 아이템 칸 제목 줄의 오른쪽, 카드 칸의 강화 수 글과 같은 자리 관계.
@@ -273,6 +302,11 @@ namespace WitchMendokusai
 			rect.anchoredPosition = cardCountText.rectTransform.anchoredPosition + sectionOffset - new Vector2(pageLineExtraWidth, 0f);
 			rect.sizeDelta += new Vector2(pageLineExtraWidth, 0f);
 			pageText.text = string.Empty;
+
+			damageReportText = Instantiate(pageText, pageText.transform.parent);
+			damageReportText.name = "[Text] DamageReport";
+			damageReportText.rectTransform.anchoredPosition = rect.anchoredPosition - new Vector2(0f, rect.sizeDelta.y + 4f);
+			damageReportText.text = string.Empty;
 		}
 
 		// 페이지 이름 뒤에 재료마다 모은 수 / 필요 수. 수는 인벤토리 총량 (마도서 화면과 같은 값). 열린 페이지가 없으면 빈 줄

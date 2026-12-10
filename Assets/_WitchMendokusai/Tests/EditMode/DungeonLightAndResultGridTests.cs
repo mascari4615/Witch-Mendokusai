@@ -181,5 +181,46 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(0.5f, UISceneLoading.ComputeDisplayProgress(0.45f, 1f, 1f), 0.0001f);
 			Assert.AreEqual(1f, UISceneLoading.ComputeDisplayProgress(0.9f, 1.5f, 1f), 0.0001f);
 		}
+
+		[Test]
+		public void DamageTracker_SortsTopEquipmentAndComputesDpsAndShare()
+		{
+			DungeonDamageTracker.Reset();
+			DungeonDamageTracker.RecordHit(101, 300, false);
+			DungeonDamageTracker.RecordHit(101, 200, true);
+			DungeonDamageTracker.RecordHit(202, 500, true);
+			DungeonDamageTracker.RecordHit(303, 1000, false);
+
+			Assert.AreEqual(2000, DungeonDamageTracker.TotalDamage);
+			Assert.AreEqual(1000, DungeonDamageTracker.MaxSingleHit);
+			EquipmentDamageSummary[] top = DungeonDamageTracker.BuildTopSummaries(10.0, 2);
+			Assert.AreEqual(2, top.Length);
+			Assert.AreEqual(303, top[0].EquipmentId);
+			Assert.AreEqual(0.5f, top[0].ShareRatio, 0.001f);
+			Assert.AreEqual(100f, top[0].Dps, 0.01f);
+
+			DungeonRecord record = new() { TotalDamage = 2000, MaxSingleHit = 1000, EquipmentDamages = top };
+			string report = UIDungeonResult.FormatDamageReport(record, id => id == 303 ? "검" : "도깨비불");
+			Assert.IsTrue(report.Contains("검 50%"));
+			Assert.IsTrue(report.Contains("1,000"));
+			DungeonDamageTracker.Reset();
+		}
+
+		[Test]
+		public void DungeonRecordRules_HasAnyNewRecord_DetectsImprovements()
+		{
+			DungeonBestRecords best = new() { LongestSurvivalSeconds = 300, FastestClearSeconds = 600, MostKills = 200, HighestLevel = 15, MostNyang = 500 };
+			DungeonRecord worse = new() { PlayTime = System.TimeSpan.FromSeconds(200), KillCount = 100, Level = 10, Nyang = 300, IsCleared = false };
+			Assert.IsFalse(DungeonRecordRules.HasAnyNewRecord(best, worse));
+
+			DungeonRecord fasterClear = worse;
+			fasterClear.IsCleared = true;
+			fasterClear.PlayTime = System.TimeSpan.FromSeconds(540);
+			Assert.IsTrue(DungeonRecordRules.HasAnyNewRecord(best, fasterClear));
+
+			DungeonRecord moreKills = worse;
+			moreKills.KillCount = 250;
+			Assert.IsTrue(DungeonRecordRules.HasAnyNewRecord(best, moreKills));
+		}
 	}
 }

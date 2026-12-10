@@ -60,6 +60,23 @@ namespace WitchMendokusai
 
 		public static string RecordKey(int dungeonId, DungeonRecordStat stat) => "Dungeon." + dungeonId + "." + stat;
 
+		/// <summary>이번 판 결과가 기존 최고 기록 항목 중 하나라도 갱신했는지 판정</summary>
+		public static bool HasAnyNewRecord(DungeonBestRecords previousBest, DungeonRecord result)
+		{
+			int seconds = (int)result.PlayTime.TotalSeconds;
+			if (seconds > previousBest.LongestSurvivalSeconds)
+				return true;
+			if (result.IsCleared && seconds > 0 && (previousBest.FastestClearSeconds <= 0 || seconds < previousBest.FastestClearSeconds))
+				return true;
+			if (result.KillCount > previousBest.MostKills)
+				return true;
+			if (result.Level > previousBest.HighestLevel)
+				return true;
+			if (result.Nyang > previousBest.MostNyang)
+				return true;
+			return false;
+		}
+
 		private static int Higher(int best, int value) => value > best ? value : best;
 	}
 }
