@@ -52,6 +52,7 @@ namespace WitchMendokusai
 			if (revealed)
 				return;
 			revealed = true;
+			UiSfx.Play(UiSfxEvent.Confirm);
 			revealStartTime = Time.unscaledTime;
 			menuGroup.interactable = true;
 			menuGroup.blocksRaycasts = true;
