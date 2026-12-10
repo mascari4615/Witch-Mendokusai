@@ -37,6 +37,7 @@ namespace WitchMendokusai
 		private ShopUISettings settings;
 		private ShopView view;
 		private ShopCart cart;
+		private InventoryBag cachedBag;
 		private NPC npc;
 
 		private readonly List<ShopTab> shopTabs = new();
@@ -47,10 +48,10 @@ namespace WitchMendokusai
 
 		public void SetSettings(ShopUISettings newSettings) => settings = newSettings;
 
-		private ShopTab CurrentTab => shopTabs[Mathf.Clamp(tabIndex, 0, shopTabs.Count - 1)];
+		private ShopTab CurrentTab => shopTabs.Count > 0 ? shopTabs[Mathf.Clamp(tabIndex, 0, shopTabs.Count - 1)] : null;
 		private ItemData SelectedItem =>
-			selectedIndex >= 0 && selectedIndex < CurrentTab.Items.Count ? CurrentTab.Items[selectedIndex] : null;
-		private ShopCartSide CurrentSide => CurrentTab.IsSell ? ShopCartSide.Sell : ShopCartSide.Buy;
+			CurrentTab != null && selectedIndex >= 0 && selectedIndex < CurrentTab.Items.Count ? CurrentTab.Items[selectedIndex] : null;
+		private ShopCartSide CurrentSide => CurrentTab != null && CurrentTab.IsSell ? ShopCartSide.Sell : ShopCartSide.Buy;
 		private bool IsPayFocused => isCartFocused && cartIndex >= cart.Lines.Count;
 		private int Wallet
 		{
@@ -333,7 +334,8 @@ namespace WitchMendokusai
 				return;
 			}
 
-			ShopCheckoutResult result = cart.Checkout(Wallet, new InventoryBag(soManager.ItemInventory));
+			cachedBag ??= new InventoryBag(soManager.ItemInventory);
+			ShopCheckoutResult result = cart.Checkout(Wallet, cachedBag);
 			Wallet = (int)result.Wallet;
 			// 거래가 끝난 자리에서 저장
 			dataManager.SaveManager.SaveData();
