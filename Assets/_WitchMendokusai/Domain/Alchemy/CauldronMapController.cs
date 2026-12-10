@@ -34,6 +34,9 @@ namespace WitchMendokusai
         // 디제틱 트리거(솥 오브젝트 상호작용)가 외부에서 Open 호출하는 진입점 (DiscoveryScreen 패턴).
         public static CauldronMapController Instance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Instance = null;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -64,6 +67,7 @@ namespace WitchMendokusai
             {
                 inputManager.UnregisterInputEvent(InputEventType.CauldronMapToggle, InputEventResponseType.Performed, OnToggle);
             }
+            container?.RemoveFromHierarchy();
             if (Instance == this)
             {
                 Instance = null;
@@ -155,6 +159,7 @@ namespace WitchMendokusai
             {
                 soManager.ItemInventory.Add(recipeSO.ResultItem, produced);
             }
+            UiSfx.Play(produced > 0 ? UiSfxEvent.Purchase : UiSfxEvent.Blocked);
 
             EventBusBridge.Publish(new PotionBrewedEvent(recipeId, outcome.Grade, outcome.Potency, outcome.SideEffect, resultId, produced));
 
