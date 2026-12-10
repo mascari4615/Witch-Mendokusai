@@ -16,6 +16,9 @@ namespace WitchMendokusai
 	{
 		public static WeatherDirector Instance { get; private set; }
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => Instance = null;
+
 		public static bool TryGetExistingInstance(out WeatherDirector mgr)
 		{
 			mgr = Instance;
@@ -48,6 +51,7 @@ namespace WitchMendokusai
 		// E3: wetness 0~1 lerp 상태. SO의 FadeMinutes 기반 실시간 속도.
 		[SerializeField] private float wetnessLerpSpeed = 0.033f; // 1 / ~30s ≈ 기본 FadeMinutes 체감
 		private float currentWetness;
+		private float lastSentWetness = -1f;
 
 		// E5: Storm 번개 — flash Light + Coroutine.
 		private Light lightningLight;
@@ -87,7 +91,9 @@ namespace WitchMendokusai
 		// 룰 「수치 노출 / 런타임 tweak」 — 인스펙터에서 ParticleStartSize / wetnessLerpSpeed 슬라이더 변경 시 즉시 반영.
 		private void Update()
 		{
+#if UNITY_EDITOR
 			ApplyCurrentSOToParticle();
+#endif
 			ApplyIndoor();
 			ApplyWetnessGlobal();
 		}
@@ -180,6 +186,9 @@ namespace WitchMendokusai
 		{
 			float target = GetIsWet() ? 1f : 0f;
 			currentWetness = Mathf.MoveTowards(currentWetness, target, wetnessLerpSpeed * Time.deltaTime);
+			if (Mathf.Approximately(currentWetness, lastSentWetness))
+				return;
+			lastSentWetness = currentWetness;
 			Shader.SetGlobalFloat(WetnessId, currentWetness);
 		}
 
