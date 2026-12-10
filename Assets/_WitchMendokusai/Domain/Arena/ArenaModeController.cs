@@ -21,6 +21,9 @@ namespace WitchMendokusai
 	{
 		public static ArenaModeController Instance { get; private set; }
 
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => Instance = null;
+
 		public static bool TryGetExistingInstance(out ArenaModeController controller)
 		{
 			controller = Instance;
