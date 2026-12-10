@@ -265,6 +265,38 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Kill_fever_state_activates_expires_and_respects_cooldown()
+		{
+			KillFeverState fever = new();
+			Assert.IsFalse(fever.RegisterKill(0f, 3, 2f, 5f));
+			Assert.IsFalse(fever.RegisterKill(0.5f, 3, 2f, 5f));
+			Assert.IsTrue(fever.RegisterKill(1.0f, 3, 2f, 5f));
+			Assert.IsTrue(fever.IsActive);
+			Assert.AreEqual(1, fever.ActivationCount);
+
+			Assert.IsFalse(fever.Tick(3f, 4f));
+			Assert.IsTrue(fever.IsActive);
+			Assert.IsTrue(fever.Tick(2.5f, 4f));
+			Assert.IsFalse(fever.IsActive);
+			Assert.Greater(fever.CooldownRemaining, 0f);
+
+			Assert.IsFalse(fever.RegisterKill(7f, 1, 2f, 5f));
+			fever.Tick(4.1f, 4f);
+			Assert.IsTrue(fever.RegisterKill(12f, 1, 2f, 5f));
+		}
+
+		[Test]
+		public void Kill_fever_config_asset_has_valid_tuning()
+		{
+			SurvivalFeelConfig config = AssetDatabase.LoadAssetAtPath<SurvivalFeelConfig>("Assets/_WitchMendokusai/Domain/Dungeon/Survival/SurvivalFeelConfig.asset");
+			Assert.IsNotNull(config);
+			Assert.Greater(config.FeverKillThreshold, 0);
+			Assert.Greater(config.FeverDurationSeconds, 0f);
+			Assert.Greater(config.FeverAttackSpeedBonus, 0);
+			Assert.Greater(config.FeverCritChanceBonus, 0);
+		}
+
+		[Test]
 		public void Shard_direction_is_unit_and_mostly_horizontal()
 		{
 			for (int i = 0; i < 12; i++)

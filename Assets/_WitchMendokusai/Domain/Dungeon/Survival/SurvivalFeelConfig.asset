@@ -385,3 +385,22 @@ MonoBehaviour:
     RingSize: 10
     RingLife: 0.7
     Color: {r: 1, g: 0.9, b: 0.55, a: 1}
+  FeverKillThreshold: 25
+  FeverWindowSeconds: 4.5
+  FeverDurationSeconds: 8
+  FeverCooldownSeconds: 12
+  FeverAttackSpeedBonus: 25
+  FeverCritChanceBonus: 20
+  FeverStart:
+    Shake: 0.35
+    Hitstop: 0.04
+    HitstopScale: 0.15
+    Shards: 48
+    ShardSpeed: 10
+    ShardLife: 0.65
+    ShardSize: 0.28
+    FlashSize: 6.5
+    FlashLife: 0.24
+    RingSize: 14
+    RingLife: 0.55
+    Color: {r: 1, g: 0.85, b: 0.25, a: 1}

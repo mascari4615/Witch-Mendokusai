@@ -276,5 +276,76 @@ namespace WitchMendokusai
 		[Header("Upgrade")]
 		public UpgradeTuning Upgrade = new();
 		public FeelMoment PlayerRevive = new() { Shake = 0.5f, Shards = 60, ShardSpeed = 9f, ShardLife = 0.8f, ShardSize = 0.26f, RingSize = 10f, RingLife = 0.7f, Color = new Color(1f, 0.9f, 0.55f, 1f) };
+
+		[Header("Kill fever (연쇄 처치 피버)")]
+		[Min(1), Tooltip("피버 발동에 필요한 연속 처치 수")] public int FeverKillThreshold = 25;
+		[Min(0.1f), Tooltip("연속 처치 유지 창 (초)")] public float FeverWindowSeconds = 4.5f;
+		[Min(0.5f), Tooltip("피버 지속 시간 (초)")] public float FeverDurationSeconds = 8f;
+		[Min(0f), Tooltip("피버 종료 후 재충전 대기 (초)")] public float FeverCooldownSeconds = 12f;
+		[Min(0), Tooltip("피버 중 공격 속도 증가 (+)")] public int FeverAttackSpeedBonus = 25;
+		[Min(0), Tooltip("피버 중 치명타 확률 증가 (+)")] public int FeverCritChanceBonus = 20;
+		public FeelMoment FeverStart = new() { Shake = 0.35f, Hitstop = 0.04f, HitstopScale = 0.15f, Shards = 48, ShardSpeed = 10f, ShardLife = 0.65f, ShardSize = 0.28f, FlashSize = 6.5f, FlashLife = 0.24f, RingSize = 14f, RingLife = 0.55f, Color = new Color(1f, 0.85f, 0.25f, 1f) };
+	}
+
+	// 연쇄 처치 피버 상태 기계 (순수 도메인 판정, EditMode 검증 대상)
+	public sealed class KillFeverState
+	{
+		private float lastKillTime = float.NegativeInfinity;
+
+		public int CurrentKills { get; private set; }
+		public bool IsActive { get; private set; }
+		public float RemainingSeconds { get; private set; }
+		public float CooldownRemaining { get; private set; }
+		public int ActivationCount { get; private set; }
+
+		public void Reset()
+		{
+			lastKillTime = float.NegativeInfinity;
+			CurrentKills = 0;
+			IsActive = false;
+			RemainingSeconds = 0f;
+			CooldownRemaining = 0f;
+			ActivationCount = 0;
+		}
+
+		// 처치 1건 반영. 이번 처치로 피버가 막 켜졌으면 true
+		public bool RegisterKill(float now, int threshold, float windowSeconds, float durationSeconds)
+		{
+			if (IsActive || CooldownRemaining > 0f || threshold <= 0 || durationSeconds <= 0f)
+				return false;
+			if (now - lastKillTime > windowSeconds)
+				CurrentKills = 0;
+			lastKillTime = now;
+			CurrentKills++;
+			if (CurrentKills < threshold)
+				return false;
+			CurrentKills = 0;
+			IsActive = true;
+			RemainingSeconds = durationSeconds;
+			ActivationCount++;
+			return true;
+		}
+
+		// 경과 시간 반영. 이번 틱에 피버가 막 끝났으면 true
+		public bool Tick(float deltaTime, float cooldownSeconds)
+		{
+			if (deltaTime <= 0f)
+				return false;
+			if (IsActive)
+			{
+				RemainingSeconds -= deltaTime;
+				if (RemainingSeconds <= 0f)
+				{
+					IsActive = false;
+					RemainingSeconds = 0f;
+					CooldownRemaining = Mathf.Max(0f, cooldownSeconds);
+					return true;
+				}
+				return false;
+			}
+			if (CooldownRemaining > 0f)
+				CooldownRemaining = Mathf.Max(0f, CooldownRemaining - deltaTime);
+			return false;
+		}
 	}
 }

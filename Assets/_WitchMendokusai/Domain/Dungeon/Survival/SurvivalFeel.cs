@@ -28,6 +28,12 @@ namespace WitchMendokusai
 		private float nextCritHitstopTime;
 		private float nextAuraTime;
 		private float nextEliteRingTime;
+		private readonly KillFeverState feverState = new();
+		private UnitStat feverTargetStat;
+		private int appliedFeverAttackSpeed;
+		private int appliedFeverCritChance;
+
+		public bool IsFeverActive => feverState.IsActive;
 		private float burstWindowEnd;
 		private int burstCount;
 		private float muzzleWindowEnd;
@@ -61,6 +67,7 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			RemoveFeverBuff();
 			if (Instance == this)
 				Instance = null;
 			gameEventManager?.UnregisterCallback(GameEventType.OnLevelUp, OnLevelUp);
@@ -136,8 +143,49 @@ namespace WitchMendokusai
 		private void Update()
 		{
 			shakeEnergy = Mathf.Max(0f, shakeEnergy - Config.ShakeDecay * Time.unscaledDeltaTime);
+			UpdateFever();
 			UpdateEliteAura();
 			ExpObject.TickMotion(Config, Time.time);
+		}
+
+		private void UpdateFever()
+		{
+			bool inRun = DungeonManager.Instance != null && DungeonManager.Instance.IsDungeon;
+			if (inRun == false)
+			{
+				if (feverState.IsActive || appliedFeverAttackSpeed != 0 || appliedFeverCritChance != 0)
+				{
+					RemoveFeverBuff();
+					feverState.Reset();
+				}
+				return;
+			}
+			if (feverState.Tick(Time.deltaTime, Config.FeverCooldownSeconds))
+				RemoveFeverBuff();
+		}
+
+		private void ApplyFeverBuff()
+		{
+			if (playerProvider == null || playerProvider.Current == null)
+				return;
+			RemoveFeverBuff();
+			SurvivalFeelConfig config = Config;
+			feverTargetStat = playerProvider.Current.UnitStat;
+			appliedFeverAttackSpeed = config.FeverAttackSpeedBonus;
+			appliedFeverCritChance = config.FeverCritChanceBonus;
+			feverTargetStat[UnitStatType.ATTACK_SPEED_BONUS] += appliedFeverAttackSpeed;
+			feverTargetStat[UnitStatType.CRITICAL_CHANCE] += appliedFeverCritChance;
+		}
+
+		private void RemoveFeverBuff()
+		{
+			if (feverTargetStat == null)
+				return;
+			feverTargetStat[UnitStatType.ATTACK_SPEED_BONUS] -= appliedFeverAttackSpeed;
+			feverTargetStat[UnitStatType.CRITICAL_CHANCE] -= appliedFeverCritChance;
+			feverTargetStat = null;
+			appliedFeverAttackSpeed = 0;
+			appliedFeverCritChance = 0;
 		}
 
 		private void UpdateEliteAura()
@@ -171,6 +219,7 @@ namespace WitchMendokusai
 		{
 			SurvivalFeelConfig config = Config;
 			bool isCritical = damageInfo.type == DamageType.Critical;
+			DungeonDamageTracker.RecordHit(damageInfo.equipmentDataId, damageInfo.damage, isCritical);
 			FeelMoment moment = isCritical ? config.CriticalHit : config.Hit;
 			RequestSmallShake(moment.Shake);
 			if (isCritical && moment.Hitstop > 0f && Time.unscaledTime >= nextCritHitstopTime)
@@ -219,6 +268,13 @@ namespace WitchMendokusai
 		public void OnMonsterKilled(Vector3 position)
 		{
 			SurvivalFeelConfig config = Config;
+			if (feverState.RegisterKill(Time.time, config.FeverKillThreshold, config.FeverWindowSeconds, config.FeverDurationSeconds))
+			{
+				ApplyFeverBuff();
+				Vector3 feverPos = playerProvider != null && playerProvider.CurrentObject != null ? playerProvider.CurrentObject.transform.position : position;
+				PlayMoment(config.FeverStart, feverPos, false);
+				CombatSfx.Play(CombatSfxEvent.ClearBlast, feverPos);
+			}
 			RequestSmallShake(config.Kill.Shake);
 			if (config.Kill.Hitstop > 0f && Time.unscaledTime >= nextKillHitstopTime)
 			{
