@@ -223,9 +223,12 @@ namespace WitchMendokusai
 			private float previousRatio = -1f;
 			private string shownRemainText = string.Empty;
 			private UnityEngine.Sprite shownSkillSprite;
+			private readonly bool isSkill;
+			private IVisualElementScheduledItem flashOff;
 
 			public HudSlot(bool isSkill)
 			{
+				this.isSkill = isSkill;
 				Root.AddToClassList(USS_SLOT);
 				Root.EnableInClassList(USS_SLOT_SKILL, isSkill);
 				frame.AddToClassList(USS_FRAME);
@@ -300,7 +303,11 @@ namespace WitchMendokusai
 				// 주기형 무기는 준비된 그 프레임에 다음 주기를 잡아서 0 을 거의 못 봄. 짧은 주기는 번쩍임 생략 (덮개만)
 				bool becameReady = previousRatio > 0f && (ratio == 0f || ratio > previousRatio);
 				if (becameReady && (isLong || cooldownState.IsCharge))
+				{
 					Flash(display.FlashHoldMilliseconds);
+					if (isSkill)
+						UiSfx.Play(UiSfxEvent.FocusMove);
+				}
 				previousRatio = ratio;
 			}
 
@@ -319,11 +326,12 @@ namespace WitchMendokusai
 				previousRatio = -1f;
 			}
 
-			// 켠 뒤 잠시 두고 끄면 USS transition 으로 사라짐
+			// 켠 뒤 잠시 두고 끄면 USS transition 으로 사라짐. 겹치는 예약은 먼저 멈춤
 			private void Flash(int holdMilliseconds)
 			{
+				flashOff?.Pause();
 				flash.AddToClassList(USS_FLASH_ON);
-				flash.schedule.Execute(() => flash.RemoveFromClassList(USS_FLASH_ON)).ExecuteLater(holdMilliseconds);
+				flashOff = flash.schedule.Execute(() => flash.RemoveFromClassList(USS_FLASH_ON)).StartingIn(holdMilliseconds);
 			}
 
 			// 1초 이상은 올림한 정수 (초 단위 표기), 1초 아래는 USS 서식
