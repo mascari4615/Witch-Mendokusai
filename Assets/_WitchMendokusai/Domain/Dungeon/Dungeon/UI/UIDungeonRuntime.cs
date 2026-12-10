@@ -41,6 +41,9 @@ namespace WitchMendokusai
 		[SerializeField] private string swarmLabel = "다음 웨이브";
 		[SerializeField] private Color nextEventNormalColor = new(0.902f, 0.902f, 0.914f, 1f);
 		[SerializeField] private Color nextEventSoonColor = new(0.878f, 0.604f, 0.18f, 1f);
+		[SerializeField, Tooltip("연쇄 처치 피버 활성 시 상단 시간 글자 강조 색")] private Color feverTimeColor = new(1f, 0.86f, 0.24f, 1f);
+		private Color timeTextBaseColor = Color.white;
+		private bool lastFeverActive;
 		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
 		[SerializeField, Min(0f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 속도 (초당 라디안)")] private float nextEventSoonPulseSpeed = 6f;
 		private Vector3 nextEventRestScale = Vector3.one;
@@ -79,6 +82,8 @@ namespace WitchMendokusai
 			questGrid.SetAlsoShow(quest => quest.Type == QuestType.MagicBookPage);
 			if (nextEventText != null)
 				nextEventRestScale = nextEventText.transform.localScale;
+			if (timeText != null)
+				timeTextBaseColor = timeText.color;
 			CacheSceneRefs();
 		}
 
@@ -91,6 +96,9 @@ namespace WitchMendokusai
 			lastDifficultyHard = false;
 			lastNextEventSeconds = int.MinValue;
 			lastNextEventVisible = false;
+			lastFeverActive = false;
+			if (timeText != null)
+				timeText.color = timeTextBaseColor;
 			StartLoop();
 		}
 
@@ -233,12 +241,16 @@ namespace WitchMendokusai
 		{
 			progressBar.fillAmount = 1 - (float)(timeSpan.TotalSeconds / dungeonManager.Context.InitialDungeonTime.TotalSeconds);
 			bool isBoss = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss;
+			bool isFever = SurvivalFeel.Instance != null && SurvivalFeel.Instance.IsFeverActive;
 			int displaySeconds = (int)timeSpan.TotalSeconds;
-			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds)
+			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds || isFever != lastFeverActive)
 			{
 				lastDisplayedBossText = isBoss;
 				lastDisplayedTimeSeconds = displaySeconds;
-				timeText.text = isBoss ? "보스전" : timeSpan.ToString(@"mm\:ss");
+				lastFeverActive = isFever;
+				string baseText = isBoss ? "보스전" : timeSpan.ToString(@"mm\:ss");
+				timeText.text = isFever ? $"{baseText}  FEVER" : baseText;
+				timeText.color = isFever ? feverTimeColor : timeTextBaseColor;
 			}
 		}
 
