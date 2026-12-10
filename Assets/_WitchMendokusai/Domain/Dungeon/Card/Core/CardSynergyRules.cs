@@ -26,7 +26,18 @@ namespace WitchMendokusai
 
 		public override bool Equals(object obj) => obj is CardSynergyBonuses other && Equals(other);
 
-		public override int GetHashCode() => HashCode.Combine(DamageBonus, AttackSpeedBonus, CriticalChance, MovementSpeed);
+		public override int GetHashCode()
+		{
+			unchecked
+			{
+				int hash = 17;
+				hash = (hash * 31) + DamageBonus;
+				hash = (hash * 31) + AttackSpeedBonus;
+				hash = (hash * 31) + CriticalChance;
+				hash = (hash * 31) + MovementSpeed;
+				return hash;
+			}
+		}
 	}
 
 	// 카드 계열 시너지 세트 규칙 (2세트/4세트 능력치 보너스)
