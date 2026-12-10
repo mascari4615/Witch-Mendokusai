@@ -17,7 +17,7 @@ namespace WitchMendokusai
 			uiRoot.OverlayLayer.Add(toast);
 		}
 
-		private void DestroyToast() => toast.RemoveFromHierarchy();
+		private void DestroyToast() => toast?.RemoveFromHierarchy();
 
 		private void OnStageRaised(MonsterLogStageEvent evt)
 		{
@@ -28,7 +28,11 @@ namespace WitchMendokusai
 			}
 			if (evt.Stage == FIRST_STAGE || evt.Stage >= evt.MaxStage)
 			{
-				uiRoot.Toasts.Enqueue(toast, () => toast.Show(evt), toast.Hide);
+				uiRoot.Toasts.Enqueue(toast, () =>
+				{
+					UiSfx.Play(UiSfxEvent.Confirm);
+					toast.Show(evt);
+				}, toast.Hide);
 			}
 		}
 	}
