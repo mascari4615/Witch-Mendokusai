@@ -61,7 +61,7 @@ namespace WitchMendokusai
 			// 줌을 허용하는 궤도 설정 (연구소 안 탐험 시점) 은 그 설정의 거리를 바꿈
 			if (curCamera.OrbitProfile != null)
 			{
-				curCamera.SetProfileZoom(WheelZoom.NextDistance(curCamera.ProfileDistance, notches, wheelZoomRatioPerNotch, curCamera.OrbitProfile.Distance, wheelZoomMinRatio, wheelZoomMaxRatio));
+				curCamera.SetProfileZoom(WheelZoom.NextDistance(curCamera.ProfileDistance, notches, wheelZoomRatioPerNotch, curCamera.OrbitProfile.Distance, curCamera.OrbitProfile.ZoomMinRatio, curCamera.OrbitProfile.ZoomMaxRatio));
 				return;
 			}
 
