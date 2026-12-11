@@ -26,6 +26,27 @@ namespace WitchMendokusai
 		[SerializeField] private float lampIntensity = 2.4f;
 		[SerializeField] private Vector3 lampLightOffset = new(0.4f, 1.6f, 0f);
 
+		[System.Serializable]
+		private struct PropScale
+		{
+			public string Model;
+			public float Scale;
+		}
+
+		[Header("Prop scale")]
+		[Tooltip("인물 대비 소품 키우기 (동숲 눈대중 가로등 1.35, 의자 1.9 대 WM 1.06, 1.25). 모델 이름과 배율. 발자국 칸은 그대로 두고 모습만 키움")]
+		[SerializeField] private PropScale[] propScales = { new() { Model = "Lamp", Scale = 1.35f }, new() { Model = "Bench", Scale = 1.35f }, new() { Model = "Well", Scale = 1.35f } };
+
+		private float ScaleOf(string model)
+		{
+			foreach (PropScale prop in propScales)
+			{
+				if (prop.Model == model)
+					return prop.Scale;
+			}
+			return 1f;
+		}
+
 		private readonly Dictionary<string, (string Look, GameObject Body)> siteBodies = new();
 
 		private static readonly Dictionary<string, string> BUILT_MODELS = new()
@@ -123,7 +144,8 @@ namespace WitchMendokusai
 					continue;
 				if (shown.Body != null)
 					Destroy(shown.Body);
-				GameObject body = Models.Build(placeable.Models[Mathf.Abs(piece.X * 7 + piece.Z * 13) % placeable.Models.Count], outdoor, CenterOf(piece), piece.Turn * 90f);
+				string modelKey = placeable.Models[Mathf.Abs(piece.X * 7 + piece.Z * 13) % placeable.Models.Count];
+				GameObject body = Models.Build(modelKey, outdoor, CenterOf(piece), piece.Turn * 90f, ScaleOf(modelKey));
 				if (piece.Id == "lamp")
 					AddGlow(body.transform, lampLightOffset, lampRange, lampIntensity);
 				decorBodies[piece.Uid] = (look, body);
@@ -368,7 +390,7 @@ namespace WitchMendokusai
 					return;
 				Destroy(shown.Body);
 			}
-			GameObject body = Models.Build(model, outdoor, CenterOf(piece), piece.Turn * 90f);
+			GameObject body = Models.Build(model, outdoor, CenterOf(piece), piece.Turn * 90f, ScaleOf(model));
 			// 카메라 가림 해소 (CinemachineComponentDeoccluder) 가 벽으로 보게
 			body.AddComponent<GroundSurface>();
 			body.SetActive(piece.Uid != heldUid);

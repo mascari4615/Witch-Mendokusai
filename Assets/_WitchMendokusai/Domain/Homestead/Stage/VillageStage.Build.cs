@@ -440,7 +440,7 @@ namespace WitchMendokusai
 			{
 				if (heldBody != null)
 					Destroy(heldBody);
-				heldBody = model != null ? Models.Build(model, outdoor, Vector3.zero, 0f) : null;
+				heldBody = model != null ? Models.Build(model, outdoor, Vector3.zero, 0f, ScaleOf(model)) : null;
 				heldModel = model;
 				if (heldBody != null)
 				{
