@@ -13,6 +13,7 @@ namespace WitchMendokusai
 		[field: SerializeField] public Vector3 FollowDamping { get; private set; } = new(0.12f, 0.2f, 0.12f);
 		[field: SerializeField, Min(0f)] public float BlendTime { get; private set; } = 0.25f;
 		[field: SerializeField] public bool AllowZoom { get; private set; }
+		[field: SerializeField, Tooltip("탐험 시점으로 쥘 때 사용자가 고른 전투 시야 (어깨 너머) 보다 이 값을 우선. 끄면 어깨 시점이 덮음 (연구소 안)")] public bool OverridesShoulder { get; private set; }
 		public Func<Vector3, Vector3, float, float> LimitDistance { get; set; }
 	}
 }

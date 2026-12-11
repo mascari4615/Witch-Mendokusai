@@ -102,7 +102,7 @@ namespace WitchMendokusai
 
 			// 다른 주인이 카메라 값을 쥐면 그 주인이 현재 값에서 이어받음
 			// 훑기, 이동, 실내 등 명시한 궤도 설정 (OrbitProfile) 은 양보. 탐험 시점 (연구소 안) 은 전투 시야가 덮음
-			if (OrbitProfile != null || IsSweepView || IsFreePositionMode)
+			if (OrbitProfile != null || ExplorationOverridesShoulder || IsSweepView || IsFreePositionMode)
 			{
 				ReleaseShoulderView(false);
 				return;

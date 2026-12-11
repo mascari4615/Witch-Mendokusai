@@ -21,6 +21,10 @@ namespace WitchMendokusai
 		[Tooltip("마을 밖과 이어진 길. 시작과 끝 (x, z, x, z)")]
 		[SerializeField] private Vector4 entryRoad = new(0f, -24f, 0f, -13f);
 
+		[Header("Camera")]
+		[Tooltip("마을에 있는 동안의 탐험 시점. 내려보는 각 (Pitch) 이 핵심. 던전과 건설 부감 카메라는 안 건드림. 어깨 시점보다 우선 (OverridesShoulder)")]
+		[SerializeField] private OrbitCameraProfile villageView = new();
+
 		private UIManager uiManager;
 		private UIRoot uiRoot;
 		private PlayerProvider playerProvider;
@@ -55,11 +59,15 @@ namespace WitchMendokusai
 			if (uiManager == null)
 				manager.InjectInto(gameObject);
 			manager.Rebuilt += Rebind;
+			if (cameraManager != null)
+				cameraManager.SetExplorationView(this, villageView);
 			Bind();
 		}
 
 		private void OnDisable()
 		{
+			if (cameraManager != null)
+				cameraManager.SetExplorationView(this, null);
 			StopBuilding();
 			StopFishing();
 			LeaveMine();

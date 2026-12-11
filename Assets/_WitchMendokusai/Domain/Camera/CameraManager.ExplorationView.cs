@@ -6,6 +6,9 @@ namespace WitchMendokusai
 		private OrbitCameraProfile explorationView;
 
 		public OrbitCameraProfile OrbitProfile { get; private set; }
+		// 마을처럼 장소가 시점을 정하는 탐험 시점은 어깨 시점을 양보시킴
+		private bool ExplorationOverridesShoulder => explorationView != null && explorationView.OverridesShoulder;
+
 		public OrbitCameraProfile ActiveOrbitProfile => curCamera != null ? curCamera.OrbitProfile : null;
 
 		public void SetOrbitProfile(OrbitCameraProfile profile)

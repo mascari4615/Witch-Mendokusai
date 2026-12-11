@@ -329,6 +329,15 @@ MonoBehaviour:
   pondRadius: 6.5
   mineOffset: {x: -300, y: 0, z: 0}
   entryRoad: {x: 0, y: -24, z: 0, w: -13}
+  villageView:
+    <Distance>k__BackingField: 9.5
+    <Pitch>k__BackingField: 25
+    <FieldOfView>k__BackingField: 50
+    <TargetOffset>k__BackingField: {x: 0, y: 0.8, z: 0}
+    <FollowDamping>k__BackingField: {x: 0.12, y: 0.2, z: 0.12}
+    <BlendTime>k__BackingField: 0.25
+    <AllowZoom>k__BackingField: 1
+    <OverridesShoulder>k__BackingField: 1
 --- !u!114 &6100000000000000007
 MonoBehaviour:
   m_ObjectHideFlags: 0
