@@ -30,19 +30,19 @@ namespace WitchMendokusai
 		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.6f;
 
 		[Header("World bend")]
-		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.0007 이 기본 (줌 먼 끝 40 m 에서 16 px, 60 m 에서 32 px 낙차). 0.0004 는 거의 안 보이고 0.001 은 숲 가장자리 밑으로 하늘이 비침 (2026-12-12 실화면 비교)")]
-		[SerializeField] private float worldBend = 0.0007f;
+		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.005 가 기본: 인물 둘레 8 m 는 평평하고 20 m 부터 땅이 눈에 띄게 말려 내려가 지평선이 둥글게 보임 (2026-12-12 참고 룩 사진과 나란히 비교, 0.0007 은 40 m 에서 16 px 라 평평해 보였음). 0.006 이상은 숲 가장자리 나무가 땅 밑으로 사라짐. 몸이 셰이더 밖에 있는 것은 이만큼 떠 보이므로 올릴 때 마을 주민 발을 확인")]
+		[SerializeField] private float worldBend = 0.005f;
 		[Tooltip("카메라에서 이 거리 안은 휘지 않음 (m)")]
-		[SerializeField] private float worldBendFree = 12f;
+		[SerializeField] private float worldBendFree = 8f;
 
 		[Header("Air")]
 		[Tooltip("주변광 배율. 0.86 에서 1.3 으로 올림: 마을 지면 밝기 V 0.59 에서 0.71 (실측 동숲 풀 V 0.67~0.71). 1.6 은 V 0.80 으로 바램")]
 		[SerializeField] private float ambient = 1.3f;
-		[SerializeField] private float fogDensity = 0.55f;
+		[SerializeField] private float fogDensity = 0.2f;
 		[SerializeField, Range(0f, 1f)] private float fogBlue = 0.5f;
 
-		[Tooltip("하늘 위쪽 색에 곱하는 값 (R, G, B). 마을 하늘 셰이더가 쓰는 시계의 천정색에 곱함. 낮출수록 R 이 빠져 파랑이 진해짐. 옛 값 0.5, 0.74, 1")]
-		[SerializeField] private Color zenithTint = new(0.2f, 0.55f, 1f);
+		[Tooltip("하늘 위쪽 색에 곱하는 값 (R, G, B). 마을 하늘 셰이더가 쓰는 시계의 천정색에 곱함. 낮출수록 R 이 빠져 파랑이 진해짐. 이전 값 0.2, 0.55, 1 (연한 하늘색이라 참고 룩의 진한 파랑에 못 미침). 옛 값 0.5, 0.74, 1")]
+		[SerializeField] private Color zenithTint = new(0.08f, 0.34f, 1f);
 		[Tooltip("지평선 색에 곱하는 값 (R, G, B)")]
 		[SerializeField] private Color horizonTint = new(0.94f, 1f, 1.04f);
 		[Tooltip("지평선이 천정색으로 가는 비율. 높을수록 지평선도 천정처럼 진한 파랑. 옛 값 0.42")]
@@ -57,7 +57,9 @@ namespace WitchMendokusai
 		[SerializeField] private Vector2 wind = new(0.1f, 0.06f);
 		[SerializeField] private float windSpeed = 1.3f;
 
-		// 화면 색 (노출, 대비, 채도, 빛 번짐, 비네트) 은 덮지 않음. 숲과 같은 카메라 공통 프로필 (Camera.prefab 의 Gaussian) 을 그대로 씀
+		[Header("Screen")]
+		[Tooltip("공통 카메라 프로필 (Camera.prefab 의 Gaussian, 던전 전투용) 위에 얹는 마을 후처리. 필름 그레인과 먼 곳 흐림을 걷어 맑게")]
+		[SerializeField] private VillageScreenGrade screenGrade = new();
 
 		private Light sun;
 		private LightShadows sunShadows;
@@ -81,6 +83,7 @@ namespace WitchMendokusai
 			Shader.SetGlobalVector(WIND, new Vector4(wind.x, wind.y, windSpeed, transform.position.y));
 			Shader.SetGlobalFloat(WORLD_BEND, worldBend);
 			Shader.SetGlobalFloat(WORLD_BEND_FREE, worldBendFree);
+			screenGrade.Apply(transform);
 			sun = RenderSettings.sun;
 			if (sun == null)
 				return;
@@ -96,6 +99,7 @@ namespace WitchMendokusai
 			RenderSettings.skybox = skybox;
 			Shader.SetGlobalVector(WIND, Vector4.zero);
 			Shader.SetGlobalFloat(WORLD_BEND, 0f);
+			screenGrade.Release();
 			Shader.SetGlobalVector(ZENITH_TINT, Vector4.zero);
 			Shader.SetGlobalVector(SKY_PARAMS, Vector4.zero);
 			if (sun != null)
