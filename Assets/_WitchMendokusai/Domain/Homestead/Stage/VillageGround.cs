@@ -56,6 +56,8 @@ namespace WitchMendokusai
 		[SerializeField] private Color32 grassTipA = new(0x8c, 0xb8, 0x3e, 0xff);
 		[SerializeField] private Color32 grassTipB = new(0xb8, 0xcc, 0x56, 0xff);
 		[SerializeField] private Color32 grassDryRoot = new(0x7f, 0x9a, 0x3e, 0xff);
+		[Tooltip("풀 명암 변화 범위 (덩이 밀도에 따라 이 사이로 어두움과 밝음). 좁힐수록 한 색 면에 가까움 (동숲 결)")]
+		[SerializeField] private Vector2 grassShade = new(0.55f, 1.05f);
 		[SerializeField] private Color32 grassDryTip = new(0xb9, 0xc4, 0x6a, 0xff);
 
 		[Header("Flowers and ferns")]
@@ -285,7 +287,7 @@ namespace WitchMendokusai
 				Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range01(random, grassWidth);
 				Vector3 lean = new Vector3(grassWind.x + (float)random.NextDouble() * 0.5f - 0.25f, 0f, grassWind.y + (float)random.NextDouble() * 0.5f - 0.25f) * (height * 0.65f);
 				bool isFlower = random.NextDouble() < grassFlowerChance && earth < 0.4f;
-				float shade = Mathf.Lerp(0.55f, 1.05f, Mathf.Clamp01(clump * 1.4f - 0.2f));
+				float shade = Mathf.Lerp(grassShade.x, grassShade.y, Mathf.Clamp01(clump * 1.4f - 0.2f));
 				Color32 root = Shaded(Color32.Lerp(Color32.Lerp(grassRootA, grassRootB, hue), grassDryRoot, earth), shade);
 				Color32 tip = isFlower ? new Color32(0xff, 0xf2, 0xc0, 0xff) : Shaded(Color32.Lerp(Color32.Lerp(grassTipA, grassTipB, hue), grassDryTip, earth * 0.7f), shade);
 				Color32 middle = Color32.Lerp(root, tip, 0.55f);
