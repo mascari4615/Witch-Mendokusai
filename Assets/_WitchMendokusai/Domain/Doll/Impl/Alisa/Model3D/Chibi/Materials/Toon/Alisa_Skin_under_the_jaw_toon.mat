@@ -50,6 +50,6 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.862745, g: 0.6705882, b: 0.5882352, a: 1}
     - _OutlineTint: {r: 0.55, g: 0.36, b: 0.36, a: 1}
-    - _ShadowColor: {r: 0.93, g: 0.74, b: 0.76, a: 1}
+    - _ShadowColor: {r: 0.98, g: 0.88, b: 0.84, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
