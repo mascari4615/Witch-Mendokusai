@@ -122,12 +122,15 @@ namespace WitchMendokusai
 				dataManager.GameStat[GameStatType.NYANG] += DungeonThreatRules.BonusNyang(dungeonRecorder.NyangSinceStart, Context.OvertimeScaling.RewardNyangMultiplier);
 			if (IsDailyChallengeActive)
 				dataManager.GameStat[GameStatType.NYANG] += DungeonThreatRules.BonusNyang(dungeonRecorder.NyangSinceStart, DailyNyangMultiplier);
+			if (Context != null && Context.Constraints != null && Context.Constraints.Count >= 2)
+				dataManager.GameStat[GameStatType.NYANG] += DungeonThreatRules.BonusNyang(dungeonRecorder.NyangSinceStart, ConstraintSynergyRules.BonusRewardMultiplier(Context.Constraints.Count));
 			// 위험도 단계 첫 클리어 보상. 위협 배율과 냥 보너스에 안 섞이게 그 뒤, 결과창 합계에는 들어가게 기록 전
 			if (isCleared)
 				GrantRiskRewards();
 			DungeonRecord result = dungeonRecorder.CaptureResultRecord((int)playerProvider.Current.UnitStat[UnitStatType.LEVEL_CUR], isCleared);
 			RecordRunResult(result);
 			DungeonHistoryStorage.Record(CurDungeon != null ? CurDungeon.Name : "던전", result);
+			BalanceTelemetryStorage.AppendRun(CurDungeon != null ? CurDungeon.Name : "Dungeon", result);
 			double overtimeSec = Context != null ? Context.OvertimeSeconds : 0d;
 			SteamAchievementStorage.UnlockBatch(SteamAchievementRules.EvaluateRun(result, 0, overtimeSec, 0));
 			// 판이 끝난 자리에서 저장. 결과창에서 꺼지거나 죽어도 이번 판 냥과 기록이 남음

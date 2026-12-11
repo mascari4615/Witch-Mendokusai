@@ -196,7 +196,21 @@ namespace WitchMendokusai
 			UnitStatusDriver.Instance.Track(status);
 
 			if (contagion == false && target is MonsterObject targetMonster && targetMonster.UnitData != null)
+			{
 				TryTriggerElementalReaction(targetMonster, type, source);
+				if (targetMonster.IsAlive && (targetMonster.IsElite || targetMonster.UnitData.Type == MonsterType.Boss) && EnemyWeaknessRules.IsWeaknessHit(targetMonster.UnitData.ID, RunSeed.Current, type))
+				{
+					int weakDamage = EnemyWeaknessRules.ComputeWeaknessBonusDamage(targetMonster.UnitStat[UnitStatType.HP_MAX], targetMonster.UnitData.Type == MonsterType.Boss);
+					targetMonster.ReceiveDamage(new DamageInfo
+					{
+						type = DamageType.Critical,
+						damage = weakDamage,
+						damageSource = source,
+						equipmentDataId = DamageInfo.NO_DATA_ID,
+						skillDataId = DamageInfo.NO_DATA_ID,
+					});
+				}
+			}
 		}
 
 		private static void TryTriggerElementalReaction(MonsterObject target, UnitStatusType applied, IDamageSource source)

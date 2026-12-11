@@ -118,6 +118,18 @@ namespace WitchMendokusai
 				moveSpeed += daily.MoveSpeedBonusPercent;
 			}
 
+			if (FishingMealBuffStorage.TryConsumeMealBuff(out VillagePreRunBuff mealBuff))
+			{
+				damage += mealBuff.DamageBonus;
+				moveSpeed += mealBuff.MovementSpeed;
+				traitLuckBonus += mealBuff.LuckBonus;
+			}
+			if (OrePolishBuffStorage.TryConsumeOneRun(out VillagePreRunBuff polishBuff))
+			{
+				damage += polishBuff.DamageBonus;
+				critChance += polishBuff.CriticalChance;
+			}
+
 			if (damage != 0)
 				playerStat[UnitStatType.DAMAGE_BONUS] += damage;
 			if (attackSpeed != 0)
