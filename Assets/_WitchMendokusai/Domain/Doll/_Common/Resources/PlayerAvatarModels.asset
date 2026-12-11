@@ -98,7 +98,7 @@ MonoBehaviour:
     <DisplayName>k__BackingField: "\uD2F0\uBA54\uD1A0 \uCE58\uBE44 (\uC5BC\uAD74 \uBD80\uD488)"
     <IsBuiltIn>k__BackingField: 0
     <Prefab>k__BackingField: {fileID: 9125277818142414971, guid: b1832bf3a298f544f834e6b7373b1d34, type: 3}
-    <Scale>k__BackingField: 1
+    <Scale>k__BackingField: 1.41
     <Offset>k__BackingField: {x: 0, y: 0, z: 0}
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
