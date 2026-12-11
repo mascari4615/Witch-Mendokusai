@@ -95,6 +95,8 @@ namespace WitchMendokusai
 				ignoreInvincible = true,
 			});
 			CombatSfx.Play(CombatSfxEvent.ClearBlast, victimPos);
+			GamepadRumbleProfile.Play(RumblePreset.Execute);
+			player.GrantInvincibility(0.25f);
 			if (executeStunSeconds <= 0f)
 				return;
 			float shockSqr = executeShockwaveRadius * executeShockwaveRadius;

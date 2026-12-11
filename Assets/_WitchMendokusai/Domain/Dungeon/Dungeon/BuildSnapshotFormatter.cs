@@ -47,9 +47,18 @@ namespace WitchMendokusai
 			CardSynergyBonuses synergy = CardSynergyRules.ComputeTotalBonuses(selectedCards);
 			string synergyText = CardSynergyRules.FormatBonusSummary(synergy);
 			if (string.IsNullOrEmpty(synergyText))
-				sb.Append($"선택 카드 {cardCount}장");
+				sb.AppendLine($"선택 카드 {cardCount}장");
 			else
-				sb.Append($"선택 카드 {cardCount}장 | 시너지: {synergyText}");
+				sb.AppendLine($"선택 카드 {cardCount}장 | 시너지: {synergyText}");
+
+			int[] eqIds = Array.Empty<int>();
+			if (record.EquipmentDamages != null && record.EquipmentDamages.Length > 0)
+			{
+				eqIds = new int[record.EquipmentDamages.Length];
+				for (int i = 0; i < record.EquipmentDamages.Length; i++)
+					eqIds[i] = record.EquipmentDamages[i].EquipmentId;
+			}
+			sb.Append($"빌드 코드: {BuildShareCodeRules.Encode(0, record.ThreatLevel, RunSeed.Current, eqIds)}");
 
 			return sb.ToString();
 		}

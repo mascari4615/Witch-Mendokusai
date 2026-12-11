@@ -194,6 +194,56 @@ namespace WitchMendokusai
 				UnitSlow.Apply(target, slowRatio, seconds);
 
 			UnitStatusDriver.Instance.Track(status);
+
+			if (contagion == false && target is MonsterObject targetMonster && targetMonster.UnitData != null)
+				TryTriggerElementalReaction(targetMonster, type, source);
+		}
+
+		private static void TryTriggerElementalReaction(MonsterObject target, UnitStatusType applied, IDamageSource source)
+		{
+			int mask = ActiveMask(target);
+			if (ElementalReactionRules.TryResolve(applied, mask, out ElementalReactionSpec reaction) == false)
+				return;
+
+			Consume(target, applied);
+			Consume(target, reaction.ConsumedPartner);
+			bool isBoss = target.UnitData.Type == MonsterType.Boss;
+			int damage = ElementalReactionRules.ComputeDamage(target.UnitStat[UnitStatType.HP_MAX], reaction.MaxHpPercent, reaction.MinDamage, isBoss);
+			Vector3 origin = target.transform.position;
+			target.ReceiveDamage(new DamageInfo
+			{
+				type = DamageType.Critical,
+				damage = damage,
+				damageSource = source,
+				equipmentDataId = DamageInfo.NO_DATA_ID,
+				skillDataId = DamageInfo.NO_DATA_ID,
+			});
+			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+
+			if (reaction.Radius <= 0f)
+				return;
+
+			float radiusSqr = reaction.Radius * reaction.Radius;
+			System.Collections.Generic.List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
+			for (int i = 0; i < monsters.Count; i++)
+			{
+				GameObject go = monsters[i];
+				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject other) == false || other == target || other.IsAlive == false)
+					continue;
+				Vector3 delta = other.transform.position - origin;
+				delta.y = 0f;
+				if (delta.sqrMagnitude <= radiusSqr)
+				{
+					other.ReceiveDamage(new DamageInfo
+					{
+						type = DamageType.Normal,
+						damage = damage,
+						damageSource = source,
+						equipmentDataId = DamageInfo.NO_DATA_ID,
+						skillDataId = DamageInfo.NO_DATA_ID,
+					});
+				}
+			}
 		}
 
 		// 다중 중첩 상태이상이 최대 중첩에 처음 도달한 순간인지 판정

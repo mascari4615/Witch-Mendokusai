@@ -40,14 +40,17 @@ namespace WitchMendokusai
 		}
 	}
 
-	// 카드 계열 시너지 세트 규칙 (2세트/4세트 능력치 보너스)
+	// 카드 계열 시너지 세트 규칙 (2세트/4세트/6세트 각성 능력치 보너스)
 	public static class CardSynergyRules
 	{
 		public const int TIER_ONE_THRESHOLD = 2;
 		public const int TIER_TWO_THRESHOLD = 4;
+		public const int TIER_THREE_THRESHOLD = 6;
 
 		public static int TierForCount(int count)
 		{
+			if (count >= TIER_THREE_THRESHOLD)
+				return 3;
 			if (count >= TIER_TWO_THRESHOLD)
 				return 2;
 			if (count >= TIER_ONE_THRESHOLD)
@@ -89,19 +92,29 @@ namespace WitchMendokusai
 
 			return kind switch
 			{
-				SurvivalUIKind.Count => tier >= 2
+				SurvivalUIKind.Count => tier >= 3
+					? new CardSynergyBonuses(15, 32, 16, 0)
+					: tier >= 2
 					? new CardSynergyBonuses(0, 18, 8, 0)
 					: new CardSynergyBonuses(0, 8, 0, 0),
-				SurvivalUIKind.Damage => tier >= 2
+				SurvivalUIKind.Damage => tier >= 3
+					? new CardSynergyBonuses(45, 10, 20, 0)
+					: tier >= 2
 					? new CardSynergyBonuses(25, 0, 10, 0)
 					: new CardSynergyBonuses(10, 0, 0, 0),
-				SurvivalUIKind.Speed => tier >= 2
+				SurvivalUIKind.Speed => tier >= 3
+					? new CardSynergyBonuses(12, 24, 10, 26)
+					: tier >= 2
 					? new CardSynergyBonuses(0, 12, 0, 16)
 					: new CardSynergyBonuses(0, 0, 0, 8),
-				SurvivalUIKind.Size => tier >= 2
+				SurvivalUIKind.Size => tier >= 3
+					? new CardSynergyBonuses(28, 10, 14, 18)
+					: tier >= 2
 					? new CardSynergyBonuses(15, 0, 6, 10)
 					: new CardSynergyBonuses(6, 0, 0, 5),
-				SurvivalUIKind.Advanced => tier >= 2
+				SurvivalUIKind.Advanced => tier >= 3
+					? new CardSynergyBonuses(50, 25, 32, 12)
+					: tier >= 2
 					? new CardSynergyBonuses(30, 15, 20, 0)
 					: new CardSynergyBonuses(15, 0, 12, 0),
 				_ => default,
@@ -159,15 +172,16 @@ namespace WitchMendokusai
 			if (afterTier > beforeTier)
 			{
 				activatesNewTier = true;
-				int threshold = afterTier >= 2 ? TIER_TWO_THRESHOLD : TIER_ONE_THRESHOLD;
+				int threshold = afterTier >= 3 ? TIER_THREE_THRESHOLD : afterTier >= 2 ? TIER_TWO_THRESHOLD : TIER_ONE_THRESHOLD;
+				string header = afterTier >= 3 ? "시너지 각성!" : "시너지 발동!";
 				string bonusSummary = FormatBonusSummary(BonusForKindTier(candidate.UIKind, afterTier));
-				previewText = $"시너지 발동! {label} {threshold}세트 ({bonusSummary})";
+				previewText = $"{header} {label} {threshold}세트 ({bonusSummary})";
 				return true;
 			}
 
-			if (after < TIER_TWO_THRESHOLD)
+			if (after < TIER_THREE_THRESHOLD)
 			{
-				int nextThreshold = after < TIER_ONE_THRESHOLD ? TIER_ONE_THRESHOLD : TIER_TWO_THRESHOLD;
+				int nextThreshold = after < TIER_ONE_THRESHOLD ? TIER_ONE_THRESHOLD : after < TIER_TWO_THRESHOLD ? TIER_TWO_THRESHOLD : TIER_THREE_THRESHOLD;
 				previewText = $"{label} 시너지 {before} → {after} / {nextThreshold}";
 				return true;
 			}

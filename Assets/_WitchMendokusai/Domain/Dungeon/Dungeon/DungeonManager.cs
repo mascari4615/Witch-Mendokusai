@@ -130,6 +130,19 @@ namespace WitchMendokusai
 			if (IsDungeon == false)
 				return;
 			CurDungeon.RecordBossKill(killed.Monster.ID);
+			GamepadRumbleProfile.Play(RumblePreset.BossKill);
+			if (TimeManager.Instance != null)
+				TimeManager.Instance.HitStop(0.35f, 0.25f);
+			// 보스 처치 시 주변 일반 잡몹 충격파 기절
+			System.Collections.Generic.List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
+			for (int i = 0; i < monsters.Count; i++)
+			{
+				GameObject go = monsters[i];
+				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject other) == false || other.IsAlive == false || other.UnitData == null)
+					continue;
+				if (other.UnitData.Type != MonsterType.Boss && other.IsElite == false)
+					UnitStatus.Apply(other, UnitStatusType.Stun, playerProvider?.CurrentObject, 2.0f);
+			}
 			// 보스를 잡아도 판이 계속되면 던전 음악으로. 클리어가 났거나 승패 연출 중이면 승리 쪽 흐름에 맡김
 			if (clearDelayRoutine == null && IsClearReached() == false)
 				AudioManager.RequestMusic(MusicState.Dungeon);

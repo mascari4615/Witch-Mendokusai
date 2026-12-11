@@ -34,7 +34,9 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(1, CardSynergyRules.TierForCount(2));
 			Assert.AreEqual(1, CardSynergyRules.TierForCount(3));
 			Assert.AreEqual(2, CardSynergyRules.TierForCount(4));
-			Assert.AreEqual(2, CardSynergyRules.TierForCount(6));
+			Assert.AreEqual(2, CardSynergyRules.TierForCount(5));
+			Assert.AreEqual(3, CardSynergyRules.TierForCount(6));
+			Assert.AreEqual(3, CardSynergyRules.TierForCount(8));
 		}
 
 		[Test]
