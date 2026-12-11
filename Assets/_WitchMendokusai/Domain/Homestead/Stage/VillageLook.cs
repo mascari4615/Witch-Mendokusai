@@ -14,6 +14,7 @@ namespace WitchMendokusai
 		private static readonly int NORMALIZED_TIME = Shader.PropertyToID("_WMNormalizedTime");
 		private static readonly int WORLD_BEND = Shader.PropertyToID("_WM_WorldBend");
 		private static readonly int WORLD_BEND_FREE = Shader.PropertyToID("_WM_WorldBendFree");
+		private static readonly int ZENITH_TINT = Shader.PropertyToID("_VillageZenithTint");
 
 		[Header("Sun")]
 		[Tooltip("해가 가장 높을 때의 각. 낮출수록 그림자가 김")]
@@ -37,6 +38,9 @@ namespace WitchMendokusai
 		[SerializeField] private float ambient = 1.3f;
 		[SerializeField] private float fogDensity = 0.55f;
 		[SerializeField, Range(0f, 1f)] private float fogBlue = 0.5f;
+
+		[Tooltip("하늘 위쪽 색에 곱하는 값 (R, G, B). 마을 하늘 셰이더가 쓰는 시계의 천정색에 곱함. 낮출수록 R 이 빠져 파랑이 진해짐 (동숲 하늘 S 0.55 쪽)")]
+		[SerializeField] private Color zenithTint = new(0.5f, 0.74f, 1f);
 
 		[Header("Wind")]
 		[Tooltip("방향과 세기 (m)")]
@@ -82,6 +86,7 @@ namespace WitchMendokusai
 			RenderSettings.skybox = skybox;
 			Shader.SetGlobalVector(WIND, Vector4.zero);
 			Shader.SetGlobalFloat(WORLD_BEND, 0f);
+			Shader.SetGlobalVector(ZENITH_TINT, Vector4.zero);
 			if (sun != null)
 			{
 				sun.shadows = sunShadows;
@@ -106,6 +111,7 @@ namespace WitchMendokusai
 			if (sun == null || SkyDirector.TryGetExistingInstance(out SkyDirector sky) == false || sky.ActivePreset == null)
 				return;
 			SkyPresetSO preset = sky.ActivePreset;
+			Shader.SetGlobalVector(ZENITH_TINT, zenithTint);
 			float time = Shader.GetGlobalFloat(NORMALIZED_TIME);
 			float altitude = Mathf.Max(0f, preset.SunAltitude.Evaluate(time));
 			Color sunColor = preset.SunLightColor.Evaluate(time) * sunTint;

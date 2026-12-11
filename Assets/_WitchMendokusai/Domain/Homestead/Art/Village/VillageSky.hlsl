@@ -39,7 +39,14 @@ float SkyFractal(float2 p, int octaves)
     return sum;
 }
 
-float3 SkyZenithColor() { return _WMSkyZenith.rgb * float3(0.50, 0.74, 1.0); }
+float4 _VillageZenithTint;
+
+float3 SkyZenithColor()
+{
+    // VillageLook 에서 주는 곱수. 0 (마을 밖) 이면 옛 값
+    float3 tint = dot(_VillageZenithTint.rgb, 1.0) > 0.0 ? _VillageZenithTint.rgb : float3(0.50, 0.74, 1.0);
+    return _WMSkyZenith.rgb * tint;
+}
 
 float3 SkyHorizonColor() { return lerp(_WMSkyHorizon.rgb, _WMSkyZenith.rgb, 0.42) * float3(0.94, 1.0, 1.04); }
 
