@@ -40,6 +40,11 @@ float SkyFractal(float2 p, int octaves)
 }
 
 float4 _VillageZenithTint;
+float4 _VillageHorizonTint;
+// x 지평선이 천정색으로 가는 비율, y 구름 밝기, z 구름 가장자리 폭, w 켜짐 (0 이면 마을 밖이라 옛 값)
+float4 _VillageSkyParams;
+
+float4 SkyParams() { return _VillageSkyParams.w > 0.5 ? _VillageSkyParams : float4(0.42, 1.0, 0.13, 0.0); }
 
 float3 SkyZenithColor()
 {
@@ -48,7 +53,11 @@ float3 SkyZenithColor()
     return _WMSkyZenith.rgb * tint;
 }
 
-float3 SkyHorizonColor() { return lerp(_WMSkyHorizon.rgb, _WMSkyZenith.rgb, 0.42) * float3(0.94, 1.0, 1.04); }
+float3 SkyHorizonColor()
+{
+    float3 tint = _VillageSkyParams.w > 0.5 ? _VillageHorizonTint.rgb : float3(0.94, 1.0, 1.04);
+    return lerp(_WMSkyHorizon.rgb, _WMSkyZenith.rgb, SkyParams().x) * tint;
+}
 
 float3 SkyBase(float3 dir)
 {
@@ -68,14 +77,15 @@ float4 SkyCloud(float3 dir, int octaves)
     float2 uv = plane_ * 0.95 + float2(_Time.y * 0.004, _Time.y * 0.0016);
     float shape = SkyFractal(uv, octaves);
     float big = SkyNoise(uv * 0.42 + 7.3);
-    float density = smoothstep(0.53, 0.66, shape * 0.82 + big * 0.28);
+    float4 cloudParams = SkyParams();
+    float density = smoothstep(0.595 - cloudParams.z * 0.5, 0.595 + cloudParams.z * 0.5, shape * 0.82 + big * 0.28);
     float2 toward = _VillageSunDirection.xz * 0.16;
     float ahead = smoothstep(0.46, 0.74, SkyFractal(uv + toward, octaves) * 0.82 + big * 0.28);
     float lit = saturate(0.62 + (density - ahead) * 0.9 + (0.66 - shape) * 0.5);
     float3 bright = lerp(_VillageSunColor.rgb, dot(_VillageSunColor.rgb, float3(0.3, 0.6, 0.1)), 0.7) * 1.02 + 0.06;
     float3 shade = lerp(SkyHorizonColor(), SkyZenithColor(), 0.35) * 0.92;
     float facing = saturate(dot(dir, _VillageSunDirection.xyz));
-    float3 color = lerp(shade, bright, lit) + _VillageSunColor.rgb * pow(facing, 14.0) * 0.10;
+    float3 color = lerp(shade, bright * cloudParams.y, lit) + _VillageSunColor.rgb * pow(facing, 14.0) * 0.10;
     float fade = smoothstep(0.015, 0.16, dir.y);
     return float4(color, density * fade * 0.95);
 }

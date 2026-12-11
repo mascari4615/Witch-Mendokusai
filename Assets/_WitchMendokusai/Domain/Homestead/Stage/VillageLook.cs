@@ -15,6 +15,8 @@ namespace WitchMendokusai
 		private static readonly int WORLD_BEND = Shader.PropertyToID("_WM_WorldBend");
 		private static readonly int WORLD_BEND_FREE = Shader.PropertyToID("_WM_WorldBendFree");
 		private static readonly int ZENITH_TINT = Shader.PropertyToID("_VillageZenithTint");
+		private static readonly int HORIZON_TINT = Shader.PropertyToID("_VillageHorizonTint");
+		private static readonly int SKY_PARAMS = Shader.PropertyToID("_VillageSkyParams");
 
 		[Header("Sun")]
 		[Tooltip("해가 가장 높을 때의 각. 낮출수록 그림자가 김")]
@@ -39,8 +41,16 @@ namespace WitchMendokusai
 		[SerializeField] private float fogDensity = 0.55f;
 		[SerializeField, Range(0f, 1f)] private float fogBlue = 0.5f;
 
-		[Tooltip("하늘 위쪽 색에 곱하는 값 (R, G, B). 마을 하늘 셰이더가 쓰는 시계의 천정색에 곱함. 낮출수록 R 이 빠져 파랑이 진해짐 (동숲 하늘 S 0.55 쪽)")]
-		[SerializeField] private Color zenithTint = new(0.5f, 0.74f, 1f);
+		[Tooltip("하늘 위쪽 색에 곱하는 값 (R, G, B). 마을 하늘 셰이더가 쓰는 시계의 천정색에 곱함. 낮출수록 R 이 빠져 파랑이 진해짐. 옛 값 0.5, 0.74, 1")]
+		[SerializeField] private Color zenithTint = new(0.2f, 0.55f, 1f);
+		[Tooltip("지평선 색에 곱하는 값 (R, G, B)")]
+		[SerializeField] private Color horizonTint = new(0.94f, 1f, 1.04f);
+		[Tooltip("지평선이 천정색으로 가는 비율. 높을수록 지평선도 천정처럼 진한 파랑. 옛 값 0.42")]
+		[SerializeField, Range(0f, 1f)] private float horizonToZenith = 1f;
+		[Tooltip("구름 밝기 배율. 1 이 지금까지의 값")]
+		[SerializeField] private float cloudBrightness = 1f;
+		[Tooltip("구름 가장자리 폭. 작을수록 또렷한 덩어리 (만화풍). 옛 값 0.13")]
+		[SerializeField] private float cloudEdge = 0.04f;
 
 		[Header("Wind")]
 		[Tooltip("방향과 세기 (m)")]
@@ -87,6 +97,7 @@ namespace WitchMendokusai
 			Shader.SetGlobalVector(WIND, Vector4.zero);
 			Shader.SetGlobalFloat(WORLD_BEND, 0f);
 			Shader.SetGlobalVector(ZENITH_TINT, Vector4.zero);
+			Shader.SetGlobalVector(SKY_PARAMS, Vector4.zero);
 			if (sun != null)
 			{
 				sun.shadows = sunShadows;
@@ -112,6 +123,8 @@ namespace WitchMendokusai
 				return;
 			SkyPresetSO preset = sky.ActivePreset;
 			Shader.SetGlobalVector(ZENITH_TINT, zenithTint);
+			Shader.SetGlobalVector(HORIZON_TINT, horizonTint);
+			Shader.SetGlobalVector(SKY_PARAMS, new Vector4(horizonToZenith, cloudBrightness, cloudEdge, 1f));
 			float time = Shader.GetGlobalFloat(NORMALIZED_TIME);
 			float altitude = Mathf.Max(0f, preset.SunAltitude.Evaluate(time));
 			Color sunColor = preset.SunLightColor.Evaluate(time) * sunTint;
