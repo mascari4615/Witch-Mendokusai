@@ -24,6 +24,8 @@ namespace WitchMendokusai
 			}
 			PayMapObjectCost(site);
 			ApplyMapObjectEffects(site, MapObjectEffectTiming.OnActivate);
+			if (data.Category == MapObjectCategory.Challenge)
+				StartChallengeBell(site.transform.position);
 			if (data.HasHold)
 				PopMapObjectText(site, MapObjectSettings.Load().HoldStartText);
 			Debug.Log($"[MapObject] {data.name} 사용 {site.UsedCount + 1}회");
@@ -85,6 +87,7 @@ namespace WitchMendokusai
 				case MapObjectCostType.HealthPercent:
 					// 피격이 아닌 지불. 무적, 반격, 피격 소리와 증폭 없음
 					playerProvider.CurrentObject.Health.SpendHealth(MapObjectHealthCost(site));
+					dungeonManager.RecordBloodAltarUse();
 					return;
 				case MapObjectCostType.RunNyang:
 					if (dungeonManager.TrySpendRunNyang(MapObjectNyangCost(site)) == false)

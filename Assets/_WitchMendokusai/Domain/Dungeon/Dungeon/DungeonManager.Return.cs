@@ -72,6 +72,7 @@ namespace WitchMendokusai
 			cameraManager.SetContentCameraMode(ContentCameraMode.Normal);
 			SkyTimeOverride.Clear();
 
+			ClearRunStartModifiers();
 			gameManager.Init();
 			dataManager.RunLoadout.End();
 			CurThreat = DungeonThreatEffect.Identity;

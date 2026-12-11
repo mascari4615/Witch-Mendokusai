@@ -137,6 +137,7 @@ namespace WitchMendokusai
 
 		private void OnDestroy()
 		{
+			ClearRunStartModifiers();
 			gameEventManager?.UnregisterCallback(GameEventType.OnPlayerDied, EndDungeonByDefeat);
 			EventBusBridge.Unsubscribe<BossKilledEvent>(OnBossKilled);
 			SideRules?.End();
@@ -255,6 +256,7 @@ namespace WitchMendokusai
 					dataManager.RunLoadout.Begin(runMode, resourceManager.SurvivalRunRules);
 					gameManager.InitEquipment();
 					gameManager.ApplyUpgradeEffects(); // [VamsurLike-Upgrade] - KarmoDDrine 2026-01-12
+					ApplyRunStartModifiers();
 					ApplyStartHealth();
 				}
 

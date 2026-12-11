@@ -1,0 +1,73 @@
+using UnityEngine;
+
+namespace WitchMendokusai
+{
+	// 도전의 종 30초 웨이브 증폭 타이머, 오버타임/일일 챌린지 배율 통합
+	public partial class MonsterSpawner
+	{
+		private float challengeBellRemainingSeconds;
+		private int challengeBellTier;
+		private Vector3 challengeBellOrigin;
+
+		public bool IsChallengeBellActive => challengeBellRemainingSeconds > 0f;
+		public int ChallengeBellRemainingWholeSeconds => Mathf.CeilToInt(challengeBellRemainingSeconds);
+
+		private void ResetChallengeBell()
+		{
+			challengeBellRemainingSeconds = 0f;
+			challengeBellTier = 0;
+			challengeBellOrigin = Vector3.zero;
+		}
+
+		private void StartChallengeBell(Vector3 origin)
+		{
+			if (IsChallengeBellActive)
+				challengeBellTier++;
+			else
+				challengeBellTier = 0;
+			challengeBellRemainingSeconds = ChallengeBellRules.DEFAULT_DURATION_SECONDS;
+			challengeBellOrigin = origin;
+			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+		}
+
+		private void UpdateChallengeBell()
+		{
+			if (challengeBellRemainingSeconds <= 0f)
+				return;
+
+			float step = DungeonContext.TimeUpdateInterval.Milliseconds / 1000f;
+			if (ChallengeBellRules.StepChallenge(ref challengeBellRemainingSeconds, step) == false)
+				return;
+
+			int chestCount = ChallengeBellRules.GuaranteedChestCount(challengeBellTier);
+			Vector3 dropPos = playerProvider != null && playerProvider.Current != null
+				? playerProvider.Current.transform.position
+				: challengeBellOrigin;
+			for (int i = 0; i < chestCount; i++)
+				gameLogic.SpawnChest(dropPos);
+			CombatSfx.Play(CombatSfxEvent.ClearBlast, dropPos);
+			challengeBellTier = 0;
+		}
+
+		private float ExtraSpawnRateMultiplier()
+		{
+			float mult = 1f;
+			if (dungeonManager != null)
+			{
+				if (dungeonManager.Context != null && dungeonManager.Context.IsOvertime)
+					mult *= dungeonManager.Context.OvertimeScaling.SpawnRateMultiplier;
+				mult *= dungeonManager.DailySpawnRateMultiplier;
+			}
+			if (IsChallengeBellActive)
+				mult *= ChallengeBellRules.SPAWN_RATE_MULTIPLIER;
+			return mult;
+		}
+
+		private float OvertimeHealthMultiplier()
+		{
+			if (dungeonManager != null && dungeonManager.Context != null && dungeonManager.Context.IsOvertime)
+				return dungeonManager.Context.OvertimeScaling.HealthMultiplier;
+			return 1f;
+		}
+	}
+}

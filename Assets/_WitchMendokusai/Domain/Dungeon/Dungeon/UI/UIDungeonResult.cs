@@ -57,6 +57,7 @@ namespace WitchMendokusai
 		private CanvasGroup battleHudGroup;
 		private TextMeshProUGUI pageText;
 		private TextMeshProUGUI damageReportText;
+		public string LastBuildSnapshot { get; private set; } = string.Empty;
 		private Vector2 cardArea;
 		private Vector2 itemArea;
 
@@ -119,6 +120,14 @@ namespace WitchMendokusai
 		{
 			UiSfx.Play(UiSfxEvent.Confirm);
 			dungeonManager.Retry();
+		}
+
+		public void CopyBuildSnapshot()
+		{
+			if (string.IsNullOrEmpty(LastBuildSnapshot))
+				return;
+			GUIUtility.systemCopyBuffer = LastBuildSnapshot;
+			UiSfx.Play(UiSfxEvent.Confirm);
 		}
 
 		public void Continue()
@@ -262,8 +271,19 @@ namespace WitchMendokusai
 			DisableUnused(itemPool, uniqueItems.Count);
 			FitGrid(itemParent, itemGrid, itemArea, uniqueItems.Count);
 			pageText.text = PageLine(questManager.CurrentMagicBookPage);
+			string dungeonName = dungeonManager.CurDungeon != null ? dungeonManager.CurDungeon.Name : "던전";
+			LastBuildSnapshot = BuildSnapshotFormatter.Format(dungeonName, string.Empty, dungeonManager.Result, selected, ResolveEquipmentName);
 			if (damageReportText != null)
-				damageReportText.text = FormatDamageReport(dungeonManager.Result, ResolveEquipmentName);
+			{
+				string damageLine = FormatDamageReport(dungeonManager.Result, ResolveEquipmentName);
+				string synergySummary = CardSynergyRules.FormatBonusSummary(CardSynergyRules.ComputeTotalBonuses(selected));
+				if (string.IsNullOrEmpty(synergySummary))
+					damageReportText.text = damageLine;
+				else if (string.IsNullOrEmpty(damageLine))
+					damageReportText.text = $"시너지  {synergySummary}";
+				else
+					damageReportText.text = $"{damageLine}  |  시너지 {synergySummary}";
+			}
 		}
 
 		private string ResolveEquipmentName(int equipmentId)

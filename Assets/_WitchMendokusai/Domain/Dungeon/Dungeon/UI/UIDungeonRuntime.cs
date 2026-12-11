@@ -44,6 +44,8 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("연쇄 처치 피버 활성 시 상단 시간 글자 강조 색")] private Color feverTimeColor = new(1f, 0.86f, 0.24f, 1f);
 		private Color timeTextBaseColor = Color.white;
 		private bool lastFeverActive;
+		private int lastOvertimeSeconds = -1;
+		private int lastChallengeBellSeconds = -1;
 		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
 		[SerializeField, Min(0f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 속도 (초당 라디안)")] private float nextEventSoonPulseSpeed = 6f;
 		private Vector3 nextEventRestScale = Vector3.one;
@@ -97,6 +99,8 @@ namespace WitchMendokusai
 			lastNextEventSeconds = int.MinValue;
 			lastNextEventVisible = false;
 			lastFeverActive = false;
+			lastOvertimeSeconds = -1;
+			lastChallengeBellSeconds = -1;
 			if (timeText != null)
 				timeText.color = timeTextBaseColor;
 			StartLoop();
@@ -242,13 +246,21 @@ namespace WitchMendokusai
 			progressBar.fillAmount = 1 - (float)(timeSpan.TotalSeconds / dungeonManager.Context.InitialDungeonTime.TotalSeconds);
 			bool isBoss = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss;
 			bool isFever = SurvivalFeel.Instance != null && SurvivalFeel.Instance.IsFeverActive;
+			int overtimeSeconds = dungeonManager.Context.IsOvertime ? (int)dungeonManager.Context.OvertimeSeconds : 0;
+			int challengeSeconds = monsterSpawner != null && monsterSpawner.IsChallengeBellActive ? monsterSpawner.ChallengeBellRemainingWholeSeconds : 0;
 			int displaySeconds = (int)timeSpan.TotalSeconds;
-			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds || isFever != lastFeverActive)
+			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds || isFever != lastFeverActive || overtimeSeconds != lastOvertimeSeconds || challengeSeconds != lastChallengeBellSeconds)
 			{
 				lastDisplayedBossText = isBoss;
 				lastDisplayedTimeSeconds = displaySeconds;
 				lastFeverActive = isFever;
+				lastOvertimeSeconds = overtimeSeconds;
+				lastChallengeBellSeconds = challengeSeconds;
 				string baseText = isBoss ? "보스전" : timeSpan.ToString(@"mm\:ss");
+				if (overtimeSeconds > 0)
+					baseText = $"{baseText}  OT +{TimeSpan.FromSeconds(overtimeSeconds):mm\\:ss}";
+				if (challengeSeconds > 0)
+					baseText = $"{baseText}  BELL {challengeSeconds}s";
 				timeText.text = isFever ? $"{baseText}  FEVER" : baseText;
 				timeText.color = isFever ? feverTimeColor : timeTextBaseColor;
 			}

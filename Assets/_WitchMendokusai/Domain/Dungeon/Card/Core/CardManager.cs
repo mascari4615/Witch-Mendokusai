@@ -429,7 +429,7 @@ namespace WitchMendokusai
 			return 0;
 		}
 
-		private float EffectiveLuck => UpgradeData.Luck + DungeonManagerBridge.SideEffect.ChoiceLuck;
+		private float EffectiveLuck => UpgradeData.Luck + DungeonManagerBridge.SideEffect.ChoiceLuck + DungeonManagerBridge.ExtraCardLuck;
 
 		private int RollChoiceCount(int candidateCount)
 			=> Math.Min(RunRules.ChoiceCount(CardsPerChoice, EffectiveLuck, () => Random.value), candidateCount);

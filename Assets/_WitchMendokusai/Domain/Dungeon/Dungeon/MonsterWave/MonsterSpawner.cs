@@ -99,6 +99,7 @@ namespace WitchMendokusai
 			InitThreat(curDungeon);
 			InitMapObjects(curDungeon);
 			InitMasteryShards();
+			ResetChallengeBell();
 			ResetSpawnSites();
 		}
 
@@ -124,6 +125,7 @@ namespace WitchMendokusai
 			UpdateEvents();
 			UpdateBossAnnounces();
 			UpdateMapObjects();
+			UpdateChallengeBell();
 			UpdateMasteryShards();
 		}
 
@@ -221,6 +223,9 @@ namespace WitchMendokusai
 			monsterObjectComponent.SetThreat(dungeonManager.CurThreat);
 			monsterObjectComponent.Init(monster);
 			monsterObject.SetActive(true);
+			float overtimeHp = OvertimeHealthMultiplier();
+			if (overtimeHp > 1f)
+				monsterObjectComponent.SetSpawnHealthMultiplier(overtimeHp);
 			if (eliteProfile != null)
 				monsterObjectComponent.MakeElite(eliteProfile, guaranteedChest);
 			if (moveOrder != null)
@@ -317,7 +322,7 @@ namespace WitchMendokusai
 					waveInstance.SpawnT = 0f;
 					return;
 				}
-				spawnInterval /= PeriodicRateMultiplier;
+				spawnInterval /= PeriodicRateMultiplier * ExtraSpawnRateMultiplier();
 			}
 			if (waveInstance.SpawnT > spawnInterval)
 			{
@@ -381,7 +386,7 @@ namespace WitchMendokusai
 				monsterObjectComponent.SetExtraAffixes(elite.ExtraAffixes);
 			monsterObject.SetActive(true);
 			// 중간 분류 체력 배율은 정예 배율보다 먼저. 둘은 곱해짐
-			monsterObjectComponent.SetSpawnHealthMultiplier(healthMultiplier);
+			monsterObjectComponent.SetSpawnHealthMultiplier(healthMultiplier * OvertimeHealthMultiplier());
 			monsterObjectComponent.SetSpawnScaleMultiplier(scaleMultiplier);
 			if (elite != null)
 				monsterObjectComponent.MakeElite(elite.Profile, false);
@@ -395,6 +400,7 @@ namespace WitchMendokusai
 			ResetPatterns();
 			StopThreat();
 			StopMapObjects();
+			ResetChallengeBell();
 			StopMasteryShards();
 			foreach (GameObject obj in ObjectBufferManager.GetObjects(ObjectType.Monster))
 				if (obj != null && obj.TryGetComponent(out MonsterObject monster))
