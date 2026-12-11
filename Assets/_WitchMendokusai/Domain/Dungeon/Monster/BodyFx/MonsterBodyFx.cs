@@ -77,9 +77,16 @@ namespace WitchMendokusai
 				DrawDisc(glow, center, view.rotation, style.GlowRadius, style.GlowColor, pulse);
 			}
 			if (style.HasGround)
-				DrawDisc(ground, transform.position + Vector3.up * style.GroundLift, Quaternion.Euler(90f, 0f, 0f), style.GroundRadius, style.GroundColor, 1f);
+				DrawDisc(ground, GroundCenter(), Quaternion.Euler(90f, 0f, 0f), style.GroundRadius, style.GroundColor, 1f);
 			if (style.HasPieces)
 				DrawPieces(view, time);
+		}
+
+		// 땅이 휜 만큼 내려, 먼 곳에서도 그림자가 바닥에 붙음
+		private Vector3 GroundCenter()
+		{
+			Vector3 foot = transform.position;
+			return new Vector3(foot.x, foot.y + style.GroundLift - DungeonWorldBend.Drop(foot), foot.z);
 		}
 
 		private void DrawDisc(MeshRenderer disc, Vector3 center, Quaternion rotation, float radius, Color color, float alphaScale)

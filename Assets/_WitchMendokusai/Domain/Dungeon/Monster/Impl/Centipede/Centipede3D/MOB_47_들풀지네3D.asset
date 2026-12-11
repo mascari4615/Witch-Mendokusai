@@ -43,7 +43,7 @@ MonoBehaviour:
   <Tint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
   <KeepsTintAsElite>k__BackingField: 0
   <Remains>k__BackingField: {fileID: 11400000, guid: 0f6cf946e4f2a9d4d922f9e04140874e, type: 2}
-  <BodyFx>k__BackingField: {fileID: 0}
+  <BodyFx>k__BackingField: {fileID: 11400000, guid: a1b2c3d4e5f60718293a4b5c6d7e8f02, type: 2}
   <Grudge>k__BackingField:
     <DollId>k__BackingField: -1
     <SpeedPercent>k__BackingField: 0
