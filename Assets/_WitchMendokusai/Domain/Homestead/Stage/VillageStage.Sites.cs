@@ -169,7 +169,8 @@ namespace WitchMendokusai
 			foreach (PlacedPiece piece in Sim.State.Village)
 			{
 				PlaceableDef placeable = Sim.PlaceableOf(piece);
-				HashSet<Vector2Int> cells = piece.Id == "path_dirt" ? dirt : bare;
+				// 돌길도 바닥은 흙길로 칠한다. 돌이 드문드문해서 빈 바닥이 풀색 섞인 흙으로 보이면 포석이 흩어져 보임
+				HashSet<Vector2Int> cells = piece.Id == "path_dirt" || piece.Id == "path_stone" ? dirt : bare;
 				for (int x = 0; x < VillageRules.WidthOf(placeable, piece.Turn); x++)
 				{
 					for (int z = 0; z < VillageRules.DepthOf(placeable, piece.Turn); z++)
