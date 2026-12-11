@@ -7,11 +7,13 @@ namespace WitchMendokusai.Tests
 	public sealed class RuntimeWiringIntegrationTests
 	{
 		private const string TEST_PREFS_KEY = "WM_TEST_LOADOUT_PRESETS_TEMP";
+		private const string TEST_ACH_KEY = "WM_TEST_ACHIEVEMENTS_TEMP";
 
 		[TearDown]
 		public void TearDown()
 		{
 			PlayerPrefs.DeleteKey(TEST_PREFS_KEY);
+			PlayerPrefs.DeleteKey(TEST_ACH_KEY);
 		}
 
 		[Test]
@@ -48,6 +50,22 @@ namespace WitchMendokusai.Tests
 			Assert.Greater(ctx.OvertimeScaling.HealthMultiplier, 1.2f);
 			Assert.Greater(ctx.OvertimeScaling.SpawnRateMultiplier, 1.1f);
 			Assert.Greater(ctx.OvertimeScaling.RewardNyangMultiplier, 1.15f);
+		}
+
+		[Test]
+		public void SteamAchievementStorage_UnlocksOnceAndPersists()
+		{
+			System.Collections.Generic.List<SteamAchievementId> first = SteamAchievementStorage.UnlockBatch(
+				new[] { SteamAchievementId.FirstClear, SteamAchievementId.OvertimeFiveMin },
+				TEST_ACH_KEY);
+			Assert.AreEqual(2, first.Count);
+
+			System.Collections.Generic.List<SteamAchievementId> second = SteamAchievementStorage.UnlockBatch(
+				new[] { SteamAchievementId.FirstClear, SteamAchievementId.HighSingleHit },
+				TEST_ACH_KEY);
+			Assert.AreEqual(1, second.Count);
+			Assert.AreEqual(SteamAchievementId.HighSingleHit, second[0]);
+			Assert.AreEqual(3, SteamAchievementStorage.LoadUnlocked(TEST_ACH_KEY).Count);
 		}
 	}
 }

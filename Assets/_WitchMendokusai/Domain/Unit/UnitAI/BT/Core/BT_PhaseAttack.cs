@@ -53,6 +53,7 @@ namespace WitchMendokusai
 				if (SurvivalFeel.Instance != null)
 					SurvivalFeel.Instance.OnBossSpawned(unitObject.transform.position);
 				CombatSfx.Play(CombatSfxEvent.ClearBlast, unitObject.transform.position);
+				GamepadRumbleProfile.Play(RumblePreset.BossPhase);
 				Begin(attack.Phases[next].Entrance);
 			}
 			if (IsEntranceOver())

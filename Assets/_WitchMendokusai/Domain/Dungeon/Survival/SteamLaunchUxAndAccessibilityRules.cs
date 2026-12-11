@@ -71,6 +71,49 @@ namespace WitchMendokusai
 		}
 	}
 
+	// 스팀 도전과제 해금 상태 영구 저장소
+	public static class SteamAchievementStorage
+	{
+		public const string DEFAULT_PREFS_KEY = "WM_STEAM_ACHIEVEMENTS_V1";
+
+		public static HashSet<SteamAchievementId> LoadUnlocked(string prefsKey = DEFAULT_PREFS_KEY)
+		{
+			HashSet<SteamAchievementId> set = new();
+			string raw = PlayerPrefs.GetString(prefsKey, string.Empty);
+			if (string.IsNullOrWhiteSpace(raw))
+				return set;
+			string[] tokens = raw.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+			for (int i = 0; i < tokens.Length; i++)
+			{
+				if (int.TryParse(tokens[i], out int val))
+					set.Add((SteamAchievementId)val);
+			}
+			return set;
+		}
+
+		public static List<SteamAchievementId> UnlockBatch(IReadOnlyList<SteamAchievementId> candidates, string prefsKey = DEFAULT_PREFS_KEY)
+		{
+			List<SteamAchievementId> newlyUnlocked = new();
+			if (candidates == null || candidates.Count == 0)
+				return newlyUnlocked;
+			HashSet<SteamAchievementId> set = LoadUnlocked(prefsKey);
+			for (int i = 0; i < candidates.Count; i++)
+			{
+				if (set.Add(candidates[i]))
+					newlyUnlocked.Add(candidates[i]);
+			}
+			if (newlyUnlocked.Count > 0)
+			{
+				List<int> ids = new(set.Count);
+				foreach (SteamAchievementId id in set)
+					ids.Add((int)id);
+				PlayerPrefs.SetString(prefsKey, string.Join(",", ids));
+				PlayerPrefs.Save();
+			}
+			return newlyUnlocked;
+		}
+	}
+
 	// 짧은 빌드 공유 코드 인코딩/디코딩
 	public static class BuildShareCodeRules
 	{

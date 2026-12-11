@@ -15,9 +15,12 @@ namespace WitchMendokusai
 
 		private DailyChallengeSpec? pendingDailyChallenge;
 		private DailyChallengeSpec? activeDailyChallenge;
+		private readonly RunRelicInventory runRelics = new();
+		private CardSynergyBonuses appliedRelicBonuses;
 
 		public float TraitLuckBonus => traitLuckBonus;
 		public float BloodAltarLuckBonus => BloodAltarRules.RarityLuckBonus(bloodAltarUses);
+		public RunRelicInventory RunRelics => runRelics;
 		public bool IsDailyChallengeActive => activeDailyChallenge.HasValue;
 		public DailyChallengeSpec? ActiveDailyChallenge => activeDailyChallenge;
 
@@ -40,6 +43,44 @@ namespace WitchMendokusai
 			if (IsDungeon == false)
 				return;
 			bloodAltarUses++;
+		}
+
+		public bool GrantNextRunRelic()
+		{
+			if (IsDungeon == false)
+				return false;
+			int start = Math.Abs(RunSeed.Current + runRelics.Owned.Count) % RunRelicInventory.MAX_RELIC_SLOTS;
+			for (int i = 0; i < RunRelicInventory.MAX_RELIC_SLOTS; i++)
+			{
+				RunRelicId candidate = (RunRelicId)((start + i) % RunRelicInventory.MAX_RELIC_SLOTS);
+				if (runRelics.TryAcquire(candidate))
+				{
+					SyncRunRelicBonuses();
+					return true;
+				}
+			}
+			return false;
+		}
+
+		private void SyncRunRelicBonuses()
+		{
+			UnitStat playerStat = playerProvider?.Current?.UnitStat;
+			if (playerStat == null)
+				return;
+			CardSynergyBonuses next = runRelics.ComputeTotalBonuses();
+			int dmgDelta = next.DamageBonus - appliedRelicBonuses.DamageBonus;
+			int atkDelta = next.AttackSpeedBonus - appliedRelicBonuses.AttackSpeedBonus;
+			int critDelta = next.CriticalChance - appliedRelicBonuses.CriticalChance;
+			int moveDelta = next.MovementSpeed - appliedRelicBonuses.MovementSpeed;
+			if (dmgDelta != 0)
+				playerStat[UnitStatType.DAMAGE_BONUS] += dmgDelta;
+			if (atkDelta != 0)
+				playerStat[UnitStatType.ATTACK_SPEED_BONUS] += atkDelta;
+			if (critDelta != 0)
+				playerStat[UnitStatType.CRITICAL_CHANCE] += critDelta;
+			if (moveDelta != 0)
+				playerStat[UnitStatType.MOVEMENT_SPEED] += moveDelta;
+			appliedRelicBonuses = next;
 		}
 
 		private void ApplyRunStartModifiers()
@@ -113,6 +154,10 @@ namespace WitchMendokusai
 
 			if (activeDailyChallenge.HasValue)
 				RunSeed.SetDevOverride(null);
+
+			runRelics.Clear();
+			SyncRunRelicBonuses();
+			appliedRelicBonuses = default;
 
 			hasAppliedRunModifiers = false;
 			appliedModDamage = 0;

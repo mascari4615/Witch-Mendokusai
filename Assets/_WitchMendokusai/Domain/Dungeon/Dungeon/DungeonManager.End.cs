@@ -128,6 +128,8 @@ namespace WitchMendokusai
 			DungeonRecord result = dungeonRecorder.CaptureResultRecord((int)playerProvider.Current.UnitStat[UnitStatType.LEVEL_CUR], isCleared);
 			RecordRunResult(result);
 			DungeonHistoryStorage.Record(CurDungeon != null ? CurDungeon.Name : "던전", result);
+			double overtimeSec = Context != null ? Context.OvertimeSeconds : 0d;
+			SteamAchievementStorage.UnlockBatch(SteamAchievementRules.EvaluateRun(result, 0, overtimeSec, 0));
 			// 판이 끝난 자리에서 저장. 결과창에서 꺼지거나 죽어도 이번 판 냥과 기록이 남음
 			using (CostLog.Measure("EndDungeon.Save"))
 			{

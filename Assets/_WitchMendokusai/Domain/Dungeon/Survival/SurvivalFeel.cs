@@ -220,6 +220,7 @@ namespace WitchMendokusai
 			SurvivalFeelConfig config = Config;
 			bool isCritical = damageInfo.type == DamageType.Critical;
 			DungeonDamageTracker.RecordHit(damageInfo.equipmentDataId, damageInfo.damage, isCritical);
+			WeaponComboOverdriveRules.TryTriggerExplosion(position, damageInfo);
 			FeelMoment moment = isCritical ? config.CriticalHit : config.Hit;
 			RequestSmallShake(moment.Shake);
 			if (isCritical && moment.Hitstop > 0f && Time.unscaledTime >= nextCritHitstopTime)
@@ -273,7 +274,7 @@ namespace WitchMendokusai
 				ApplyFeverBuff();
 				Vector3 feverPos = playerProvider != null && playerProvider.CurrentObject != null ? playerProvider.CurrentObject.transform.position : position;
 				PlayMoment(config.FeverStart, feverPos, false);
-				CombatSfx.Play(CombatSfxEvent.ClearBlast, feverPos);
+				WeaponComboOverdriveRules.PlayFeverBurstFeedback(feverPos);
 			}
 			RequestSmallShake(config.Kill.Shake);
 			if (config.Kill.Hitstop > 0f && Time.unscaledTime >= nextKillHitstopTime)

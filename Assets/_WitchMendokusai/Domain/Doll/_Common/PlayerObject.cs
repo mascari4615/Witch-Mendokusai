@@ -217,6 +217,7 @@ namespace WitchMendokusai
 				justDashCritBuffRemaining = justDashCritBuffSeconds;
 			}
 			CombatSfx.Play(CombatSfxEvent.Freeze, transform.position, 1.35f, 0.9f);
+			GamepadRumbleProfile.Play(RumblePreset.JustDash);
 			if (SurvivalFeel.Instance != null && resourceManager != null && resourceManager.SurvivalFeel != null)
 				SurvivalFeel.Instance.OnCustomMoment(resourceManager.SurvivalFeel.CriticalHit, transform.position);
 			return true;

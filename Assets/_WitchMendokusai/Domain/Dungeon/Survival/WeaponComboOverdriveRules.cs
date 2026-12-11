@@ -41,5 +41,46 @@ namespace WitchMendokusai
 
 		public static int ComputeOverdriveDamage(int baseHitDamage)
 			=> Math.Max(1, (int)Math.Round(Math.Max(1, baseHitDamage) * OVERDRIVE_DAMAGE_MULTIPLIER));
+
+		// 적중 누적 도달 시 반경 내 적에게 초월 폭발 피해와 효과음, 럼블 발동
+		public static bool TryTriggerExplosion(Vector3 origin, DamageInfo hitInfo)
+		{
+			if (hitInfo.equipmentDataId == DamageInfo.NO_DATA_ID || hitInfo.damage <= 0)
+				return false;
+			if (RegisterHit(hitInfo.equipmentDataId) == false)
+				return false;
+
+			int burstDamage = ComputeOverdriveDamage(hitInfo.damage);
+			float radiusSqr = OVERDRIVE_RADIUS * OVERDRIVE_RADIUS;
+			List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
+			for (int i = 0; i < monsters.Count; i++)
+			{
+				GameObject go = monsters[i];
+				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject monster) == false || monster.IsAlive == false)
+					continue;
+				Vector3 delta = monster.transform.position - origin;
+				delta.y = 0f;
+				if (delta.sqrMagnitude <= radiusSqr)
+				{
+					monster.ReceiveDamage(new DamageInfo
+					{
+						type = DamageType.Critical,
+						damage = burstDamage,
+						damageSource = hitInfo.damageSource,
+						equipmentDataId = DamageInfo.NO_DATA_ID,
+						skillDataId = DamageInfo.NO_DATA_ID,
+					});
+				}
+			}
+			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+			GamepadRumbleProfile.Play(RumblePreset.Crit);
+			return true;
+		}
+
+		public static void PlayFeverBurstFeedback(Vector3 origin)
+		{
+			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+			GamepadRumbleProfile.Play(RumblePreset.Fever);
+		}
 	}
 }

@@ -46,6 +46,9 @@ namespace WitchMendokusai
 		private bool lastFeverActive;
 		private int lastOvertimeSeconds = -1;
 		private int lastChallengeBellSeconds = -1;
+		private TextMeshProUGUI liveDpsText;
+		private int lastLiveDpsSecond = int.MinValue;
+		public bool ShowLiveDpsMeter { get; private set; }
 		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
 		[SerializeField, Min(0f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 속도 (초당 라디안)")] private float nextEventSoonPulseSpeed = 6f;
 		private Vector3 nextEventRestScale = Vector3.one;
@@ -101,6 +104,9 @@ namespace WitchMendokusai
 			lastFeverActive = false;
 			lastOvertimeSeconds = -1;
 			lastChallengeBellSeconds = -1;
+			lastLiveDpsSecond = int.MinValue;
+			if (liveDpsText != null)
+				liveDpsText.gameObject.SetActive(ShowLiveDpsMeter);
 			if (timeText != null)
 				timeText.color = timeTextBaseColor;
 			StartLoop();
@@ -241,8 +247,43 @@ namespace WitchMendokusai
 			}
 		}
 
+		public void ToggleLiveDpsMeter()
+		{
+			ShowLiveDpsMeter = ShowLiveDpsMeter == false;
+			if (ShowLiveDpsMeter && liveDpsText == null && timeText != null)
+			{
+				liveDpsText = Instantiate(timeText, timeText.transform.parent);
+				liveDpsText.name = "[Text] LiveDpsMeter";
+				liveDpsText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.45f);
+				liveDpsText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y + 4f);
+			}
+			if (liveDpsText != null)
+				liveDpsText.gameObject.SetActive(ShowLiveDpsMeter);
+			lastLiveDpsSecond = int.MinValue;
+		}
+
+		private void UpdateLiveDpsMeter()
+		{
+			if (ShowLiveDpsMeter == false || liveDpsText == null || dungeonManager == null || dungeonManager.Context == null)
+				return;
+			int wholeSec = (int)dungeonManager.Context.ElapsedTime.TotalSeconds;
+			if (wholeSec == lastLiveDpsSecond)
+				return;
+			lastLiveDpsSecond = wholeSec;
+			liveDpsText.text = LiveDpsMeterFormatter.FormatTopLine(dungeonManager.Context.ElapsedTime.TotalSeconds, ResolveLiveEquipmentName);
+		}
+
+		private static string ResolveLiveEquipmentName(int equipmentId)
+		{
+			if (equipmentId == DamageInfo.NO_DATA_ID)
+				return "스킬";
+			EquipmentData data = SOHelper.Get<EquipmentData>(equipmentId);
+			return data != null && string.IsNullOrEmpty(data.Name) == false ? data.Name : "기타";
+		}
+
 		private void UpdateTime(TimeSpan timeSpan)
 		{
+			UpdateLiveDpsMeter();
 			progressBar.fillAmount = 1 - (float)(timeSpan.TotalSeconds / dungeonManager.Context.InitialDungeonTime.TotalSeconds);
 			bool isBoss = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss;
 			bool isFever = SurvivalFeel.Instance != null && SurvivalFeel.Instance.IsFeverActive;

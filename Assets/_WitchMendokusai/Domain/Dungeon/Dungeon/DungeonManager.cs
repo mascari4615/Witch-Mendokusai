@@ -130,6 +130,7 @@ namespace WitchMendokusai
 			if (IsDungeon == false)
 				return;
 			CurDungeon.RecordBossKill(killed.Monster.ID);
+			GrantNextRunRelic();
 			GamepadRumbleProfile.Play(RumblePreset.BossKill);
 			if (TimeManager.Instance != null)
 				TimeManager.Instance.HitStop(0.35f, 0.25f);
