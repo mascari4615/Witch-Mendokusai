@@ -330,8 +330,8 @@ MonoBehaviour:
   mineOffset: {x: -300, y: 0, z: 0}
   entryRoad: {x: 0, y: -24, z: 0, w: -13}
   villageView:
-    <Distance>k__BackingField: 9.5
-    <Pitch>k__BackingField: 25
+    <Distance>k__BackingField: 5.7
+    <Pitch>k__BackingField: 10
     <FieldOfView>k__BackingField: 50
     <TargetOffset>k__BackingField: {x: 0, y: 0.8, z: 0}
     <FollowDamping>k__BackingField: {x: 0.12, y: 0.2, z: 0.12}
