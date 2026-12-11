@@ -326,6 +326,10 @@ MonoBehaviour:
   GrassLitMaterial: {fileID: 2100000, guid: 9cf35727358132d48aa379b2e13ba56f, type: 2}
   GroundSourceMaterial: {fileID: 2100000, guid: 96cb66d3f55ab69458576aa757bd763a, type: 2}
   GroundColorScale: 1.25
+  UseWorldBend: 1
+  WorldBend: 0.0003
+  WorldBendFree: 18
+  BendShader: {fileID: 4800000, guid: c68922136c66431d84be9be771362a4e, type: 3}
   UseRunSky: 1
   RunSkyStartHour: 10
   RunSkyEndHour: 16.5

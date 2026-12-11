@@ -82,6 +82,7 @@ namespace WitchMendokusai
 			// 스테이지에 직접 놓인 풀도 생존 맵 재질로
 			StageObject stage = GetComponentInParent<StageObject>();
 			SurvivalLook.ApplyAll(stage != null ? stage.gameObject : gameObject, ResourceManager.Instance.SurvivalFeel);
+			DungeonWorldBend.Apply(ResourceManager.Instance.SurvivalFeel);
 		}
 
 		private void OnDestroy()

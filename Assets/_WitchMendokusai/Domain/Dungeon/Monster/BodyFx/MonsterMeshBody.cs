@@ -370,6 +370,10 @@ namespace WitchMendokusai
 			transform.localPosition = dummyTransform.localPosition;
 			if (currentFit.YOffset != 0f)
 				transform.position += Vector3.up * currentFit.YOffset;
+			// 땅이 휜 만큼 발도 내림 (몸 셰이더는 안 휘므로)
+			float bendDrop = DungeonWorldBend.Drop(transform.position);
+			if (bendDrop > 0f)
+				transform.position -= Vector3.up * bendDrop;
 			Vector3 dummyScale = dummyTransform.localScale;
 			Vector3 baseScale = new Vector3(dummyScale.x, dummyScale.y, dummyScale.x);
 			if (ClipsDrive)

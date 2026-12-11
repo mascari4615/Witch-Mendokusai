@@ -220,6 +220,12 @@ namespace WitchMendokusai
 		[Tooltip("색을 밝힐 원본 지면 재질")] public Material GroundSourceMaterial;
 		[Min(0f), Tooltip("지면 색 배율")] public float GroundColorScale = 1.25f;
 
+		[Header("World bend")]
+		[Tooltip("던전 땅이 멀수록 아래로 말려 둥근 지평선 (마을과 같은 전역 값). 끄면 평평")] public bool UseWorldBend = true;
+		[Min(0f), Tooltip("세기 (1/m). 거리 제곱에 곱함. 마을은 0.0004")] public float WorldBend = 0.0003f;
+		[Min(0f), Tooltip("카메라에서 이 거리 안은 휘지 않음 (m)")] public float WorldBendFree = 18f;
+		[Tooltip("지면과 풀을 이 셰이더 (WM/Occludable Lit) 로 바꿔 휘게 함. 비우면 휘지 않음")] public Shader BendShader;
+
 		[Header("Run sky")]
 		[Tooltip("판 동안 하늘을 월드 시계 대신 아래 시간대로 그림. 월드 시계는 계속 흐름")] public bool UseRunSky;
 		[Range(0f, 24f), Tooltip("판 시작 때 하늘 시각")] public float RunSkyStartHour = 10f;

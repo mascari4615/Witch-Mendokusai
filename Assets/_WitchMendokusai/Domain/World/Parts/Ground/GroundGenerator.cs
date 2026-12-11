@@ -41,6 +41,7 @@ namespace WitchMendokusai
 
 		private void OnDisable()
 		{
+			DungeonWorldBend.Release();
 			ReleaseDecorations();
 			ReleaseBreakables();
 			ReleaseRemains();
