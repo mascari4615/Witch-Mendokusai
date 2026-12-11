@@ -12,6 +12,8 @@ namespace WitchMendokusai
 		private static readonly int WIND = Shader.PropertyToID("_WM_Wind");
 		private static readonly int DAYLIGHT = Shader.PropertyToID("_VillageDaylight");
 		private static readonly int NORMALIZED_TIME = Shader.PropertyToID("_WMNormalizedTime");
+		private static readonly int WORLD_BEND = Shader.PropertyToID("_WM_WorldBend");
+		private static readonly int WORLD_BEND_FREE = Shader.PropertyToID("_WM_WorldBendFree");
 
 		[Header("Sun")]
 		[Tooltip("해가 가장 높을 때의 각. 낮출수록 그림자가 김")]
@@ -21,7 +23,14 @@ namespace WitchMendokusai
 		[SerializeField] private Vector2 sunAzimuth = new(-70f, 70f);
 		[SerializeField] private float sunIntensity = 1.5f;
 		[SerializeField] private Color sunTint = new(1f, 0.95f, 0.84f);
-		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.9f;
+		[Tooltip("그림자 세기. 낮출수록 한 톤으로 얕은 그림자 (동숲 결). 0.9 였던 것을 낮춤")]
+		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.6f;
+
+		[Header("World bend")]
+		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.0004 가 중간, 0.001 은 과함 (2026-12-11 마을 시안)")]
+		[SerializeField] private float worldBend = 0.0004f;
+		[Tooltip("카메라에서 이 거리 안은 휘지 않음 (m)")]
+		[SerializeField] private float worldBendFree = 12f;
 
 		[Header("Air")]
 		[SerializeField] private float ambient = 0.86f;
@@ -55,6 +64,8 @@ namespace WitchMendokusai
 			skybox = RenderSettings.skybox;
 			RenderSettings.skybox = HomesteadArt.Instance.Sky;
 			Shader.SetGlobalVector(WIND, new Vector4(wind.x, wind.y, windSpeed, transform.position.y));
+			Shader.SetGlobalFloat(WORLD_BEND, worldBend);
+			Shader.SetGlobalFloat(WORLD_BEND_FREE, worldBendFree);
 			sun = RenderSettings.sun;
 			if (sun == null)
 				return;
@@ -69,6 +80,7 @@ namespace WitchMendokusai
 		{
 			RenderSettings.skybox = skybox;
 			Shader.SetGlobalVector(WIND, Vector4.zero);
+			Shader.SetGlobalFloat(WORLD_BEND, 0f);
 			if (sun != null)
 			{
 				sun.shadows = sunShadows;
