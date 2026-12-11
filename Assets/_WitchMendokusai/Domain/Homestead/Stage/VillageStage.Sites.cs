@@ -34,8 +34,8 @@ namespace WitchMendokusai
 		}
 
 		[Header("Prop scale")]
-		[Tooltip("인물 대비 소품 키우기 (동숲 눈대중 가로등 1.35, 의자 1.9 대 WM 1.06, 1.25). 모델 이름과 배율. 발자국 칸은 그대로 두고 모습만 키움")]
-		[SerializeField] private PropScale[] propScales = { new() { Model = "Lamp", Scale = 1.35f }, new() { Model = "Bench", Scale = 1.35f }, new() { Model = "Well", Scale = 1.35f } };
+		[Tooltip("인물 대비 소품 키우기 (동숲 눈대중 가로등 1.35, 의자 1.9 대 WM 1.06, 1.25). 모델 이름과 배율. 발자국 칸은 그대로 두고 모습만 키움. 우물은 1.35 배에서 지붕이 회관을 가려 뺌 (2026-12-11 캡처)")]
+		[SerializeField] private PropScale[] propScales = { new() { Model = "Lamp", Scale = 1.35f }, new() { Model = "Bench", Scale = 1.35f } };
 
 		private float ScaleOf(string model)
 		{
