@@ -30,8 +30,8 @@ namespace WitchMendokusai
 		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.6f;
 
 		[Header("World bend")]
-		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.0004 가 중간, 0.001 은 과함 (2026-12-11 마을 시안)")]
-		[SerializeField] private float worldBend = 0.0004f;
+		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.0007 이 기본 (줌 먼 끝 40 m 에서 16 px, 60 m 에서 32 px 낙차). 0.0004 는 거의 안 보이고 0.001 은 숲 가장자리 밑으로 하늘이 비침 (2026-12-12 실화면 비교)")]
+		[SerializeField] private float worldBend = 0.0007f;
 		[Tooltip("카메라에서 이 거리 안은 휘지 않음 (m)")]
 		[SerializeField] private float worldBendFree = 12f;
 
