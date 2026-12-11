@@ -39,6 +39,7 @@ Shader "WM/Occludable Lit"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "WMOcclusionCutout.hlsl"
         #include "WMWind.hlsl"
+        #include "WMWorldBend.hlsl"
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -66,14 +67,14 @@ Shader "WM/Occludable Lit"
             return coverage;
         }
 
-        // 잎 판 (_ALPHATEST_ON) 만 바람에 흔들림
+        // 잎 판 (_ALPHATEST_ON) 만 바람에 흔들림. 그 뒤 둥근 지평선 (WMWorldBend, 꺼져 있으면 그대로) 을 모든 면에 적용
         float3 SwayedPosition(float3 positionOS)
         {
             float3 positionWS = TransformObjectToWorld(positionOS);
             #if defined(_ALPHATEST_ON)
                 positionWS += WMWind(positionWS, 1.0);
             #endif
-            return positionWS;
+            return WMWorldBend(positionWS);
         }
 
         // 알파 잘라내기 (잎 판처럼 _ALPHATEST_ON 재질)

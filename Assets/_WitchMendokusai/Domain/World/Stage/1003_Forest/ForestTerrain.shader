@@ -37,6 +37,7 @@ Shader "WM/ForestTerrain"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../../../Core/Shaders/WMWorldBend.hlsl"
 
             TEXTURE2D(_Control); SAMPLER(sampler_Control);
             TEXTURE2D(_L0); TEXTURE2D(_L1); TEXTURE2D(_L2); TEXTURE2D(_L3); SAMPLER(sampler_L0);
@@ -52,8 +53,10 @@ Shader "WM/ForestTerrain"
             V vert(A i)
             {
                 V o; VertexPositionInputs p = GetVertexPositionInputs(i.pos.xyz);
-                o.cs = p.positionCS; o.ws = p.positionWS; o.os = i.pos.xyz; o.n = TransformObjectToWorldNormal(i.n);
-                o.fog = ComputeFogFactor(p.positionCS.z); return o;
+                // 무늬 표집은 오브젝트 공간 (os) 이라 휘어도 무늬가 안 밀림. 그림자 좌표는 휜 위치로 (그림자를 던지는 소품도 같이 휨)
+                o.ws = WMWorldBend(p.positionWS);
+                o.cs = TransformWorldToHClip(o.ws); o.os = i.pos.xyz; o.n = TransformObjectToWorldNormal(i.n);
+                o.fog = ComputeFogFactor(o.cs.z); return o;
             }
 
             float2 Hash2(float2 p) { p = float2(dot(p, float2(127.1, 311.7)), dot(p, float2(269.5, 183.3))); return frac(sin(p) * 43758.5453); }
@@ -147,7 +150,8 @@ Shader "WM/ForestTerrain"
             #pragma vertex v
             #pragma fragment f
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            float4 v(float4 p : POSITION) : SV_POSITION { return TransformObjectToHClip(p.xyz); }
+            #include "../../../../Core/Shaders/WMWorldBend.hlsl"
+            float4 v(float4 p : POSITION) : SV_POSITION { return TransformWorldToHClip(WMWorldBend(TransformObjectToWorld(p.xyz))); }
             half f() : SV_Target { return 0; }
             ENDHLSL
         }
