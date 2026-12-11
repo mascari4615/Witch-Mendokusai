@@ -33,7 +33,8 @@ namespace WitchMendokusai
 		[SerializeField] private float worldBendFree = 12f;
 
 		[Header("Air")]
-		[SerializeField] private float ambient = 0.86f;
+		[Tooltip("주변광 배율. 0.86 에서 1.6 으로 올림: 마을 지면 밝기 V 0.59 에서 0.80 (동숲 목표 0.79 이상, 채도 S 0.59 에서 0.52). 더 올리면 풀이 바램")]
+		[SerializeField] private float ambient = 1.6f;
 		[SerializeField] private float fogDensity = 0.55f;
 		[SerializeField, Range(0f, 1f)] private float fogBlue = 0.5f;
 
