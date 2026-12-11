@@ -107,7 +107,7 @@ MonoBehaviour:
   patchRange: {x: 0.46, y: 0.64}
   patchStrength: 0.6
   noiseSeed: 73
-  grassMaterial: {fileID: 2100000, guid: 8b0904c6f635f374fa2cebe66e681143, type: 2}
+  grassMaterial: {fileID: 2100000, guid: b8b2da9f990c49509f33de14d591e54b, type: 2}
   grassSeed: 9
   grassArea:
     serializedVersion: 2
@@ -115,10 +115,10 @@ MonoBehaviour:
     y: -34
     width: 80
     height: 76
-  grassAttempts: 900000
+  grassAttempts: 450000
   grassCellSize: 16
-  bladeHeight: {x: 0.16, y: 0.34}
-  grassWidth: {x: 0.08, y: 0.16}
+  bladeHeight: {x: 0.14, y: 0.26}
+  grassWidth: {x: 0.12, y: 0.24}
   settled:
     serializedVersion: 2
     x: -24
@@ -130,7 +130,7 @@ MonoBehaviour:
   grassWind: {x: 0.32, y: 0.2}
   grassClumpScale: 0.12
   grassHueScale: 0.04
-  grassFlowerChance: 0.014
+  grassFlowerChance: 0
   grassRootA:
     serializedVersion: 2
     rgba: 4282163312

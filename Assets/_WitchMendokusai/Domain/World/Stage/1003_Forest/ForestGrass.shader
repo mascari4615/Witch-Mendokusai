@@ -3,7 +3,7 @@
 // 원형: 숲 시안 forestz21 연구 셰이더 (memo wm/design/style-pass-20261116)
 Shader "WM/ForestGrass"
 {
-    Properties { _Wrap ("Light wrap", Float) = 0.5 }
+    Properties { _Wrap ("Light wrap", Float) = 0.5 _RootShade ("Root shade", Float) = 0.75 _TipShade ("Tip shade", Float) = 1.1 }
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
@@ -24,7 +24,7 @@ Shader "WM/ForestGrass"
             #include "../../../../Core/Shaders/WMOcclusionCutout.hlsl"
             #include "../../../../Core/Shaders/WMWind.hlsl"
             #include "../../../../Core/Shaders/WMWorldBend.hlsl"
-            CBUFFER_START(UnityPerMaterial) float _Wrap; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) float _Wrap; float _RootShade; float _TipShade; CBUFFER_END
             struct A { float4 pos : POSITION; float4 col : COLOR; };
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float4 col : COLOR; float fog : TEXCOORD1; float4 sp : TEXCOORD2; };
             V vert(A i)
@@ -44,7 +44,7 @@ Shader "WM/ForestGrass"
                 // 끝 (col.a 큼) 은 빛을 더 받고 뿌리는 풀잎 자기 그늘
                 float sh = lerp(0.22, 1.0, L.shadowAttenuation);
                 float3 c = SRGBToLinear(i.col.rgb);
-                float3 lit = c * (L.color * nl * sh * lerp(0.75, 1.1, i.col.a) + SampleSH(n));
+                float3 lit = c * (L.color * nl * sh * lerp(_RootShade, _TipShade, i.col.a) + SampleSH(n));
                 return half4(MixFog(lit, i.fog), 1);
             }
             ENDHLSL

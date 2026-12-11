@@ -57,7 +57,7 @@ namespace WitchMendokusai
 		[SerializeField] private Color32 grassTipB = new(0xb8, 0xcc, 0x56, 0xff);
 		[SerializeField] private Color32 grassDryRoot = new(0x7f, 0x9a, 0x3e, 0xff);
 		[Tooltip("풀 명암 변화 범위 (덩이 밀도에 따라 이 사이로 어두움과 밝음). 좁힐수록 한 색 면에 가까움 (동숲 결)")]
-		[SerializeField] private Vector2 grassShade = new(0.55f, 1.05f);
+		[SerializeField] private Vector2 grassShade = new(0.92f, 1.04f);
 		[SerializeField] private Color32 grassDryTip = new(0xb9, 0xc4, 0x6a, 0xff);
 
 		[Header("Flowers and ferns")]
