@@ -133,10 +133,10 @@ MonoBehaviour:
   grassFlowerChance: 0.014
   grassRootA:
     serializedVersion: 2
-    rgba: 4280973386
+    rgba: 4282163312
   grassRootB:
     serializedVersion: 2
-    rgba: 4281632344
+    rgba: 4282821756
   grassTipA:
     serializedVersion: 2
     rgba: 4282300556
