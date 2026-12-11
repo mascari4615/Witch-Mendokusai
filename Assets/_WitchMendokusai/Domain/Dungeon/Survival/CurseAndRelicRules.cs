@@ -94,7 +94,7 @@ namespace WitchMendokusai
 
 		public bool Has(RunRelicId id) => owned.Contains(id);
 
-		public bool TryAdd(RunRelicId id)
+		public bool TryAcquire(RunRelicId id)
 		{
 			if (owned.Count >= MAX_RELIC_SLOTS || owned.Contains(id))
 				return false;

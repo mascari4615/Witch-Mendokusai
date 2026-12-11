@@ -54,8 +54,8 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(40, curse.DamageBonusPercent);
 
 			RunRelicInventory inv = new();
-			Assert.IsTrue(inv.TryAdd(RunRelicId.BerserkHeart));
-			Assert.IsFalse(inv.TryAdd(RunRelicId.BerserkHeart));
+			Assert.IsTrue(inv.TryAcquire(RunRelicId.BerserkHeart));
+			Assert.IsFalse(inv.TryAcquire(RunRelicId.BerserkHeart));
 			Assert.Greater(inv.ComputeTotalBonuses().DamageBonus, 0);
 
 			Assert.IsTrue(CardTransmuteRules.CanTransmute(CardRarity.Common, CardRarity.Common, out CardRarity rare));
