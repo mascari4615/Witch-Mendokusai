@@ -41,6 +41,7 @@ Shader "WM/VillageWater"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "VillageSky.hlsl"
+            #include "../../../../Core/Shaders/WMWorldBend.hlsl"
 
             TEXTURE2D(_Noise);
             SAMPLER(sampler_Noise);
@@ -82,12 +83,13 @@ Shader "WM/VillageWater"
             Varyings vert(Attributes input)
             {
                 Varyings output;
-                VertexPositionInputs position = GetVertexPositionInputs(input.positionOS.xyz);
-                output.positionCS = position.positionCS;
-                output.positionWS = position.positionWS;
+                // 둥근 지평선: 땅과 같이 말려 내려가야 먼 물이 땅 위에 떠 보이지 않음
+                float3 positionWS = WMWorldBend(TransformObjectToWorld(input.positionOS.xyz));
+                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionWS = positionWS;
                 output.positionOS = input.positionOS.xz;
                 output.depth = input.color.r;
-                output.fogFactor = ComputeFogFactor(position.positionCS.z);
+                output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
 
