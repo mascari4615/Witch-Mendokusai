@@ -157,12 +157,12 @@ namespace WitchMendokusai
 				Debug.Log($"[SceneFader] 미리보기 {wipe.CurrentWipe.name}");
 				while (covered == false)
 					yield return null;
-				yield return new WaitForSecondsRealtime(previewHoldSeconds);
+				yield return WaitCache.GetRealtime(previewHoldSeconds);
 				bool revealed = false;
 				wipe.Play(false, () => revealed = true);
 				while (revealed == false)
 					yield return null;
-				yield return new WaitForSecondsRealtime(previewHoldSeconds);
+				yield return WaitCache.GetRealtime(previewHoldSeconds);
 			}
 			PreviewingWipe = null;
 			running = null;

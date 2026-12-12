@@ -87,7 +87,7 @@ namespace WitchMendokusai
 		public static List<(InputEventType A, InputEventType B, string Path)> FindConflicts()
 		{
 			List<(InputEventType, InputEventType, string)> conflicts = new();
-			List<InputEventType> typed = AllEventTypes.ToList();
+			List<InputEventType> typed = new(AllEventTypes);
 			for (int i = 0; i < typed.Count; i++)
 			{
 				string pathA = GetCurrentPath(typed[i]);

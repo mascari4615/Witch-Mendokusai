@@ -25,7 +25,7 @@ namespace WitchMendokusai
 				Description = description,
 
 				Type = questInfo.Type,
-				GameEvents = questInfo.GameEvents.ToList(),
+				GameEvents = questInfo.GameEvents != null ? new(questInfo.GameEvents) : new(),
 				Criteria = questInfo.Criteria.ConvertAll(c => new RuntimeCriteriaSaveData
 				{
 					CriteriaInfo = c.ToSaveData(),

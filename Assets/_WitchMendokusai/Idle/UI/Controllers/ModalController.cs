@@ -11,6 +11,8 @@ namespace WitchMendokusai.Idle.UI
 		private readonly VisualElement root;
 		private readonly long repaintMilliseconds;
 		private readonly List<VisualElement> overlays = new List<VisualElement>();
+		private RenderTexture cachedBlurOutput;
+		private bool blurOutputLoaded;
 		private bool blurRequested;
 		private IVisualElementScheduledItem repaintItem;
 
@@ -25,12 +27,20 @@ namespace WitchMendokusai.Idle.UI
 
 		public void Register(VisualElement overlay, Action close)
 		{
-			overlays.Add(overlay);
-			// 흐림에 3D 장면만 담김. 판이 ScreenSpaceOverlay 라 카메라 색 버퍼 밖 (근원과 길은 memo ui-system.md 아직 안 정한 것)
-			RenderTexture blurOutput = Resources.Load<RenderTexture>("Rendering/CustomBlurOutput");
-			if (blurOutput != null)
+			if (overlay == null || overlays.Contains(overlay))
 			{
-				overlay.style.backgroundImage = Background.FromRenderTexture(blurOutput);
+				return;
+			}
+			overlays.Add(overlay);
+			// 흐림 텍스처 1회 캐시
+			if (blurOutputLoaded == false)
+			{
+				blurOutputLoaded = true;
+				cachedBlurOutput = Resources.Load<RenderTexture>("Rendering/CustomBlurOutput");
+			}
+			if (cachedBlurOutput != null)
+			{
+				overlay.style.backgroundImage = Background.FromRenderTexture(cachedBlurOutput);
 			}
 
 			overlay.RegisterCallback<PointerDownEvent>(moment =>

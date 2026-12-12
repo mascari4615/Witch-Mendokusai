@@ -7,7 +7,7 @@ namespace WitchMendokusai
 {
 	public class UISkillBar : UIBase
 	{
-		private List<UISkillSlot> curSkillSlots;
+		private readonly List<UISkillSlot> curSkillSlots = new();
 		// VisualElement 는 MonoBehaviour 생성 때 못 만들어서 처음 쓸 때 만듦
 		private RunEquipmentHudBinder villageHudBinder;
 		private RunEquipmentHudBinder VillageHud => villageHudBinder ??= new RunEquipmentHudBinder();
@@ -30,10 +30,11 @@ namespace WitchMendokusai
 
 		public override void Init()
 		{
-			curSkillSlots = GetComponentsInChildren<UISkillSlot>(true).ToList();
+			curSkillSlots.Clear();
+			GetComponentsInChildren(true, curSkillSlots);
 
-			foreach (UISkillSlot skillSlot in curSkillSlots)
-				skillSlot.Init();
+			for (int i = 0; i < curSkillSlots.Count; i++)
+				curSkillSlots[i].Init();
 		}
 
 		// 마을 스킬 바. 던전 스킬창과 같은 UI Toolkit 부품 (RunEquipmentHud) 의 스킬 칸 줄만 씀 (사용자 2026-11-18 "기존 마름모 디자인 처럼")

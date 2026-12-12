@@ -295,7 +295,14 @@ namespace WitchMendokusai
 					questManager.AddQuest(RuntimeQuestFactory.FromQuestSO(questData, questManager.CreateCriteriaContext()));
 					break;
 				case QuestState.Unlocked:
-					// TODO: 퀘스트 진행 중 대사 출력
+					UiSfx.Play(UiSfxEvent.Confirm);
+					RuntimeQuest activeQuest = questManager.GetQuest(questData);
+					string progressText = activeQuest != null ? questManager.ProgressTextOf(activeQuest) : string.Empty;
+					string notice = string.IsNullOrEmpty(progressText)
+						? $"{questData.Name} 진행 중"
+						: $"{questData.Name} 진행 중 ({progressText})";
+					if (UIManager.TryGetExistingInstance(out UIManager npcUi))
+						npcUi.PopText(notice, TextType.Normal, curNPC != null ? curNPC.transform.position + Vector3.up * 1.6f : default);
 					break;
 				case QuestState.Completed:
 				default:

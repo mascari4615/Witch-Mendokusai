@@ -400,9 +400,20 @@ namespace WitchMendokusai.Idle
 			}
 		}
 
+		private Camera cachedEyeCamera;
+
 		private void AdvanceNumbers(float delta)
 		{
-			Camera eye = Camera.main;
+			if (numbers.Count == 0)
+			{
+				return;
+			}
+
+			if (cachedEyeCamera == null || cachedEyeCamera.isActiveAndEnabled == false)
+			{
+				cachedEyeCamera = Camera.main;
+			}
+			Camera eye = cachedEyeCamera;
 
 			for (int at = numbers.Count - 1; at >= 0; at--)
 			{

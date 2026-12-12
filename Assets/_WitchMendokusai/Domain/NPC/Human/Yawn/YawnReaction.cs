@@ -49,7 +49,7 @@ namespace WitchMendokusai
 			int stateIndex = idle != null ? idle.CurrentStateIndex : 0;
 
 			if (stateIndex == delayedStateIndex)
-				yield return new WaitForSeconds(delaySeconds);
+				yield return WaitCache.Get(delaySeconds);
 
 			string reaction = (returnReactions != null && stateIndex < returnReactions.Length)
 				? returnReactions[stateIndex]

@@ -69,8 +69,24 @@ namespace WitchMendokusai
 		// ID 로 비교. 트리 카드는 다시 만들어질 수 있어 참조 비교는 0 으로 셀 수 있음
 		public static int PickCount(SkillTreeCatalog skillTrees, EquipmentData equipment, IReadOnlyList<CardData> selectedCards)
 		{
-			HashSet<int> treeCardIds = new(skillTrees.CardsFor(equipment).Where(card => card != null).Select(card => card.ID));
-			return selectedCards.Count(selected => selected != null && treeCardIds.Contains(selected.ID));
+			if (skillTrees == null || equipment == null || selectedCards == null)
+				return 0;
+
+			IReadOnlyList<CardData> cards = skillTrees.CardsFor(equipment);
+			HashSet<int> treeCardIds = new();
+			for (int i = 0; i < cards.Count; i++)
+			{
+				if (cards[i] != null)
+					treeCardIds.Add(cards[i].ID);
+			}
+
+			int count = 0;
+			for (int i = 0; i < selectedCards.Count; i++)
+			{
+				if (selectedCards[i] != null && treeCardIds.Contains(selectedCards[i].ID))
+					count++;
+			}
+			return count;
 		}
 
 		// 현재 인형 고유 장비와 채집 도구 제외, 강화 카드가 있는 장비만
@@ -79,15 +95,32 @@ namespace WitchMendokusai
 			List<int> eligibleIds = new();
 			ForEach<ItemData>(itemData =>
 			{
-				if (itemData is EquipmentData equipment && equipment.IsRunOfferType && equipment.EffectCards.Any(card => card != null))
+				if (itemData is EquipmentData equipment && equipment.IsRunOfferType && HasAnyCard(equipment.EffectCards))
 					eligibleIds.Add(equipment.ID);
 			});
 
-			List<int> excludedIds = acquired.Select(equipment => equipment.ID).ToList();
+			List<int> excludedIds = new(acquired.Count + 1);
+			for (int i = 0; i < acquired.Count; i++)
+			{
+				if (acquired[i] != null)
+					excludedIds.Add(acquired[i].ID);
+			}
 			EquipmentData signature = Signature;
 			if (signature != null)
 				excludedIds.Add(signature.ID);
 			return DungeonRunModeRules.NewEquipmentCandidates(eligibleIds, excludedIds);
+		}
+
+		private static bool HasAnyCard(List<CardData> cards)
+		{
+			if (cards == null)
+				return false;
+			for (int i = 0; i < cards.Count; i++)
+			{
+				if (cards[i] != null)
+					return true;
+			}
+			return false;
 		}
 	}
 }

@@ -29,7 +29,27 @@ namespace WitchMendokusai
 		[field: Tooltip("3D 모델이 플레이어 쪽으로 돌아보는 데 걸리는 부드러움 (초)")]
 		[field: SerializeField, Min(0.01f)] public float FacePlayerSmoothTime { get; private set; } = 0.25f;
 
-		public List<ItemDataBuffer> ItemDataBuffers => GetAllDataSOs(NPCPanelType.Shop).Cast<ItemDataBuffer>().ToList();
+		public List<ItemDataBuffer> ItemDataBuffers
+		{
+			get
+			{
+				List<ItemDataBuffer> buffers = new();
+				if (PanelInfos == null)
+					return buffers;
+				for (int i = 0; i < PanelInfos.Count; i++)
+				{
+					if (PanelInfos[i].Type != NPCPanelType.Shop || PanelInfos[i].DataSOs == null)
+						continue;
+					List<DataSO> dataSOs = PanelInfos[i].DataSOs;
+					for (int j = 0; j < dataSOs.Count; j++)
+					{
+						if (dataSOs[j] is ItemDataBuffer buffer)
+							buffers.Add(buffer);
+					}
+				}
+				return buffers;
+			}
+		}
 
 		private const char ROLE_SEPARATOR = '_';
 
@@ -39,17 +59,14 @@ namespace WitchMendokusai
 
 		public int GetShopPrice(ItemData itemData) => IsShopFree ? 0 : itemData.PurchasePrice;
 
-		private List<DataSO> GetAllDataSOs(NPCPanelType panelType)
-		{
-			return PanelInfos
-					.Where(i => i.Type == panelType)
-					.SelectMany(i => i.DataSOs)
-					.ToList();
-		}
-
 		public List<NPCPanelType> GetPanelTypeList()
 		{
-			return PanelInfos.Select(i => i.Type).ToList();
+			List<NPCPanelType> types = new();
+			if (PanelInfos == null)
+				return types;
+			for (int i = 0; i < PanelInfos.Count; i++)
+				types.Add(PanelInfos[i].Type);
+			return types;
 		}
 	}
 }

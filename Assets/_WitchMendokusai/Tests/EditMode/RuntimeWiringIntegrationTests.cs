@@ -219,5 +219,13 @@ namespace WitchMendokusai.Tests
 			SkillTree tree = new(1001);
 			Assert.AreEqual(0, tree.InlineCards.Count);
 		}
+
+		[Test]
+		public void RunLoadoutAndNpcUtilNullSafetyWork()
+		{
+			Assert.AreEqual(0, RunLoadout.PickCount(null, null, null));
+			Assert.AreEqual(0, NPCUtil.GetDungeons(null).Count);
+			Assert.AreEqual(0, NPCUtil.GetMinigameEntries(null).Count);
+		}
 	}
 }

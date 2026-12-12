@@ -10,21 +10,28 @@ namespace WitchMendokusai
 	{
 		public static List<Dungeon> GetDungeons(NPC npc)
 		{
-			List<int> ids = npc.PanelInfos
-					.Where(i => i.Type == NPCPanelType.DungeonEntrance)
-					.SelectMany(i => i.DataSOs)
-					.Select(i => i.ID)
-					.ToList();
+			List<Dungeon> dungeons = new();
+			if (npc == null || npc.PanelInfos == null)
+				return dungeons;
 
-			List<Dungeon> dungeons = ids
-					.Select(i => SOHelper.Get<Dungeon>(i))
-					.ToList();
-
-			if ((dungeons == null) || (dungeons.Count == 0))
+			for (int i = 0; i < npc.PanelInfos.Count; i++)
 			{
-				Debug.LogError("No Dungeon Data");
-				return new List<Dungeon>();
+				NPCPanelInfo panel = npc.PanelInfos[i];
+				if (panel.Type != NPCPanelType.DungeonEntrance || panel.DataSOs == null)
+					continue;
+				for (int j = 0; j < panel.DataSOs.Count; j++)
+				{
+					DataSO dataSO = panel.DataSOs[j];
+					if (dataSO == null)
+						continue;
+					Dungeon dungeon = SOHelper.Get<Dungeon>(dataSO.ID);
+					if (dungeon != null)
+						dungeons.Add(dungeon);
+				}
 			}
+
+			if (dungeons.Count == 0)
+				Debug.LogError("No Dungeon Data");
 
 			return dungeons;
 		}
@@ -37,11 +44,21 @@ namespace WitchMendokusai
 		/// </summary>
 		public static List<MinigameEntrySO> GetMinigameEntries(NPC npc)
 		{
-			List<MinigameEntrySO> entries = npc.PanelInfos
-					.Where(i => i.Type == NPCPanelType.Hub)
-					.SelectMany(i => i.DataSOs)
-					.OfType<MinigameEntrySO>()
-					.ToList();
+			List<MinigameEntrySO> entries = new();
+			if (npc == null || npc.PanelInfos == null)
+				return entries;
+
+			for (int i = 0; i < npc.PanelInfos.Count; i++)
+			{
+				NPCPanelInfo panel = npc.PanelInfos[i];
+				if (panel.Type != NPCPanelType.Hub || panel.DataSOs == null)
+					continue;
+				for (int j = 0; j < panel.DataSOs.Count; j++)
+				{
+					if (panel.DataSOs[j] is MinigameEntrySO entry)
+						entries.Add(entry);
+				}
+			}
 
 			if (entries.Count == 0)
 				Debug.LogWarning("[Hub] 미니게임 엔트리 0 — 티메토 NPC 의 PanelInfos(Hub) 에 MinigameEntrySO 가 들어있는지 확인.");

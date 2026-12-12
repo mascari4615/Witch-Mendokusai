@@ -53,9 +53,9 @@ namespace WitchMendokusai
 			(string place, string placeSub) = StagePlaceText.Of(stage);
 			card.SetData(stage.Sprite, place, string.IsNullOrEmpty(placeSub) ? stage.Description : placeSub);
 			card.SetActive(true);
-			yield return new WaitForSecondsRealtime(HOLD_SECONDS);
+			yield return WaitCache.GetRealtime(HOLD_SECONDS);
 			card.SetActive(false);
-			yield return new WaitForSecondsRealtime(TRANSITION_SECONDS);
+			yield return WaitCache.GetRealtime(TRANSITION_SECONDS);
 			current = null;
 		}
 	}

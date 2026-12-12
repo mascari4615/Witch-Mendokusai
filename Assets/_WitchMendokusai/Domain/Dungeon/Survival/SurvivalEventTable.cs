@@ -75,7 +75,8 @@ namespace WitchMendokusai
 			foreach (ExtraEliteSlot slot in DungeonThreatRules.ExtraEliteSlots(eliteTimes, threat.EliteExtraPerGap))
 				runEvents.Add(elites[slot.SourceIndex].CopyWith(slot.Time, 1));
 
-			return runEvents.OrderBy(entry => entry.Time).ToList();
+			runEvents.Sort((left, right) => left.Time.CompareTo(right.Time));
+			return runEvents;
 		}
 	}
 }

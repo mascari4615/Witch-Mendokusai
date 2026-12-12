@@ -51,32 +51,11 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("선형 예고 길이 (월드 단위). 0 이면 안 씀")] public float TelegraphLength { get; private set; } = 0;
 		[field: SerializeField, Tooltip("선형 예고 폭 (월드 단위)")] public float TelegraphWidth { get; private set; } = 0;
 
-		[NonSerialized] private WaitForSeconds prevDelayWait;
-		[NonSerialized] private float cachedPrevDelay = -1f;
-		[NonSerialized] private WaitForSeconds afterDelayWait;
-		[NonSerialized] private float cachedAfterDelay = -1f;
-
 		private bool HasTelegraph => Telegraph != null && (TelegraphRadius > 0 || TelegraphLength > 0);
 
-		private WaitForSeconds PrevDelayWait()
-		{
-			if (prevDelayWait == null || Mathf.Approximately(cachedPrevDelay, PrevDelay) == false)
-			{
-				cachedPrevDelay = PrevDelay;
-				prevDelayWait = new WaitForSeconds(PrevDelay);
-			}
-			return prevDelayWait;
-		}
+		private WaitForSeconds PrevDelayWait() => WaitCache.Get(PrevDelay);
 
-		private WaitForSeconds AfterDelayWait()
-		{
-			if (afterDelayWait == null || Mathf.Approximately(cachedAfterDelay, AfterDelay) == false)
-			{
-				cachedAfterDelay = AfterDelay;
-				afterDelayWait = new WaitForSeconds(AfterDelay);
-			}
-			return afterDelayWait;
-		}
+		private WaitForSeconds AfterDelayWait() => WaitCache.Get(AfterDelay);
 
 		public void Use(SkillContext context)
 		{
