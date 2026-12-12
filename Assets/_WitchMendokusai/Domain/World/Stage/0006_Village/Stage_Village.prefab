@@ -115,10 +115,10 @@ MonoBehaviour:
     y: -34
     width: 80
     height: 76
-  grassAttempts: 200000
+  grassAttempts: 380000
   grassCellSize: 16
-  bladeHeight: {x: 0.08, y: 0.16}
-  grassWidth: {x: 0.03, y: 0.06}
+  bladeHeight: {x: 0.22, y: 0.38}
+  grassWidth: {x: 0.005, y: 0.011}
   settled:
     serializedVersion: 2
     x: -24
@@ -126,23 +126,23 @@ MonoBehaviour:
     width: 42
     height: 38
   settledFade: 5
-  settledBlade: 0.7
+  settledBlade: 1
   grassWind: {x: 0.32, y: 0.2}
   grassClumpScale: 0.12
   grassHueScale: 0.04
   grassFlowerChance: 0
   grassRootA:
     serializedVersion: 2
-    rgba: 4282163312
+    rgba: 4279647260
   grassRootB:
     serializedVersion: 2
-    rgba: 4282821756
+    rgba: 4279912484
   grassTipA:
     serializedVersion: 2
-    rgba: 4282300556
+    rgba: 4281905284
   grassTipB:
     serializedVersion: 2
-    rgba: 4283878584
+    rgba: 4282957990
   grassDryRoot:
     serializedVersion: 2
     rgba: 4282292863
