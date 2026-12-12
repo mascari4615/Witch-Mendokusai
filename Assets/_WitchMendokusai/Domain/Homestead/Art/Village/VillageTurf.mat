@@ -25,8 +25,8 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _RootShade: 0.8
-    - _TipShade: 0.95
+    - _RootShade: 0.74
+    - _TipShade: 0.86
     - _Wrap: 0.45
     m_Colors: []
   m_BuildTextureStacks: []

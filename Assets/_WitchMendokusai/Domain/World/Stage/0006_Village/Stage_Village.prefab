@@ -115,10 +115,10 @@ MonoBehaviour:
     y: -34
     width: 80
     height: 76
-  grassAttempts: 450000
+  grassAttempts: 200000
   grassCellSize: 16
-  bladeHeight: {x: 0.14, y: 0.26}
-  grassWidth: {x: 0.12, y: 0.24}
+  bladeHeight: {x: 0.08, y: 0.16}
+  grassWidth: {x: 0.03, y: 0.06}
   settled:
     serializedVersion: 2
     x: -24
