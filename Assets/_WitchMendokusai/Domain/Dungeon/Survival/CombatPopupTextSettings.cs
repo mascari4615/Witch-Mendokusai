@@ -50,7 +50,10 @@ namespace WitchMendokusai
 			if (string.IsNullOrEmpty(text) || ShouldShow(importance) == false)
 				return;
 			if (UIManager.TryGetExistingInstance(out UIManager ui))
-				ui.PopText(text, TextType.Warning, worldPos);
+			{
+				Vector3 jitter = new(UnityEngine.Random.Range(-0.35f, 0.35f), UnityEngine.Random.Range(0f, 0.28f), 0f);
+				ui.PopText(text, TextType.Warning, worldPos + jitter);
+			}
 		}
 	}
 }

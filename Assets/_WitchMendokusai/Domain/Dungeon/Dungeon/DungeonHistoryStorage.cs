@@ -54,7 +54,7 @@ namespace WitchMendokusai
 			return result;
 		}
 
-		public static void Record(string dungeonName, DungeonRecord record, string prefsKey = DEFAULT_PREFS_KEY)
+		public static void Record(string dungeonName, DungeonRecord record, string prefsKey = DEFAULT_PREFS_KEY, bool flush = true)
 		{
 			List<DungeonHistoryEntry> entries = Load(prefsKey);
 			DungeonHistoryEntry entry = new(
@@ -81,7 +81,8 @@ namespace WitchMendokusai
 					.Append(e.MaxSingleHit).Append('\n');
 			}
 			PlayerPrefs.SetString(prefsKey, sb.ToString());
-			PlayerPrefs.Save();
+			if (flush)
+				PlayerPrefs.Save();
 		}
 	}
 }

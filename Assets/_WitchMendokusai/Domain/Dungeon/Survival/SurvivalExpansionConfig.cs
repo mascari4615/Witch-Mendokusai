@@ -69,5 +69,31 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0f), Tooltip("피의 제단 1회당 희귀도 행운 보너스")] public float BloodAltarLuckPerUse { get; private set; } = 0.5f;
 		[field: SerializeField, Min(0f), Tooltip("피의 제단 행운 보너스 상한")] public float BloodAltarMaxLuck { get; private set; } = 2.5f;
 		[field: SerializeField, Min(0f), Tooltip("제약 2개 이상 추가 1개당 냥 보상 배율 증가")] public float ConstraintSynergyBonusPerExtra { get; private set; } = 0.15f;
+
+		private void OnValidate()
+		{
+			SynergyBonusMultiplier = Mathf.Clamp(SynergyBonusMultiplier, 0.25f, 3f);
+			OverclockDamagePerStack = Mathf.Max(0, OverclockDamagePerStack);
+			OverclockCritPerStack = Mathf.Max(0, OverclockCritPerStack);
+			OverdriveHitsRequired = Mathf.Max(5, OverdriveHitsRequired);
+			OverdriveDamageMultiplier = Mathf.Max(1f, OverdriveDamageMultiplier);
+			OverdriveRadius = Mathf.Max(0.5f, OverdriveRadius);
+			OverloadRadius = Mathf.Max(0.5f, OverloadRadius);
+			OverloadMaxHpPercent = Mathf.Clamp(OverloadMaxHpPercent, 0.01f, 0.3f);
+			OverloadMinDamage = Mathf.Max(1, OverloadMinDamage);
+			ShatterMaxHpPercent = Mathf.Clamp(ShatterMaxHpPercent, 0.01f, 0.3f);
+			ShatterMinDamage = Mathf.Max(1, ShatterMinDamage);
+			CorrosionRadius = Mathf.Max(0.5f, CorrosionRadius);
+			CorrosionMaxHpPercent = Mathf.Clamp(CorrosionMaxHpPercent, 0.01f, 0.3f);
+			CorrosionMinDamage = Mathf.Max(1, CorrosionMinDamage);
+			ElementalBossRatio = Mathf.Clamp(ElementalBossRatio, 0.05f, 1f);
+			WeaknessNormalMaxHpPercent = Mathf.Clamp(WeaknessNormalMaxHpPercent, 0.005f, 0.2f);
+			WeaknessBossMaxHpPercent = Mathf.Clamp(WeaknessBossMaxHpPercent, 0.005f, 0.1f);
+			WeaknessMinDamage = Mathf.Max(1, WeaknessMinDamage);
+			OvertimeMaxSpawnRate = Mathf.Max(1f, OvertimeMaxSpawnRate);
+			ChallengeBellDurationSeconds = Mathf.Max(5f, ChallengeBellDurationSeconds);
+			ChallengeBellSpawnMultiplier = Mathf.Max(1f, ChallengeBellSpawnMultiplier);
+			BloodAltarMaxLuck = Mathf.Max(BloodAltarLuckPerUse, BloodAltarMaxLuck);
+		}
 	}
 }

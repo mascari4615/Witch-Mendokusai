@@ -38,6 +38,8 @@ namespace WitchMendokusai
 
 			Button quickRetryBtn = new(TriggerQuickRetryFromSettings) { text = "던전 즉석 재시작 (던전 중)" };
 			quickRetryBtn.style.marginTop = 6;
+			quickRetryBtn.SetEnabled(DungeonManagerBridge.IsDungeon);
+			quickRetryBtn.RegisterCallback<AttachToPanelEvent>(_ => quickRetryBtn.SetEnabled(DungeonManagerBridge.IsDungeon));
 			parent.Add(quickRetryBtn);
 		}
 

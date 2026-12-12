@@ -10,7 +10,7 @@ namespace WitchMendokusai
 		public const string PREFS_KEY = "WM_BALANCE_TELEMETRY_V1";
 		public const int MAX_ROWS = 20;
 
-		public static void AppendRun(string dungeonName, DungeonRecord record, string prefsKey = PREFS_KEY)
+		public static void AppendRun(string dungeonName, DungeonRecord record, string prefsKey = PREFS_KEY, bool flush = true)
 		{
 			string safeDungeon = string.IsNullOrWhiteSpace(dungeonName) ? "Dungeon" : dungeonName.Replace("\"", string.Empty).Replace("\n", " ");
 			string row = $"{{\"dungeon\":\"{safeDungeon}\",\"cleared\":{(record.IsCleared ? "true" : "false")},\"sec\":{(int)record.PlayTime.TotalSeconds},\"lv\":{record.Level},\"kills\":{record.KillCount},\"dmg\":{record.TotalDamage}}}";
@@ -22,7 +22,8 @@ namespace WitchMendokusai
 			while (rows.Count > MAX_ROWS)
 				rows.RemoveAt(0);
 			PlayerPrefs.SetString(prefsKey, string.Join("\n", rows));
-			PlayerPrefs.Save();
+			if (flush)
+				PlayerPrefs.Save();
 		}
 
 		public static string[] ReadRows(string prefsKey = PREFS_KEY)

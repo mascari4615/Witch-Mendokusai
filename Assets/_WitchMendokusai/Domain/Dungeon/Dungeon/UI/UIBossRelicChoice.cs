@@ -9,18 +9,30 @@ namespace WitchMendokusai
 	public static class UIBossRelicChoice
 	{
 		private static VisualElement activeOverlay;
+		private static GameObject activePauseOwner;
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-		private static void ResetStatic() => activeOverlay = null;
+		private static void ResetStatic()
+		{
+			activeOverlay = null;
+			activePauseOwner = null;
+		}
 
 		public static bool IsOpen => activeOverlay != null;
 
 		public static void Close()
 		{
-			if (activeOverlay == null)
-				return;
-			activeOverlay.RemoveFromHierarchy();
-			activeOverlay = null;
+			if (activeOverlay != null)
+			{
+				activeOverlay.RemoveFromHierarchy();
+				activeOverlay = null;
+			}
+			if (activePauseOwner != null)
+			{
+				if (TimeManager.Instance != null)
+					TimeManager.Instance.Resume(activePauseOwner);
+				activePauseOwner = null;
+			}
 		}
 
 		public static void Show(GameObject pauseOwner, IReadOnlyList<RunRelicId> options, Action<RunRelicId> onSelected)
@@ -35,10 +47,12 @@ namespace WitchMendokusai
 			}
 
 			Close();
+			activePauseOwner = pauseOwner;
 			if (TimeManager.Instance != null && pauseOwner != null)
 				TimeManager.Instance.Pause(pauseOwner);
 
 			VisualElement overlay = new() { name = "BossRelicChoiceOverlay" };
+			overlay.RegisterCallback<NavigationCancelEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
 			overlay.style.position = Position.Absolute;
 			overlay.style.left = 0;
 			overlay.style.right = 0;
@@ -71,8 +85,6 @@ namespace WitchMendokusai
 				{
 					UiSfx.Play(UiSfxEvent.Confirm);
 					Close();
-					if (TimeManager.Instance != null && pauseOwner != null)
-						TimeManager.Instance.Resume(pauseOwner);
 					onSelected(relicId);
 				});
 				if (firstCard == null)

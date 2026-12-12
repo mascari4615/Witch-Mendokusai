@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace WitchMendokusai
 {
@@ -31,6 +33,19 @@ namespace WitchMendokusai
 	// 상태이상 조합 원소 반응 연쇄 규칙 (과부하, 파쇄, 부식)
 	public static class ElementalReactionRules
 	{
+		public const float TARGET_COOLDOWN_SECONDS = 1.5f;
+		private static readonly Dictionary<int, float> nextAllowedByTarget = new();
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		public static void ResetCooldowns() => nextAllowedByTarget.Clear();
+
+		public static bool TryConsumeCooldown(int targetId, float nowSeconds, float cooldownSeconds = TARGET_COOLDOWN_SECONDS)
+		{
+			if (nextAllowedByTarget.TryGetValue(targetId, out float nextAllowed) && nowSeconds < nextAllowed)
+				return false;
+			nextAllowedByTarget[targetId] = nowSeconds + Math.Max(0f, cooldownSeconds);
+			return true;
+		}
 		public static bool TryResolve(UnitStatusType applied, int activeMask, out ElementalReactionSpec reaction)
 		{
 			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;

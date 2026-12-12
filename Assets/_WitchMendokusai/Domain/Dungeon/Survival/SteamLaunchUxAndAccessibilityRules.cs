@@ -64,7 +64,7 @@ namespace WitchMendokusai
 			return set;
 		}
 
-		public static List<SteamAchievementId> UnlockBatch(IReadOnlyList<SteamAchievementId> candidates, string prefsKey = DEFAULT_PREFS_KEY)
+		public static List<SteamAchievementId> UnlockBatch(IReadOnlyList<SteamAchievementId> candidates, string prefsKey = DEFAULT_PREFS_KEY, bool flush = true)
 		{
 			List<SteamAchievementId> newlyUnlocked = new();
 			if (candidates == null || candidates.Count == 0)
@@ -81,7 +81,8 @@ namespace WitchMendokusai
 				foreach (SteamAchievementId id in set)
 					ids.Add((int)id);
 				PlayerPrefs.SetString(prefsKey, string.Join(",", ids));
-				PlayerPrefs.Save();
+				if (flush)
+					PlayerPrefs.Save();
 			}
 			return newlyUnlocked;
 		}

@@ -263,6 +263,8 @@ namespace WitchMendokusai
 				liveDpsText = Instantiate(timeText, timeText.transform.parent);
 				liveDpsText.name = "[Text] LiveDpsMeter";
 				liveDpsText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.45f);
+				liveDpsText.outlineWidth = 0.24f;
+				liveDpsText.outlineColor = new Color32(20, 18, 22, 255);
 				liveDpsText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y * 1.55f + 8f);
 			}
 			if (liveDpsText != null)
@@ -290,6 +292,8 @@ namespace WitchMendokusai
 				synergyHudText.name = "[Text] SynergyBadges";
 				synergyHudText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.42f);
 				synergyHudText.color = feverTimeColor;
+				synergyHudText.outlineWidth = 0.24f;
+				synergyHudText.outlineColor = new Color32(20, 18, 22, 255);
 				synergyHudText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y + 2f);
 			}
 			synergyHudText.gameObject.SetActive(true);

@@ -129,10 +129,11 @@ namespace WitchMendokusai
 				GrantRiskRewards();
 			DungeonRecord result = dungeonRecorder.CaptureResultRecord((int)playerProvider.Current.UnitStat[UnitStatType.LEVEL_CUR], isCleared);
 			RecordRunResult(result);
-			DungeonHistoryStorage.Record(CurDungeon != null ? CurDungeon.Name : "던전", result);
-			BalanceTelemetryStorage.AppendRun(CurDungeon != null ? CurDungeon.Name : "Dungeon", result);
+			DungeonHistoryStorage.Record(CurDungeon != null ? CurDungeon.Name : "던전", result, flush: false);
+			BalanceTelemetryStorage.AppendRun(CurDungeon != null ? CurDungeon.Name : "Dungeon", result, flush: false);
 			double overtimeSec = Context != null ? Context.OvertimeSeconds : 0d;
-			System.Collections.Generic.List<SteamAchievementId> newlyUnlocked = SteamAchievementStorage.UnlockBatch(SteamAchievementRules.EvaluateRun(result, 0, overtimeSec, 0));
+			System.Collections.Generic.List<SteamAchievementId> newlyUnlocked = SteamAchievementStorage.UnlockBatch(SteamAchievementRules.EvaluateRun(result, 0, overtimeSec, 0), flush: false);
+			PlayerPrefs.Save();
 			if (newlyUnlocked.Count > 0 && UIManager.TryGetExistingInstance(out UIManager achUi) && playerProvider != null && playerProvider.Current != null)
 				achUi.PopText($"업적 해금: {SteamAchievementRules.TitleOf(newlyUnlocked[0])}", TextType.Warning, playerProvider.Current.transform.position + Vector3.up * 2.2f);
 			// 판이 끝난 자리에서 저장. 결과창에서 꺼지거나 죽어도 이번 판 냥과 기록이 남음

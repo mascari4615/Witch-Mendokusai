@@ -132,14 +132,24 @@ namespace WitchMendokusai
 			CurDungeon.RecordBossKill(killed.Monster.ID);
 			OfferBossKillRelicChoice();
 			GamepadRumbleProfile.Play(RumblePreset.BossKill);
+			if (playerProvider != null && playerProvider.CurrentObject != null)
+				playerProvider.CurrentObject.GrantInvincibility(0.5f);
 			if (TimeManager.Instance != null)
 				TimeManager.Instance.HitStop(0.35f, 0.25f);
-			// 보스 처치 시 주변 일반 잡몹 충격파 기절
+			// 보스 처치 시 반경 22m 내 일반 잡몹 충격파 기절
+			Vector3 center = playerProvider != null && playerProvider.CurrentObject != null ? playerProvider.CurrentObject.transform.position : Vector3.zero;
+			const float stunRadiusSqr = 22f * 22f;
 			System.Collections.Generic.List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
 			for (int i = 0; i < monsters.Count; i++)
 			{
 				GameObject go = monsters[i];
-				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject other) == false || other.IsAlive == false || other.UnitData == null)
+				if (go == null || go.activeInHierarchy == false)
+					continue;
+				Vector3 delta = go.transform.position - center;
+				delta.y = 0f;
+				if (delta.sqrMagnitude > stunRadiusSqr)
+					continue;
+				if (go.TryGetComponent(out MonsterObject other) == false || other.IsAlive == false || other.UnitData == null)
 					continue;
 				if (other.UnitData.Type != MonsterType.Boss && other.IsElite == false)
 					UnitStatus.Apply(other, UnitStatusType.Stun, playerProvider?.CurrentObject, 2.0f);

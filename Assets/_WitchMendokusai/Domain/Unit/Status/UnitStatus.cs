@@ -198,7 +198,9 @@ namespace WitchMendokusai
 			if (contagion == false && target is MonsterObject targetMonster && targetMonster.UnitData != null)
 			{
 				TryTriggerElementalReaction(targetMonster, type, source);
-				if (targetMonster.IsAlive && (targetMonster.IsElite || targetMonster.UnitData.Type == MonsterType.Boss) && EnemyWeaknessRules.IsWeaknessHit(targetMonster.UnitData.ID, RunSeed.Current, type))
+				if (targetMonster.IsAlive && (targetMonster.IsElite || targetMonster.UnitData.Type == MonsterType.Boss)
+					&& EnemyWeaknessRules.IsWeaknessHit(targetMonster.UnitData.ID, RunSeed.Current, type)
+					&& EnemyWeaknessRules.TryConsumeCooldown(targetMonster.GetEntityId().GetHashCode(), Time.time))
 				{
 					int weakDamage = EnemyWeaknessRules.ComputeWeaknessBonusDamage(targetMonster.UnitStat[UnitStatType.HP_MAX], targetMonster.UnitData.Type == MonsterType.Boss);
 					targetMonster.ReceiveDamage(new DamageInfo
@@ -220,6 +222,8 @@ namespace WitchMendokusai
 			int mask = ActiveMask(target);
 			if (ElementalReactionRules.TryResolve(applied, mask, out ElementalReactionSpec reaction) == false)
 				return;
+			if (ElementalReactionRules.TryConsumeCooldown(target.GetEntityId().GetHashCode(), Time.time) == false)
+				return;
 
 			Consume(target, applied);
 			Consume(target, reaction.ConsumedPartner);
@@ -236,7 +240,13 @@ namespace WitchMendokusai
 			});
 			if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("elem_react"))
 			{
-				CombatSfx.Play(CombatSfxEvent.WeaponHitLight, origin);
+				CombatSfxEvent reactSfx = reaction.Type switch
+				{
+					ElementalReactionType.Overload => CombatSfxEvent.ClearBlast,
+					ElementalReactionType.Shatter => CombatSfxEvent.Freeze,
+					_ => CombatSfxEvent.WeaponHitLight,
+				};
+				CombatSfx.Play(reactSfx, origin);
 				CombatPopupTextSettings.TryShow(ElementalReactionRules.LabelOf(reaction.Type), origin + Vector3.up * 1.4f, CombatPopupImportance.Detail);
 			}
 

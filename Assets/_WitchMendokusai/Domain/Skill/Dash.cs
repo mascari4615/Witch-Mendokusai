@@ -69,7 +69,7 @@ namespace WitchMendokusai
 			for (int i = 0; i < monsters.Count; i++)
 			{
 				GameObject go = monsters[i];
-				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject monster) == false || monster.UnitData == null)
+				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject monster) == false || monster.UnitData == null || BossParts.IsPart(monster))
 					continue;
 				if (CanExecuteElite(monster.IsElite, monster.UnitData.Type == MonsterType.Boss, monster.UnitStat[UnitStatType.HP_CUR], monster.UnitStat[UnitStatType.HP_MAX], executeThresholdRatio) == false)
 					continue;

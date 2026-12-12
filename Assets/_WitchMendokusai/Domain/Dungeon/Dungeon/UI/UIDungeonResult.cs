@@ -131,7 +131,14 @@ namespace WitchMendokusai
 			GUIUtility.systemCopyBuffer = LastBuildSnapshot;
 			UiSfx.Play(UiSfxEvent.Confirm);
 			if (copySnapshotLabel != null)
+			{
 				copySnapshotLabel.text = "복사됨!";
+				DOVirtual.DelayedCall(2f, () =>
+				{
+					if (copySnapshotLabel != null)
+						copySnapshotLabel.text = "빌드 복사";
+				}).SetUpdate(true).SetTarget(this);
+			}
 		}
 
 		public void Continue()
@@ -374,9 +381,17 @@ namespace WitchMendokusai
 				if (history[i].IsCleared && history[i].PlaySeconds > 0 && history[i].PlaySeconds < fastestClear)
 					fastestClear = history[i].PlaySeconds;
 			}
+			string dmgText = FormatCompactDamage(bestDamage);
 			if (fastestClear < int.MaxValue)
-				return $"기록 최고 피해 {bestDamage:N0}, 최단 {TimeSpan.FromSeconds(fastestClear):mm\\:ss}";
-			return bestDamage > 0 ? $"기록 최고 피해 {bestDamage:N0}" : string.Empty;
+				return $"기록 최고 피해 {dmgText}, 최단 {TimeSpan.FromSeconds(fastestClear):mm\\:ss}";
+			return bestDamage > 0 ? $"기록 최고 피해 {dmgText}" : string.Empty;
+		}
+
+		public static string FormatCompactDamage(long damage)
+		{
+			if (damage >= 1000000L)
+				return $"{damage / 1000000.0:0.0}M";
+			return damage.ToString("N0");
 		}
 
 		// 페이지 이름 뒤에 재료마다 모은 수 / 필요 수. 수는 인벤토리 총량 (마도서 화면과 같은 값). 열린 페이지가 없으면 빈 줄

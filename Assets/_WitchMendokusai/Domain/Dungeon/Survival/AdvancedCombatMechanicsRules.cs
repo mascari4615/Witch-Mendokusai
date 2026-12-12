@@ -1,10 +1,25 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace WitchMendokusai
 {
 	// 정예 및 보스 ID 기반 약점 상태이상 결정 및 약점 적중 추가 피해 규칙
 	public static class EnemyWeaknessRules
 	{
+		public const float TARGET_COOLDOWN_SECONDS = 1.0f;
+		private static readonly Dictionary<int, float> nextAllowedByTarget = new();
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		public static void ResetCooldowns() => nextAllowedByTarget.Clear();
+
+		public static bool TryConsumeCooldown(int targetId, float nowSeconds, float cooldownSeconds = TARGET_COOLDOWN_SECONDS)
+		{
+			if (nextAllowedByTarget.TryGetValue(targetId, out float nextAllowed) && nowSeconds < nextAllowed)
+				return false;
+			nextAllowedByTarget[targetId] = nowSeconds + Math.Max(0f, cooldownSeconds);
+			return true;
+		}
 		private static readonly UnitStatusType[] WeaknessPool =
 		{
 			UnitStatusType.Burn,

@@ -153,6 +153,16 @@ namespace WitchMendokusai
 			total = Add(total, BonusForKindTier(SurvivalUIKind.Speed, TierForCount(speedNum)));
 			total = Add(total, BonusForKindTier(SurvivalUIKind.Size, TierForCount(sizeNum)));
 			total = Add(total, BonusForKindTier(SurvivalUIKind.Advanced, TierForCount(advancedNum)));
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			if (cfg != null && Math.Abs(cfg.SynergyBonusMultiplier - 1f) > 0.0001f)
+			{
+				float m = cfg.SynergyBonusMultiplier;
+				return new CardSynergyBonuses(
+					(int)Math.Round(total.DamageBonus * m),
+					(int)Math.Round(total.AttackSpeedBonus * m),
+					(int)Math.Round(total.CriticalChance * m),
+					(int)Math.Round(total.MovementSpeed * m));
+			}
 			return total;
 		}
 

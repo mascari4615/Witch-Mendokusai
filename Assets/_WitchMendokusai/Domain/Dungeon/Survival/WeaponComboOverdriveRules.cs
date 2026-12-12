@@ -63,21 +63,22 @@ namespace WitchMendokusai
 			for (int i = 0; i < monsters.Count; i++)
 			{
 				GameObject go = monsters[i];
-				if (go == null || go.activeInHierarchy == false || go.TryGetComponent(out MonsterObject monster) == false || monster.IsAlive == false)
+				if (go == null || go.activeInHierarchy == false)
 					continue;
-				Vector3 delta = monster.transform.position - origin;
+				Vector3 delta = go.transform.position - origin;
+				if (Mathf.Abs(delta.x) > radius || Mathf.Abs(delta.z) > radius)
+					continue;
 				delta.y = 0f;
-				if (delta.sqrMagnitude <= radiusSqr)
+				if (delta.sqrMagnitude > radiusSqr || go.TryGetComponent(out MonsterObject monster) == false || monster.IsAlive == false)
+					continue;
+				monster.ReceiveDamage(new DamageInfo
 				{
-					monster.ReceiveDamage(new DamageInfo
-					{
-						type = DamageType.Critical,
-						damage = burstDamage,
-						damageSource = hitInfo.damageSource,
-						equipmentDataId = DamageInfo.NO_DATA_ID,
-						skillDataId = DamageInfo.NO_DATA_ID,
-					});
-				}
+					type = DamageType.Critical,
+					damage = burstDamage,
+					damageSource = hitInfo.damageSource,
+					equipmentDataId = DamageInfo.NO_DATA_ID,
+					skillDataId = DamageInfo.NO_DATA_ID,
+				});
 			}
 			if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("overdrive"))
 			{

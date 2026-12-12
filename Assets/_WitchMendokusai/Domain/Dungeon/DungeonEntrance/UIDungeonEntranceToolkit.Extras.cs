@@ -41,6 +41,7 @@ namespace WitchMendokusai
 			Button dailyEnterBtn = new(EnterDailyChallenge) { text = "일일 챌린지" };
 			StyleExpansionButton(dailyEnterBtn, accent: true);
 			dailyRow.Add(dailyEnterBtn);
+			horizontalFocusOrder.Add(dailyEnterBtn);
 			section.Add(dailyRow);
 
 			VisualElement presetRow = new();
@@ -55,10 +56,12 @@ namespace WitchMendokusai
 				Button saveBtn = new(() => SavePresetSlot(slotIdx)) { text = $"P{slotIdx + 1} 저장" };
 				StyleExpansionButton(saveBtn, accent: false);
 				presetRow.Add(saveBtn);
+				horizontalFocusOrder.Add(saveBtn);
 
 				Button loadBtn = new(() => LoadPresetSlot(slotIdx)) { text = $"P{slotIdx + 1} 불러오기" };
 				StyleExpansionButton(loadBtn, accent: false);
 				presetRow.Add(loadBtn);
+				horizontalFocusOrder.Add(loadBtn);
 			}
 			section.Add(presetRow);
 

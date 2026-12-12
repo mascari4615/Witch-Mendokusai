@@ -88,6 +88,7 @@ namespace WitchMendokusai
 				Debug.Log($"{nameof(AbandonRun)} ({CurDungeon.Name})");
 			}
 			StopFlowFx();
+			UIBossRelicChoice.Close();
 			ResetDungeonAndPlayer();
 		}
 

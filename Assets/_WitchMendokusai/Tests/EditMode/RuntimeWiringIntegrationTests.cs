@@ -113,5 +113,22 @@ namespace WitchMendokusai.Tests
 			Assert.Greater(cfg.OvertimeMaxSpawnRate, 1f);
 			Assert.Greater(cfg.ChallengeBellDurationSeconds, 0f);
 		}
+
+		[Test]
+		public void CombatCooldownsAndCompactDamageFormatWork()
+		{
+			ElementalReactionRules.ResetCooldowns();
+			Assert.IsTrue(ElementalReactionRules.TryConsumeCooldown(42, 10f));
+			Assert.IsFalse(ElementalReactionRules.TryConsumeCooldown(42, 11f));
+			Assert.IsTrue(ElementalReactionRules.TryConsumeCooldown(42, 11.6f));
+
+			EnemyWeaknessRules.ResetCooldowns();
+			Assert.IsTrue(EnemyWeaknessRules.TryConsumeCooldown(99, 5f));
+			Assert.IsFalse(EnemyWeaknessRules.TryConsumeCooldown(99, 5.5f));
+			Assert.IsTrue(EnemyWeaknessRules.TryConsumeCooldown(99, 6.1f));
+
+			Assert.AreEqual("1.2M", UIDungeonResult.FormatCompactDamage(1200000L));
+			Assert.AreEqual("88,000", UIDungeonResult.FormatCompactDamage(88000L));
+		}
 	}
 }
