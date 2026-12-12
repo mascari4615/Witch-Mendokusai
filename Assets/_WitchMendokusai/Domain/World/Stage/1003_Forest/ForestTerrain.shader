@@ -21,6 +21,8 @@ Shader "WM/ForestTerrain"
         _Far ("Distance blend", Float) = 1
         _HeightBlend ("Height blend depth", Float) = 0.2
         _Linear ("Share of plain (soft) blend", Float) = 0
+        _GrassTint ("Grass layer tint (rgb multiply)", Color) = (1, 1, 1, 1)
+        _PathTint ("Path layer tint (rgb multiply)", Color) = (1, 1, 1, 1)
     }
     SubShader
     {
@@ -44,7 +46,7 @@ Shader "WM/ForestTerrain"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             TEXTURE2D(_Wall);
             CBUFFER_START(UnityPerMaterial)
-            float4 _Tiles; float4 _WorldSize; float _Hex; float _Macro; float _Far; float _HeightBlend; float _Linear; float _WallTile; float _WallOn;
+            float4 _Tiles; float4 _WorldSize; float _Hex; float _Macro; float _Far; float _HeightBlend; float _Linear; float _WallTile; float _WallOn; float4 _GrassTint; float4 _PathTint;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; float3 n : NORMAL; };
@@ -107,6 +109,8 @@ Shader "WM/ForestTerrain"
                 float4 c1 = Layer(_L1, xz, _Tiles.y, far);
                 float4 c2 = Layer(_L2, xz, _Tiles.z, far);
                 float4 c3 = Layer(_L3, xz, _Tiles.w, far);
+                // 층별 색 곱 (기본 1). 마을이 풀은 맑게, 길은 옅은 살구빛으로 맞춤
+                c0.rgb *= _GrassTint.rgb; c1.rgb *= _GrassTint.rgb; c2.rgb *= _PathTint.rgb;
                 // 높이 섞기
                 float4 hw = ctl + float4(c0.a, c1.a, c2.a, c3.a) * 0.5;
                 float m = max(max(hw.x, hw.y), max(hw.z, hw.w)) - _HeightBlend;

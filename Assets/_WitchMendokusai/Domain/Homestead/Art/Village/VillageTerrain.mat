@@ -61,6 +61,8 @@ Material:
     - _WallOn: 0
     - _WallTile: 3.2
     m_Colors:
+    - _GrassTint: {r: 1.08, g: 1.06, b: 0.98, a: 1}
+    - _PathTint: {r: 0.98, g: 1.14, b: 1.22, a: 1}
     - _Tiles: {r: 2.6, g: 5, b: 3, a: 2.4}
     - _WorldSize: {r: 0, g: 0, b: 100, a: 100}
   m_BuildTextureStacks: []
