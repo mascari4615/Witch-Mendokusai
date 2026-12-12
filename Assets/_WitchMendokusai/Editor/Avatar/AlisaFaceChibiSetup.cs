@@ -72,6 +72,7 @@ namespace WitchMendokusai.EditorTools
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(FbxPath);
 			if (importer == null)
 				throw new InvalidOperationException("모델이 없음: " + FbxPath);
+			importer.userData = AvatarOutlineNormalImporter.MARKER;
 			importer.globalScale = 1f;
 			importer.useFileScale = true;
 			importer.importCameras = false;

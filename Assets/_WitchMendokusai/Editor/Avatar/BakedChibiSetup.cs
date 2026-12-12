@@ -46,9 +46,9 @@ namespace WitchMendokusai.EditorTools
 		private static readonly Character[] CHARACTERS =
 		{
 			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Face = AvatarFaceCharacters.Yon, IsToon = true },
-			new Character { Key = "ring_chibi", DisplayName = "링 치비", Face = AvatarFaceCharacters.Ring },
+			new Character { Key = "ring_chibi", DisplayName = "링 치비", Face = AvatarFaceCharacters.Ring, IsToon = true },
 			// 티메토의 새 얼굴 부품판. 옛 티메토 (TimetoDummy 폴더, timeto_chibi, TimetoChibiSetup) 는 그대로 두고 새 폴더에 따로 둠
-			new Character { Key = "timeto_face_chibi", DisplayName = "티메토 치비 (얼굴 부품)", Face = AvatarFaceCharacters.Timeto },
+			new Character { Key = "timeto_face_chibi", DisplayName = "티메토 치비 (얼굴 부품)", Face = AvatarFaceCharacters.Timeto, IsToon = true },
 		};
 
 		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring, Timeto)")]

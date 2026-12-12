@@ -124,6 +124,7 @@ namespace WitchMendokusai.EditorTools
 		private static void ImportModel(StringBuilder log)
 		{
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(FBX_PATH);
+			importer.userData = AvatarOutlineNormalImporter.MARKER;
 			importer.globalScale = 1f;
 			importer.useFileScale = true;
 			importer.importCameras = false;

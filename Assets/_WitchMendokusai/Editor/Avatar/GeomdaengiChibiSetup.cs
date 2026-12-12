@@ -15,8 +15,8 @@ namespace WitchMendokusai.EditorTools
 	/// 눈은 열린 모양 다섯 (normal, narrow, sad, happy, x) 의 좌우. 깜빡임 키 (Blink_33, Blink_66, Blink_85) 는 normal, narrow, sad 에만 있고,
 	/// narrow 와 sad 는 모양이 이미 눈꺼풀 닫힘을 담고 있어 표정표의 닫힘 정도는 0 (그 위에 깜빡임만 얹음)
 	/// 표정 일곱 칸은 enum 을 늘리지 않고 매핑: 중립과 놀람은 normal, 기쁨은 ^, 환희는 ^ 와 반짝이, 결의는 narrow, 아픔은 X 와 땀, 슬픔은 sad 와 눈물
-	/// 재질: 몸은 FBX 의 재질 이름과 상관없이 Geomdaengi_Body (URP Unlit + 수리 텍스처), 이름이 FaceVC 인 부품 재질은 Geomdaengi_FaceVC (WM/Vertex Color Unlit)
-	/// 몸 얼굴이 구워진 옛 텍스처 (geomdaengi_basecolor.jpg) 는 더 이 도구가 쓰지 않음. BakedChibiSetup 은 욘과 링만 맡음
+	/// 재질: 몸은 FBX 의 재질 이름과 상관없이 Geomdaengi_Body (WM/Toon Surface + 수리 텍스처), 이름이 FaceVC 인 (빛을 안 받고 빛나는) 부품 재질은 Geomdaengi_FaceVC (WM/Vertex Color Unlit)
+	/// 몸 얼굴이 구워진 옛 텍스처 (geomdaengi_basecolor.jpg) 는 더 이 도구가 쓰지 않음. BakedChibiSetup 은 얼굴 부품 캐릭터를 맡음
 	/// </summary>
 	public static class GeomdaengiChibiSetup
 	{
@@ -35,7 +35,7 @@ namespace WitchMendokusai.EditorTools
 		private const float HAT_SINK_RATIO = 0.03f;
 		private const string FACE_MATERIAL_NAME = "FaceVC";
 		private const string CLIP_PREFIX = "Armature|";
-		private const string BODY_SHADER_NAME = "Universal Render Pipeline/Unlit";
+		private const string BODY_SHADER_NAME = "WM/Toon Surface";
 		private const string FACE_SHADER_NAME = "WM/Vertex Color Unlit";
 		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };
 
@@ -122,6 +122,7 @@ namespace WitchMendokusai.EditorTools
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(FBX_PATH);
 			if (importer == null)
 				throw new InvalidOperationException("모델이 없음: " + FBX_PATH);
+			importer.userData = AvatarOutlineNormalImporter.MARKER;
 			importer.globalScale = 1f;
 			importer.useFileScale = true;
 			importer.importCameras = false;

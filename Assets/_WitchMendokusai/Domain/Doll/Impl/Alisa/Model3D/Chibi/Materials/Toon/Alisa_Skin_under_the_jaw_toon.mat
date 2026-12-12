@@ -38,6 +38,10 @@ Material:
     - _Cutoff: 0.5
     - _DstBlend: 0
     - _LightStrength: 0.95
+    - _OutlineDepthOffset: 0
+    - _OutlineFarDistance: 6
+    - _OutlinePixelWidth: 1.8
+    - _OutlineSmoothNormals: 1
     - _OutlineWidth: 0.0028
     - _RimPower: 3
     - _RimStrength: 0.18
@@ -46,6 +50,8 @@ Material:
     - _ShadowExtend: 0.5
     - _SrcBlend: 1
     - _Surface: 0
+    - _VertexColor: 0
+    - _WM_AvatarFade: 0
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.862745, g: 0.6705882, b: 0.5882352, a: 1}
