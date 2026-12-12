@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -22,26 +21,52 @@ namespace WitchMendokusai
 		public static Dictionary<string, SkillTreeCell> Compute(SkillTree tree, int maxPerRow)
 		{
 			Dictionary<SkillTreeNode, int> depths = new();
-			foreach (SkillTreeNode node in tree.Nodes)
-				DepthOf(node, depths);
+			for (int i = 0; i < tree.Nodes.Count; i++)
+				DepthOf(tree.Nodes[i], depths);
+
+			SortedDictionary<int, List<SkillTreeNode>> layers = new();
+			for (int i = 0; i < tree.Nodes.Count; i++)
+			{
+				SkillTreeNode node = tree.Nodes[i];
+				int depth = depths[node];
+				if (layers.TryGetValue(depth, out List<SkillTreeNode> list) == false)
+				{
+					list = new List<SkillTreeNode>();
+					layers[depth] = list;
+				}
+				list.Add(node);
+			}
 
 			Dictionary<string, SkillTreeCell> cells = new();
 			int row = 0;
-			foreach (IGrouping<int, SkillTreeNode> layer in tree.Nodes.GroupBy(node => depths[node]).OrderBy(group => group.Key))
+			int safeMaxPerRow = Mathf.Max(1, maxPerRow);
+			foreach (KeyValuePair<int, List<SkillTreeNode>> layerPair in layers)
 			{
-				List<SkillTreeNode> ordered = layer.OrderBy(node => ParentColumn(node, cells)).ToList();
-				for (int start = 0; start < ordered.Count; start += maxPerRow)
+				List<SkillTreeNode> ordered = layerPair.Value;
+				ordered.Sort((a, b) => ParentColumn(a, cells).CompareTo(ParentColumn(b, cells)));
+				for (int start = 0; start < ordered.Count; start += safeMaxPerRow)
 				{
-					List<SkillTreeNode> chunk = ordered.Skip(start).Take(maxPerRow).ToList();
-					for (int i = 0; i < chunk.Count; i++)
-						cells.Add(chunk[i].Id, new SkillTreeCell(i - (chunk.Count - 1) / 2f, row));
+					int count = Mathf.Min(safeMaxPerRow, ordered.Count - start);
+					for (int i = 0; i < count; i++)
+						cells.Add(ordered[start + i].Id, new SkillTreeCell(i - (count - 1) / 2f, row));
 					row++;
 				}
 			}
 			return cells;
 		}
 
-		public static int RowCount(Dictionary<string, SkillTreeCell> cells) => cells.Count == 0 ? 0 : cells.Values.Max(cell => cell.Row) + 1;
+		public static int RowCount(Dictionary<string, SkillTreeCell> cells)
+		{
+			if (cells == null || cells.Count == 0)
+				return 0;
+			int maxRow = 0;
+			foreach (SkillTreeCell cell in cells.Values)
+			{
+				if (cell.Row > maxRow)
+					maxRow = cell.Row;
+			}
+			return maxRow + 1;
+		}
 
 		// 방향에 노드가 없으면 null
 		public static string Next(Dictionary<string, SkillTreeCell> cells, string from, Vector2Int direction)
@@ -79,16 +104,30 @@ namespace WitchMendokusai
 				return depth;
 
 			depth = 0;
-			foreach (SkillTreeRequirement requirement in node.Requirements.Where(requirement => requirement.IsExternal == false))
-				depth = Mathf.Max(depth, DepthOf(requirement.Node, depths) + 1);
+			for (int i = 0; i < node.Requirements.Count; i++)
+			{
+				SkillTreeRequirement requirement = node.Requirements[i];
+				if (requirement.IsExternal == false)
+					depth = Mathf.Max(depth, DepthOf(requirement.Node, depths) + 1);
+			}
 			depths.Add(node, depth);
 			return depth;
 		}
 
 		private static float ParentColumn(SkillTreeNode node, Dictionary<string, SkillTreeCell> cells)
 		{
-			List<SkillTreeNode> parents = node.Requirements.Where(requirement => requirement.IsExternal == false).Select(requirement => requirement.Node).ToList();
-			return parents.Count == 0 ? 0f : parents.Average(parent => cells[parent.Id].Column);
+			float sum = 0f;
+			int count = 0;
+			for (int i = 0; i < node.Requirements.Count; i++)
+			{
+				SkillTreeRequirement requirement = node.Requirements[i];
+				if (requirement.IsExternal == false && cells.TryGetValue(requirement.Node.Id, out SkillTreeCell cell))
+				{
+					sum += cell.Column;
+					count++;
+				}
+			}
+			return count == 0 ? 0f : sum / count;
 		}
 	}
 }

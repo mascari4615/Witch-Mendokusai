@@ -42,6 +42,11 @@ namespace WitchMendokusai.Idle
 					return null;
 			}
 
+			if (string.IsNullOrWhiteSpace(payload))
+			{
+				return null;
+			}
+
 			try
 			{
 				return JsonUtility.FromJson<IdleSaveData>(payload);

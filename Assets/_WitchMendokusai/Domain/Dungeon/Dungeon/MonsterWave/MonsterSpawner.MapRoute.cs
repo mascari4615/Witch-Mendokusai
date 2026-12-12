@@ -35,8 +35,9 @@ namespace WitchMendokusai
 			Vector3 bodyOffset = new Vector3(startGround.x - body.position.x, startGround.y + lift - footHeight, startGround.z - body.position.z);
 			bottom += bodyOffset;
 			top += bodyOffset;
-			float spacing = Mathf.Min(config.RouteSampleSpacing, radius);
-			int samples = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(startGround, endGround) / spacing));
+			float spacing = Mathf.Max(0.01f, Mathf.Min(config.RouteSampleSpacing, radius));
+			float routeDist = Vector3.Distance(startGround, endGround);
+			int samples = routeDist <= 0.0001f ? 1 : Mathf.Max(1, Mathf.CeilToInt(routeDist / spacing));
 			if (samples > config.RouteMaxSamples)
 				throw new System.InvalidOperationException($"길 표본 {samples}개, 상한 {config.RouteMaxSamples}. {nameof(MapObjectSettings.RouteMaxSamples)} 또는 오브젝트 거리 확인");
 			Vector3 previousGround = startGround;

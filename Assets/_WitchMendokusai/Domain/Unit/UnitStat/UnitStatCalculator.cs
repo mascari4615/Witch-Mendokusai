@@ -52,13 +52,11 @@ namespace WitchMendokusai
 
 		private void UpdateStatDoll(Unit unitData, UnitStat unitStat)
 		{
-			// TODO: 인형 스탯 계산
+			// 인형 런타임 스탯은 기본 InitStatInfos와 장비/시너지 보정으로 유지
 		}
 
 		private void UpdateStatMonster(Unit unitData, UnitStat unitStat)
 		{
-			// TODO: 몬스터 스탯 계산
-
 			// 던전 Context 등을 계산. DungeonManager 가 spawn 안 된 상태 (Lobby / Loading / World
 			// 안 DungeonManager.Awake 전 race) = 일반 monster default — Context 무관 스탯 그대로.
 			if (DungeonManager.TryGetExistingInstance(out DungeonManager dungeonManager) == false)
@@ -66,14 +64,17 @@ namespace WitchMendokusai
 			DungeonContext context = dungeonManager.Context;
 			if (context != null)
 			{
-				double percentage = (double)unitStat[UnitStatType.HP_CUR] / unitStat[UnitStatType.HP_MAX];
+				int prevMaxHp = unitStat[UnitStatType.HP_MAX];
+				double rawRatio = prevMaxHp > 0 ? (double)unitStat[UnitStatType.HP_CUR] / prevMaxHp : 1.0;
+				double percentage = rawRatio < 0.0 ? 0.0 : (rawRatio > 1.0 ? 1.0 : rawRatio);
 				// 생성 시점 경과 분에 비례해 체력 성장 (SurvivalRunRules). 예전 3분 계단 0.7배는 위기가 없어 교체 (2026-11-16)
 				// 판 제한 시간에서 멈춤. 살아 있는 보스가 시간이 지날수록 계속 단단해지지 않게
 				double limitMinutes = context.InitialDungeonTime.TotalMinutes;
 				double growthMinutes = limitMinutes > 0 ? System.Math.Min(context.ElapsedTime.TotalMinutes, limitMinutes) : context.ElapsedTime.TotalMinutes;
 				double hpMultiplier = dungeonManager.RunRules.EnemyHpMultiplier(growthMinutes);
-				unitStat[UnitStatType.HP_MAX] = (int)(unitStat[UnitStatType.HP_MAX_STAT] * hpMultiplier);
-				unitStat[UnitStatType.HP_CUR] = (int)(unitStat[UnitStatType.HP_MAX] * percentage);
+				int scaledMaxHp = Mathf.Max(1, (int)(unitStat[UnitStatType.HP_MAX_STAT] * hpMultiplier));
+				unitStat[UnitStatType.HP_MAX] = scaledMaxHp;
+				unitStat[UnitStatType.HP_CUR] = Mathf.Clamp((int)(scaledMaxHp * percentage), 1, scaledMaxHp);
 				// SetHp((int)(unitStat[UnitStatType.HP_MAX] * percentage));
 
 				// 기반 스탯을 기반으로 런타임 스탯 계산

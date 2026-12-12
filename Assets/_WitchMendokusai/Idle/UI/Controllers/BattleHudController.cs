@@ -102,25 +102,33 @@ namespace WitchMendokusai.Idle.UI
 		public void Render(IdleSnapshot snapshot)
 		{
 			opCode.text = content.OperationCodeText(snapshot.Stage);
-			opName.text = content.BattleGradeText(snapshot.MaxTierNow, snapshot.TierCeiling);
-			stepLabel.text = content.StageText(snapshot.Stage);
+			SetTextIfChanged(opName, content.BattleGradeText(snapshot.MaxTierNow, snapshot.TierCeiling));
+			SetTextIfChanged(stepLabel, content.StageText(snapshot.Stage));
 			stepBack.SetEnabled(canGoToStage(snapshot.Stage - 1));
 			stepForward.SetEnabled(snapshot.Stage < snapshot.BestStage
 				&& canGoToStage(snapshot.Stage + 1));
 
 			bool repeating = snapshot.HoldingStage || snapshot.Repeating;
-			repeatButton.text = content.RepeatText(repeating);
+			SetTextIfChanged(repeatButton, content.RepeatText(repeating));
 			repeatButton.EnableInClassList("idle-toggle--on", repeating);
-			goldValue.text = BigNumberText.Format(snapshot.Resource);
+			SetTextIfChanged(goldValue, BigNumberText.Format(snapshot.Resource));
 			lastIncomePerSecond = snapshot.IncomePerSecond;
 			autoCastButton.EnableInClassList("idle-icon-button--on", snapshot.AutoCast);
-			speedButton.text = content.SpeedChipText(snapshot.Speed);
-			costLabel.text = content.CostText(snapshot.Cost, snapshot.CostMax);
+			SetTextIfChanged(speedButton, content.SpeedChipText(snapshot.Speed));
+			SetTextIfChanged(costLabel, content.CostText(snapshot.Cost, snapshot.CostMax));
 			costFill.style.width = new StyleLength(new Length(
 				snapshot.CostMax > 0d ? (float)(snapshot.Cost / snapshot.CostMax * 100d) : 0f,
 				LengthUnit.Percent));
 			RenderEnemy(snapshot);
 			RenderDungeon(snapshot);
+		}
+
+		private static void SetTextIfChanged(TextElement element, string next)
+		{
+			if (element != null && element.text != next)
+			{
+				element.text = next;
+			}
 		}
 
 		/// <summary>던전 판 도는 동안만 칸 이름과 남은 시간, 나가기 (changes/idle-dungeon-run v2)</summary>

@@ -24,11 +24,9 @@ namespace WitchMendokusai
 			this.timeManager = timeManager;
 		}
 
-		// TODO: [SerializeField] private bool resetFilterOnEnable = true;
-
 		private readonly List<RuntimeQuest> filteredQuests = new();
 
-		private RuntimeQuest CurQuest => filteredQuests.ElementAtOrDefault(CurSlotIndex);
+		private RuntimeQuest CurQuest => CurSlotIndex >= 0 && CurSlotIndex < filteredQuests.Count ? filteredQuests[CurSlotIndex] : null;
 
 		public override void Init()
 		{

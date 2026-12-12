@@ -59,14 +59,22 @@ namespace WitchMendokusai
 			stamps.Clear();
 		}
 
+		private bool disposed;
+
 		public void Dispose()
 		{
+			if (disposed)
+				return;
+			disposed = true;
 			Clear();
-			UnityEngine.Object.Destroy(material);
+			if (material != null)
+				UnityEngine.Object.Destroy(material);
 		}
 
 		private void Bake(Sprite sprite, RenderTexture target)
 		{
+			if (disposed || sprite == null || sprite.texture == null || material == null)
+				return;
 			Texture2D texture = sprite.texture;
 			Rect rect = UvBoundsOf(sprite);
 			material.CopyPropertiesFromMaterial(settings.StampMaterial);

@@ -65,8 +65,12 @@ namespace WitchMendokusai.Idle.UI
 		public void Render(IdleSnapshot snapshot)
 		{
 			IdleAdviceResult advice = IdleAdvice.NextStep(snapshot);
-			logLabel.text = content.AdviceText(
+			string nextLog = content.AdviceText(
 				advice.Step, advice.Amount, content.DescribeSpan(advice.Amount));
+			if (logLabel.text != nextLog)
+			{
+				logLabel.text = nextLog;
+			}
 			for (int index = 0; index < speedButtons.Count; index++)
 			{
 				speedButtons[index].EnableInClassList("idle-settings-speed--selected",

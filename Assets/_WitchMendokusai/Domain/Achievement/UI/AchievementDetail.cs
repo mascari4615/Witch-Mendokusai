@@ -123,8 +123,11 @@ namespace WitchMendokusai
 
 			medal.Show(achievement, tier);
 			pinnedChip.style.display = manager.Wall.IsPinned(achievement.ID) ? DisplayStyle.Flex : DisplayStyle.None;
-			categoryIcon.style.backgroundImage = new StyleBackground(achievement.Category.Sprite);
-			categoryLabel.text = achievement.Category.Name;
+			if (achievement.Category != null)
+			{
+				categoryIcon.style.backgroundImage = new StyleBackground(achievement.Category.Sprite);
+				categoryLabel.text = achievement.Category.Name;
+			}
 			nameLabel.text = concealed ? AchievementCard.HIDDEN_NAME : achievement.Name;
 			storyLabel.text = concealed ? HIDDEN_STORY : achievement.Description;
 			conditionLabel.text = concealed ? string.Empty : achievement.Condition;
@@ -141,7 +144,8 @@ namespace WitchMendokusai
 			else
 			{
 				string nextName = AchievementTiers.NameOf(tier + 1, achievement.MaxTier);
-				string left = $"{achievement.TierTargets[tier] - value}";
+				int nextTarget = (achievement.TierTargets != null && tier < achievement.TierTargets.Count) ? achievement.TierTargets[tier] : value;
+				string left = $"{Mathf.Max(0, nextTarget - value)}";
 				tierLabel.text = tier == 0 ? $"아직, {(string.IsNullOrEmpty(nextName) ? "달성" : nextName)}까지 {left} 남음" : $"{tierName} 단계, {nextName}까지 {left} 남음";
 			}
 

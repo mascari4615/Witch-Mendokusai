@@ -376,6 +376,7 @@ namespace WitchMendokusai.Idle
 		private void OnDisable()
 		{
 			if (holder != null) { BattleVisualFactory.Kill(holder.gameObject); }
+			BattleVisualFactory.DestroyMaterial(ref groundMaterial);
 			holder = null;
 			battleRoot = null;
 			worldRoot = null;

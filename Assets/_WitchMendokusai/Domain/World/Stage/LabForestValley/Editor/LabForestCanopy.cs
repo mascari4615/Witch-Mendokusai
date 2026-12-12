@@ -215,6 +215,7 @@ namespace WitchMendokusai
 			Vector3 axis = (top - bottom).normalized;
 			Vector3 right = Vector3.Cross(axis, Vector3.forward).normalized;
 			Vector3 forward = Vector3.Cross(axis, right);
+			float heightUv = Vector3.Distance(top, bottom) * .7f;
 			for (int side = 0; side < sides; side++)
 			{
 				float a = side * 2f * Mathf.PI / sides;
@@ -223,9 +224,9 @@ namespace WitchMendokusai
 				Vector3 second = right * Mathf.Cos(b) + forward * Mathf.Sin(b);
 				Color32 tint = Color32.Lerp(RGB(73, 61, 54), RGB(136, 103, 74), .5f + .5f * Mathf.Sin(a * 3f));
 				int face = mesh.Add(bottom + first * baseWidth, tint, Vector2.zero);
-				mesh.Add(top + first * tipWidth, tint, new Vector2(0f, Vector3.Distance(top, bottom) * .7f));
+				mesh.Add(top + first * tipWidth, tint, new Vector2(0f, heightUv));
 				mesh.Add(bottom + second * baseWidth, tint, new Vector2(.33f, 0f));
-				mesh.Add(top + second * tipWidth, tint, new Vector2(.33f, Vector3.Distance(top, bottom) * .7f));
+				mesh.Add(top + second * tipWidth, tint, new Vector2(.33f, heightUv));
 				mesh.Quad(face, face + 2, face + 1, face + 3);
 			}
 		}

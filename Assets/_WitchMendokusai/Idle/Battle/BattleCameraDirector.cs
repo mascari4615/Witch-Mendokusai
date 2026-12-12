@@ -124,9 +124,20 @@ namespace WitchMendokusai.Idle
 		///
 		/// ★ 새 적을 이 밖에 세우려고. 화면 비율이 달라도 (에디터 넓은 Game 뷰, 세로 폰) 늘 밖
 		/// </summary>
+		private Camera cachedMainCamera;
+
+		private Camera ResolveMainCamera()
+		{
+			if (cachedMainCamera == null || cachedMainCamera.isActiveAndEnabled == false)
+			{
+				cachedMainCamera = Camera.main;
+			}
+			return cachedMainCamera;
+		}
+
 		public float GroundRightEdgeX(Transform worldRoot)
 		{
-			Camera camera = brain != null ? brain.OutputCamera : Camera.main;
+			Camera camera = brain != null && brain.OutputCamera != null ? brain.OutputCamera : ResolveMainCamera();
 			if (camera == null)
 			{
 				return float.NaN;
@@ -180,7 +191,7 @@ namespace WitchMendokusai.Idle
 		/// <summary>메인 카메라에 두뇌를 단다. 이미 있으면 섞는 시간만 맞춘다</summary>
 		private void EnsureBrain()
 		{
-			Camera main = Camera.main;
+			Camera main = ResolveMainCamera();
 			if (main == null)
 			{
 				return;

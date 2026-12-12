@@ -77,7 +77,9 @@ namespace WitchMendokusai
 			a = matrix.MultiplyPoint3x4(a);
 			b = matrix.MultiplyPoint3x4(b);
 			c = matrix.MultiplyPoint3x4(c);
-			Vector3 normal = FaceNormal(b - a, c - a);
+			Vector3 ab = b - a;
+			Vector3 ac = c - a;
+			Vector3 normal = FaceNormal(ab, ac);
 			float v = atlas.RowV(row);
 			float uStart = (float)random.NextDouble();
 			int start = vertices.Count;
@@ -87,8 +89,8 @@ namespace WitchMendokusai
 			for (int i = 0; i < 3; i++)
 				normals.Add(normal);
 			uvs.Add(new Vector2(uStart, v));
-			uvs.Add(new Vector2(uStart + Vector3.Distance(a, b) * grainPerMeter, v));
-			uvs.Add(new Vector2(uStart + Vector3.Distance(a, c) * grainPerMeter * .5f, v));
+			uvs.Add(new Vector2(uStart + ab.magnitude * grainPerMeter, v));
+			uvs.Add(new Vector2(uStart + ac.magnitude * grainPerMeter * .5f, v));
 			triangles.Add(start);
 			triangles.Add(start + 1);
 			triangles.Add(start + 2);

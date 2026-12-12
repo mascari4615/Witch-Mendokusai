@@ -68,6 +68,8 @@ namespace WitchMendokusai
 		/// </summary>
 		public int Add(IItemData itemData, int amount = 1)
 		{
+			if (itemData == null || amount <= 0)
+				return amount;
 			int excess = Core.Add(itemData, amount);
 			OnItemAdded((ItemData)itemData);
 

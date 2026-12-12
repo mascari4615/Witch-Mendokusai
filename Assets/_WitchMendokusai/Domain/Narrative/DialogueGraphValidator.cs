@@ -96,6 +96,13 @@ namespace WitchMendokusai
 			}
 			return count;
 		}
+
+		public string FormatSummary()
+		{
+			if (issues.Count == 0)
+				return "정상";
+			return $"오류 {ErrorCount}건, 경고 {WarningCount}건";
+		}
 	}
 
 	/// <summary>

@@ -59,6 +59,18 @@ namespace WitchMendokusai.Idle
 			return made;
 		}
 
+		public static void DestroyMaterial(ref Material material)
+		{
+			if (material != null)
+			{
+				if (Application.isPlaying)
+					Object.Destroy(material);
+				else
+					Object.DestroyImmediate(material);
+				material = null;
+			}
+		}
+
 		/// <summary>충격 알갱이 하나. 작은 정팔면체</summary>
 		public static Mesh BuildImpactMesh()
 		{

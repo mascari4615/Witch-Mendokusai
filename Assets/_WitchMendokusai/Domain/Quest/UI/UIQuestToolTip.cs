@@ -23,10 +23,10 @@ namespace WitchMendokusai
 			if (workButton != null)
 				workButton.onClick.AddListener(() =>
 				{
-					// TODO: 어떤 인형이 일을 할지
-					if (curQuest.State != RuntimeQuestState.CanWork)
+					if (curQuest == null || curQuest.State != RuntimeQuestState.CanWork)
 						return;
 
+					UiSfx.Play(UiSfxEvent.Confirm);
 					curQuest.StartWork(0);
 					UpdateUI();
 				});
@@ -34,9 +34,10 @@ namespace WitchMendokusai
 			if (rewardButton != null)
 				rewardButton.onClick.AddListener(() =>
 				{
-					if (curQuest.State != RuntimeQuestState.CanComplete)
+					if (curQuest == null || curQuest.State != RuntimeQuestState.CanComplete)
 						return;
 
+					UiSfx.Play(UiSfxEvent.Confirm);
 					curQuest.Complete();
 					UpdateUI();
 				});

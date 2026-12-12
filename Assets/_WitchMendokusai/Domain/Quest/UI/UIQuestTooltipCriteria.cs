@@ -50,22 +50,23 @@ namespace WitchMendokusai
 					switch (criteria[i].Criteria)
 					{
 						case IntCriteria intCriteria:
-							// HACK, TODO: Refactor
-							criteriaSprite = GetGameStatData(GameStatType.VILLAGE_QUEST_EXP).Sprite;
-							criteriaName = intCriteria.IntVariable.Name;
+							GameStatData expStat = GetGameStatData(GameStatType.VILLAGE_QUEST_EXP);
+							criteriaSprite = expStat != null ? expStat.Sprite : null;
+							criteriaName = intCriteria.IntVariable != null ? intCriteria.IntVariable.Name : string.Empty;
 							break;
 						case ItemCountCriteria itemCountCriteria:
-							criteriaSprite = GetItemData(itemCountCriteria.ItemID).Sprite;
-							criteriaName = GetItemData(itemCountCriteria.ItemID).Name;
+							ItemData itemData = GetItemData(itemCountCriteria.ItemID);
+							criteriaSprite = itemData != null ? itemData.Sprite : null;
+							criteriaName = itemData != null ? itemData.Name : string.Empty;
 							break;
 						case StatCriteria statCriteria:
-							// HACK
-							criteriaSprite = GetGameStatData(GameStatType.VILLAGE_QUEST_EXP).Sprite;
+							GameStatData statIcon = GetGameStatData(GameStatType.VILLAGE_QUEST_EXP);
+							criteriaSprite = statIcon != null ? statIcon.Sprite : null;
 							criteriaName = StatDisplayName.Get(statCriteria.Type);
 							break;
 						case GameStatCriteria gameStatCriteria:
-							// HACK
-							criteriaSprite = GetGameStatData(GameStatType.VILLAGE_QUEST_EXP).Sprite;
+							GameStatData gameStatIcon = GetGameStatData(GameStatType.VILLAGE_QUEST_EXP);
+							criteriaSprite = gameStatIcon != null ? gameStatIcon.Sprite : null;
 							criteriaName = StatDisplayName.Get(gameStatCriteria.Type);
 							break;
 					}

@@ -345,7 +345,11 @@ namespace WitchMendokusai
 			RefreshAll(jumpCursor: false);
 
 			if (result.UnplacedAmount > 0)
+			{
+				if (result.Net == 0)
+					UiSfx.Play(UiSfxEvent.PurchaseFail);
 				view.Pop("가방이 가득 찼습니다.", warning: true);
+			}
 			else
 				view.Pop(result.Net >= 0 ? $"+ {result.Net:N0}" : $"- {-result.Net:N0}", warning: false);
 		}

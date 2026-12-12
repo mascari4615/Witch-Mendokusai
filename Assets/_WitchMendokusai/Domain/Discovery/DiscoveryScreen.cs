@@ -304,6 +304,8 @@ namespace WitchMendokusai
 
 		private void OpenEntry(EntryDescriptor entry)
 		{
+			if (entry == null)
+				return;
 			UiSfx.Play(UiSfxEvent.WindowOpen);
 			ShowEntry(entry);
 			FocusLater(backButton);

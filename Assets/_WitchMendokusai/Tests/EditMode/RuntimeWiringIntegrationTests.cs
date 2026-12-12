@@ -227,5 +227,19 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(0, NPCUtil.GetDungeons(null).Count);
 			Assert.AreEqual(0, NPCUtil.GetMinigameEntries(null).Count);
 		}
+
+		[Test]
+		public void SkillTreeLayoutAndDialogueSummaryWork()
+		{
+			SkillTree emptyTree = new(2001);
+			System.Collections.Generic.Dictionary<string, SkillTreeCell> cells = SkillTreeLayout.Compute(emptyTree, 3);
+			Assert.AreEqual(0, SkillTreeLayout.RowCount(cells));
+
+			DialogueGraphValidationResult result = new();
+			Assert.AreEqual("정상", result.FormatSummary());
+			result.Add(new DialogueGraphIssue(DialogueGraphIssueKind.NoStartNode, WitchMendokusai.NodeGraph.NodeGraphIssueSeverity.Error, "no start"));
+			result.Add(new DialogueGraphIssue(DialogueGraphIssueKind.UnreachableNode, WitchMendokusai.NodeGraph.NodeGraphIssueSeverity.Warning, "unreachable"));
+			Assert.AreEqual("오류 1건, 경고 1건", result.FormatSummary());
+		}
 	}
 }

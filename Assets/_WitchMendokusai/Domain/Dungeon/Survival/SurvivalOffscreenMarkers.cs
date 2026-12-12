@@ -243,7 +243,7 @@ namespace WitchMendokusai
 				Target = target,
 				Kind = kind,
 				Color = color,
-				Distance = Vector3.Distance(playerPosition, worldPosition),
+				Distance = (playerPosition - worldPosition).sqrMagnitude,
 				Position = position,
 				Angle = angle
 			});
@@ -375,7 +375,7 @@ namespace WitchMendokusai
 			}
 
 			// 1 가까움, 0 멂
-			float nearness = Mathf.InverseLerp(config.OffscreenFarDistance, config.OffscreenNearDistance, candidate.Distance);
+			float nearness = Mathf.InverseLerp(config.OffscreenFarDistance, config.OffscreenNearDistance, Mathf.Sqrt(candidate.Distance));
 			float scale = Mathf.Lerp(config.OffscreenFarScale, config.OffscreenNearScale, nearness) * KindScale(config, candidate.Kind);
 			if (candidate.Kind == MarkerKind.Boss)
 				scale *= ComputeBossPulseScale(nearness, Time.unscaledTime, config.OffscreenBossPulseNearThreshold, config.OffscreenBossPulseAmplitude, config.OffscreenBossPulseSpeed);

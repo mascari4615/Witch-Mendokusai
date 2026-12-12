@@ -124,9 +124,7 @@ namespace WitchMendokusai
 			GameObject targetStage = stage.Prefab.gameObject;
 			CurStageObject = objectPoolManager.Spawn(targetStage).GetComponent<StageObject>();
 
-			// 새로운 스테이지 B 위치 변환
-			// TODO:
-			// Vector3 portalTPPos = stage.Prefab.Portals[spawnPortalIndex].TpPos.position;
+			// 새로운 스테이지 B 위치 계산
 			Vector3 newStagePos;
 			{
 				if (isBackToLastStage == true)
@@ -136,17 +134,25 @@ namespace WitchMendokusai
 				else
 				{
 					Portal[] portals = stage.Prefab.Portals;
-					if (portals.Length == 0)
+					if (portals == null || portals.Length == 0)
 					{
 						newStagePos = playerPosition;
 					}
 					else
 					{
-						Portal targetPortal = stage.Prefab.Portals.FirstOrDefault(p => p.TargetStage == LastStage);
+						Portal targetPortal = null;
+						for (int i = 0; i < portals.Length; i++)
+						{
+							if (portals[i] != null && portals[i].TargetStage == LastStage)
+							{
+								targetPortal = portals[i];
+								break;
+							}
+						}
 						if (targetPortal == null)
-							targetPortal = stage.Prefab.Portals[0]; // 임의로 첫 번째 포탈 선택 - KarmoDDrine 2026-01-01
+							targetPortal = portals[0]; // 기본 첫 번째 포탈 선택
 
-						Vector3 portalTPPos = targetPortal.TpPos.position;
+						Vector3 portalTPPos = targetPortal != null && targetPortal.TpPos != null ? targetPortal.TpPos.position : Vector3.zero;
 						newStagePos = playerPosition - portalTPPos;
 					}
 				}

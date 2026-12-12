@@ -157,6 +157,9 @@ namespace WitchMendokusai
 		/// </summary>
 		private void EnsureStudioListener()
 		{
+			if (lastListenerCamera != null && lastListenerCamera.isActiveAndEnabled)
+				return;
+
 			Camera camera = Camera.main;
 			if (camera == null || camera == lastListenerCamera)
 				return;
