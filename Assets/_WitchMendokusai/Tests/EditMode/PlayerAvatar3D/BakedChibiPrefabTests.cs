@@ -12,6 +12,8 @@ namespace WitchMendokusai.Tests
 	{
 		private const string MODEL_ROOT = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/";
 		private const string HEAD_NAME = "Head";
+		// 빛을 받는 툰 재질을 쓰는 캐릭터. 나머지는 조명 없는 재질
+		private const string TOON_ENTRY_ID = "yon_chibi";
 		private static readonly string[] PARAMETERS = { "MOVE", "RUN", "CHANNELING", "DEAD", "HIT", "WIN", "SLASH" };
 		private static readonly string[] STATES = { "Idle", "Walk", "Run", "Cast", "Slash", "Hit", "Victory", "Defeat" };
 
@@ -66,7 +68,7 @@ namespace WitchMendokusai.Tests
 		}
 
 		[TestCaseSource(nameof(CASES))]
-		public void Every_renderer_uses_an_unlit_material_with_the_base_color_texture(string entryId, string relativePath)
+		public void Every_renderer_uses_the_body_material_of_its_character_with_the_base_color_texture(string entryId, string relativePath)
 		{
 			GameObject prefab = LoadPrefab(relativePath);
 			Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
@@ -83,7 +85,7 @@ namespace WitchMendokusai.Tests
 				foreach (Material material in renderer.sharedMaterials)
 				{
 					Assert.That(material, Is.Not.Null, entryId + " " + renderer.name);
-					Assert.That(material.shader.name, Is.EqualTo("WM/Avatar Unlit"), entryId);
+					Assert.That(material.shader.name, Is.EqualTo(entryId == TOON_ENTRY_ID ? "WM/Toon Surface" : "WM/Avatar Unlit"), entryId);
 					Assert.That(material.GetTexture("_BaseMap"), Is.Not.Null, entryId + " 텍스처");
 				}
 			}

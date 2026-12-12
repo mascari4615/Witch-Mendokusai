@@ -1,6 +1,8 @@
 // Toon surface for native content: a lit side and a tinted shade side with an adjustable boundary, an optional rim light, a band highlight for hair, and an inverted-hull outline.
 // Property names for the base map, color, cull, blend and alpha clip match the standard surface factory, so it can replace the lit or unlit shader.
 // The outline, band highlight, shade richness and vertex color stay off at their defaults, so existing materials look as before.
+// _WM_AvatarFade is set per renderer for characters near the camera (WMAvatarFade.hlsl), 0 leaves the surface as is.
+// _OutlineSmoothNormals reads the outline direction from the tangent, where the model importer baked position-averaged normals.
 // Vertex color (keyword _VERTEXCOLOR) multiplies the base color by the mesh color, for flat-colored parts such as face strokes that carry no texture.
 Shader "WM/Toon Surface"
 {
@@ -21,6 +23,8 @@ Shader "WM/Toon Surface"
         _BandWidth ("Band highlight width", Range(0.02, 0.5)) = 0.12
         _OutlineWidth ("Outline width", Range(0, 0.02)) = 0
         _OutlineTint ("Outline tint", Color) = (0.35, 0.3, 0.32, 1)
+        [ToggleUI] _OutlineSmoothNormals ("Outline uses baked smooth normals", Float) = 0
+        [HideInInspector] _WM_AvatarFade ("Avatar fade (set per renderer)", Float) = 0
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.5
         [Toggle(_VERTEXCOLOR)] _VertexColor ("Multiply by vertex color", Float) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
@@ -38,6 +42,8 @@ Shader "WM/Toon Surface"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "Assets/_WitchMendokusai/Core/Shaders/WMAvatarFade.hlsl"
+        #include "Assets/_WitchMendokusai/Core/Shaders/WMToonLight.hlsl"
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -59,6 +65,8 @@ Shader "WM/Toon Surface"
             half _OutlineWidth;
             half4 _OutlineTint;
             half _Cutoff;
+            half _OutlineSmoothNormals;
+            float _WM_AvatarFade;
         CBUFFER_END
 
         struct Attributes
@@ -67,6 +75,7 @@ Shader "WM/Toon Surface"
             float3 normalOS : NORMAL;
             float2 uv : TEXCOORD0;
             half4 color : COLOR;
+            float4 tangentOS : TANGENT;
         };
 
         struct Varyings
@@ -76,6 +85,7 @@ Shader "WM/Toon Surface"
             float3 normalWS : TEXCOORD1;
             float3 positionWS : TEXCOORD2;
             half4 color : COLOR;
+            float fogFactor : TEXCOORD3;
         };
         ENDHLSL
 
@@ -93,6 +103,7 @@ Shader "WM/Toon Surface"
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local _VERTEXCOLOR
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fog
 
             Varyings vert(Attributes input)
             {
@@ -103,6 +114,7 @@ Shader "WM/Toon Surface"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.color = input.color;
+                output.fogFactor = ComputeFogFactor(position.positionCS.z);
                 return output;
             }
 
@@ -115,20 +127,12 @@ Shader "WM/Toon Surface"
                 #if defined(_ALPHATEST_ON)
                     clip(base.a - _Cutoff);
                 #endif
+                WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
                 float3 normal = normalize(input.normalWS);
                 normal = isFrontFace ? normal : -normal;
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
-                half facing = dot(normal, light.direction) * 0.5h + 0.5h;
-                // A larger extent moves the boundary up so more of the surface falls into the shade side.
-                half boundary = lerp(0.3h, 0.7h, _ShadowExtend);
-                half lit = smoothstep(boundary - _ShadeSoftness, boundary + _ShadeSoftness, facing) * light.shadowAttenuation;
-                half3 shade = base.rgb * _ShadowColor.rgb;
-                // Richness pushes the shade side away from grey so it keeps a colour of its own.
-                half shadeLuma = dot(shade, half3(0.299h, 0.587h, 0.114h));
-                shade = max(0, lerp(shadeLuma.xxx, shade, 1.0h + _ShadeRichness));
-                half3 color = lerp(shade, base.rgb, lit);
-                half3 lighting = light.color * _LightStrength + SampleSH(normal) * _AmbientStrength;
-                color *= lighting;
+                half lit;
+                half3 color = WMToonLight(base.rgb, normal, light, _ShadowColor.rgb, _ShadowExtend, _ShadeSoftness, _ShadeRichness, _LightStrength, _AmbientStrength, lit);
                 half3 view = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength * lit;
                 color += rim * light.color;
@@ -136,6 +140,7 @@ Shader "WM/Toon Surface"
                 half viewHeight = mul((float3x3)UNITY_MATRIX_V, normal).y;
                 half band = 1.0h - smoothstep(0.0h, _BandWidth, abs(viewHeight - _BandHeight));
                 color += band * _BandStrength * lit * lerp(base.rgb, half3(1, 1, 1), 0.6h) * light.color;
+                color = MixFog(color, input.fogFactor);
                 return half4(color, base.a);
             }
             ENDHLSL
@@ -152,13 +157,15 @@ Shader "WM/Toon Surface"
             HLSLPROGRAM
             #pragma vertex vertOutline
             #pragma fragment fragOutline
+            #pragma multi_compile_fog
             #pragma shader_feature_local_fragment _ALPHATEST_ON
 
             Varyings vertOutline(Attributes input)
             {
                 Varyings output;
                 float4 clip = TransformObjectToHClip(input.positionOS.xyz);
-                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                float3 outlineNormalOS = _OutlineSmoothNormals > 0.5h ? input.tangentOS.xyz : input.normalOS;
+                float3 normalWS = TransformObjectToWorldNormal(outlineNormalOS);
                 float2 direction = mul((float3x3)UNITY_MATRIX_VP, normalWS).xy;
                 direction = normalize(direction + 1e-5);
                 float aspect = _ScreenParams.y / _ScreenParams.x;
@@ -168,6 +175,7 @@ Shader "WM/Toon Surface"
                 output.normalWS = normalWS;
                 output.positionWS = 0;
                 output.color = 1;
+                output.fogFactor = ComputeFogFactor(clip.z);
                 return output;
             }
 
@@ -178,12 +186,44 @@ Shader "WM/Toon Surface"
                     clip(base.a - _Cutoff);
                 #endif
                 clip(_OutlineWidth - 1e-5);
-                return half4(base.rgb * _OutlineTint.rgb, 1);
+                WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
+                return half4(MixFog(base.rgb * _OutlineTint.rgb, input.fogFactor), 1);
             }
             ENDHLSL
         }
 
         UsePass "Universal Render Pipeline/Lit/ShadowCaster"
-        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull [_Cull]
+
+            HLSLPROGRAM
+            #pragma vertex vertDepth
+            #pragma fragment fragDepth
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+
+            Varyings vertDepth(Attributes input)
+            {
+                Varyings output = (Varyings)0;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return output;
+            }
+
+            half fragDepth(Varyings input) : SV_Target
+            {
+                #if defined(_ALPHATEST_ON)
+                    clip((SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor).a - _Cutoff);
+                #endif
+                WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
+                return input.positionCS.z;
+            }
+            ENDHLSL
+        }
     }
 }
