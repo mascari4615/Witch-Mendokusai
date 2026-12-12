@@ -86,7 +86,7 @@ namespace WitchMendokusai
 				}
 				// 커지고 날아가는 시간은 주기 안에서 씀 (간격이 카드 설명과 같게)
 				float interval = CrossShurikenRules.ThrowInterval(intervalSeconds, heavyIntervalSeconds, Stat(heavyStat) > 0, 0, PlayerStat[UnitStatType.ATTACK_SPEED_BONUS], reductionPerStack, minIntervalRatio, PlayerStat[UnitStatType.COOLTIME_BONUS]);
-				yield return new WaitForSeconds(Mathf.Max(0f, interval - windupSeconds - flightSeconds));
+				yield return WaitCache.Get(Mathf.Max(0f, interval - windupSeconds - flightSeconds));
 				yield return Throw();
 			}
 		}
@@ -129,7 +129,7 @@ namespace WitchMendokusai
 
 		private IEnumerator HideBody()
 		{
-			yield return new WaitForSeconds(Mathf.Min(stuckSeconds, Mathf.Max(0f, intervalSeconds * minIntervalRatio - windupSeconds - flightSeconds)));
+			yield return WaitCache.Get(Mathf.Min(stuckSeconds, Mathf.Max(0f, intervalSeconds * minIntervalRatio - windupSeconds - flightSeconds)));
 			body.SetActive(false);
 		}
 
@@ -159,7 +159,7 @@ namespace WitchMendokusai
 			{
 				CrossBlast blast = CrossShurikenRules.Blast(i, blastPercent, echoGapSeconds, echoPercent, echoRadius);
 				if (blast.DelaySeconds > waited)
-					yield return new WaitForSeconds(blast.DelaySeconds - waited);
+					yield return WaitCache.Get(blast.DelaySeconds - waited);
 				waited = blast.DelaySeconds;
 				GameObject spawned = SkillSpawn.Spawn(objectPoolManager, blastPrefab, position, Quaternion.identity, context, Stat(damageBonusStat));
 				spawned.transform.localScale *= blast.RadiusMultiplier * RadiusMultiplier;
@@ -175,7 +175,7 @@ namespace WitchMendokusai
 
 		private IEnumerator PlaceField(Vector3 position)
 		{
-			yield return new WaitForSeconds(fieldDelaySeconds);
+			yield return WaitCache.Get(fieldDelaySeconds);
 			GameObject field = SkillSpawn.Spawn(objectPoolManager, fieldPrefab, position, Quaternion.identity, context, 0);
 			field.SetActive(true);
 			fx.PlayField(position, fieldRadius * field.transform.localScale.x, fieldSeconds);

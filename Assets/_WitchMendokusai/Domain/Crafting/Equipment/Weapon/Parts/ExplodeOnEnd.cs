@@ -53,7 +53,7 @@ namespace WitchMendokusai
 
 		private IEnumerator RunFuse()
 		{
-			yield return new WaitForSeconds(fuseSeconds);
+			yield return WaitCache.Get(fuseSeconds);
 			Explode();
 		}
 

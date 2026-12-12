@@ -169,5 +169,38 @@ namespace WitchMendokusai.Tests
 			WaitForSeconds w2 = DamageFlashFeedback.SharedWait(0.1f);
 			Assert.AreSame(w1, w2);
 		}
+
+		[Test]
+		public void WaitCacheFloatingTextColorAndTimeManagerPruneWork()
+		{
+			WaitCache.ClearForTest();
+			WaitForSeconds a = WaitCache.Get(0.25f);
+			WaitForSeconds b = WaitCache.Get(0.25f);
+			Assert.AreSame(a, b);
+			Assert.IsNotNull(WaitCache.Get(float.NaN));
+			Assert.IsNotNull(WaitCache.Get(-1f));
+
+			Color upColor = UIFloatingText.ResolveTextColor(TextType.Normal, "ATK Up");
+			Color downColor = UIFloatingText.ResolveTextColor(TextType.Normal, "DEF Down");
+			Assert.AreNotEqual(upColor, downColor);
+			Assert.AreEqual(Color.yellow, UIFloatingText.ResolveTextColor(TextType.Warning, "warn"));
+
+			GameObject host = new("TestTimeManagerHost");
+			GameObject pauser = new("TestPauser");
+			try
+			{
+				TimeManager tm = host.AddComponent<TimeManager>();
+				tm.Pause(pauser);
+				Assert.IsTrue(tm.IsPaused);
+				UnityEngine.Object.DestroyImmediate(pauser);
+				Assert.AreEqual(1, tm.PruneDestroyedPausers());
+				Assert.IsFalse(tm.IsPaused);
+			}
+			finally
+			{
+				UnityEngine.Object.DestroyImmediate(host);
+				Time.timeScale = 1f;
+			}
+		}
 	}
 }

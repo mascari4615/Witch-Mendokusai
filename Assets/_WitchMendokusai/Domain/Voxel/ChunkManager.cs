@@ -64,7 +64,10 @@ namespace WitchMendokusai
 				if (playerProvider.Current != null)
 					viewer = playerProvider.Current.transform;
 				else
-					viewer = Camera.main?.transform;
+				{
+					Camera viewCamera = ViewCameraResolver.Current;
+					viewer = viewCamera != null ? viewCamera.transform : null;
+				}
 			}
 		}
 

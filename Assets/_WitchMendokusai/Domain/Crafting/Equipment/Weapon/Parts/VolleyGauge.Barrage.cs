@@ -79,14 +79,14 @@ namespace WitchMendokusai
 				int count = VolleyGaugeRules.ShotCount(baseWeapons, PlayerStat[bonusWeaponsStat], barrageShotsPerWeapon);
 				int percent = VolleyGaugeRules.DamagePercent(PlayerStat[growthPercentStat], false, splitPercent, PlayerStat[focusStat] > 0, focusPercent) * barragePercent / 100;
 				arsenal.Raise(barragePlayer.transform, AimDirection, AimPoint, count, barrageFanDegrees);
-				yield return new WaitForSeconds(arsenal.WindupSeconds);
+				yield return WaitCache.Get(arsenal.WindupSeconds);
 				for (int i = 0; i < count; i++)
 				{
 					arsenal.Fire(i, SpawnShot(shotPrefab, VolleyGaugeRules.FanAngle(i * VolleyGaugeRules.SpreadStride(count) % count, count, barrageFanDegrees), percent));
-					yield return new WaitForSeconds(barrageSeconds / count);
+					yield return WaitCache.Get(barrageSeconds / count);
 				}
 				// 막타가 터질 때까지 등 뒤 시점을 지킴
-				yield return new WaitForSeconds(arsenal.FinaleSeconds);
+				yield return WaitCache.Get(arsenal.FinaleSeconds);
 			}
 			finally
 			{

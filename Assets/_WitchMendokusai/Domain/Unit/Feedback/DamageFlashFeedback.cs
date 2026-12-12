@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -18,13 +17,6 @@ namespace WitchMendokusai
 		private UnitObject unitObject;
 		private Coroutine flashRoutine;
 		private MaterialPropertyBlock properties;
-		private static readonly Dictionary<int, WaitForSeconds> sharedWaits = new();
-
-		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-		private static void ResetStaticState()
-		{
-			sharedWaits.Clear();
-		}
 
 		private void Awake()
 		{
@@ -94,16 +86,7 @@ namespace WitchMendokusai
 			flashRoutine = null;
 		}
 
-		public static WaitForSeconds SharedWait(float seconds)
-		{
-			int ms = Mathf.Max(0, Mathf.RoundToInt(seconds * 1000f));
-			if (sharedWaits.TryGetValue(ms, out WaitForSeconds wait) == false)
-			{
-				wait = new WaitForSeconds(ms * 0.001f);
-				sharedWaits[ms] = wait;
-			}
-			return wait;
-		}
+		public static WaitForSeconds SharedWait(float seconds) => WaitCache.Get(seconds);
 
 		// 연속 피격은 처음부터 다시, 남은 폭에 더하되 상한. 얼음, 기절은 작고 빠르게
 		private float StartShake()

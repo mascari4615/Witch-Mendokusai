@@ -112,8 +112,23 @@ namespace WitchMendokusai
 		// 연출 시간 배율 (궁극기 화면 연출의 정지와 느려짐). 정지와 hit stop, 개발자 배율 위에 곱함
 		public float EffectScale { get; private set; } = 1f;
 
+		public int PruneDestroyedPausers()
+		{
+			int removed = 0;
+			for (int i = pausers.Count - 1; i >= 0; i--)
+			{
+				if (pausers[i] == null)
+				{
+					pausers.RemoveAt(i);
+					removed++;
+				}
+			}
+			return removed;
+		}
+
 		private void UpdateTimeScale()
 		{
+			PruneDestroyedPausers();
 			Time.timeScale = IsPaused ? Mathf.Epsilon : (hitStop != null ? hitStopScale : 1f) * DebugScale * EffectScale;
 		}
 
@@ -170,7 +185,11 @@ namespace WitchMendokusai
 		public void Resume(GameObject pauser)
 		{
 			if (pauser == null)
+			{
+				if (PruneDestroyedPausers() > 0)
+					UpdateTimeScale();
 				return;
+			}
 
 			if (pausers.Contains(pauser) == false)
 				return; // 등록되지 않은 pauser는 무시합니다.

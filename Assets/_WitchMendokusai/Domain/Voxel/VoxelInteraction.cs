@@ -55,7 +55,7 @@ namespace WitchMendokusai
 		private void Start()
 		{
 			if (mainCamera == null)
-				mainCamera = Camera.main;
+				mainCamera = ViewCameraResolver.Current;
 
 			gameModeManager.OnModeChanged += OnGameModeChanged;
 			OnGameModeChanged(gameModeManager.CurrentMode);

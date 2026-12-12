@@ -96,7 +96,7 @@ namespace WitchMendokusai
 			if (data.TransformFlags.HasFlag(TransformFlag.DoScale))
 				DoScale(data);
 
-			yield return new WaitForSeconds(data.Duration);
+			yield return WaitCache.Get(data.Duration);
 		}
 
 		private void DoPosition(TransformChainData data)

@@ -64,7 +64,7 @@ namespace WitchMendokusai
 				readyInterval = AttackCadence.WeaponInterval(baseCooldown, stacks, playerStat[UnitStatType.ATTACK_SPEED_BONUS],
 					reductionPerStack, minCooldownRatio, playerStat[UnitStatType.COOLTIME_BONUS]);
 				readyTime = Time.time + readyInterval;
-				yield return new WaitForSeconds(readyInterval);
+				yield return WaitCache.Get(readyInterval);
 				Wipe();
 				yield return null;
 				if (destroyDrops)

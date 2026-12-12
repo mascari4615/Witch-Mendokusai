@@ -55,8 +55,10 @@ namespace WitchMendokusai
 
 		private void Update()
 		{
-			foreach (Bond bond in bonds)
+			float radiusSqr = socialRadius * socialRadius;
+			for (int i = 0; i < bonds.Count; i++)
 			{
+				Bond bond = bonds[i];
 				if (bond.A == null || bond.B == null)
 				{
 					continue;
@@ -64,9 +66,9 @@ namespace WitchMendokusai
 
 				Vector3 pa = bond.A.transform.position;
 				Vector3 pb = bond.B.transform.position;
-				float distance = Vector3.Distance(pa, pb);
+				float distanceSqr = (pa - pb).sqrMagnitude;
 
-				if (distance <= socialRadius)
+				if (distanceSqr <= radiusSqr)
 				{
 					// 함께 보낸 시간만큼 친밀(둘 다 수다 중이면 더). 자율 승급은 동거까지(모델이 ceiling 보장).
 					float gain = proximityAffinityPerSecond;

@@ -77,6 +77,8 @@ namespace WitchMendokusai
 			return texts.Pop();
 		}
 
+		private static readonly WaitForEndOfFrame EndOfFrameWait = new();
+
 		public IEnumerator AniTextUI(TextType textType, string msg, Vector3 worldPos = default)
 		{
 			(Animator animator, TextMeshProUGUI text) = Pop();
@@ -94,14 +96,14 @@ namespace WitchMendokusai
 			{
 				if (worldPos == default)
 					return (Vector3)AimScreen.Position(inputManager);
-				else
-					return Camera.main.WorldToScreenPoint(worldPos);
+				Camera cam = Camera.main;
+				return cam != null ? cam.WorldToScreenPoint(worldPos) : animator.transform.position;
 			}
 
 			for (float time = 0; time < 1; time += Time.deltaTime)
 			{
 				animator.transform.position = GetScreenPos();
-				yield return new WaitForEndOfFrame(); // 카메라 업데이트 후 위치 조정
+				yield return EndOfFrameWait; // 카메라 업데이트 후 위치 조정
 			}
 
 			animator.gameObject.SetActive(false);
@@ -110,34 +112,43 @@ namespace WitchMendokusai
 
 		public Vector3 GetHorrorPos(Vector3 worldPos)
 		{
-			Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos + Random.insideUnitSphere * .3f);
+			Camera cam = Camera.main;
+			if (cam == null)
+				return Vector3.zero;
+			Vector3 screenPos = cam.WorldToScreenPoint(worldPos + Random.insideUnitSphere * .3f);
 			return screenPos;
+		}
+
+		public static Color ResolveTextColor(TextType textType, string message)
+		{
+			switch (textType)
+			{
+				case TextType.Critical:
+					return new Color(1f, 110f / 255f, 86f / 255f);
+				case TextType.Heal:
+					return new Color(0.45f, 0.96f, 0.62f, 1f);
+				case TextType.Exp:
+					return new Color(0.48f, 0.86f, 1f, 1f);
+				case TextType.Warning:
+					return Color.yellow;
+				default:
+					if (string.IsNullOrEmpty(message) == false)
+					{
+						if (message.IndexOf("Up", System.StringComparison.OrdinalIgnoreCase) >= 0)
+							return new Color(0.55f, 0.96f, 0.68f, 1f);
+						if (message.IndexOf("Down", System.StringComparison.OrdinalIgnoreCase) >= 0)
+							return new Color(1f, 0.52f, 0.48f, 1f);
+					}
+					return Color.white;
+			}
 		}
 
 		private void UpdateTextStyle(ref TextMeshProUGUI text, TextType textType)
 		{
-			// TODO: 스탯 효과 (ex. DEF Down, ATK Up)
+			text.color = ResolveTextColor(textType, text.text);
 
-			text.color = Color.white;
-		
-			switch (textType)
-			{
-				case TextType.Normal:
-					break;
-				case TextType.Critical:
-					text.text = $"크리티컬!\n{text.text}";
-					text.color = new Color(1, 110f / 255f, 86f / 255f);
-					break;
-				case TextType.Heal:
-					break;
-				case TextType.Exp:
-					break;
-				case TextType.Warning:
-					text.color = Color.yellow;
-					break;
-				default:
-					break;
-			}
+			if (textType == TextType.Critical)
+				text.text = $"크리티컬!\n{text.text}";
 		}
 	}
 }

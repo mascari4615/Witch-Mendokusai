@@ -76,7 +76,7 @@ namespace WitchMendokusai
 		// 카메라를 향하도록(빌보드) — 어느 각도서 봐도 글자가 읽히게.
 		private void LateUpdate()
 		{
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			if (camera == null)
 			{
 				return;

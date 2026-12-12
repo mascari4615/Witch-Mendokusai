@@ -46,7 +46,7 @@ namespace WitchMendokusai
 		public virtual void OnAfterDeserialize()
 		{
 			if (InitItems != null && InitItems.Count > 0)
-				Data = InitItems.ToList();
+				Data = new List<T>(InitItems);
 			else
 				Data = new();
 		}

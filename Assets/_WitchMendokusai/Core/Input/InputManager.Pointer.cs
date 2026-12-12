@@ -120,7 +120,8 @@ namespace WitchMendokusai
 			MouseScreenPosition = pointer.Position;
 
 			// Loading 씬은 카메라가 없음 - 2025.08.08 20:24
-			if (Camera.main == null)
+			Camera mainCamera = Camera.main;
+			if (mainCamera == null)
 			{
 				MouseWorldPosition = Vector3.zero;
 				HasMouseWorldHit = false;
@@ -128,8 +129,8 @@ namespace WitchMendokusai
 			}
 
 			Vector2 mouseScreen = pointer.Position;
-			Vector3 mousePos = new(mouseScreen.x, mouseScreen.y, Camera.main.nearClipPlane);
-			Ray ray = Camera.main.ScreenPointToRay(mousePos);
+			Vector3 mousePos = new(mouseScreen.x, mouseScreen.y, mainCamera.nearClipPlane);
+			Ray ray = mainCamera.ScreenPointToRay(mousePos);
 
 			if (TryResolveMouseWorldHit(ray, out RaycastHit hit))
 			{

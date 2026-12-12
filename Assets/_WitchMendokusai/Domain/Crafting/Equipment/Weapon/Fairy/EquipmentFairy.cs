@@ -101,7 +101,7 @@ namespace WitchMendokusai
 			{
 				if (playerProvider.Current.AimPos == Vector3.zero || fairyTransforms.Count == 0)
 				{
-					yield return new WaitForSeconds(aimPollDelay);
+					yield return WaitCache.Get(aimPollDelay);
 					continue;
 				}
 
@@ -127,7 +127,7 @@ namespace WitchMendokusai
 
 				readyInterval = CoolTime / fairyTransforms.Count;
 				readyTime = Time.time + readyInterval;
-				yield return new WaitForSeconds(readyInterval);
+				yield return WaitCache.Get(readyInterval);
 			}
 		}
 

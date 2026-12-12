@@ -120,7 +120,7 @@ namespace WitchMendokusai
 				int count = VolleyGaugeRules.ShotCount(baseWeapons, PlayerStat[bonusWeaponsStat], shotsPerWeapon);
 				if (count > 0)
 					arsenal.Raise(playerProvider.Current.transform, AimDirection, AimPoint, count, focus ? focusFanDegrees : fanDegrees);
-				yield return new WaitForSeconds(wait);
+				yield return WaitCache.Get(wait);
 				yield return Burst(count, focus ? focusFanDegrees : fanDegrees, percent);
 			}
 			if (PlayerStat[blastStat] > 0)
@@ -140,7 +140,7 @@ namespace WitchMendokusai
 				if (i < beams)
 					SpawnShot(beamPrefab, VolleyGaugeRules.FanAngle(i, beams, fan), percent);
 				if (burstSeconds > 0f)
-					yield return new WaitForSeconds(burstSeconds * (VolleyGaugeRules.BurstProgress(i + 1, count, burstAcceleration) - VolleyGaugeRules.BurstProgress(i, count, burstAcceleration)));
+					yield return WaitCache.Get(burstSeconds * (VolleyGaugeRules.BurstProgress(i + 1, count, burstAcceleration) - VolleyGaugeRules.BurstProgress(i, count, burstAcceleration)));
 			}
 		}
 

@@ -23,9 +23,20 @@ namespace WitchMendokusai
 			byIdentifier.Clear();
 			byRuntimeId.Clear();
 
-			List<BlockData> sourceList = blocks.Where(b => b != null).ToList();
+			if (blocks == null)
+				return;
 
-			BlockData air = sourceList.FirstOrDefault(b => b.Identifier == VoxelConstants.AIR_IDENTIFIER);
+			List<BlockData> sourceList = new();
+			BlockData air = null;
+			foreach (BlockData block in blocks)
+			{
+				if (block == null)
+					continue;
+				sourceList.Add(block);
+				if (air == null && block.Identifier == VoxelConstants.AIR_IDENTIFIER)
+					air = block;
+			}
+
 			if (air == null)
 			{
 				Debug.LogError($"[BlockRegistry] Air block ({VoxelConstants.AIR_IDENTIFIER}) not found. Other blocks not registered.");
@@ -34,12 +45,17 @@ namespace WitchMendokusai
 
 			RegisterInternal(air);
 
-			IEnumerable<BlockData> rest = sourceList
-				.Where(b => b != air && byIdentifier.ContainsKey(b.Identifier) == false)
-				.OrderBy(b => b.Identifier, System.StringComparer.Ordinal);
+			List<BlockData> rest = new(sourceList.Count);
+			for (int i = 0; i < sourceList.Count; i++)
+			{
+				BlockData candidate = sourceList[i];
+				if (candidate != air && byIdentifier.ContainsKey(candidate.Identifier) == false)
+					rest.Add(candidate);
+			}
+			rest.Sort((a, b) => System.StringComparer.Ordinal.Compare(a.Identifier, b.Identifier));
 
-			foreach (BlockData block in rest)
-				RegisterInternal(block);
+			for (int i = 0; i < rest.Count; i++)
+				RegisterInternal(rest[i]);
 		}
 
 		private static void RegisterInternal(BlockData block)

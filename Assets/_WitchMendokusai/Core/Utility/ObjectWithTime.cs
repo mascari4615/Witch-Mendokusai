@@ -20,7 +20,7 @@ public class ObjectWithTime : MonoBehaviour
 
 	private IEnumerator DisableObject()
 	{
-		yield return new WaitForSeconds(duration);
+		yield return WitchMendokusai.WaitCache.Get(duration);
 		gameObject.SetActive(false);
 	}
 

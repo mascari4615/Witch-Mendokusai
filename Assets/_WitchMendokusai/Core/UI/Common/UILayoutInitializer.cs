@@ -18,8 +18,10 @@ namespace WitchMendokusai
 		[ContextMenu(nameof(SetupLayoutComponents))]
 		public void SetupLayoutComponents()
 		{
-			contentSizeFitters = GetComponentsInChildren<ContentSizeFitter>(true).ToList();
-			layoutElements = GetComponentsInChildren<LayoutElement>(true).ToList();
+			contentSizeFitters.Clear();
+			GetComponentsInChildren(true, contentSizeFitters);
+			layoutElements.Clear();
+			GetComponentsInChildren(true, layoutElements);
 		}
 
 		// 활성화

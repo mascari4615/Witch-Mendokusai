@@ -109,7 +109,12 @@ namespace WitchMendokusai
 
 		private void AddCategoryTab(List<ItemData> stock, string name, Func<ItemData, bool> filter)
 		{
-			List<ItemData> items = stock.Where(filter).ToList();
+			List<ItemData> items = new();
+			for (int i = 0; i < stock.Count; i++)
+			{
+				if (filter(stock[i]))
+					items.Add(stock[i]);
+			}
 			if (items.Count > 0)
 				shopTabs.Add(new ShopTab { Name = name, Items = items });
 		}
@@ -136,7 +141,10 @@ namespace WitchMendokusai
 				if (slot != null)
 					items[slot.Data.ID] = (ItemData)slot.Data;
 			}
-			return items.Values.ToList();
+			List<ItemData> result = new(items.Count);
+			foreach (ItemData item in items.Values)
+				result.Add(item);
+			return result;
 		}
 
 		private ShopCellModel CellOf(ItemData item)
@@ -241,7 +249,16 @@ namespace WitchMendokusai
 			return rows;
 		}
 
-		private static int MaxStackSum(EquipmentData equipment, SurvivalUIKind kind) =>
-			equipment.EffectCards.Where(card => card.UIKind == kind).Sum(card => card.MaxStack);
+		private static int MaxStackSum(EquipmentData equipment, SurvivalUIKind kind)
+		{
+			int sum = 0;
+			List<CardData> cards = equipment.EffectCards;
+			for (int i = 0; i < cards.Count; i++)
+			{
+				if (cards[i].UIKind == kind)
+					sum += cards[i].MaxStack;
+			}
+			return sum;
+		}
 	}
 }

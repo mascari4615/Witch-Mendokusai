@@ -139,17 +139,17 @@ namespace WitchMendokusai
 				readyTime = Time.time + readyInterval;
 				if (HasNextSpotTelegraph == false)
 				{
-					yield return new WaitForSeconds(readyInterval);
+					yield return WaitCache.Get(readyInterval);
 					StartCoroutine(SpawnLoop(null));
 					continue;
 				}
 
 				// 다음 자리를 미리 정해 바닥에 보이고, 예고가 끝나는 순간 그 자리에 냄
 				float lead = Mathf.Min(telegraphLeadSeconds, readyInterval);
-				yield return new WaitForSeconds(readyInterval - lead);
+				yield return WaitCache.Get(readyInterval - lead);
 				ShotPlan[] plan = PlanVolley();
 				ShowNextSpotTelegraph(plan, lead);
-				yield return new WaitForSeconds(lead);
+				yield return WaitCache.Get(lead);
 				StartCoroutine(SpawnLoop(plan));
 			}
 		}
@@ -168,7 +168,7 @@ namespace WitchMendokusai
 				else
 					Spawn(i, count, baseAngle + shotStepDegrees * i, false, false, Vector3.zero);
 				if (SpawnDelay > 0f)
-					yield return new WaitForSeconds(SpawnDelay);
+					yield return WaitCache.Get(SpawnDelay);
 			}
 		}
 
