@@ -30,17 +30,17 @@ namespace WitchMendokusai
 		private static readonly DollTraitPassiveSpec defaultSpec = new(
 			0,
 			"균형의 마법",
-			"공격력 +5%, 이동속도 +5%",
-			5, 0, 0, 5, 0f);
+			"공격력 +3%, 이동속도 +3%",
+			3, 0, 0, 3, 0f);
 
 		public static DollTraitPassiveSpec ResolveForDollId(int dollId)
 		{
 			return dollId switch
 			{
-				0 => new DollTraitPassiveSpec(0, "느긋한 집중", "치명타 +10%, 행운 +0.25", 0, 0, 10, 0, 0.25f),
-				1 => new DollTraitPassiveSpec(1, "연쇄 영창", "공격 속도 +15%, 이동속도 +5%", 0, 15, 0, 5, 0f),
-				2 => new DollTraitPassiveSpec(2, "폭발 마력", "공격력 +15%, 치명타 +5%", 15, 0, 5, 0, 0f),
-				3 => new DollTraitPassiveSpec(3, "신속 돌파", "이동속도 +15%, 공격 속도 +8%", 0, 8, 0, 15, 0f),
+				0 => new DollTraitPassiveSpec(0, "느긋한 집중", "치명타 +5%, 행운 +0.15", 0, 0, 5, 0, 0.15f),
+				1 => new DollTraitPassiveSpec(1, "연쇄 영창", "공격 속도 +8%, 이동속도 +3%", 0, 8, 0, 3, 0f),
+				2 => new DollTraitPassiveSpec(2, "폭발 마력", "공격력 +8%, 치명타 +3%", 8, 0, 3, 0, 0f),
+				3 => new DollTraitPassiveSpec(3, "신속 돌파", "이동속도 +8%, 공격 속도 +5%", 0, 5, 0, 8, 0f),
 				_ => defaultSpec,
 			};
 		}

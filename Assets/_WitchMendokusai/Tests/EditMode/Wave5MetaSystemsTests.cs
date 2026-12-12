@@ -71,7 +71,7 @@ namespace WitchMendokusai.Tests
 
 			StringAssert.Contains("[숲 던전] 욘 / 클리어 (08:30)", text);
 			StringAssert.Contains("마법 지팡이", text);
-			StringAssert.Contains("시너지: 공격력 +10%", text);
+			StringAssert.Contains("시너지: 공격력 +6%", text);
 		}
 
 		[Test]

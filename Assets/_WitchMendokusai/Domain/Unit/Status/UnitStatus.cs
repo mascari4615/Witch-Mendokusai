@@ -232,7 +232,8 @@ namespace WitchMendokusai
 				equipmentDataId = DamageInfo.NO_DATA_ID,
 				skillDataId = DamageInfo.NO_DATA_ID,
 			});
-			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+			if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("elem_react"))
+				CombatSfx.Play(CombatSfxEvent.WeaponHitLight, origin);
 
 			if (reaction.Radius <= 0f)
 				return;

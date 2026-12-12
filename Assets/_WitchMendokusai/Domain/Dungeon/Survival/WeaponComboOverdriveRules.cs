@@ -7,9 +7,9 @@ namespace WitchMendokusai
 	// 무기별 적중 누적 초월기 게이지 추적 및 폭발 피해 산출
 	public static class WeaponComboOverdriveRules
 	{
-		public const int DEFAULT_HITS_REQUIRED = 30;
-		public const float OVERDRIVE_DAMAGE_MULTIPLIER = 3.0f;
-		public const float OVERDRIVE_RADIUS = 4.0f;
+		public const int DEFAULT_HITS_REQUIRED = 45;
+		public const float OVERDRIVE_DAMAGE_MULTIPLIER = 1.75f;
+		public const float OVERDRIVE_RADIUS = 3.2f;
 
 		private static readonly Dictionary<int, int> hitCounts = new();
 
@@ -72,7 +72,8 @@ namespace WitchMendokusai
 					});
 				}
 			}
-			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+			if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("overdrive"))
+				CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
 			GamepadRumbleProfile.Play(RumblePreset.Crit);
 			return true;
 		}

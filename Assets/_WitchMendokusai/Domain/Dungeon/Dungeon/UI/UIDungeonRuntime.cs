@@ -298,11 +298,14 @@ namespace WitchMendokusai
 				lastOvertimeSeconds = overtimeSeconds;
 				lastChallengeBellSeconds = challengeSeconds;
 				string baseText = isBoss ? "보스전" : timeSpan.ToString(@"mm\:ss");
-				if (overtimeSeconds > 0)
-					baseText = $"{baseText}  OT +{TimeSpan.FromSeconds(overtimeSeconds):mm\\:ss}";
-				if (challengeSeconds > 0)
-					baseText = $"{baseText}  BELL {challengeSeconds}s";
-				timeText.text = isFever ? $"{baseText}  FEVER" : baseText;
+				if (isFever)
+					timeText.text = $"{baseText}  FEVER";
+				else if (challengeSeconds > 0)
+					timeText.text = $"{baseText}  BELL {challengeSeconds}s";
+				else if (overtimeSeconds > 0)
+					timeText.text = $"OT +{TimeSpan.FromSeconds(overtimeSeconds):mm\\:ss}";
+				else
+					timeText.text = baseText;
 				timeText.color = isFever ? feverTimeColor : timeTextBaseColor;
 			}
 		}

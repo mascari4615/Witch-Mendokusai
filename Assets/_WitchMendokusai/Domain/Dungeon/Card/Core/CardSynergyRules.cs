@@ -93,30 +93,30 @@ namespace WitchMendokusai
 			return kind switch
 			{
 				SurvivalUIKind.Count => tier >= 3
-					? new CardSynergyBonuses(15, 32, 16, 0)
+					? new CardSynergyBonuses(8, 18, 8, 0)
 					: tier >= 2
-					? new CardSynergyBonuses(0, 18, 8, 0)
-					: new CardSynergyBonuses(0, 8, 0, 0),
+					? new CardSynergyBonuses(0, 10, 4, 0)
+					: new CardSynergyBonuses(0, 5, 0, 0),
 				SurvivalUIKind.Damage => tier >= 3
-					? new CardSynergyBonuses(45, 10, 20, 0)
+					? new CardSynergyBonuses(24, 5, 10, 0)
 					: tier >= 2
-					? new CardSynergyBonuses(25, 0, 10, 0)
-					: new CardSynergyBonuses(10, 0, 0, 0),
+					? new CardSynergyBonuses(14, 0, 5, 0)
+					: new CardSynergyBonuses(6, 0, 0, 0),
 				SurvivalUIKind.Speed => tier >= 3
-					? new CardSynergyBonuses(12, 24, 10, 26)
+					? new CardSynergyBonuses(6, 14, 5, 16)
 					: tier >= 2
-					? new CardSynergyBonuses(0, 12, 0, 16)
-					: new CardSynergyBonuses(0, 0, 0, 8),
+					? new CardSynergyBonuses(0, 8, 0, 10)
+					: new CardSynergyBonuses(0, 0, 0, 5),
 				SurvivalUIKind.Size => tier >= 3
-					? new CardSynergyBonuses(28, 10, 14, 18)
+					? new CardSynergyBonuses(16, 5, 8, 10)
 					: tier >= 2
-					? new CardSynergyBonuses(15, 0, 6, 10)
-					: new CardSynergyBonuses(6, 0, 0, 5),
+					? new CardSynergyBonuses(8, 0, 4, 6)
+					: new CardSynergyBonuses(4, 0, 0, 3),
 				SurvivalUIKind.Advanced => tier >= 3
-					? new CardSynergyBonuses(50, 25, 32, 12)
+					? new CardSynergyBonuses(28, 12, 16, 6)
 					: tier >= 2
-					? new CardSynergyBonuses(30, 15, 20, 0)
-					: new CardSynergyBonuses(15, 0, 12, 0),
+					? new CardSynergyBonuses(16, 8, 10, 0)
+					: new CardSynergyBonuses(8, 0, 6, 0),
 				_ => default,
 			};
 		}
@@ -214,8 +214,8 @@ namespace WitchMendokusai
 	// 모든 카드 최대 강화 이후 추가 레벨업의 오버클럭 변환 규칙
 	public static class CardOverclockRules
 	{
-		public const int DAMAGE_BONUS_PER_STACK = 6;
-		public const int CRIT_CHANCE_PER_STACK = 4;
+		public const int DAMAGE_BONUS_PER_STACK = 3;
+		public const int CRIT_CHANCE_PER_STACK = 2;
 
 		public static CardSynergyBonuses ComputeBonuses(int overclockStacks)
 		{

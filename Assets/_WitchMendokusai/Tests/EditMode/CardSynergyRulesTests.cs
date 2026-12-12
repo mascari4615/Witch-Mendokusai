@@ -54,10 +54,10 @@ namespace WitchMendokusai.Tests
 
 			CardSynergyBonuses bonuses = CardSynergyRules.ComputeTotalBonuses(selected);
 
-			Assert.AreEqual(10, bonuses.DamageBonus);
-			Assert.AreEqual(12, bonuses.AttackSpeedBonus);
+			Assert.AreEqual(6, bonuses.DamageBonus);
+			Assert.AreEqual(8, bonuses.AttackSpeedBonus);
 			Assert.AreEqual(0, bonuses.CriticalChance);
-			Assert.AreEqual(16, bonuses.MovementSpeed);
+			Assert.AreEqual(10, bonuses.MovementSpeed);
 		}
 
 		[Test]
@@ -96,8 +96,8 @@ namespace WitchMendokusai.Tests
 
 			Assert.AreEqual(0, zero.DamageBonus);
 			Assert.AreEqual(0, zero.CriticalChance);
-			Assert.AreEqual(18, three.DamageBonus);
-			Assert.AreEqual(12, three.CriticalChance);
+			Assert.AreEqual(9, three.DamageBonus);
+			Assert.AreEqual(6, three.CriticalChance);
 		}
 	}
 }

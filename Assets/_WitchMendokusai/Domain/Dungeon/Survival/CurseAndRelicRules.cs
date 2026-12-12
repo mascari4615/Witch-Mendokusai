@@ -1,55 +1,7 @@
-using System;
 using System.Collections.Generic;
 
 namespace WitchMendokusai
 {
-	public enum CurseContractId
-	{
-		GlassCannon = 0,
-		GreedShackle = 1,
-		BerserkerBlood = 2,
-		HyperHaste = 3,
-	}
-
-	public readonly struct CurseContractSpec
-	{
-		public readonly CurseContractId Id;
-		public readonly string Name;
-		public readonly string RiskText;
-		public readonly string RewardText;
-		public readonly int MaxHpPenaltyPercent;
-		public readonly int DamageBonusPercent;
-		public readonly float ExpMultiplier;
-		public readonly float EnemySpeedMultiplier;
-
-		public CurseContractSpec(CurseContractId id, string name, string riskText, string rewardText, int maxHpPenaltyPercent, int damageBonusPercent, float expMultiplier, float enemySpeedMultiplier)
-		{
-			Id = id;
-			Name = name;
-			RiskText = riskText;
-			RewardText = rewardText;
-			MaxHpPenaltyPercent = maxHpPenaltyPercent;
-			DamageBonusPercent = damageBonusPercent;
-			ExpMultiplier = expMultiplier;
-			EnemySpeedMultiplier = enemySpeedMultiplier;
-		}
-	}
-
-	// 하이리스크 하이리턴 저주 카드 계약 규칙
-	public static class CurseContractRules
-	{
-		public static CurseContractSpec SpecOf(CurseContractId id)
-		{
-			return id switch
-			{
-				CurseContractId.GlassCannon => new CurseContractSpec(id, "유리 대포의 서약", "최대 체력 -20%", "최종 피해 +40%", 20, 40, 1.0f, 1.0f),
-				CurseContractId.GreedShackle => new CurseContractSpec(id, "탐욕의 족쇄", "적 이동속도 +25%", "경험치 획득 2배", 0, 0, 2.0f, 1.25f),
-				CurseContractId.BerserkerBlood => new CurseContractSpec(id, "광전사의 피", "최대 체력 -30%", "최종 피해 +60%", 30, 60, 1.15f, 1.10f),
-				_ => new CurseContractSpec(CurseContractId.HyperHaste, "고속 지옥", "적 이동속도 +35%", "피해 +30%, 경험치 +50%", 0, 30, 1.5f, 1.35f),
-			};
-		}
-	}
-
 	public enum RunRelicId
 	{
 		ThunderDash = 0,
@@ -82,7 +34,7 @@ namespace WitchMendokusai
 		}
 	}
 
-	// 보스 및 도전 보상으로 획득하는 규칙 변형 유물 슬롯 관리
+	// 보스 처치 보상으로 획득하는 유물 슬롯 관리 (완화된 실전 수치)
 	public sealed class RunRelicInventory
 	{
 		public const int MAX_RELIC_SLOTS = 6;
@@ -123,12 +75,12 @@ namespace WitchMendokusai
 		{
 			return id switch
 			{
-				RunRelicId.ThunderDash => new RunRelicSpec(id, "번개 대시 부적", "이동속도 +12%, 공격 속도 +10%", 0, 10, 0, 12),
-				RunRelicId.CritCooldown => new RunRelicSpec(id, "치명 시계", "치명타 +15%, 공격 속도 +12%", 0, 12, 15, 0),
-				RunRelicId.VampiricRing => new RunRelicSpec(id, "흡혈의 반지", "공격력 +15%, 치명타 +8%", 15, 0, 8, 0),
-				RunRelicId.GoldenMagnet => new RunRelicSpec(id, "황금 자석", "이동속도 +10%, 공격력 +8%", 8, 0, 0, 10),
-				RunRelicId.BerserkHeart => new RunRelicSpec(id, "광전 심장", "공격력 +25%, 공격 속도 +10%", 25, 10, 0, 0),
-				_ => new RunRelicSpec(RunRelicId.ChronoLens, "시간 왜곡 렌즈", "공격 속도 +20%, 치명타 +10%", 0, 20, 10, 0),
+				RunRelicId.ThunderDash => new RunRelicSpec(id, "번개 대시 부적", "이동속도 +6%, 공격 속도 +5%", 0, 5, 0, 6),
+				RunRelicId.CritCooldown => new RunRelicSpec(id, "치명 시계", "치명타 +6%, 공격 속도 +5%", 0, 5, 6, 0),
+				RunRelicId.VampiricRing => new RunRelicSpec(id, "흡혈의 반지", "공격력 +7%, 치명타 +4%", 7, 0, 4, 0),
+				RunRelicId.GoldenMagnet => new RunRelicSpec(id, "황금 자석", "이동속도 +5%, 공격력 +5%", 5, 0, 0, 5),
+				RunRelicId.BerserkHeart => new RunRelicSpec(id, "광전 심장", "공격력 +10%, 공격 속도 +5%", 10, 5, 0, 0),
+				_ => new RunRelicSpec(RunRelicId.ChronoLens, "시간 왜곡 렌즈", "공격 속도 +8%, 치명타 +5%", 0, 8, 5, 0),
 			};
 		}
 	}

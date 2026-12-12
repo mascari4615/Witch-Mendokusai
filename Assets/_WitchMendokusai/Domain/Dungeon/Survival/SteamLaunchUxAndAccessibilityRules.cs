@@ -5,43 +5,6 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	// 투사체 및 이펙트 시각 혼잡도(불투명도) 영구 옵션
-	public static class VisualClutterSettings
-	{
-		public const string PREFS_KEY = "WM_VISUAL_CLUTTER_ALPHA_V1";
-		public const float MIN_ALPHA = 0.25f;
-		public const float MAX_ALPHA = 1.0f;
-
-		public static float GetEffectAlpha(string prefsKey = PREFS_KEY)
-		{
-			float raw = PlayerPrefs.GetFloat(prefsKey, MAX_ALPHA);
-			return Mathf.Clamp(raw, MIN_ALPHA, MAX_ALPHA);
-		}
-
-		public static void SetEffectAlpha(float alpha, string prefsKey = PREFS_KEY)
-		{
-			PlayerPrefs.SetFloat(prefsKey, Mathf.Clamp(alpha, MIN_ALPHA, MAX_ALPHA));
-			PlayerPrefs.Save();
-		}
-	}
-
-	// 보스 패턴 연습장 상태 및 저스트 대시 성공률 집계
-	public sealed class BossPracticeSession
-	{
-		public int Attempts { get; private set; }
-		public int JustDashSuccesses { get; private set; }
-		public bool InvinciblePractice { get; set; } = true;
-
-		public void RecordAttempt(bool justDashSucceeded)
-		{
-			Attempts++;
-			if (justDashSucceeded)
-				JustDashSuccesses++;
-		}
-
-		public float SuccessRate => Attempts > 0 ? (float)JustDashSuccesses / Attempts : 0f;
-	}
-
 	public enum SteamAchievementId
 	{
 		FirstClear = 0,
