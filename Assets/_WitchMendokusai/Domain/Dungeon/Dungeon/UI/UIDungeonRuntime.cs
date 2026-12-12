@@ -47,7 +47,10 @@ namespace WitchMendokusai
 		private int lastOvertimeSeconds = -1;
 		private int lastChallengeBellSeconds = -1;
 		private TextMeshProUGUI liveDpsText;
+		private TextMeshProUGUI synergyHudText;
 		private int lastLiveDpsSecond = int.MinValue;
+		private string lastSynergyHudText = string.Empty;
+		private bool overtimeAnnounced;
 		public bool ShowLiveDpsMeter { get; private set; }
 		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
 		[SerializeField, Min(0f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 속도 (초당 라디안)")] private float nextEventSoonPulseSpeed = 6f;
@@ -105,8 +108,12 @@ namespace WitchMendokusai
 			lastOvertimeSeconds = -1;
 			lastChallengeBellSeconds = -1;
 			lastLiveDpsSecond = int.MinValue;
+			lastSynergyHudText = string.Empty;
+			overtimeAnnounced = false;
 			if (liveDpsText != null)
 				liveDpsText.gameObject.SetActive(ShowLiveDpsMeter);
+			if (synergyHudText != null)
+				synergyHudText.text = string.Empty;
 			if (timeText != null)
 				timeText.color = timeTextBaseColor;
 			StartLoop();
@@ -255,11 +262,37 @@ namespace WitchMendokusai
 				liveDpsText = Instantiate(timeText, timeText.transform.parent);
 				liveDpsText.name = "[Text] LiveDpsMeter";
 				liveDpsText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.45f);
-				liveDpsText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y + 4f);
+				liveDpsText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y * 1.55f + 8f);
 			}
 			if (liveDpsText != null)
 				liveDpsText.gameObject.SetActive(ShowLiveDpsMeter);
 			lastLiveDpsSecond = int.MinValue;
+		}
+
+		private void UpdateSynergyHud()
+		{
+			if (cardManager == null || timeText == null)
+				return;
+			string badge = cardManager.ActiveSynergyBadgeText;
+			if (badge == lastSynergyHudText)
+				return;
+			lastSynergyHudText = badge;
+			if (string.IsNullOrEmpty(badge))
+			{
+				if (synergyHudText != null)
+					synergyHudText.gameObject.SetActive(false);
+				return;
+			}
+			if (synergyHudText == null)
+			{
+				synergyHudText = Instantiate(timeText, timeText.transform.parent);
+				synergyHudText.name = "[Text] SynergyBadges";
+				synergyHudText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.42f);
+				synergyHudText.color = feverTimeColor;
+				synergyHudText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y + 2f);
+			}
+			synergyHudText.gameObject.SetActive(true);
+			synergyHudText.text = badge;
 		}
 
 		private void UpdateLiveDpsMeter()
@@ -284,14 +317,22 @@ namespace WitchMendokusai
 		private void UpdateTime(TimeSpan timeSpan)
 		{
 			UpdateLiveDpsMeter();
+			UpdateSynergyHud();
 			progressBar.fillAmount = 1 - (float)(timeSpan.TotalSeconds / dungeonManager.Context.InitialDungeonTime.TotalSeconds);
 			bool isBoss = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss;
 			bool isFever = SurvivalFeel.Instance != null && SurvivalFeel.Instance.IsFeverActive;
 			int overtimeSeconds = dungeonManager.Context.IsOvertime ? (int)dungeonManager.Context.OvertimeSeconds : 0;
+			if (overtimeSeconds > 0 && overtimeAnnounced == false)
+			{
+				overtimeAnnounced = true;
+				if (UIManager.TryGetExistingInstance(out UIManager otUi) && playerProvider != null && playerProvider.Current != null)
+					otUi.PopText("오버타임 돌입! 보상 증가", TextType.Warning, playerProvider.Current.transform.position + Vector3.up * 2.0f);
+			}
 			int challengeSeconds = monsterSpawner != null && monsterSpawner.IsChallengeBellActive ? monsterSpawner.ChallengeBellRemainingWholeSeconds : 0;
 			int displaySeconds = (int)timeSpan.TotalSeconds;
 			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds || isFever != lastFeverActive || overtimeSeconds != lastOvertimeSeconds || challengeSeconds != lastChallengeBellSeconds)
 			{
+				bool tickCountdown = displaySeconds != lastDisplayedTimeSeconds && isBoss == false && displaySeconds > 0 && displaySeconds <= 10;
 				lastDisplayedBossText = isBoss;
 				lastDisplayedTimeSeconds = displaySeconds;
 				lastFeverActive = isFever;
@@ -307,6 +348,11 @@ namespace WitchMendokusai
 				else
 					timeText.text = baseText;
 				timeText.color = isFever ? feverTimeColor : timeTextBaseColor;
+				if (tickCountdown)
+				{
+					UiSfx.Play(UiSfxEvent.Confirm);
+					UIEffects.Punch(timeText.transform, 0.12f, 0.15f);
+				}
 			}
 		}
 

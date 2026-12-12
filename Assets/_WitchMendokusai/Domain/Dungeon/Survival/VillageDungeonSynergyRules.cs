@@ -88,5 +88,21 @@ namespace WitchMendokusai
 			buff = new VillagePreRunBuff(dmg, crit, 0, 0f);
 			return dmg > 0 || crit > 0;
 		}
+
+		// 던전 입장 UI 표시용: 소비하지 않고 준비된 식사/연마 버프 요약 반환
+		public static string PeekPreRunBuffSummary(string mealKey = FishingMealBuffStorage.PREFS_KEY, string polishKey = PREFS_KEY)
+		{
+			System.Collections.Generic.List<string> parts = new(2);
+			if (string.IsNullOrWhiteSpace(PlayerPrefs.GetString(mealKey, string.Empty)) == false)
+				parts.Add("식사 버프 준비됨");
+			string polishRaw = PlayerPrefs.GetString(polishKey, string.Empty);
+			if (string.IsNullOrWhiteSpace(polishRaw) == false)
+			{
+				string[] p = polishRaw.Split('|');
+				if (p.Length >= 1 && int.TryParse(p[0], out int rem) && rem > 0)
+					parts.Add($"연마 {rem}회 남음");
+			}
+			return string.Join(" / ", parts);
+		}
 	}
 }

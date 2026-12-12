@@ -88,6 +88,7 @@ namespace WitchMendokusai
 					// 피격이 아닌 지불. 무적, 반격, 피격 소리와 증폭 없음
 					playerProvider.CurrentObject.Health.SpendHealth(MapObjectHealthCost(site));
 					dungeonManager.RecordBloodAltarUse();
+					PopMapObjectText(site, $"희귀 확률 +{dungeonManager.BloodAltarLuckBonus:0.0}");
 					return;
 				case MapObjectCostType.RunNyang:
 					if (dungeonManager.TrySpendRunNyang(MapObjectNyangCost(site)) == false)

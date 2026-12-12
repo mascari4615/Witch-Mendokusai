@@ -203,6 +203,29 @@ namespace WitchMendokusai
 			return string.Join(", ", parts);
 		}
 
+		// HUD 및 카드 선택창용 활성 시너지 및 오버클럭 요약 뱃지 문자열
+		public static string FormatActiveBadges(IReadOnlyList<CardData> selectedCards, int overclockStacks)
+		{
+			List<string> parts = new(6);
+			SurvivalUIKind[] kinds =
+			{
+				SurvivalUIKind.Count,
+				SurvivalUIKind.Damage,
+				SurvivalUIKind.Speed,
+				SurvivalUIKind.Size,
+				SurvivalUIKind.Advanced,
+			};
+			for (int i = 0; i < kinds.Length; i++)
+			{
+				int count = CountByKind(selectedCards, kinds[i]);
+				if (TierForCount(count) > 0)
+					parts.Add($"{KindLabel(kinds[i])} {count}");
+			}
+			if (overclockStacks > 0)
+				parts.Add($"OC x{overclockStacks}");
+			return string.Join(" / ", parts);
+		}
+
 		private static CardSynergyBonuses Add(CardSynergyBonuses a, CardSynergyBonuses b)
 			=> new(
 				a.DamageBonus + b.DamageBonus,

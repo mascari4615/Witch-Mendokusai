@@ -92,6 +92,7 @@ namespace WitchMendokusai
 				return false;
 
 			RerollsLeft--;
+			UiSfx.Play(UiSfxEvent.CardSelect);
 			List<CardData> previous = new(offeredCards);
 			List<CardData> candidates = AvailableCards(curDeckIndex);
 			int choiceCount = RollChoiceCount(candidates.Count);
@@ -250,6 +251,7 @@ namespace WitchMendokusai
 			CardData evolution = FindReadyEvolution(rules);
 			if (evolution != null)
 			{
+				UiSfx.Play(UiSfxEvent.Evolve);
 				GrantChestCard(evolution);
 				rewards.Add(new ChestReward { Card = evolution, IsEvolution = true });
 			}

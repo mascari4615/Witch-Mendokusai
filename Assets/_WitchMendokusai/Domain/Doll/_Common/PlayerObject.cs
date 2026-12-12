@@ -218,6 +218,8 @@ namespace WitchMendokusai
 			}
 			CombatSfx.Play(CombatSfxEvent.Freeze, transform.position, 1.35f, 0.9f);
 			GamepadRumbleProfile.Play(RumblePreset.JustDash);
+			if (UIManager.TryGetExistingInstance(out UIManager dashUi))
+				dashUi.PopText("JUST DASH!", TextType.Warning, transform.position + Vector3.up * 1.6f);
 			if (SurvivalFeel.Instance != null && resourceManager != null && resourceManager.SurvivalFeel != null)
 				SurvivalFeel.Instance.OnCustomMoment(resourceManager.SurvivalFeel.CriticalHit, transform.position);
 			return true;
@@ -308,9 +310,18 @@ namespace WitchMendokusai
 
 		public override void ReceiveHeal(int healAmount)
 		{
+			int maxHp = UnitStat != null ? UnitStat[UnitStatType.HP_MAX] : 0;
+			int beforeHp = UnitStat != null ? UnitStat[UnitStatType.HP_CUR] : 0;
+			bool wasLowHp = maxHp > 0 && beforeHp > 0 && beforeHp <= maxHp * 0.25f;
 			int scaled = DungeonManagerBridge.ConstraintEffect.ScaleHeal(healAmount, ref healCarry);
 			if (scaled > 0)
 				base.ReceiveHeal(scaled);
+			if (wasLowHp && UnitStat != null && UnitStat[UnitStatType.HP_CUR] > maxHp * 0.25f)
+			{
+				UiSfx.Play(UiSfxEvent.Confirm);
+				if (UIManager.TryGetExistingInstance(out UIManager healUi))
+					healUi.PopText("위기 탈출!", TextType.Warning, transform.position + Vector3.up * 1.5f);
+			}
 			if (healAmount > scaled)
 				DungeonManagerBridge.ReportHealLoss(healAmount - scaled);
 		}

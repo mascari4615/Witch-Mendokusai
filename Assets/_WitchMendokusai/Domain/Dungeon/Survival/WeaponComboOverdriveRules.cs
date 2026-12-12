@@ -73,7 +73,13 @@ namespace WitchMendokusai
 				}
 			}
 			if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("overdrive"))
+			{
 				CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+				if (SurvivalFeel.Instance != null && ResourceManager.Instance != null && ResourceManager.Instance.SurvivalFeel != null)
+					SurvivalFeel.Instance.OnCustomMoment(ResourceManager.Instance.SurvivalFeel.EliteKill, origin);
+				if (UIManager.TryGetExistingInstance(out UIManager burstUi))
+					burstUi.PopText("초월 폭발!", TextType.Warning, origin + Vector3.up * 1.6f);
+			}
 			GamepadRumbleProfile.Play(RumblePreset.Crit);
 			return true;
 		}

@@ -17,6 +17,33 @@ namespace WitchMendokusai
 			StartDungeon(CurDungeon, restart: true, runMode: dataManager.RunLoadout.Mode, threatLevel: CurThreat.Level);
 		}
 
+		// 던전 진행 중 마을을 거치지 않고 즉시 재시작
+		public void QuickRetryDuringRun()
+		{
+			if (CurDungeon == null || isTransitioning)
+				return;
+			Dungeon targetDungeon = CurDungeon;
+			DungeonRunMode mode = dataManager.RunLoadout.Mode;
+			int threat = CurThreat.Level;
+			if (IsDungeon)
+			{
+				IsDungeon = false;
+				if (clearDelayRoutine != null)
+				{
+					StopCoroutine(clearDelayRoutine);
+					clearDelayRoutine = null;
+				}
+				cardManager.CancelSelection();
+				dungeonLoopSubscription?.Dispose();
+				dungeonLoopSubscription = null;
+				monsterSpawner.StopWave();
+				resourceNodeSpawner.StopWave();
+				SideRules.End();
+			}
+			StopFlowFx();
+			StartDungeon(targetDungeon, restart: true, runMode: mode, threatLevel: threat);
+		}
+
 		public void Continue()
 		{
 			if (IsDungeon || dungeonRecorder == null || isTransitioning)

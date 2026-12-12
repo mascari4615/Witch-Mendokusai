@@ -17,6 +17,16 @@ namespace WitchMendokusai
 	// 스팀 도전과제 마일스톤 자동 판정 브리지
 	public static class SteamAchievementRules
 	{
+		public static string TitleOf(SteamAchievementId id) => id switch
+		{
+			SteamAchievementId.FirstClear => "첫 던전 정복",
+			SteamAchievementId.BossNoHit => "무결점 보스 토벌",
+			SteamAchievementId.SynergySixSet => "6세트 시너지 각성",
+			SteamAchievementId.OvertimeFiveMin => "오버타임 5분 생존",
+			SteamAchievementId.HighSingleHit => "일격 5,000 돌파",
+			_ => "도전과제",
+		};
+
 		public static List<SteamAchievementId> EvaluateRun(DungeonRecord record, int maxSynergyCount, double overtimeSeconds, int playerHitCount)
 		{
 			List<SteamAchievementId> unlocked = new(5);

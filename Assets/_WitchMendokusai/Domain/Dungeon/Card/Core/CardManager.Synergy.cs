@@ -5,9 +5,11 @@ namespace WitchMendokusai
 	{
 		private CardSynergyBonuses appliedSynergyAndOverclock;
 		private int overclockStacks;
+		private string cachedSynergyBadgeText = string.Empty;
 
 		public int OverclockStacks => overclockStacks;
 		public CardSynergyBonuses AppliedSynergyAndOverclock => appliedSynergyAndOverclock;
+		public string ActiveSynergyBadgeText => cachedSynergyBadgeText;
 
 		private void SyncSynergyAndOverclockBonuses()
 		{
@@ -24,6 +26,7 @@ namespace WitchMendokusai
 				synergy.MovementSpeed + overclock.MovementSpeed);
 
 			ApplySynergyDelta(playerStat, target);
+			cachedSynergyBadgeText = CardSynergyRules.FormatActiveBadges(soManager.SelectedCardBuffer.Data, overclockStacks);
 		}
 
 		private void GrantOverclock(int stacks)
@@ -37,6 +40,7 @@ namespace WitchMendokusai
 		private void ResetSynergyAndOverclockBonuses()
 		{
 			overclockStacks = 0;
+			cachedSynergyBadgeText = string.Empty;
 			UnitStat playerStat = playerProvider?.Current?.UnitStat;
 			if (playerStat != null)
 				ApplySynergyDelta(playerStat, default);

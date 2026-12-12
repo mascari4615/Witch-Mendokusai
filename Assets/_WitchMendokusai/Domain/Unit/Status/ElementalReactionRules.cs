@@ -68,6 +68,14 @@ namespace WitchMendokusai
 			return false;
 		}
 
+		public static string LabelOf(ElementalReactionType type) => type switch
+		{
+			ElementalReactionType.Overload => "과부하!",
+			ElementalReactionType.Shatter => "파쇄!",
+			ElementalReactionType.Corrosion => "부식!",
+			_ => string.Empty,
+		};
+
 		public static int ComputeDamage(int targetMaxHp, float maxHpPercent, int minDamage, bool isBoss)
 		{
 			float ratio = isBoss ? maxHpPercent * 0.25f : maxHpPercent;

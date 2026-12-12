@@ -40,6 +40,9 @@ namespace WitchMendokusai
 		private readonly List<Image> pips = new();
 		private GameObject evolutionBadge;
 		private UIFormCardFace formFace;
+		private Color conditionTextBaseColor = Color.white;
+		private bool conditionColorCached;
+		private static readonly Color SynergyHighlightColor = new(1f, 0.86f, 0.28f, 1f);
 
 		public UIChoiceCard ChoiceCard => choiceCard;
 
@@ -72,17 +75,25 @@ namespace WitchMendokusai
 				&& CardSynergyRules.TryFormatSynergyPreview(card, selectedCards, out synergyPreview, out bool activatesNewTier)
 				&& activatesNewTier;
 			conditionRoot.SetActive(hasCondition || hasSynergyActivation);
+			if (conditionColorCached == false && conditionText != null)
+			{
+				conditionTextBaseColor = conditionText.color;
+				conditionColorCached = true;
+			}
 			if (hasCondition)
 			{
 				conditionIcon.gameObject.SetActive(true);
 				conditionIcon.sprite = advanced.Sprite;
+				conditionText.color = conditionTextBaseColor;
 				conditionText.text = condition;
 			}
 			else if (hasSynergyActivation)
 			{
 				conditionIcon.gameObject.SetActive(false);
+				conditionText.color = SynergyHighlightColor;
 				conditionText.text = synergyPreview;
 			}
+			UIEffects.Punch(transform, 0.06f, 0.14f);
 		}
 
 		private static int CountSelected(IReadOnlyList<CardData> selectedCards, int cardId)

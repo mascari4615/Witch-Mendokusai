@@ -8,6 +8,7 @@ namespace WitchMendokusai
 		private float challengeBellRemainingSeconds;
 		private int challengeBellTier;
 		private Vector3 challengeBellOrigin;
+		private int lastChallengeTickSecond = -1;
 
 		public bool IsChallengeBellActive => challengeBellRemainingSeconds > 0f;
 		public int ChallengeBellRemainingWholeSeconds => Mathf.CeilToInt(challengeBellRemainingSeconds);
@@ -17,6 +18,7 @@ namespace WitchMendokusai
 			challengeBellRemainingSeconds = 0f;
 			challengeBellTier = 0;
 			challengeBellOrigin = Vector3.zero;
+			lastChallengeTickSecond = -1;
 		}
 
 		private void StartChallengeBell(Vector3 origin)
@@ -27,7 +29,10 @@ namespace WitchMendokusai
 				challengeBellTier = 0;
 			challengeBellRemainingSeconds = ChallengeBellRules.DEFAULT_DURATION_SECONDS;
 			challengeBellOrigin = origin;
+			lastChallengeTickSecond = -1;
 			CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
+			if (UIManager.TryGetExistingInstance(out UIManager bellUi))
+				bellUi.PopText("도전의 종! 30초 2배 웨이브", TextType.Warning, origin + Vector3.up * 2.0f);
 		}
 
 		private void UpdateChallengeBell()
@@ -37,7 +42,15 @@ namespace WitchMendokusai
 
 			float step = DungeonContext.TimeUpdateInterval.Milliseconds / 1000f;
 			if (ChallengeBellRules.StepChallenge(ref challengeBellRemainingSeconds, step) == false)
+			{
+				int wholeSec = ChallengeBellRemainingWholeSeconds;
+				if (wholeSec <= 5 && wholeSec > 0 && wholeSec != lastChallengeTickSecond)
+				{
+					lastChallengeTickSecond = wholeSec;
+					UiSfx.Play(UiSfxEvent.Confirm);
+				}
 				return;
+			}
 
 			int chestCount = ChallengeBellRules.GuaranteedChestCount(challengeBellTier);
 			Vector3 dropPos = playerProvider != null && playerProvider.Current != null
@@ -46,7 +59,10 @@ namespace WitchMendokusai
 			for (int i = 0; i < chestCount; i++)
 				gameLogic.SpawnChest(dropPos);
 			CombatSfx.Play(CombatSfxEvent.ClearBlast, dropPos);
+			if (UIManager.TryGetExistingInstance(out UIManager clearUi))
+				clearUi.PopText("도전 완료! 상자 보상", TextType.Warning, dropPos + Vector3.up * 2.0f);
 			challengeBellTier = 0;
+			lastChallengeTickSecond = -1;
 		}
 
 		private float ExtraSpawnRateMultiplier()

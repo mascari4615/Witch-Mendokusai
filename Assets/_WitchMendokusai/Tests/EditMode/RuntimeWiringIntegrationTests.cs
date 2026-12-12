@@ -66,6 +66,13 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(1, second.Count);
 			Assert.AreEqual(SteamAchievementId.HighSingleHit, second[0]);
 			Assert.AreEqual(3, SteamAchievementStorage.LoadUnlocked(TEST_ACH_KEY).Count);
+			Assert.IsFalse(string.IsNullOrEmpty(SteamAchievementRules.TitleOf(SteamAchievementId.FirstClear)));
+
+			System.Collections.Generic.List<DungeonHistoryEntry> history = new()
+			{
+				new DungeonHistoryEntry("숲", true, 310, 200, 88000, 4200),
+			};
+			StringAssert.Contains("88,000", UIDungeonResult.FormatHistorySummary(history));
 		}
 	}
 }

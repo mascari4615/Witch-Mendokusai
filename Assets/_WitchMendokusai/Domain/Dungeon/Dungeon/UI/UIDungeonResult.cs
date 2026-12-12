@@ -57,6 +57,8 @@ namespace WitchMendokusai
 		private CanvasGroup battleHudGroup;
 		private TextMeshProUGUI pageText;
 		private TextMeshProUGUI damageReportText;
+		private Button copySnapshotButton;
+		private TextMeshProUGUI copySnapshotLabel;
 		public string LastBuildSnapshot { get; private set; } = string.Empty;
 		private Vector2 cardArea;
 		private Vector2 itemArea;
@@ -128,6 +130,8 @@ namespace WitchMendokusai
 				return;
 			GUIUtility.systemCopyBuffer = LastBuildSnapshot;
 			UiSfx.Play(UiSfxEvent.Confirm);
+			if (copySnapshotLabel != null)
+				copySnapshotLabel.text = "복사됨!";
 		}
 
 		public void Continue()
@@ -140,6 +144,7 @@ namespace WitchMendokusai
 		{
 			BuildBackdrop();
 			BuildPageLine();
+			BuildCopySnapshotButton();
 			CacheBattleHudGroup();
 			retryButton.onClick.AddListener(Retry);
 			entryTemplate.gameObject.SetActive(false);
@@ -273,16 +278,21 @@ namespace WitchMendokusai
 			pageText.text = PageLine(questManager.CurrentMagicBookPage);
 			string dungeonName = dungeonManager.CurDungeon != null ? dungeonManager.CurDungeon.Name : "던전";
 			LastBuildSnapshot = BuildSnapshotFormatter.Format(dungeonName, string.Empty, dungeonManager.Result, selected, ResolveEquipmentName);
+			if (copySnapshotLabel != null)
+				copySnapshotLabel.text = "빌드 복사";
 			if (damageReportText != null)
 			{
 				string damageLine = FormatDamageReport(dungeonManager.Result, ResolveEquipmentName);
 				string synergySummary = CardSynergyRules.FormatBonusSummary(CardSynergyRules.ComputeTotalBonuses(selected));
-				if (string.IsNullOrEmpty(synergySummary))
-					damageReportText.text = damageLine;
-				else if (string.IsNullOrEmpty(damageLine))
-					damageReportText.text = $"시너지  {synergySummary}";
-				else
-					damageReportText.text = $"{damageLine}  |  시너지 {synergySummary}";
+				string historySummary = FormatHistorySummary(DungeonHistoryStorage.Load());
+				List<string> sections = new(3);
+				if (string.IsNullOrEmpty(damageLine) == false)
+					sections.Add(damageLine);
+				if (string.IsNullOrEmpty(synergySummary) == false)
+					sections.Add($"시너지 {synergySummary}");
+				if (string.IsNullOrEmpty(historySummary) == false)
+					sections.Add(historySummary);
+				damageReportText.text = string.Join("  |  ", sections);
 			}
 		}
 
@@ -327,6 +337,40 @@ namespace WitchMendokusai
 			damageReportText.name = "[Text] DamageReport";
 			damageReportText.rectTransform.anchoredPosition = rect.anchoredPosition - new Vector2(0f, rect.sizeDelta.y + 4f);
 			damageReportText.text = string.Empty;
+		}
+
+		private void BuildCopySnapshotButton()
+		{
+			if (retryButton == null)
+				return;
+			copySnapshotButton = Instantiate(retryButton, retryButton.transform.parent);
+			copySnapshotButton.name = "[Button] CopyBuildSnapshot";
+			copySnapshotButton.onClick.RemoveAllListeners();
+			copySnapshotButton.onClick.AddListener(CopyBuildSnapshot);
+			RectTransform sourceRect = (RectTransform)retryButton.transform;
+			RectTransform copyRect = (RectTransform)copySnapshotButton.transform;
+			copyRect.anchoredPosition = sourceRect.anchoredPosition + new Vector2(0f, sourceRect.sizeDelta.y + 10f);
+			copySnapshotLabel = copySnapshotButton.GetComponentInChildren<TextMeshProUGUI>(true);
+			if (copySnapshotLabel != null)
+				copySnapshotLabel.text = "빌드 복사";
+		}
+
+		public static string FormatHistorySummary(IReadOnlyList<DungeonHistoryEntry> history)
+		{
+			if (history == null || history.Count == 0)
+				return string.Empty;
+			long bestDamage = 0;
+			int fastestClear = int.MaxValue;
+			for (int i = 0; i < history.Count; i++)
+			{
+				if (history[i].TotalDamage > bestDamage)
+					bestDamage = history[i].TotalDamage;
+				if (history[i].IsCleared && history[i].PlaySeconds > 0 && history[i].PlaySeconds < fastestClear)
+					fastestClear = history[i].PlaySeconds;
+			}
+			if (fastestClear < int.MaxValue)
+				return $"기록 최고 피해 {bestDamage:N0}, 최단 {TimeSpan.FromSeconds(fastestClear):mm\\:ss}";
+			return bestDamage > 0 ? $"기록 최고 피해 {bestDamage:N0}" : string.Empty;
 		}
 
 		// 페이지 이름 뒤에 재료마다 모은 수 / 필요 수. 수는 인벤토리 총량 (마도서 화면과 같은 값). 열린 페이지가 없으면 빈 줄

@@ -56,6 +56,9 @@ namespace WitchMendokusai
 				if (runRelics.TryAcquire(candidate))
 				{
 					SyncRunRelicBonuses();
+					RunRelicSpec spec = RunRelicInventory.SpecOf(candidate);
+					if (UIManager.TryGetExistingInstance(out UIManager ui) && playerProvider != null && playerProvider.Current != null)
+						ui.PopText($"유물 획득: {spec.Name} ({spec.EffectText})", TextType.Warning, playerProvider.Current.transform.position + UnityEngine.Vector3.up * 2.0f);
 					return true;
 				}
 			}
