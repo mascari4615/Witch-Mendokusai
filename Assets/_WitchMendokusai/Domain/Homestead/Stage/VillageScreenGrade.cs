@@ -17,13 +17,13 @@ namespace WitchMendokusai
 		[Tooltip("필름 그레인 세기. 공통 프로필은 0.48 (하늘과 풀에 자글자글한 노이즈). 0 이면 깨끗한 면")]
 		[SerializeField, Range(0f, 1f)] private float filmGrain;
 		[Tooltip("채도 (-100 ~ 100). 공통 프로필은 0. 높을수록 선명한 색")]
-		[SerializeField, Range(-100f, 100f)] private float saturation = 10f;
+		[SerializeField, Range(-100f, 100f)] private float saturation = 0f;
 		[Tooltip("대비 (-100 ~ 100). 낮추면 면이 부드러워 찰흙처럼 굳은 느낌이 줄어듦")]
 		[SerializeField, Range(-100f, 100f)] private float contrast = -2f;
 		[Tooltip("노랑 연두 (색상 0.21 부근) 를 초록 쪽으로 미는 정도 (색상 바퀴 비율). 0 이면 그대로. 형광 연두 풀을 부드러운 초록으로")]
 		[SerializeField, Range(0f, 0.2f)] private float lawnHueShift = 0.055f;
 		[Tooltip("노랑 연두의 채도를 낮추는 정도 (0 ~ 1). 0 이면 그대로")]
-		[SerializeField, Range(0f, 0.5f)] private float lawnSaturationCut = 0.14f;
+		[SerializeField, Range(0f, 0.5f)] private float lawnSaturationCut = 0.2f;
 		[Tooltip("그림자 쪽 색 곱 (RGB). 푸른 보라로 기울이면 그림자가 먹색 대신 투명하게 보임")]
 		[SerializeField] private Color shadowTint = new(0.92f, 0.95f, 1.12f, 1f);
 		[Tooltip("밝은 쪽 색 곱 (RGB). 따뜻한 쪽으로")]

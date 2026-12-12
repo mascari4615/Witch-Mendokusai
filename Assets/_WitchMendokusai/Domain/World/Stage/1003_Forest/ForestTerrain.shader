@@ -23,6 +23,13 @@ Shader "WM/ForestTerrain"
         _Linear ("Share of plain (soft) blend", Float) = 0
         _GrassTint ("Grass layer tint (rgb multiply)", Color) = (1, 1, 1, 1)
         _PathTint ("Path layer tint (rgb multiply)", Color) = (1, 1, 1, 1)
+        // 마을 전용 땅 덩어리. 기본 0 이면 아무것도 안 바뀜 (숲 스테이지는 그대로)
+        _PatchStrength ("Grass patch strength (0 = off)", Float) = 0
+        _PatchScale ("Grass patch frequency (1/m)", Float) = 0.12
+        _PatchLight ("Grass patch light tint", Color) = (1, 1, 1, 1)
+        _PatchDark ("Grass patch dark tint", Color) = (1, 1, 1, 1)
+        _GrassDesat ("Grass desaturation (0..1)", Float) = 0
+        _ShadeTint ("Grass shade (ambient) tint", Color) = (1, 1, 1, 1)
     }
     SubShader
     {
@@ -47,6 +54,7 @@ Shader "WM/ForestTerrain"
             TEXTURE2D(_Wall);
             CBUFFER_START(UnityPerMaterial)
             float4 _Tiles; float4 _WorldSize; float _Hex; float _Macro; float _Far; float _HeightBlend; float _Linear; float _WallTile; float _WallOn; float4 _GrassTint; float4 _PathTint;
+            float _PatchStrength; float _PatchScale; float4 _PatchLight; float4 _PatchDark; float _GrassDesat; float4 _ShadeTint;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; float3 n : NORMAL; };
@@ -125,6 +133,17 @@ Shader "WM/ForestTerrain"
                     alb *= lerp(0.84, 1.14, n1) * lerp(0.93, 1.06, n2);
                     alb = lerp(alb, alb * float3(1.06, 1.02, 0.86), saturate(n2 * 1.6 - 0.5) * 0.6);
                 }
+                // 마을 땅: 풀 층만 채도를 낮추고, 수 미터 크기의 밝은 노랑 연두와 어두운 청록 덩어리를 섞음. 길과 돌은 그대로
+                float grassWeight = saturate(w.x + w.y);
+                if (_PatchStrength > 0.001)
+                {
+                    float luma = dot(alb, float3(0.299, 0.587, 0.114));
+                    alb = lerp(alb, lerp(alb, luma.xxx, _GrassDesat), grassWeight);
+                    float p1 = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, xz * _PatchScale).r;
+                    float p2 = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, xz * _PatchScale * 2.7 + 0.53).g;
+                    float patch = smoothstep(0.3, 0.7, p1 * 0.7 + p2 * 0.3);
+                    alb *= lerp(float3(1, 1, 1), lerp(_PatchDark.rgb, _PatchLight.rgb, patch), grassWeight * _PatchStrength);
+                }
                 float3 n = normalize(i.n);
                 if (_WallOn > 0.5)
                 {
@@ -139,7 +158,8 @@ Shader "WM/ForestTerrain"
                 }
                 Light L = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float nl = saturate(dot(n, L.direction));
-                float3 lit = alb * (L.color * nl * L.shadowAttenuation + SampleSH(n));
+                float3 shadeTint = lerp(float3(1, 1, 1), _ShadeTint.rgb, grassWeight);
+                float3 lit = alb * (L.color * nl * L.shadowAttenuation + SampleSH(n) * shadeTint);
                 lit = MixFog(lit, i.fog);
                 return half4(lit, 1);
             }

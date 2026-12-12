@@ -133,22 +133,22 @@ MonoBehaviour:
   grassFlowerChance: 0
   grassRootA:
     serializedVersion: 2
-    rgba: 4279647260
+    rgba: 4281356330
   grassRootB:
     serializedVersion: 2
-    rgba: 4279912484
+    rgba: 4281489456
   grassTipA:
     serializedVersion: 2
-    rgba: 4281905284
+    rgba: 4283998316
   grassTipB:
     serializedVersion: 2
-    rgba: 4282957990
+    rgba: 4284132484
   grassDryRoot:
     serializedVersion: 2
-    rgba: 4282292863
+    rgba: 4283076212
   grassDryTip:
     serializedVersion: 2
-    rgba: 4285187257
+    rgba: 4284917912
   flowerMaterials:
   - {fileID: 2100000, guid: 9933c98ab90a21a42a7abc6a9bbdde43, type: 2}
   - {fileID: 2100000, guid: 897b16df68d0387488752e02e2993938, type: 2}
