@@ -25,9 +25,9 @@ namespace WitchMendokusai
 		[Tooltip("하루 동안 해가 도는 방위 (도). 시작과 끝")]
 		[SerializeField] private Vector2 sunAzimuth = new(-70f, 70f);
 		[SerializeField] private float sunIntensity = 1.5f;
-		[SerializeField] private Color sunTint = new(1f, 0.95f, 0.84f);
-		[Tooltip("그림자 세기. 낮출수록 한 톤으로 얕은 그림자 (동숲 결). 0.9 였던 것을 낮춤")]
-		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.6f;
+		[SerializeField] private Color sunTint = new(1f, 0.94f, 0.82f);
+		[Tooltip("그림자 세기. 낮출수록 한 톤으로 얕은 그림자 (동숲 결). 0.9 에서 0.6, 참고 룩 색 비교 뒤 0.58")]
+		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.58f;
 
 		[Header("World bend")]
 		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.005 가 기본: 인물 둘레 8 m 는 평평하고 20 m 부터 땅이 눈에 띄게 말려 내려가 지평선이 둥글게 보임 (2026-12-12 참고 룩 사진과 나란히 비교, 0.0007 은 40 m 에서 16 px 라 평평해 보였음). 0.006 이상은 숲 가장자리 나무가 땅 밑으로 사라짐. 몸이 셰이더 밖에 있는 것은 이만큼 떠 보이므로 올릴 때 마을 주민 발을 확인")]
@@ -36,8 +36,10 @@ namespace WitchMendokusai
 		[SerializeField] private float worldBendFree = 8f;
 
 		[Header("Air")]
-		[Tooltip("주변광 배율. 0.86 에서 1.3 으로 올림: 마을 지면 밝기 V 0.59 에서 0.71 (실측 동숲 풀 V 0.67~0.71). 1.6 은 V 0.80 으로 바램")]
-		[SerializeField] private float ambient = 1.3f;
+		[Tooltip("주변광 배율. 0.86 에서 1.3 으로 올림: 마을 지면 밝기 V 0.59 에서 0.71 (실측 동숲 풀 V 0.67~0.71). 1.6 은 V 0.80 으로 바램. 참고 룩 색 비교 뒤 바깥만 1.42")]
+		[SerializeField] private float ambient = 1.42f;
+		[Tooltip("실내 (박물관, 갱도, 집 안) 의 주변광 배율. 바깥 마을만 밝히려고 따로 둠")]
+		[SerializeField] private float indoorAmbient = 1.3f;
 		[SerializeField] private float fogDensity = 0.2f;
 		[SerializeField, Range(0f, 1f)] private float fogBlue = 0.5f;
 
@@ -142,7 +144,7 @@ namespace WitchMendokusai
 
 			// 박물관과 갱도도 이 빛을 씀. 실내면 시계를 약하게만 따름
 			bool isIndoor = IndoorScope.IsIndoor;
-			Color air = (isIndoor ? sky.Indoor.Ambient(preset.AmbientColor, time) : preset.AmbientColor.Evaluate(time)) * ambient;
+			Color air = (isIndoor ? sky.Indoor.Ambient(preset.AmbientColor, time) : preset.AmbientColor.Evaluate(time)) * (isIndoor ? indoorAmbient : ambient);
 			RenderSettings.ambientSkyColor = air * preset.AmbientSkyTint;
 			RenderSettings.ambientEquatorColor = air * preset.AmbientEquatorTint;
 			RenderSettings.ambientGroundColor = air * preset.AmbientGroundTint;

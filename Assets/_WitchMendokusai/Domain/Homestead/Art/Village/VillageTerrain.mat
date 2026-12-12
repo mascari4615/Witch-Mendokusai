@@ -54,21 +54,21 @@ Material:
     m_Ints: []
     m_Floats:
     - _Far: 1
-    - _GrassDesat: 0.34
+    - _GrassDesat: 0.22
     - _HeightBlend: 0.45
     - _Hex: 1
     - _Linear: 0.5
     - _Macro: 1
-    - _PatchScale: 0.09
-    - _PatchStrength: 1
+    - _PatchScale: 0.085
+    - _PatchStrength: 0.7
     - _WallOn: 0
     - _WallTile: 3.2
     m_Colors:
-    - _GrassTint: {r: 1.1, g: 1.08, b: 1, a: 1}
-    - _PatchDark: {r: 0.72, g: 0.88, b: 0.9, a: 1}
-    - _PatchLight: {r: 1.28, g: 1.2, b: 0.82, a: 1}
-    - _PathTint: {r: 1.18, g: 1.1, b: 1.18, a: 1}
-    - _ShadeTint: {r: 0.92, g: 0.99, b: 1.12, a: 1}
+    - _GrassTint: {r: 0.98, g: 1.03, b: 0.91, a: 1}
+    - _PatchDark: {r: 0.7, g: 0.89, b: 0.91, a: 1}
+    - _PatchLight: {r: 1.25, g: 1.2, b: 0.82, a: 1}
+    - _PathTint: {r: 1.05, g: 0.92, b: 0.88, a: 1}
+    - _ShadeTint: {r: 0.88, g: 0.99, b: 1.13, a: 1}
     - _Tiles: {r: 2.6, g: 5, b: 3, a: 2.4}
     - _WorldSize: {r: 0, g: 0, b: 100, a: 100}
   m_BuildTextureStacks: []

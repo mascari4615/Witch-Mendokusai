@@ -27,8 +27,8 @@ Material:
     m_Floats:
     - _FadeLength: 5
     - _FadeStart: 9
-    - _RootShade: 0.78
-    - _TipShade: 0.9
+    - _RootShade: 0.8
+    - _TipShade: 1
     - _Wrap: 0.45
     m_Colors: []
   m_BuildTextureStacks: []
