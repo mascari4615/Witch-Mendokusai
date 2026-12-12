@@ -3,6 +3,11 @@
 // The outline, band highlight, shade richness and vertex color stay off at their defaults, so existing materials look as before.
 // _WM_AvatarFade is set per renderer for characters near the camera (WMAvatarFade.hlsl), 0 leaves the surface as is.
 // _OutlineSmoothNormals reads the outline direction from the tangent, where the model importer baked position-averaged normals.
+// Its w holds a per-vertex width mask, 0 on inward creases where the hull would draw stray lines.
+// _OutlinePixelWidth keeps the line continuous: an on-screen width that never drops under one pixel. It applies only while _OutlineWidth is above 0,
+// so effects that switch the outline off by that property still work, and a wider _OutlineWidth (status rim) still wins.
+// _OutlineDepthOffset pushes the hull away from the camera in meters, so shallow steps (nose, frills) draw no line over the surface
+// while the silhouette keeps it.
 // Vertex color (keyword _VERTEXCOLOR) multiplies the base color by the mesh color, for flat-colored parts such as face strokes that carry no texture.
 Shader "WM/Toon Surface"
 {
@@ -24,6 +29,9 @@ Shader "WM/Toon Surface"
         _OutlineWidth ("Outline width", Range(0, 0.02)) = 0
         _OutlineTint ("Outline tint", Color) = (0.35, 0.3, 0.32, 1)
         [ToggleUI] _OutlineSmoothNormals ("Outline uses baked smooth normals", Float) = 0
+        _OutlinePixelWidth ("Outline pixel width at 1080p (0 = off)", Range(0, 6)) = 0
+        _OutlineFarDistance ("Outline thins beyond this distance", Range(1, 30)) = 6
+        _OutlineDepthOffset ("Outline push away from camera (m)", Range(0, 0.05)) = 0
         [HideInInspector] _WM_AvatarFade ("Avatar fade (set per renderer)", Float) = 0
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.5
         [Toggle(_VERTEXCOLOR)] _VertexColor ("Multiply by vertex color", Float) = 0
@@ -66,6 +74,9 @@ Shader "WM/Toon Surface"
             half4 _OutlineTint;
             half _Cutoff;
             half _OutlineSmoothNormals;
+            half _OutlinePixelWidth;
+            half _OutlineFarDistance;
+            half _OutlineDepthOffset;
             float _WM_AvatarFade;
         CBUFFER_END
 
@@ -163,13 +174,25 @@ Shader "WM/Toon Surface"
             Varyings vertOutline(Attributes input)
             {
                 Varyings output;
-                float4 clip = TransformObjectToHClip(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                // Along the view ray, so the screen position stays and only the depth moves back
+                positionWS -= GetWorldSpaceNormalizeViewDir(positionWS) * _OutlineDepthOffset;
+                float4 clip = TransformWorldToHClip(positionWS);
                 float3 outlineNormalOS = _OutlineSmoothNormals > 0.5h ? input.tangentOS.xyz : input.normalOS;
                 float3 normalWS = TransformObjectToWorldNormal(outlineNormalOS);
                 float2 direction = mul((float3x3)UNITY_MATRIX_VP, normalWS).xy;
                 direction = normalize(direction + 1e-5);
                 float aspect = _ScreenParams.y / _ScreenParams.x;
-                clip.xy += direction * float2(aspect, 1.0) * _OutlineWidth * clip.w;
+                float width = _OutlineWidth;
+                if (_OutlinePixelWidth > 0 && _OutlineWidth > 0)
+                {
+                    float pixels = _OutlinePixelWidth * (_ScreenParams.y / 1080.0) * min(1.0, _OutlineFarDistance / max(clip.w, 1e-3));
+                    // One pixel is 2 / screen height in clip space
+                    width = max(width, max(pixels, 1.0) * 2.0 / _ScreenParams.y);
+                }
+                if (_OutlineSmoothNormals > 0.5h)
+                    width *= input.tangentOS.w;
+                clip.xy += direction * float2(aspect, 1.0) * width * clip.w;
                 output.positionCS = clip;
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.normalWS = normalWS;
