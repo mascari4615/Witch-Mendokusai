@@ -198,7 +198,7 @@ namespace WitchMendokusai
 			if (tracked.Count == 0)
 				return;
 			UnitStatusConfig config = Config;
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			float time = Time.time;
 			float deltaTime = Time.deltaTime;
 			viewsCreatedThisFrame = 0;

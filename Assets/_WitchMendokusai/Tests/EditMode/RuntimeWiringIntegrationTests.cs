@@ -147,5 +147,27 @@ namespace WitchMendokusai.Tests
 			string delta = UIBossRelicChoice.FormatStatDelta(spec);
 			Assert.IsFalse(string.IsNullOrEmpty(delta));
 		}
+
+		[Test]
+		public void TooltipDialogueAndFlashWaitCacheWork()
+		{
+			Assert.AreEqual(string.Empty, ItemTooltipBuilder.FormatDetailSummary(null));
+
+			Assert.AreEqual(0f, DialogueReadingTime.For("hello", float.NaN, 1f, 5f), 0.001f);
+			Assert.AreEqual(0f, DialogueReadingTime.For("hello", -2f, 1f, 5f), 0.001f);
+			Assert.AreEqual(1.5f, DialogueReadingTime.For("hi", 10f, 1.5f, 5f), 0.001f);
+			Assert.AreEqual(5f, DialogueReadingTime.For(new string('a', 200), 10f, 1.5f, 5f), 0.001f);
+
+			DialogueTranscript transcript = new(2);
+			transcript.RecordChoice("A");
+			transcript.RecordChoice("B");
+			transcript.RecordChoice("C");
+			Assert.AreEqual(2, transcript.Count);
+			Assert.AreEqual("C", transcript.Last.Text);
+
+			WaitForSeconds w1 = DamageFlashFeedback.SharedWait(0.1f);
+			WaitForSeconds w2 = DamageFlashFeedback.SharedWait(0.1f);
+			Assert.AreSame(w1, w2);
+		}
 	}
 }

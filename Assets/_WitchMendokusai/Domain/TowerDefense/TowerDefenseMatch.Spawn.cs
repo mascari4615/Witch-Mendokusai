@@ -249,7 +249,14 @@ namespace WitchMendokusai
 					|| spawnedCount % stage.EnemyGroupSize == 0;
 				float wait = groupFinished ? stage.EnemySpawnInterval : stage.EnemyGroupSpacing;
 				if (wait > 0f)
-					yield return new WaitForSeconds(wait);
+				{
+					float elapsed = 0f;
+					while (elapsed < wait)
+					{
+						elapsed += Time.deltaTime;
+						yield return null;
+					}
+				}
 			}
 
 			// 웨이브를 불렀는데 한 마리도 안 나온 것은 그 자체로 스테이지 데이터 구멍이다 — 조용히 넘어가면

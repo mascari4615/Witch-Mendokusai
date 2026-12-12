@@ -12,6 +12,8 @@ namespace WitchMendokusai.Idle.UI
 		private readonly UIContentSO content;
 		private readonly Label amount;
 		private readonly Label income;
+		private string lastAmountText;
+		private string lastIncomeText;
 
 		public GoldDetailsController(VisualElement popup, ModalController modalController, UIContentSO content)
 		{
@@ -37,8 +39,18 @@ namespace WitchMendokusai.Idle.UI
 
 		public void Render(IdleSnapshot snapshot)
 		{
-			amount.text = content.GoldAmountText(BigNumberText.Format(snapshot.Resource));
-			income.text = content.GoldIncomeText(BigNumberText.Format(snapshot.IncomePerSecond));
+			string nextAmount = content.GoldAmountText(BigNumberText.Format(snapshot.Resource));
+			if (nextAmount != lastAmountText)
+			{
+				lastAmountText = nextAmount;
+				amount.text = nextAmount;
+			}
+			string nextIncome = content.GoldIncomeText(BigNumberText.Format(snapshot.IncomePerSecond));
+			if (nextIncome != lastIncomeText)
+			{
+				lastIncomeText = nextIncome;
+				income.text = nextIncome;
+			}
 		}
 	}
 }

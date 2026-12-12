@@ -34,7 +34,8 @@ namespace WitchMendokusai
 
 			if (slotsParent == null)
 				slotsParent = transform;
-			Slots = slotsParent.GetComponentsInChildren<UISlot>(true).ToList();
+			Slots.Clear();
+			slotsParent.GetComponentsInChildren(true, Slots);
 
 			for (int i = 0; i < Slots.Count; i++)
 			{

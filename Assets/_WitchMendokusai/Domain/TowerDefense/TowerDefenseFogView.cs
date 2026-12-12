@@ -15,16 +15,32 @@ namespace WitchMendokusai
 	public sealed class TowerDefenseFogView : MonoBehaviour
 	{
 		private Texture2D texture;
+		private Material ownedMaterial;
 		private Color32[] pixels;
 		private int width;
 		private int length;
+
+		private void OnDestroy()
+		{
+			if (ownedMaterial != null)
+			{
+				Destroy(ownedMaterial);
+				ownedMaterial = null;
+			}
+			if (texture != null)
+			{
+				Destroy(texture);
+				texture = null;
+			}
+		}
 
 		/// <summary> 판 크기에 맞춰 안개 판때기를 세운다. </summary>
 		public static TowerDefenseFogView Create(Transform stageRoot, int width, int length, float groundWidth, float groundLength, float height)
 		{
 			GameObject fogObject = TowerDefenseVisuals.Primitive(PrimitiveType.Quad, unlit: true);
 			fogObject.name = "Fog";
-			Destroy(fogObject.GetComponent<Collider>()); // 표시용 — 배치 레이캐스트를 가로채면 안 된다.
+			if (fogObject.TryGetComponent(out Collider fogCollider))
+				Destroy(fogCollider); // 표시 전용, 배치 레이캐스트 차단 방지
 			fogObject.transform.SetParent(stageRoot, false);
 			fogObject.transform.localPosition = new Vector3(0f, height, 0f).ToUnity();
 			fogObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
@@ -54,10 +70,10 @@ namespace WitchMendokusai
 			if (fogRenderer == null)
 				return;
 
-			Material material = TowerDefenseVisuals.CreateUnlit();
-			material.mainTexture = texture;
-			TowerDefenseVisuals.MakeTransparent(material);
-			fogRenderer.sharedMaterial = material;
+			ownedMaterial = TowerDefenseVisuals.CreateUnlit();
+			ownedMaterial.mainTexture = texture;
+			TowerDefenseVisuals.MakeTransparent(ownedMaterial);
+			fogRenderer.sharedMaterial = ownedMaterial;
 			fogRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 			fogRenderer.receiveShadows = false;
 		}

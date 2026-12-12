@@ -127,8 +127,9 @@ namespace WitchMendokusai
 			{
 				Vector3 position = SlimeKingPatternMath.ArcPoint(from, to, config.ShotArcHeight, flight / config.ShotFlightSeconds);
 				shot.transform.position = position;
-				if (Camera.main != null)
-					shot.transform.rotation = Camera.main.transform.rotation;
+				Camera viewCamera = ViewCameraResolver.Current;
+				if (viewCamera != null)
+					shot.transform.rotation = viewCamera.transform.rotation;
 				if (hit == false)
 					hit = TryHitPlayer(position);
 				yield return null;

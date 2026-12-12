@@ -28,7 +28,10 @@ namespace WitchMendokusai
 		/// </summary>
 		protected bool IsPlayerOnLeft()
 		{
-			return Camera.main.WorldToViewportPoint(unitObject.transform.position).x > VIEWPORT_CENTER_X;
+			Camera viewCamera = ViewCameraResolver.Current;
+			if (viewCamera == null || unitObject == null)
+				return false;
+			return viewCamera.WorldToViewportPoint(unitObject.transform.position).x > VIEWPORT_CENTER_X;
 		}
 
 		protected abstract Node MakeNode();

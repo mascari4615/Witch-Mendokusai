@@ -58,11 +58,18 @@ namespace WitchMendokusai
 
 		public void FollowTarget(Transform target)
 		{
-			if (target == null || Camera.main == null)
+			Camera viewCamera = ViewCameraResolver.Current;
+			if (target == null || viewCamera == null)
 				return;
 
 			Vector3 worldPos = target.position + Vector3.up * WORLD_OFFSET_Y;
-			Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
+			Vector3 screenPos = viewCamera.WorldToScreenPoint(worldPos);
+			if (screenPos.z <= 0f)
+			{
+				style.display = DisplayStyle.None;
+				return;
+			}
+			style.display = DisplayStyle.Flex;
 
 			float panelX = Mathf.Clamp(screenPos.x, SCREEN_PADDING, Screen.width - SCREEN_PADDING);
 			float panelY = Mathf.Clamp(Screen.height - screenPos.y, SCREEN_PADDING, Screen.height - SCREEN_PADDING);

@@ -38,7 +38,7 @@ namespace WitchMendokusai
 			float bend = Shader.GetGlobalFloat(WORLD_BEND);
 			if (bend <= 0f)
 				return 0f;
-			Camera view = Camera.main;
+			Camera view = ViewCameraResolver.Current;
 			if (view == null)
 				return 0f;
 			Vector3 cameraPosition = view.transform.position;

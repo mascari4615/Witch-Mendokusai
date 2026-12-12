@@ -19,21 +19,24 @@ namespace WitchMendokusai
 		/// </summary>
 		public static float For(string text, float charactersPerSecond, float minimumSeconds, float maximumSeconds)
 		{
-			if (charactersPerSecond <= 0f)
+			if (float.IsNaN(charactersPerSecond) || float.IsInfinity(charactersPerSecond) || charactersPerSecond <= 0f)
 			{
 				return 0f;
 			}
 
+			float minSec = float.IsNaN(minimumSeconds) || minimumSeconds < 0f ? 0f : minimumSeconds;
+			float maxSec = float.IsNaN(maximumSeconds) || maximumSeconds < 0f ? 0f : maximumSeconds;
+
 			int length = text == null ? 0 : text.Trim().Length;
 			float seconds = length / charactersPerSecond;
 
-			if (seconds < minimumSeconds)
+			if (seconds < minSec)
 			{
-				seconds = minimumSeconds;
+				seconds = minSec;
 			}
-			if (maximumSeconds > 0f && seconds > maximumSeconds)
+			if (maxSec > 0f && seconds > maxSec)
 			{
-				seconds = maximumSeconds < minimumSeconds ? minimumSeconds : maximumSeconds;
+				seconds = maxSec < minSec ? minSec : maxSec;
 			}
 			return seconds;
 		}

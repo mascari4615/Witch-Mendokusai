@@ -124,7 +124,7 @@ namespace WitchMendokusai
 				return;
 
 			current = FindTarget();
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			if (current == null || camera == null || row.panel == null)
 			{
 				Hide();

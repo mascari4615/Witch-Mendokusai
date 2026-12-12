@@ -304,10 +304,16 @@ namespace WitchMendokusai
 
 		public void Load(List<InventorySlotSaveData> savedItems)
 		{
-			Data = Enumerable.Repeat<Item>(null, Capacity = DefaultCapacity).ToList();
+			ResetSlots(DefaultCapacity);
 
-			foreach (InventorySlotSaveData itemData in savedItems)
+			if (savedItems == null)
+				return;
+
+			for (int i = 0; i < savedItems.Count; i++)
 			{
+				InventorySlotSaveData itemData = savedItems[i];
+				if (itemData.slotIndex < 0 || itemData.slotIndex >= Data.Count)
+					continue;
 				Data[itemData.slotIndex] = new Item(
 					itemData.Guid,
 					SOHelper.GetItemData(itemData.itemID),
@@ -330,7 +336,18 @@ namespace WitchMendokusai
 
 		public override void OnAfterDeserialize()
 		{
-			Data = Enumerable.Repeat<Item>(null, Capacity = DefaultCapacity).ToList();
+			ResetSlots(DefaultCapacity);
+		}
+
+		private void ResetSlots(int capacity)
+		{
+			Capacity = capacity;
+			if (Data == null)
+				Data = new List<Item>(capacity);
+			else
+				Data.Clear();
+			for (int i = 0; i < capacity; i++)
+				Data.Add(null);
 		}
 	}
 }

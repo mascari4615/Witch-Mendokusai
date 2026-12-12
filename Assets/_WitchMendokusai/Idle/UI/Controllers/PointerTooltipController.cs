@@ -83,6 +83,8 @@ namespace WitchMendokusai.Idle.UI
 					Hide();
 				}
 			});
+
+			target.RegisterCallback<DetachFromPanelEvent>(_ => Hide());
 		}
 
 		private void Show(string text)

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -17,11 +18,13 @@ namespace WitchMendokusai
 		private UnitObject unitObject;
 		private Coroutine flashRoutine;
 		private MaterialPropertyBlock properties;
-		// 피격마다 대기 객체를 새로 만들지 않게 값이 같으면 재사용
-		private WaitForSeconds flashWait;
-		private float flashWaitSeconds = -1f;
-		private WaitForSeconds shakeWait;
-		private float shakeWaitSeconds = -1f;
+		private static readonly Dictionary<int, WaitForSeconds> sharedWaits = new();
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStaticState()
+		{
+			sharedWaits.Clear();
+		}
 
 		private void Awake()
 		{
@@ -40,7 +43,7 @@ namespace WitchMendokusai
 		private void ClearFeedback()
 		{
 			// Awake 전에 꺼지는 경우
-			if (properties == null)
+			if (properties == null || spriteRenderer == null)
 				return;
 			spriteRenderer.GetPropertyBlock(properties);
 			properties.SetFloat(UnitBodyProperties.EMISSION_ID, 0f);
@@ -76,7 +79,7 @@ namespace WitchMendokusai
 			spriteRenderer.SetPropertyBlock(properties);
 
 			float flashSeconds = flash ? flashDuration : 0f;
-			yield return CachedWait(ref flashWait, ref flashWaitSeconds, flashSeconds);
+			yield return SharedWait(flashSeconds);
 			spriteRenderer.GetPropertyBlock(properties);
 			properties.SetFloat(UnitBodyProperties.EMISSION_ID, 0f);
 			UnitBodyProperties.Commit(spriteRenderer, properties);
@@ -84,21 +87,22 @@ namespace WitchMendokusai
 			// 흔들림이 끝난 뒤 한 번 더 정리해 블록 해제
 			if (shakeSeconds > flashSeconds)
 			{
-				yield return CachedWait(ref shakeWait, ref shakeWaitSeconds, shakeSeconds - flashSeconds);
+				yield return SharedWait(shakeSeconds - flashSeconds);
 				spriteRenderer.GetPropertyBlock(properties);
 				UnitBodyProperties.Commit(spriteRenderer, properties);
 			}
 			flashRoutine = null;
 		}
 
-		private static WaitForSeconds CachedWait(ref WaitForSeconds cache, ref float cachedSeconds, float seconds)
+		public static WaitForSeconds SharedWait(float seconds)
 		{
-			if (cache == null || Mathf.Approximately(cachedSeconds, seconds) == false)
+			int ms = Mathf.Max(0, Mathf.RoundToInt(seconds * 1000f));
+			if (sharedWaits.TryGetValue(ms, out WaitForSeconds wait) == false)
 			{
-				cache = new WaitForSeconds(seconds);
-				cachedSeconds = seconds;
+				wait = new WaitForSeconds(ms * 0.001f);
+				sharedWaits[ms] = wait;
 			}
-			return cache;
+			return wait;
 		}
 
 		// 연속 피격은 처음부터 다시, 남은 폭에 더하되 상한. 얼음, 기절은 작고 빠르게

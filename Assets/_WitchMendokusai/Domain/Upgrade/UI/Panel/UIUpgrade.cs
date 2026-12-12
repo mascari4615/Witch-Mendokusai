@@ -215,7 +215,12 @@ namespace WitchMendokusai
 		private void OpenResetAllConfirm()
 		{
 			int total = 0;
-			ForEach<UpgradeData>(upgradeData => total += upgradeData.PricePerLevel.Take(upgradeData.CurLevel).Sum());
+			ForEach<UpgradeData>(upgradeData =>
+			{
+				int maxCount = Mathf.Min(upgradeData.CurLevel, upgradeData.PricePerLevel.Length);
+				for (int i = 0; i < maxCount; i++)
+					total += upgradeData.PricePerLevel[i];
+			});
 			confirmSumText.text = $"모든 강화를 초기화하고 쓴 냥을 돌려받을까요?\n돌려받는 냥 {total:N0}냥";
 			confirmBox.SetActive(true);
 			selectionKeeper.SetScope(confirmBox.transform);
@@ -248,10 +253,13 @@ namespace WitchMendokusai
 				switch (reason)
 				{
 					case UpgradeFailReason.MaxLevel:
+						UiSfx.Play(UiSfxEvent.Blocked);
 						uiManager.PopText("최대 레벨입니다. 더 이상 올릴 수 없습니다.", TextType.Warning);
 						break;
 					case UpgradeFailReason.InsufficientNyang:
-						uiManager.PopText("냥 부족!", TextType.Warning);
+						UiSfx.Play(UiSfxEvent.PurchaseFail);
+						int shortage = Mathf.Max(1, upgradePrice - dataManager.GameStat[GameStatType.NYANG]);
+						uiManager.PopText($"냥 부족! ({shortage:N0}냥 더 필요)", TextType.Warning);
 						break;
 				}
 			}

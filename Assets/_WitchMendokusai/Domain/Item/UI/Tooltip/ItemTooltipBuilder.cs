@@ -68,11 +68,32 @@ namespace WitchMendokusai
 
 		private void BuildDetailedSections(TooltipView view, ItemData itemData)
 		{
-			// TODO: 대열 방치 전투 계열식 상세 (등급/가격/효과/레시피). 현재는 최소만.
-			Label gradeLabel = new(itemData.Grade.ToString());
-			gradeLabel.AddToClassList(GRADE_CLASS);
-			gradeLabel.pickingMode = PickingMode.Ignore;
-			view.Add(gradeLabel);
+			string summary = FormatDetailSummary(itemData);
+			if (string.IsNullOrEmpty(summary))
+				return;
+
+			Label detailLabel = new(summary);
+			detailLabel.AddToClassList(GRADE_CLASS);
+			detailLabel.pickingMode = PickingMode.Ignore;
+			view.Add(detailLabel);
+		}
+
+		public static string FormatDetailSummary(ItemData itemData)
+		{
+			if (itemData == null)
+				return string.Empty;
+
+			System.Text.StringBuilder sb = new();
+			sb.Append($"등급: {itemData.Grade}  |  분류: {itemData.Type}");
+			if (itemData.IsCountable)
+				sb.Append($"  |  최대 {itemData.MaxAmount}개");
+			if (itemData.SalePrice > 0)
+				sb.Append($"\n판매가: {itemData.SalePrice:N0} 냥");
+			else if (itemData.PurchasePrice > 0)
+				sb.Append($"\n구매가: {itemData.PurchasePrice:N0} 냥");
+			if (itemData.Recipes != null && itemData.Recipes.Count > 0)
+				sb.Append($"  |  조합식 {itemData.Recipes.Count}종");
+			return sb.ToString();
 		}
 	}
 }

@@ -84,8 +84,9 @@ namespace WitchMendokusai
 			while (flight < config.LaunchFlightSeconds)
 			{
 				shot.transform.position = SlimeKingPatternMath.ArcPoint(from, landing, config.LaunchArcHeight, flight / config.LaunchFlightSeconds);
-				if (Camera.main != null)
-					shot.transform.rotation = Camera.main.transform.rotation;
+				Camera viewCamera = ViewCameraResolver.Current;
+				if (viewCamera != null)
+					shot.transform.rotation = viewCamera.transform.rotation;
 				yield return null;
 				flight += Time.deltaTime;
 			}

@@ -147,10 +147,16 @@ namespace WitchMendokusai
 			ScrollView scrollView = new();
 			scrollView.AddToClassList(USS_VIEW);
 
+			List<KeybindEntry> visibleEntries = new();
 			IEnumerable<IGrouping<string, KeybindEntry>> grouped = KeybindRegistry.EnumerateGroupedByCategory();
 			foreach (IGrouping<string, KeybindEntry> group in grouped)
 			{
-				List<KeybindEntry> visibleEntries = group.Where(IsVisible).ToList();
+				visibleEntries.Clear();
+				foreach (KeybindEntry entry in group)
+				{
+					if (IsVisible(entry))
+						visibleEntries.Add(entry);
+				}
 				// 릴리스에서 전부 숨은 묶음 (핫바) 은 제목도 빼기
 				if (visibleEntries.Count == 0 && group.Key != KeybindRegistry.MOVE_CATEGORY)
 					continue;

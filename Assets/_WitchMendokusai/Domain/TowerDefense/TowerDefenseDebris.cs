@@ -17,6 +17,7 @@ namespace WitchMendokusai
 		private float slowFactor;
 		private float radiusSqr;
 		private float lifeRemaining;
+		private Material ownedMaterial;
 
 		public static void Spawn(
 			Transform parent,
@@ -32,29 +33,30 @@ namespace WitchMendokusai
 
 			GameObject debrisObject = TowerDefenseVisuals.Primitive(PrimitiveType.Quad);
 			debrisObject.name = "Debris";
-			Destroy(debrisObject.GetComponent<Collider>()); // 표시·판정용 — 물리를 끼우면 마수가 걸린다.
+			if (debrisObject.TryGetComponent(out Collider debrisCollider))
+				Destroy(debrisCollider); // 표시/판정 전용, 물리 충돌 제거
 			debrisObject.transform.SetParent(parent, false);
 			debrisObject.transform.position = worldPosition + new Vector3(0f, 0.04f, 0f);
 			debrisObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
 			debrisObject.transform.localScale = Vector3.one * radius * 1.6f;
 
-			Renderer debrisRenderer = debrisObject.GetComponent<Renderer>();
-			if (debrisRenderer != null)
+			Material runtimeMaterial = null;
+			if (debrisObject.TryGetComponent(out Renderer debrisRenderer))
 			{
-				Material material = new Material(debrisRenderer.sharedMaterial);
-				material.SetFloat("_Surface", 1f);
-				material.SetOverrideTag("RenderType", "Transparent");
-				material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-				material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-				material.SetInt("_ZWrite", 0);
-				material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-				material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+				runtimeMaterial = new Material(debrisRenderer.sharedMaterial);
+				runtimeMaterial.SetFloat("_Surface", 1f);
+				runtimeMaterial.SetOverrideTag("RenderType", "Transparent");
+				runtimeMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+				runtimeMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+				runtimeMaterial.SetInt("_ZWrite", 0);
+				runtimeMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+				runtimeMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
 				Color color = tint;
 				color.a = 0.55f;
-				material.color = color;
-				if (material.HasProperty("_BaseColor"))
-					material.SetColor("_BaseColor", color);
-				debrisRenderer.sharedMaterial = material;
+				runtimeMaterial.color = color;
+				if (runtimeMaterial.HasProperty("_BaseColor"))
+					runtimeMaterial.SetColor("_BaseColor", color);
+				debrisRenderer.sharedMaterial = runtimeMaterial;
 				debrisRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 			}
 
@@ -63,6 +65,16 @@ namespace WitchMendokusai
 			debris.slowFactor = slow;
 			debris.radiusSqr = radius * radius;
 			debris.lifeRemaining = seconds;
+			debris.ownedMaterial = runtimeMaterial;
+		}
+
+		private void OnDestroy()
+		{
+			if (ownedMaterial != null)
+			{
+				Destroy(ownedMaterial);
+				ownedMaterial = null;
+			}
 		}
 
 		private void Update()
@@ -78,8 +90,9 @@ namespace WitchMendokusai
 				return;
 
 			Vector3 position = transform.position;
-			foreach (ICombatant candidate in enemyPool)
+			for (int i = 0; i < enemyPool.Count; i++)
 			{
+				ICombatant candidate = enemyPool[i];
 				if (candidate == null || candidate.IsAlive == false)
 					continue;
 				if ((candidate.Position - position.ToSim()).sqrMagnitude > radiusSqr)

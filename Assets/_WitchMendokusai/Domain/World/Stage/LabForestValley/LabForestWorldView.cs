@@ -26,7 +26,7 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
-			Camera activeCamera = Camera.main;
+			Camera activeCamera = ViewCameraResolver.Current;
 			if (activeCamera == camera)
 			{
 				if (camera)
