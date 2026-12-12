@@ -41,7 +41,7 @@ namespace WitchMendokusai
 		{
 			if (playing) return;
 			actor = target;
-			worldCamera = Camera.main;
+			worldCamera = ViewCameraResolver.Current;
 			if (actor == null || worldCamera == null || clock == null || bladeSprite == null || slashPrefab == null)
 			{
 				Destroy(gameObject);

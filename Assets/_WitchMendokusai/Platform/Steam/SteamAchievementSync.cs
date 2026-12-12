@@ -15,8 +15,10 @@ namespace WitchMendokusai
 	public sealed class SteamAchievementSync
 	{
 		private readonly SteamSettings settings;
+		private SteamAchievementPort port;
 		private AchievementRelay relay;
 		private int syncedRevision;
+		private float nextRetryTime;
 
 		public SteamAchievementSync(SteamSettings settings)
 		{
@@ -41,15 +43,23 @@ namespace WitchMendokusai
 					syncedRevision = AchievementLedgerBridge.Revision;
 					relay.Resync(ledger.UnlockedSteps);
 				}
+				if (port != null && Time.unscaledTime >= nextRetryTime)
+				{
+					nextRetryTime = Time.unscaledTime + 15f;
+					port.RetryPending();
+				}
 				return;
 			}
 
-			AchievementRelay startingRelay = new AchievementRelay(settings.BuildAchievementMap(), new SteamAchievementPort());
+			port = new SteamAchievementPort();
+			AchievementRelay startingRelay = new AchievementRelay(settings.BuildAchievementMap(), port);
 			EventBusBridge.Subscribe<AchievementUnlockedEvent>(OnAchievementUnlocked);
 			relay = startingRelay;
 			syncedRevision = AchievementLedgerBridge.Revision;
+			nextRetryTime = Time.unscaledTime + 15f;
 			int relayed = relay.Resync(ledger.UnlockedSteps);
-			Debug.Log("[Steam] 업적 연결 시작. 연결표 " + settings.Achievements.Count + "개, 재동기화 " + relayed + "개");
+			int retried = port.RetryPending();
+			Debug.Log("[Steam] 업적 연결 시작. 연결표 " + settings.Achievements.Count + "개, 재동기화 " + relayed + "개, 재시도 " + retried + "개");
 		}
 
 		public void Stop()
@@ -61,6 +71,7 @@ namespace WitchMendokusai
 			}
 			EventBusBridge.Unsubscribe<AchievementUnlockedEvent>(OnAchievementUnlocked);
 			relay = null;
+			port = null;
 		}
 
 		private void OnUserStatsReceived(SteamId steamId, Result result)
@@ -73,6 +84,7 @@ namespace WitchMendokusai
 			if (ledger != null)
 			{
 				relay.Resync(ledger.UnlockedSteps);
+				port?.RetryPending();
 			}
 		}
 

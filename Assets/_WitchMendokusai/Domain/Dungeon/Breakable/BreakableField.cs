@@ -285,8 +285,13 @@ namespace WitchMendokusai
 
 		private void SpawnNyang(BreakableSettings settings, BreakableTable table, Vector3 position)
 		{
+			if (settings.NyangPrefab == null)
+				return;
 			GameObject coin = objectPoolManager.Spawn(settings.NyangPrefab.gameObject, GameLogic.GetRandomSpawnPosOffset(position));
-			coin.GetComponent<NyangObject>().Init(table.NyangPerCoin);
+			if (coin == null)
+				return;
+			if (coin.TryGetComponent(out NyangObject nyang))
+				nyang.Init(table.NyangPerCoin);
 			coin.SetActive(true);
 		}
 

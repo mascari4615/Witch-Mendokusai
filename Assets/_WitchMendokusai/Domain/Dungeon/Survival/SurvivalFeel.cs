@@ -399,7 +399,11 @@ namespace WitchMendokusai
 
 		private void RequestShake(float amplitude)
 		{
-			float allowed = Mathf.Min(amplitude, Config.ShakeCap - shakeEnergy);
+			float scale = FeelIntensitySettings.Scale();
+			if (scale <= 0f)
+				return;
+			float scaled = amplitude * scale;
+			float allowed = Mathf.Min(scaled, Config.ShakeCap - shakeEnergy);
 			if (allowed <= 0f)
 				return;
 			shakeEnergy += allowed;
@@ -451,13 +455,15 @@ namespace WitchMendokusai
 
 		private void EmitFlash(Vector3 position, FeelMoment moment, Color color, float sizeScale = 1f)
 		{
-			if (moment.FlashSize <= 0f)
+			float scale = FeelIntensitySettings.Scale();
+			if (moment.FlashSize <= 0f || scale <= 0f)
 				return;
+			color.a *= scale;
 			ParticleSystem.EmitParams emitParams = new()
 			{
 				position = position,
 				velocity = Vector3.zero,
-				startSize = moment.FlashSize * sizeScale,
+				startSize = moment.FlashSize * sizeScale * Mathf.Lerp(0.5f, 1f, scale),
 				startLifetime = moment.FlashLife,
 				startColor = color,
 				applyShapeToPosition = false,

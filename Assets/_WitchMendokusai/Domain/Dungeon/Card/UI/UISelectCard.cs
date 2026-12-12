@@ -56,6 +56,42 @@ namespace WitchMendokusai
 					slot.ChoiceView.FormFace.Reveal();
 		}
 
+		private void RegisterCardHotkeys()
+		{
+			if (InputManager.TryGetExistingInstance(out InputManager im))
+			{
+				im.RegisterInputEvent(InputEventType.HotbarSlot1, InputEventResponseType.Performed, OnCardHotkey1);
+				im.RegisterInputEvent(InputEventType.HotbarSlot2, InputEventResponseType.Performed, OnCardHotkey2);
+				im.RegisterInputEvent(InputEventType.HotbarSlot3, InputEventResponseType.Performed, OnCardHotkey3);
+			}
+		}
+
+		private void UnregisterCardHotkeys()
+		{
+			if (InputManager.TryGetExistingInstance(out InputManager im))
+			{
+				im.UnregisterInputEvent(InputEventType.HotbarSlot1, InputEventResponseType.Performed, OnCardHotkey1);
+				im.UnregisterInputEvent(InputEventType.HotbarSlot2, InputEventResponseType.Performed, OnCardHotkey2);
+				im.UnregisterInputEvent(InputEventType.HotbarSlot3, InputEventResponseType.Performed, OnCardHotkey3);
+			}
+		}
+
+		private void OnCardHotkey1() => SelectCardByHotkeyIndex(0);
+		private void OnCardHotkey2() => SelectCardByHotkeyIndex(1);
+		private void OnCardHotkey3() => SelectCardByHotkeyIndex(2);
+
+		private void SelectCardByHotkeyIndex(int hotkeyIndex)
+		{
+			if (IsShowing == false || (reveal != null && reveal.IsRevealing) || chestReward.IsOpen || actions.IsBanMode || ConsumeInput())
+				return;
+			CardManager cardManager = PanelGroup as CardManager;
+			if (cardManager == null || hotkeyIndex < 0 || hotkeyIndex >= cardSelectButtons.Count)
+				return;
+			UICardSlot targetSlot = cardSelectButtons[hotkeyIndex];
+			if (targetSlot != null && targetSlot.gameObject.activeSelf && targetSlot.DataSO is CardData)
+				ReceiveCard(targetSlot, cardManager);
+		}
+
 		private bool PlayReveal()
 		{
 			if (devPending != null)
@@ -164,7 +200,11 @@ namespace WitchMendokusai
 			}
 		}
 		
-		private void OnEnable() => UIHideWhileChatting.Request(this, true);
+		private void OnEnable()
+		{
+			UIHideWhileChatting.Request(this, true);
+			RegisterCardHotkeys();
+		}
 
 		private bool ConsumeInput() => receipt != null || reveal.ConsumeBlockedChoice();
 
@@ -230,6 +270,7 @@ namespace WitchMendokusai
 
 		private void OnDisable()
 		{
+			UnregisterCardHotkeys();
 			RestoreChoice();
 			UIHideWhileChatting.Request(this, false);
 		}

@@ -168,7 +168,7 @@ namespace WitchMendokusai
 		{
 			if (root == null || root.gameObject.activeSelf == false)
 				return;
-			Camera viewCamera = Camera.main;
+			Camera viewCamera = ViewCameraResolver.Current;
 			// 씬이 바뀌는 사이에는 카메라나 인물이 없음
 			if (owner == null || viewCamera == null)
 			{

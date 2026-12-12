@@ -15,6 +15,8 @@ namespace WitchMendokusai
 		private readonly IReadOnlyList<SkillTreeSource> sources;
 		private readonly ISkillTreeDataSource dataSource;
 		private Dictionary<int, SkillTree> trees;
+		private List<SkillTree> cachedTreeList;
+		private Dictionary<int, IReadOnlyList<CardData>> cachedCardsByEquipment;
 
 		[Inject]
 		public SkillTreeCatalog() : this(LoadResources(), new RuntimeSkillTreeDataSource())
@@ -35,7 +37,7 @@ namespace WitchMendokusai
 			get
 			{
 				EnsureBuilt();
-				return trees.Values.ToList();
+				return cachedTreeList;
 			}
 		}
 
@@ -48,10 +50,31 @@ namespace WitchMendokusai
 		// 장비 카드와 트리 파일이 정의한 새 카드
 		public IReadOnlyList<CardData> CardsFor(EquipmentData equipment)
 		{
+			if (equipment == null)
+				return Array.Empty<CardData>();
+
+			EnsureBuilt();
+			if (cachedCardsByEquipment.TryGetValue(equipment.ID, out IReadOnlyList<CardData> cached))
+				return cached;
+
 			SkillTree tree = Find(equipment.ID);
+			IReadOnlyList<CardData> combined;
 			if (tree == null)
-				return equipment.EffectCards;
-			return equipment.EffectCards.Concat(tree.InlineCards).ToList();
+			{
+				combined = equipment.EffectCards;
+			}
+			else
+			{
+				List<CardData> list = new(equipment.EffectCards.Count + 8);
+				for (int i = 0; i < equipment.EffectCards.Count; i++)
+					list.Add(equipment.EffectCards[i]);
+				foreach (CardData inlineCard in tree.InlineCards)
+					list.Add(inlineCard);
+				combined = list;
+			}
+
+			cachedCardsByEquipment[equipment.ID] = combined;
+			return combined;
 		}
 
 		public List<string> Validate()
@@ -72,8 +95,14 @@ namespace WitchMendokusai
 				throw new InvalidDataException("스킬 트리 파일 오류\n" + string.Join("\n", errors));
 
 			trees = new Dictionary<int, SkillTree>();
+			cachedTreeList = new List<SkillTree>(files.Count);
+			cachedCardsByEquipment = new Dictionary<int, IReadOnlyList<CardData>>(files.Count);
 			foreach ((SkillTreeSource _, SkillTreeFile file) in files)
-				trees.Add(file.Equipment.Value, Compile(file));
+			{
+				SkillTree compiled = Compile(file);
+				trees.Add(file.Equipment.Value, compiled);
+				cachedTreeList.Add(compiled);
+			}
 		}
 
 		private List<(SkillTreeSource source, SkillTreeFile file)> ParseAll(List<string> errors)

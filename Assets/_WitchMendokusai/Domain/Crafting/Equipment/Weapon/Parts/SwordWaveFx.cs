@@ -138,7 +138,7 @@ namespace WitchMendokusai
 		{
 			if (root == null)
 				return;
-			viewCamera = Camera.main;
+			viewCamera = ViewCameraResolver.Current;
 			// 무기 오브젝트는 베기마다 자리를 옮김. 그림은 월드 자리라 뿌리를 원점에 되돌림
 			root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 			// 씬이 바뀌는 사이에는 카메라가 없음. 그동안 감춤

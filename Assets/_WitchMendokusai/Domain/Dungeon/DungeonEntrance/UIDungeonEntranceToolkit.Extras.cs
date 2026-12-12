@@ -84,6 +84,32 @@ namespace WitchMendokusai
 
 			DailyChallengeSpec daily = DailyChallengeRules.SpecForDate(DateTime.UtcNow);
 			dailyChallengeLabel.text = $"오늘의 시드: {daily.Title} ({daily.Summary})";
+			dailyChallengeLabel.tooltip = $"날짜 시드 #{daily.Seed}\n{daily.Title}: {daily.Summary}";
+
+			RefreshPresetSummary();
+		}
+
+		private void RefreshPresetSummary()
+		{
+			if (presetStatusLabel == null)
+				return;
+			RunLoadoutPresetBook book = RunLoadoutPresetStorage.LoadBook();
+			System.Text.StringBuilder sb = new();
+			for (int i = 0; i < RunLoadoutPresetBook.SLOT_COUNT; i++)
+			{
+				if (i > 0)
+					sb.Append("  |  ");
+				if (book.TryLoadSlot(i, out LoadoutPresetSlot slot))
+				{
+					int cCount = slot.ConstraintIds != null ? slot.ConstraintIds.Length : 0;
+					sb.Append($"P{i + 1}: 위협{slot.ThreatLevel}/제약{cCount}");
+				}
+				else
+				{
+					sb.Append($"P{i + 1}: 비어 있음");
+				}
+			}
+			presetStatusLabel.text = sb.ToString();
 		}
 
 		private void EnterDailyChallenge()

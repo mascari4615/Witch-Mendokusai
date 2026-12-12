@@ -9,7 +9,7 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
-			Camera viewCamera = Camera.main;
+			Camera viewCamera = ViewCameraResolver.Current;
 			if (viewCamera != null)
 				transform.rotation = viewCamera.transform.rotation * Quaternion.Euler(0f, 0f, Time.time * degreesPerSecond);
 		}

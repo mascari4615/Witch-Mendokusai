@@ -90,7 +90,7 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
-			viewCamera = Camera.main;
+			viewCamera = ViewCameraResolver.Current;
 			// 씬이 바뀌는 사이에는 카메라나 인물이 없음
 			bool visible = gameManager.IsFormMomentPlaying == false && (arsenal == null || arsenal.IsArmed == false) && viewCamera != null && playerProvider.Current != null;
 			if (visible && body == null)

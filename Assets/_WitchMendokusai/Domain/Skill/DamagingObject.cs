@@ -43,6 +43,8 @@ namespace WitchMendokusai
 		private IDamageModifier[] damageModifiers;
 		private BulletMovement hitMovement;
 		private bool hitMovementSearched;
+		private UnitObject selfUnitObject;
+		private bool selfUnitObjectSearched;
 		private bool isProjectileHit;
 
 		private PlayerProvider playerProvider;
@@ -246,7 +248,7 @@ namespace WitchMendokusai
 			DamageInfo damageInfo = new()
 			{
 				type = DamageType.Normal,
-				damageSource = skillObject != null ? skillObject.Context.User : GetComponent<UnitObject>(),
+				damageSource = skillObject != null ? skillObject.Context.User : GetSelfUnitObject(),
 				equipmentDataId = equipmentDataId,
 				skillDataId = DamageInfo.NO_DATA_ID,
 				knockbackForce = knockbackForce,
@@ -282,6 +284,16 @@ namespace WitchMendokusai
 
 			damageInfo.damage = calcDamage;
 			return damageInfo;
+		}
+
+		private UnitObject GetSelfUnitObject()
+		{
+			if (selfUnitObjectSearched == false)
+			{
+				selfUnitObject = GetComponent<UnitObject>();
+				selfUnitObjectSearched = true;
+			}
+			return selfUnitObject;
 		}
 
 		// 넉백 방향 종류. 기본 (공격자 반대) 이거나 정할 수 없으면 null 로 두어 기존 계산을 씀

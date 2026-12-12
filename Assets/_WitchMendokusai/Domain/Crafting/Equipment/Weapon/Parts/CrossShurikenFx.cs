@@ -122,7 +122,7 @@ namespace WitchMendokusai
 		{
 			if (root == null)
 				return;
-			Camera viewCamera = Camera.main;
+			Camera viewCamera = ViewCameraResolver.Current;
 			root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 			root.gameObject.SetActive(viewCamera != null);
 			if (viewCamera == null)

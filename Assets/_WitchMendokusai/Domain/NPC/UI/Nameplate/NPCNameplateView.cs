@@ -70,7 +70,7 @@ namespace WitchMendokusai
 			if (EnsureBuilt() == false)
 				return;
 
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			PlayerObject player = PlayerProvider.Instance != null ? PlayerProvider.Instance.CurrentObject : null;
 			if (camera == null || player == null || layer.panel == null || IsHidden())
 			{
@@ -182,14 +182,18 @@ namespace WitchMendokusai
 
 			// 게임 시간. 일시정지 때는 층 전체가 숨어 멈춘 값이 보이지 않음
 			float time = Time.time;
-			float bob = Mathf.Sin((time / Settings.BobPeriod + entry.BobPhase) * Mathf.PI * 2f) * Settings.BobAmplitude;
+			float ampScale = mark == NPCQuestMark.Reward ? 1.45f : 1f;
+			float bob = Mathf.Sin((time / Settings.BobPeriod + entry.BobPhase) * Mathf.PI * 2f) * Settings.BobAmplitude * ampScale;
 			entry.Marker.style.opacity = alpha;
 			entry.Marker.style.left = headPoint.x;
 			entry.Marker.style.top = headPoint.y - Settings.MarkerTailTipY - Settings.MarkerLift + bob;
-			// 시작 표식만 바탕이 천천히 물들었다 빠짐. 0 에서 시작해 부드럽게 오르내림
-			entry.Flash.style.opacity = mark == NPCQuestMark.Start
-				? Settings.StartFlashStrength * (0.5f - 0.5f * Mathf.Cos(time / Settings.StartFlashPeriod * Mathf.PI * 2f))
-				: 0f;
+			// 시작/보상 표식 바탕 펄스 강조 (보상 가능은 더 빠르게 반짝임)
+			if (mark == NPCQuestMark.Start)
+				entry.Flash.style.opacity = Settings.StartFlashStrength * (0.5f - 0.5f * Mathf.Cos(time / Settings.StartFlashPeriod * Mathf.PI * 2f));
+			else if (mark == NPCQuestMark.Reward)
+				entry.Flash.style.opacity = Mathf.Min(1f, Settings.StartFlashStrength * 1.25f) * (0.5f - 0.5f * Mathf.Cos(time / (Settings.StartFlashPeriod * 0.65f) * Mathf.PI * 2f));
+			else
+				entry.Flash.style.opacity = 0f;
 		}
 
 		// 세계 좌표를 이 층의 패널 좌표로. 카메라 뒤나 화면 밖이면 false

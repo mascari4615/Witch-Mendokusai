@@ -177,16 +177,45 @@ namespace WitchMendokusai
 			}
 		}
 
+		private readonly HashSet<int> scratchSeenCardIds = new();
+		private readonly List<CardData> scratchFormCards = new();
+		private readonly List<CardData> scratchNonFormCards = new();
+
 		private List<CardData> AvailableCards(int deckIndex)
 		{
 			SkillTree tree = deckTrees[deckIndex];
-			return cardDataBuffers[deckIndex]
-				.Where(card => card != null && card.MaxStack > 0 && bannedCardIds.Contains(card.ID) == false && card.MeetsRequirements(soManager.SelectedCardBuffer.Data) &&
-					(tree == null || tree.IsUnlocked(card, soManager.SelectedCardBuffer.Data)) &&
-					soManager.SelectedCardBuffer.Data.Count(selected => selected.ID == card.ID) < card.MaxStack)
-				.GroupBy(card => card.ID)
-				.Select(group => group.First())
-				.ToList();
+			List<CardData> selected = soManager.SelectedCardBuffer.Data;
+			List<CardData> source = cardDataBuffers[deckIndex];
+			List<CardData> result = new(source.Count);
+			scratchSeenCardIds.Clear();
+
+			for (int i = 0; i < source.Count; i++)
+			{
+				CardData card = source[i];
+				if (card == null || card.MaxStack <= 0 || bannedCardIds.Contains(card.ID))
+					continue;
+				if (scratchSeenCardIds.Add(card.ID) == false)
+					continue;
+				if (card.MeetsRequirements(selected) == false)
+					continue;
+				if (tree != null && tree.IsUnlocked(card, selected) == false)
+					continue;
+				if (CountHeldById(selected, card.ID) >= card.MaxStack)
+					continue;
+				result.Add(card);
+			}
+			return result;
+		}
+
+		private static int CountHeldById(List<CardData> selected, int cardId)
+		{
+			int count = 0;
+			for (int i = 0; i < selected.Count; i++)
+			{
+				if (selected[i].ID == cardId)
+					count++;
+			}
+			return count;
 		}
 
 		// 이번 판에 이 장비 트리에서 받은 카드 수 (겹친 장 포함, 상자 보상 포함). 진화 카드는 트리 밖이라 안 셈
@@ -360,8 +389,21 @@ namespace WitchMendokusai
 		// 스킬창 장비 레벨. 1 에 이번 판 고른 그 장비 카드 수를 더함
 		public int EquipmentLevel(EquipmentData equipment)
 		{
-			HashSet<int> cardIds = new HashSet<int>(skillTrees.CardsFor(equipment).Where(card => card != null).Select(card => card.ID));
-			return 1 + soManager.SelectedCardBuffer.Data.Count(selected => cardIds.Contains(selected.ID));
+			IReadOnlyList<CardData> cards = skillTrees.CardsFor(equipment);
+			scratchSeenCardIds.Clear();
+			for (int i = 0; i < cards.Count; i++)
+			{
+				if (cards[i] != null)
+					scratchSeenCardIds.Add(cards[i].ID);
+			}
+			int count = 0;
+			List<CardData> selected = soManager.SelectedCardBuffer.Data;
+			for (int i = 0; i < selected.Count; i++)
+			{
+				if (scratchSeenCardIds.Contains(selected[i].ID))
+					count++;
+			}
+			return 1 + count;
 		}
 
 		private bool IsFormCard(CardData card) => FormOf(card) != null;
@@ -388,8 +430,22 @@ namespace WitchMendokusai
 		// 형태 카드 (갈래 확정, 최종) 는 열리면 먼저 보임. 처음 제시와 리롤이 같은 규칙
 		private void DrawWithFormCardsFirst(List<CardData> candidates, int choiceCount)
 		{
-			DrawOfferedCards(candidates.Where(IsFormCard).ToList(), choiceCount);
-			DrawOfferedCards(candidates.Where(card => offeredCards.Contains(card) == false).ToList(), choiceCount);
+			scratchFormCards.Clear();
+			for (int i = 0; i < candidates.Count; i++)
+			{
+				if (IsFormCard(candidates[i]))
+					scratchFormCards.Add(candidates[i]);
+			}
+			DrawOfferedCards(scratchFormCards, choiceCount);
+
+			scratchNonFormCards.Clear();
+			for (int i = 0; i < candidates.Count; i++)
+			{
+				CardData card = candidates[i];
+				if (offeredCards.Contains(card) == false)
+					scratchNonFormCards.Add(card);
+			}
+			DrawOfferedCards(scratchNonFormCards, choiceCount);
 		}
 
 		// 형태 카드를 받으면 인물이 바뀜 (무기 동작, 몸 색, 숙련 확정)
@@ -400,7 +456,7 @@ namespace WitchMendokusai
 				gameManager.ApplyDollForm(form);
 		}
 
-		public int HeldCount(CardData card) => soManager.SelectedCardBuffer.Data.Count(selected => selected.ID == card.ID);
+		public int HeldCount(CardData card) => card != null ? CountHeldById(soManager.SelectedCardBuffer.Data, card.ID) : 0;
 
 		public int SelectedCardCount => soManager.SelectedCardBuffer.Data.Count;
 

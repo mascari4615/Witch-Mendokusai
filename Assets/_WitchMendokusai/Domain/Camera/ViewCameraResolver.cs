@@ -16,6 +16,16 @@ namespace WitchMendokusai
 	{
 		private static Camera cached;
 		private static int cachedFrame = -1;
+		private static Camera[] cameraBuffer = new Camera[8];
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStaticState()
+		{
+			cached = null;
+			cachedFrame = -1;
+			if (cameraBuffer != null)
+				System.Array.Clear(cameraBuffer, 0, cameraBuffer.Length);
+		}
 
 		/// <summary> 화면에 보이는 카메라(최상위 depth). 하나도 없으면 null. </summary>
 		public static Camera Current
@@ -33,10 +43,19 @@ namespace WitchMendokusai
 
 		private static Camera ResolveTopmost()
 		{
+			int count = Camera.allCamerasCount;
+			if (count <= 0)
+				return Camera.main;
+
+			if (cameraBuffer.Length < count)
+				cameraBuffer = new Camera[count];
+
+			int filled = Camera.GetAllCameras(cameraBuffer);
 			Camera topmost = null;
-			foreach (Camera candidate in Camera.allCameras) // allCameras = 활성 카메라만.
+			for (int i = 0; i < filled; i++)
 			{
-				if (candidate.targetTexture != null)
+				Camera candidate = cameraBuffer[i];
+				if (candidate == null || candidate.targetTexture != null)
 					continue; // 렌더 텍스처 전용(미니맵 등)은 화면이 아니다.
 				if (topmost == null || candidate.depth > topmost.depth)
 					topmost = candidate;

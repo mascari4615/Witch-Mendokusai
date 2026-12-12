@@ -120,7 +120,9 @@ namespace WitchMendokusai
 			aimSource = aim;
 			shotsLeft = count;
 			// 겨누는 쪽 앞은 비움
-			arcCenter = 90f + arcLean * Mathf.Clamp(Vector3.Dot(aim(), Camera.main.transform.right), -1f, 1f);
+			Camera aimCam = ViewCameraResolver.Current;
+			Vector3 camRight = aimCam != null ? aimCam.transform.right : Vector3.right;
+			arcCenter = 90f + arcLean * Mathf.Clamp(Vector3.Dot(aim(), camRight), -1f, 1f);
 			finaleTime = float.PositiveInfinity;
 			heroTime = float.PositiveInfinity;
 			if (InArms)
@@ -243,7 +245,7 @@ namespace WitchMendokusai
 		{
 			if (root == null)
 				return;
-			viewCamera = Camera.main;
+			viewCamera = ViewCameraResolver.Current;
 			// 무기 오브젝트는 베기마다 자리를 옮김. 그림은 월드 자리라 뿌리를 원점에 되돌림
 			root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 			// 씬이 바뀌는 사이에는 카메라나 인물이 없음. 그동안 감추고 예약을 버림

@@ -180,7 +180,7 @@ namespace WitchMendokusai
 
 			worldStage = stage;
 
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			if (camera == null)
 				return false;
 

@@ -23,9 +23,10 @@ namespace WitchMendokusai
 		private Transform root;
 		private Transform core;
 		private Transform halo;
+		private MeshRenderer coreRenderer;
+		private MeshFilter haloFilter;
 		private TrailRenderer trail;
 		private BulletMovement movement;
-		private Camera viewCamera;
 		private bool built;
 
 		private void OnDisable()
@@ -61,8 +62,7 @@ namespace WitchMendokusai
 				return;
 			root.position = Center;
 			Face(movement.MoveDirection);
-			if (viewCamera == null)
-				viewCamera = Camera.main;
+			Camera viewCamera = ViewCameraResolver.Current;
 			if (viewCamera != null)
 				halo.rotation = viewCamera.transform.rotation;
 		}
@@ -79,8 +79,8 @@ namespace WitchMendokusai
 			root = new GameObject("BulletGlow").transform;
 			root.SetParent(transform, false);
 
-			core = NewRenderer("Core", SphereMesh(), config.BulletCoreMaterial);
-			halo = NewRenderer("Halo", QuadMesh(look.HaloColor), config.FlashMaterial);
+			core = NewRenderer("Core", SphereMesh(), config.BulletCoreMaterial, out coreRenderer, out _);
+			halo = NewRenderer("Halo", QuadMesh(look.HaloColor), config.FlashMaterial, out _, out haloFilter);
 
 			GameObject trailHost = new("Trail");
 			trailHost.transform.SetParent(root, false);
@@ -93,12 +93,13 @@ namespace WitchMendokusai
 			built = true;
 		}
 
-		private Transform NewRenderer(string objectName, Mesh mesh, Material material)
+		private Transform NewRenderer(string objectName, Mesh mesh, Material material, out MeshRenderer meshRenderer, out MeshFilter meshFilter)
 		{
 			GameObject host = new(objectName);
 			host.transform.SetParent(root, false);
-			host.AddComponent<MeshFilter>().sharedMesh = mesh;
-			MeshRenderer meshRenderer = host.AddComponent<MeshRenderer>();
+			meshFilter = host.AddComponent<MeshFilter>();
+			meshFilter.sharedMesh = mesh;
+			meshRenderer = host.AddComponent<MeshRenderer>();
 			meshRenderer.sharedMaterial = material;
 			meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 			meshRenderer.receiveShadows = false;
@@ -109,9 +110,11 @@ namespace WitchMendokusai
 		private void Apply(BulletLook look)
 		{
 			core.localScale = new Vector3(look.CoreDiameter, look.CoreDiameter, look.CoreLength);
-			core.GetComponent<MeshRenderer>().SetPropertyBlock(CoreBlock(look.CoreColor));
+			if (coreRenderer != null)
+				coreRenderer.SetPropertyBlock(CoreBlock(look.CoreColor));
 			halo.localScale = Vector3.one * look.HaloDiameter;
-			halo.GetComponent<MeshFilter>().sharedMesh = QuadMesh(look.HaloColor);
+			if (haloFilter != null)
+				haloFilter.sharedMesh = QuadMesh(look.HaloColor);
 			trail.time = look.TrailSeconds;
 			trail.widthMultiplier = look.TrailWidth;
 			trail.widthCurve = TrailTaper;

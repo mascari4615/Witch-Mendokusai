@@ -19,8 +19,17 @@ namespace WitchMendokusai
 			public float Remaining;
 		}
 
+		private static readonly Dictionary<int, UnitSlow> cache = new();
+
 		private readonly List<Slow> slows = new();
 		private UnitObject unitObject;
+		private int cachedUnitKey;
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStaticState()
+		{
+			cache.Clear();
+		}
 
 		/// <summary> 지금 둔화가 걸려 있나 — 다른 포탑의 「조합 보너스」 판정 기준. </summary>
 		public bool IsActive => slows.Count > 0;
@@ -31,9 +40,15 @@ namespace WitchMendokusai
 			if (target == null || slowFactor <= 0f || seconds <= 0f)
 				return;
 
-			UnitSlow slow = target.GetComponent<UnitSlow>();
-			if (slow == null)
-				slow = target.gameObject.AddComponent<UnitSlow>();
+			int key = target.GetEntityId().GetHashCode();
+			if (cache.TryGetValue(key, out UnitSlow slow) == false || slow == null)
+			{
+				slow = target.GetComponent<UnitSlow>();
+				if (slow == null)
+					slow = target.gameObject.AddComponent<UnitSlow>();
+				slow.cachedUnitKey = key;
+				cache[key] = slow;
+			}
 
 			slow.Engage(target, slowFactor, seconds);
 		}
@@ -42,7 +57,16 @@ namespace WitchMendokusai
 		{
 			unitObject = target;
 
-			int index = slows.FindIndex(slow => Mathf.Approximately(slow.Factor, slowFactor));
+			int index = -1;
+			for (int i = 0; i < slows.Count; i++)
+			{
+				if (Mathf.Approximately(slows[i].Factor, slowFactor))
+				{
+					index = i;
+					break;
+				}
+			}
+
 			if (index < 0)
 				slows.Add(new Slow { Factor = slowFactor, Remaining = seconds });
 			else
@@ -83,6 +107,12 @@ namespace WitchMendokusai
 		private void OnDisable()
 		{
 			Restore();
+		}
+
+		private void OnDestroy()
+		{
+			if (cachedUnitKey != 0 && cache.TryGetValue(cachedUnitKey, out UnitSlow current) && current == this)
+				cache.Remove(cachedUnitKey);
 		}
 
 		private void Restore()

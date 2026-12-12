@@ -277,6 +277,12 @@ namespace WitchMendokusai
 			if (cardManager == null || timeText == null)
 				return;
 			string badge = cardManager.ActiveSynergyBadgeText;
+			int relicCount = dungeonManager != null && dungeonManager.RunRelics != null ? dungeonManager.RunRelics.Owned.Count : 0;
+			if (relicCount > 0)
+			{
+				string relicTag = $"유물 x{relicCount}";
+				badge = string.IsNullOrEmpty(badge) ? relicTag : $"{badge}  |  {relicTag}";
+			}
 			if (badge == lastSynergyHudText)
 				return;
 			lastSynergyHudText = badge;

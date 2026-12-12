@@ -210,26 +210,53 @@ namespace WitchMendokusai
 
 		public void CompleteQuest(Guid? guid)
 		{
-			GetQuest(guid).Complete();
+			GetQuest(guid)?.Complete();
+		}
+
+		// 완료 가능한 모든 퀘스트 일괄 수령
+		public int ClaimAllCompletableQuests()
+		{
+			List<RuntimeQuest> completable = new();
+			List<RuntimeQuest> list = Quests.Data;
+			for (int i = 0; i < list.Count; i++)
+			{
+				RuntimeQuest quest = list[i];
+				if (quest != null && quest.State == RuntimeQuestState.CanComplete)
+					completable.Add(quest);
+			}
+			for (int i = 0; i < completable.Count; i++)
+				completable[i].Complete();
+			return completable.Count;
 		}
 
 		public void EndQuestWork(Guid? guid)
 		{
-			GetQuest(guid).EndWork();
+			GetQuest(guid)?.EndWork();
 		}
 
 		public void RemoveQuests(QuestType questType)
 		{
-			foreach (RuntimeQuest quest in Quests.Data.FindAll(x => x.Type == questType))
+			List<RuntimeQuest> list = Quests.Data;
+			for (int i = list.Count - 1; i >= 0; i--)
 			{
-				quest.StopQuest();
+				if (list[i] != null && list[i].Type == questType)
+				{
+					list[i].StopQuest();
+					list.RemoveAt(i);
+				}
 			}
-			Quests.Data.RemoveAll(x => x.Type == questType);
 		}
 
 		public int GetQuestCount(QuestType questType)
 		{
-			return Quests.Data.FindAll(x => x.Type == questType).Count;
+			int count = 0;
+			List<RuntimeQuest> list = Quests.Data;
+			for (int i = 0; i < list.Count; i++)
+			{
+				if (list[i] != null && list[i].Type == questType)
+					count++;
+			}
+			return count;
 		}
 	}
 }

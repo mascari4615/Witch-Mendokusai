@@ -75,7 +75,7 @@ namespace WitchMendokusai
 			}
 			for (float time = 0f; time < seconds; time += Time.deltaTime)
 			{
-				Camera viewCamera = Camera.main;
+				Camera viewCamera = ViewCameraResolver.Current;
 				if (viewCamera == null)
 				{
 					yield return null;

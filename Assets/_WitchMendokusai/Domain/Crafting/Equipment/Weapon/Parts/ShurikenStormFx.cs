@@ -144,7 +144,7 @@ namespace WitchMendokusai
 		private void LateUpdate()
 		{
 			Prepare();
-			Camera viewCamera = Camera.main;
+			Camera viewCamera = ViewCameraResolver.Current;
 			root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 			foreach (FxQuadBatch batch in batches)
 				batch.Begin();

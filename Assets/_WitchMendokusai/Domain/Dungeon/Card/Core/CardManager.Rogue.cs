@@ -97,8 +97,21 @@ namespace WitchMendokusai
 			List<CardData> candidates = AvailableCards(curDeckIndex);
 			int choiceCount = RollChoiceCount(candidates.Count);
 			offeredCards.Clear();
-			DrawWithFormCardsFirst(candidates.Where(card => previous.Contains(card) == false).ToList(), choiceCount);
-			DrawOfferedCards(candidates.Where(card => offeredCards.Contains(card) == false).ToList(), choiceCount);
+			List<CardData> fresh = new(candidates.Count);
+			for (int i = 0; i < candidates.Count; i++)
+			{
+				if (previous.Contains(candidates[i]) == false)
+					fresh.Add(candidates[i]);
+			}
+			DrawWithFormCardsFirst(fresh, choiceCount);
+
+			List<CardData> fallback = new(candidates.Count);
+			for (int i = 0; i < candidates.Count; i++)
+			{
+				if (offeredCards.Contains(candidates[i]) == false)
+					fallback.Add(candidates[i]);
+			}
+			DrawOfferedCards(fallback, choiceCount);
 
 			PublishCharges();
 			RefreshOfferedCards();
@@ -115,7 +128,13 @@ namespace WitchMendokusai
 			bannedCardIds.Add(card.ID);
 			int slotIndex = offeredCards.IndexOf(card);
 			offeredCards.RemoveAt(slotIndex);
-			List<CardData> candidates = AvailableCards(curDeckIndex).Where(candidate => offeredCards.Contains(candidate) == false).ToList();
+			List<CardData> available = AvailableCards(curDeckIndex);
+			List<CardData> candidates = new(available.Count);
+			for (int i = 0; i < available.Count; i++)
+			{
+				if (offeredCards.Contains(available[i]) == false)
+					candidates.Add(available[i]);
+			}
 			if (candidates.Count > 0)
 				offeredCards.Insert(slotIndex, candidates[PickWeightedIndex(candidates)]);
 
@@ -275,9 +294,18 @@ namespace WitchMendokusai
 		private List<CardData> ChestCardPool()
 		{
 			List<CardData> pool = new();
+			HashSet<int> seenIds = new();
 			for (int i = 0; i < cardDataBuffers.Count; i++)
-				pool.AddRange(AvailableCards(i));
-			return pool.GroupBy(card => card.ID).Select(group => group.First()).ToList();
+			{
+				List<CardData> available = AvailableCards(i);
+				for (int j = 0; j < available.Count; j++)
+				{
+					CardData card = available[j];
+					if (seenIds.Add(card.ID))
+						pool.Add(card);
+				}
+			}
+			return pool;
 		}
 
 		// 개발자 창. 조건과 갈림길 없이 전용 무기 카드를 바로 받음. 확정 카드면 숙련 조각을 문턱까지 채움

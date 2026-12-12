@@ -130,5 +130,22 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual("1.2M", UIDungeonResult.FormatCompactDamage(1200000L));
 			Assert.AreEqual("88,000", UIDungeonResult.FormatCompactDamage(88000L));
 		}
+
+		[Test]
+		public void FeelIntensityAndRelicStatDeltaWork()
+		{
+			const string testFeelKey = "WM_TEST_FEEL_INTENSITY_KEY";
+			PlayerPrefs.DeleteKey(testFeelKey);
+			Assert.AreEqual(1f, FeelIntensitySettings.Scale(testFeelKey), 0.001f);
+			FeelIntensitySettings.SetStepIndex(0, testFeelKey);
+			Assert.AreEqual(0f, FeelIntensitySettings.Scale(testFeelKey), 0.001f);
+			FeelIntensitySettings.SetStepIndex(2, testFeelKey);
+			Assert.AreEqual(0.5f, FeelIntensitySettings.Scale(testFeelKey), 0.001f);
+			PlayerPrefs.DeleteKey(testFeelKey);
+
+			RunRelicSpec spec = RunRelicInventory.SpecOf(RunRelicId.ThunderDash);
+			string delta = UIBossRelicChoice.FormatStatDelta(spec);
+			Assert.IsFalse(string.IsNullOrEmpty(delta));
+		}
 	}
 }

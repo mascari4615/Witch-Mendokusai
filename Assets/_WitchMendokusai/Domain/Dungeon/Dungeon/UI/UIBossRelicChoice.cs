@@ -110,12 +110,23 @@ namespace WitchMendokusai
 				card.style.justifyContent = Justify.Center;
 				card.style.alignItems = Align.Center;
 
-				Label nameLabel = new(spec.Name);
+				Label nameLabel = new($"[{i + 1}] {spec.Name}");
 				nameLabel.style.fontSize = 18;
 				nameLabel.style.color = Color.white;
 				nameLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-				nameLabel.style.marginBottom = 8;
+				nameLabel.style.marginBottom = 6;
 				card.Add(nameLabel);
+
+				string statDelta = FormatStatDelta(spec);
+				if (string.IsNullOrEmpty(statDelta) == false)
+				{
+					Label statLabel = new(statDelta);
+					statLabel.style.fontSize = 12;
+					statLabel.style.color = new Color(0.55f, 0.96f, 0.68f, 1f);
+					statLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
+					statLabel.style.marginBottom = 6;
+					card.Add(statLabel);
+				}
 
 				Label descLabel = new(spec.EffectText);
 				descLabel.style.fontSize = 14;
@@ -130,6 +141,16 @@ namespace WitchMendokusai
 			UIRoot.Instance.HudLayer.Add(overlay);
 			if (firstCard != null)
 				overlay.schedule.Execute(() => firstCard.Focus());
+		}
+
+		public static string FormatStatDelta(RunRelicSpec spec)
+		{
+			System.Text.StringBuilder sb = new();
+			if (spec.DamageBonus > 0) sb.Append($"공격 +{spec.DamageBonus}  ");
+			if (spec.AttackSpeedBonus > 0) sb.Append($"공속 +{spec.AttackSpeedBonus}  ");
+			if (spec.CriticalChance > 0) sb.Append($"치명 +{spec.CriticalChance}%  ");
+			if (spec.MovementSpeed > 0) sb.Append($"이속 +{spec.MovementSpeed}  ");
+			return sb.ToString().TrimEnd();
 		}
 	}
 }

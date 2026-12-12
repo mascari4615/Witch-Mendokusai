@@ -30,6 +30,7 @@ namespace WitchMendokusai
 		private readonly List<Button> entryButtons = new();
 		private VisualElement entryListParent;
 		private Label titleLabel;
+		private Label playRecordBadge;
 		private Label descriptionLabel;
 		private Button enterButton;
 		private Label taglineLabel;
@@ -128,8 +129,14 @@ namespace WitchMendokusai
 			titleLabel = new Label(string.Empty);
 			titleLabel.style.fontSize = 26;
 			titleLabel.style.color = Color.white;
-			titleLabel.style.marginBottom = 10;
+			titleLabel.style.marginBottom = 6;
 			detail.Add(titleLabel);
+
+			playRecordBadge = new Label(string.Empty);
+			playRecordBadge.style.fontSize = 13;
+			playRecordBadge.style.color = new Color(0.55f, 0.94f, 0.72f, 1f);
+			playRecordBadge.style.marginBottom = 10;
+			detail.Add(playRecordBadge);
 
 			taglineLabel = new Label(string.Empty);
 			taglineLabel.style.fontSize = 15;
@@ -253,6 +260,8 @@ namespace WitchMendokusai
 			if (entry == null)
 			{
 				titleLabel.text = "등록된 시뮬레이션 없음";
+				if (playRecordBadge != null)
+					playRecordBadge.style.display = DisplayStyle.None;
 				if (taglineLabel != null)
 					taglineLabel.style.display = DisplayStyle.None;
 				descriptionLabel.text = "티메토 NPC 데이터의 PanelInfos 에 MinigameEntrySO 를 추가해야 목록에 뜬다.";
@@ -265,6 +274,13 @@ namespace WitchMendokusai
 
 			enterButton.SetEnabled(true);
 			titleLabel.text = entry.Name;
+			if (playRecordBadge != null)
+			{
+				int plays = GetMinigamePlayCount(entry.TargetGameMode);
+				playRecordBadge.style.display = DisplayStyle.Flex;
+				playRecordBadge.text = plays <= 0 ? "첫 도전!" : $"플레이 {plays}회";
+				playRecordBadge.style.color = plays <= 0 ? new Color(1f, 0.85f, 0.35f, 1f) : new Color(0.55f, 0.94f, 0.72f, 1f);
+			}
 
 			// ★ 한 줄 소개는 *그 줄의 자리*가 따로 있다 — 예전엔 설명 앞에 이어 붙여서 회색 글 뭉치가
 			//   됐고, 정작 색을 준 자리는 처음 한 번 숨겨진 뒤 다시 안 켜졌다(죽은 요소).
@@ -282,9 +298,20 @@ namespace WitchMendokusai
 			if (entry == null)
 				return;
 
+			IncrementMinigamePlayCount(entry.TargetGameMode);
 			// 트리거만 — 카메라/입력/매치는 대상 모드 컨트롤러가 OnModeChanged 로 전담.
 			PanelGroup.ClosePanel();
 			gameModeManager.SetMode(entry.TargetGameMode);
+		}
+
+		private static int GetMinigamePlayCount(GameMode mode)
+			=> PlayerPrefs.GetInt($"WM_MINIGAME_PLAYS_{(int)mode}", 0);
+
+		private static void IncrementMinigamePlayCount(GameMode mode)
+		{
+			string key = $"WM_MINIGAME_PLAYS_{(int)mode}";
+			PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
+			PlayerPrefs.Save();
 		}
 
 		private void EnsureButtonCount(int count)

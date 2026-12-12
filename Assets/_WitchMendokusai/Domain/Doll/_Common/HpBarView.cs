@@ -15,6 +15,9 @@ namespace WitchMendokusai
 
 		public void SetRatio(float ratio)
 		{
+			if (fill == null || fillRenderer == null || fillRenderer.sprite == null || fill.parent == null)
+				return;
+
 			CacheBase();
 			float clamped = HpBarLayout.Clamp(ratio);
 			float fullWidth = fillRenderer.sprite.bounds.size.x * fillRenderer.transform.localScale.x * fillBaseScale.x;
@@ -26,7 +29,7 @@ namespace WitchMendokusai
 		// 카메라 없는 순간 (씬 전환 중 생성) 은 로컬 왼쪽 기준. 다음 피격 때 다시 계산
 		private static Vector3 CameraRight()
 		{
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			return camera != null ? camera.transform.right : Vector3.right;
 		}
 

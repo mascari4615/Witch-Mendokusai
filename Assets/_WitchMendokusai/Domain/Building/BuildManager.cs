@@ -195,7 +195,7 @@ namespace WitchMendokusai
 		private bool TryBuildRaycast(out RaycastHit hit)
 		{
 			hit = default;
-			Camera camera = Camera.main;
+			Camera camera = ViewCameraResolver.Current;
 			if (camera == null)
 				return false;
 
@@ -219,7 +219,13 @@ namespace WitchMendokusai
 			List<Vector3Int> coords = GetBuildingCoords(placeCell, selectedBuilding.Size);
 			foreach (Vector3Int coord in coords)
 				if (BuildingObjectsByPos.ContainsKey(coord))
+				{
+					lastClickTime = Time.time;
+					UiSfx.Play(UiSfxEvent.Blocked);
+					if (UIManager.TryGetExistingInstance(out UIManager buildUi))
+						buildUi.PopText("이미 건물이 배치된 칸입니다", TextType.Warning, hit.point + UnityEngine.Vector3.up * 0.6f);
 					return; // 이미 건물 점유
+				}
 
 			lastClickTime = Time.time;
 			worldStage.GridData.AddBuildingAt(placeCell, new BuildingInstanceData(selectedBuilding.ID));

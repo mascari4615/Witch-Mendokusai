@@ -81,6 +81,8 @@ namespace WitchMendokusai
 			if (harvest.IsSpecimen)
 			{
 				sfx.Sweep();
+				if (UIManager.TryGetExistingInstance(out UIManager farmUi))
+					farmUi.PopText("표본 수확!", TextType.Normal, transform.position + Vector3.up * 1.4f);
 			}
 		}
 

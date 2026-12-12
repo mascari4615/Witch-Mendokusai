@@ -69,9 +69,21 @@ namespace WitchMendokusai
 			List<AsyncOperationHandle> handles = new();
 			LoadAssetsAsync(handles);
 
-			while (handles.All(handle => handle.IsDone) == false)
+			while (true)
 			{
-				float totalPercent = handles.Sum(handle => handle.PercentComplete) / handles.Count;
+				bool allDone = true;
+				float percentSum = 0f;
+				for (int i = 0; i < handles.Count; i++)
+				{
+					AsyncOperationHandle handle = handles[i];
+					if (handle.IsDone == false)
+						allDone = false;
+					percentSum += handle.PercentComplete;
+				}
+				if (allDone)
+					break;
+
+				float totalPercent = handles.Count > 0 ? percentSum / handles.Count : 1f;
 				progressBar.fillAmount = totalPercent;
 				progressText.text = $"로딩 중... {totalPercent * 100f:0.0}%";
 
@@ -81,9 +93,11 @@ namespace WitchMendokusai
 			progressBar.fillAmount = 1f;
 			progressText.text = "로딩 완료";
 
-			yield return new WaitForSeconds(0.5f); // 완료된 상태 잠시 표시
+			yield return CompleteDisplayWait; // 완료된 상태 잠시 표시
 			gameObject.SetActive(false);
 		}
+
+		private static readonly WaitForSeconds CompleteDisplayWait = new(0.5f);
 
 		private void LoadAssetsAsync(List<AsyncOperationHandle> handles)
 		{
@@ -111,14 +125,15 @@ namespace WitchMendokusai
 		{
 			if (obj.Status == AsyncOperationStatus.Succeeded)
 			{
-				List<T> assets = obj.Result.ToList();
+				IList<T> assets = obj.Result;
 				Type type = typeof(T);
 
 				if (soManager.DataSOs.ContainsKey(type) == false)
 					soManager.DataSOs[type] = new();
 
-				foreach (T asset in assets)
+				for (int i = 0; i < assets.Count; i++)
 				{
+					T asset = assets[i];
 					// ★ 등록처는 번호를 열쇠로 쓴다 — 번호가 겹치면 **먼저 온 자산이 조용히 사라진다**.
 					//   컴파일도 로드도 성공이라 아무도 모르고, 화면에는 「내용이 없다」로만 보인다.
 					//   2026-08-06 실측: 마도서 챕터 3개가 전부 0번이라 둘이 버려지고 있었다.

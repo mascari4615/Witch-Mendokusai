@@ -13,15 +13,17 @@ namespace WitchMendokusai
     {
         public override string Name => "솥 속의 지도";
 
+        private Label hintLabel;
+
         protected override void BuildUI(VisualElement root)
         {
             root.style.flexGrow = 1;
             root.style.alignItems = Align.Center;
             root.style.justifyContent = Justify.Center;
 
-            Label hint = new Label("솥 지도를 펼칩니다…");
-            hint.style.color = new Color(0.85f, 0.82f, 0.7f, 1f);
-            root.Add(hint);
+            hintLabel = new Label("솥 지도를 펼칩니다...");
+            hintLabel.style.color = new Color(0.85f, 0.82f, 0.7f, 1f);
+            root.Add(hintLabel);
         }
 
         private IObjectResolver resolver;
@@ -38,7 +40,13 @@ namespace WitchMendokusai
         {
             if (resolver != null && resolver.TryResolve(out CauldronMapController controller))
             {
+                if (hintLabel != null)
+                    hintLabel.text = "솥 지도를 펼칩니다...";
                 controller.Open();
+            }
+            else if (hintLabel != null)
+            {
+                hintLabel.text = "현재 장면에서는 솥 지도를 열 수 없습니다.";
             }
         }
 

@@ -36,14 +36,14 @@ namespace WitchMendokusai
 				StopCoroutine(loop);
 		}
 
+		private static readonly WaitForSeconds LoopWait = new(0.05f);
+
 		private IEnumerator Loop()
 		{
-			WaitForSeconds wait = new(.05f);
-
 			while (true)
 			{
 				UpdateUI();
-				yield return wait;
+				yield return LoopWait;
 			}
 		}
 	}

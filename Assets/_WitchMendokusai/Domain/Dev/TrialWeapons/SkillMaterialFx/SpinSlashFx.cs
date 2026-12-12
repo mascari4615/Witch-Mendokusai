@@ -171,7 +171,7 @@ namespace WitchMendokusai
 			{
 				if (context.Follow == null || context.Follow.gameObject.activeInHierarchy == false)
 					yield break;
-				Camera viewCamera = Camera.main;
+				Camera viewCamera = ViewCameraResolver.Current;
 				if (viewCamera == null)
 				{
 					yield return null;

@@ -10,17 +10,28 @@ namespace WitchMendokusai
 		private const string USE_3D_KEY = "WM.PlayerAvatar.Use3D";
 		private const string MODEL_ID_KEY = "WM.PlayerAvatar.ModelId";
 
+		private static bool? cachedUse3D;
+		private static string cachedModelId;
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStaticState()
+		{
+			cachedUse3D = null;
+			cachedModelId = null;
+		}
+
 		/// <summary> 표현이나 고른 모델이 실제로 달라진 직후 한 번 </summary>
 		public static event Action Changed = delegate { };
 
 		// 3D 모델 (true, 기본) 또는 2D 픽셀 (false)
 		public static bool Use3D
 		{
-			get => PlayerPrefs.GetInt(USE_3D_KEY, 1) == 1;
+			get => cachedUse3D ?? (cachedUse3D = PlayerPrefs.GetInt(USE_3D_KEY, 1) == 1).Value;
 			set
 			{
 				if (Use3D == value)
 					return;
+				cachedUse3D = value;
 				PlayerPrefs.SetInt(USE_3D_KEY, value ? 1 : 0);
 				PlayerPrefs.Save();
 				Changed();
@@ -30,12 +41,38 @@ namespace WitchMendokusai
 		// 고른 3D 모델의 Id. 빈 글자는 고른 적 없음 (기본 모델). 저장값이 목록에 없거나 개발 모드가 꺼져 있으면 PlayerAvatarModels.Resolve 가 기본으로 돌림
 		public static string ModelId
 		{
-			get => PlayerPrefs.GetString(MODEL_ID_KEY, string.Empty);
+			get => cachedModelId ?? (cachedModelId = PlayerPrefs.GetString(MODEL_ID_KEY, string.Empty));
 			set
 			{
-				if (ModelId == value)
+				string normalized = value ?? string.Empty;
+				if (ModelId == normalized)
 					return;
-				PlayerPrefs.SetString(MODEL_ID_KEY, value);
+				cachedModelId = normalized;
+				PlayerPrefs.SetString(MODEL_ID_KEY, normalized);
+				PlayerPrefs.Save();
+				Changed();
+			}
+		}
+
+		// 두 설정을 함께 바꿀 때 단일 플러시로 묶어 저장
+		public static void Apply(bool use3D, string modelId)
+		{
+			string normalized = modelId ?? string.Empty;
+			bool changed = false;
+			if (Use3D != use3D)
+			{
+				cachedUse3D = use3D;
+				PlayerPrefs.SetInt(USE_3D_KEY, use3D ? 1 : 0);
+				changed = true;
+			}
+			if (ModelId != normalized)
+			{
+				cachedModelId = normalized;
+				PlayerPrefs.SetString(MODEL_ID_KEY, normalized);
+				changed = true;
+			}
+			if (changed)
+			{
 				PlayerPrefs.Save();
 				Changed();
 			}

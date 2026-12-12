@@ -1,7 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.SceneManagement;
 
 namespace WitchMendokusai
@@ -36,18 +39,64 @@ namespace WitchMendokusai
 			}
 		}
 
+		private IDisposable anyButtonSub;
+		private bool skipRequested;
+
+		private void OnDestroy()
+		{
+			anyButtonSub?.Dispose();
+			anyButtonSub = null;
+		}
+
 		private IEnumerator Intro()
 		{
-			yield return new WaitForSeconds(1f);
+			skipRequested = false;
+			anyButtonSub?.Dispose();
+			anyButtonSub = InputSystem.onAnyButtonPress.CallOnce(_ => skipRequested = true);
 
-			for (int i = 0; i < panels.Length; i++)
+			try
 			{
-				panels[i].SetActive(true);
-				yield return new WaitForSeconds(3f); // 각 패널을 3초 동안 표시
-				panels[i].SetActive(false);
-			}
+				float startElapsed = 0f;
+				while (startElapsed < 1f)
+				{
+					if (skipRequested)
+						yield break;
+					startElapsed += Time.unscaledDeltaTime;
+					yield return null;
+				}
 
-			yield return new WaitForSeconds(1f); // 마지막 패널 후 잠시 대기
+				for (int i = 0; i < panels.Length; i++)
+				{
+					if (panels[i] == null)
+						continue;
+					panels[i].SetActive(true);
+					float elapsed = 0f;
+					while (elapsed < 3f)
+					{
+						if (skipRequested)
+							break;
+						elapsed += Time.unscaledDeltaTime;
+						yield return null;
+					}
+					panels[i].SetActive(false);
+					if (skipRequested)
+						yield break;
+				}
+
+				float endElapsed = 0f;
+				while (endElapsed < 1f)
+				{
+					if (skipRequested)
+						yield break;
+					endElapsed += Time.unscaledDeltaTime;
+					yield return null;
+				}
+			}
+			finally
+			{
+				anyButtonSub?.Dispose();
+				anyButtonSub = null;
+			}
 		}
 		
 		private void LoadLobby()

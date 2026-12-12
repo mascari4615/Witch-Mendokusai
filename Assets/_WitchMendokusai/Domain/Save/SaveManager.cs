@@ -319,7 +319,7 @@ namespace WitchMendokusai
 				hasRecipe = DataManager.IsRecipeUnlocked,
 				hasSpecimen = DataManager.SpecimenCollected,
 				featureSaves = CaptureFeatureSaves(),
-				runtimeQuests = DataManager.QuestManager.Quests.Data.Where(quest => quest.Type != QuestType.Dungeon).ToList().ConvertAll(quest => quest.Save()),
+				runtimeQuests = CaptureRuntimeQuests(),
 				gameStats = DataManager.GameStat.Save(),
 				dungeons = new(),
 				worldStages = new(),
@@ -335,6 +335,19 @@ namespace WitchMendokusai
 			gameData.windowLayouts = soManager.WindowLayoutData.Save();
 
 			return gameData;
+		}
+
+		private List<RuntimeQuestSaveData> CaptureRuntimeQuests()
+		{
+			List<RuntimeQuest> quests = DataManager.QuestManager.Quests.Data;
+			List<RuntimeQuestSaveData> result = new(quests.Count);
+			for (int i = 0; i < quests.Count; i++)
+			{
+				RuntimeQuest quest = quests[i];
+				if (quest != null && quest.Type != QuestType.Dungeon)
+					result.Add(quest.Save());
+			}
+			return result;
 		}
 	}
 }

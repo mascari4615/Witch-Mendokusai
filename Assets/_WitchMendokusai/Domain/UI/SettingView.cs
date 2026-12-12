@@ -43,6 +43,7 @@ namespace WitchMendokusai
 		private Slider masterVolume;
 		private Slider bgmVolume;
 		private Slider sfxVolume;
+		private float lastAudioPreviewTime = float.NegativeInfinity;
 		private Button clearDataButton;
 
 		// Display
@@ -257,7 +258,11 @@ namespace WitchMendokusai
 			content.Add(audioHeader);
 
 			masterVolume = CreateSlider(WMLoc.UI("setting.general.master_volume"), 0f, 1f, audioManager.GetVolume(AudioManager.BusType.Master));
-			masterVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.Master, evt.newValue));
+			masterVolume.RegisterValueChangedCallback(evt =>
+			{
+				audioManager.SetVolume(AudioManager.BusType.Master, evt.newValue);
+				PlayVolumePreviewPing();
+			});
 			content.Add(WrapSlider(masterVolume));
 
 			bgmVolume = CreateSlider(WMLoc.UI("setting.general.bgm_volume"), 0f, 1f, audioManager.GetVolume(AudioManager.BusType.BGM));
@@ -265,7 +270,11 @@ namespace WitchMendokusai
 			content.Add(WrapSlider(bgmVolume));
 
 			sfxVolume = CreateSlider(WMLoc.UI("setting.general.sfx_volume"), 0f, 1f, audioManager.GetVolume(AudioManager.BusType.SFX));
-			sfxVolume.RegisterValueChangedCallback(evt => audioManager.SetVolume(AudioManager.BusType.SFX, evt.newValue));
+			sfxVolume.RegisterValueChangedCallback(evt =>
+			{
+				audioManager.SetVolume(AudioManager.BusType.SFX, evt.newValue);
+				PlayVolumePreviewPing();
+			});
 			content.Add(WrapSlider(sfxVolume));
 
 			if (KeybindRegistry.IsEnabledInThisBuild(InputEventType.Sprint))

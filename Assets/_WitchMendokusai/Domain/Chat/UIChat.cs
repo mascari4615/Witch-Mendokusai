@@ -302,10 +302,13 @@ namespace WitchMendokusai
 
 			while (true)
 			{
-				Vector3 targetPos = unitID == 0 ?
-					playerProvider.Current.transform.position :
-					curNPC.transform.position;
-				bubbleCanvasGroup.transform.position = GetVec(targetPos + Vector3.up);
+				Transform targetTransform = unitID == 0
+					? (playerProvider != null && playerProvider.Current != null ? playerProvider.Current.transform : null)
+					: (curNPC != null ? curNPC.transform : null);
+				if (targetTransform == null)
+					yield break;
+
+				bubbleCanvasGroup.transform.position = GetVec(targetTransform.position + Vector3.up);
 
 				yield return null;
 			}
@@ -313,7 +316,11 @@ namespace WitchMendokusai
 			Vector3 GetVec(Vector3 worldPos)
 			{
 				float bubbleHeight = bubbleRectTransform.sizeDelta.y;
-				Vector3 screenPos = Camera.main.WorldToScreenPoint(worldPos);
+				Camera viewCamera = ViewCameraResolver.Current;
+				if (viewCamera == null)
+					return bubbleCanvasGroup.transform.position;
+
+				Vector3 screenPos = viewCamera.WorldToScreenPoint(worldPos);
 
 				return new Vector3(
 					Mathf.Clamp(screenPos.x, bubbleWidth / 2 + bubbleScreenPadding, Screen.width - bubbleWidth / 2 - bubbleScreenPadding),
