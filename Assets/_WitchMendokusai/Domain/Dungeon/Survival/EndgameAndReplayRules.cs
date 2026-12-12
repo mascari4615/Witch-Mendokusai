@@ -9,7 +9,9 @@ namespace WitchMendokusai
 		{
 			if (activeConstraintCount < 2)
 				return 1f;
-			return 1f + ((activeConstraintCount - 1) * BONUS_PER_EXTRA_CONSTRAINT);
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			float perExtra = cfg != null ? cfg.ConstraintSynergyBonusPerExtra : BONUS_PER_EXTRA_CONSTRAINT;
+			return 1f + ((activeConstraintCount - 1) * perExtra);
 		}
 	}
 }

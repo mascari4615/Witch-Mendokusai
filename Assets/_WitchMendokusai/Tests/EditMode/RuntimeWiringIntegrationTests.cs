@@ -9,6 +9,7 @@ namespace WitchMendokusai.Tests
 		private const string TEST_PREFS_KEY = "WM_TEST_LOADOUT_PRESETS_TEMP";
 		private const string TEST_ACH_KEY = "WM_TEST_ACHIEVEMENTS_TEMP";
 		private const string TEST_POPUP_KEY = "WM_TEST_POPUP_MODE_TEMP";
+		private const string TEST_DPS_KEY = "WM_TEST_LIVE_DPS_TEMP";
 
 		[TearDown]
 		public void TearDown()
@@ -16,6 +17,7 @@ namespace WitchMendokusai.Tests
 			PlayerPrefs.DeleteKey(TEST_PREFS_KEY);
 			PlayerPrefs.DeleteKey(TEST_ACH_KEY);
 			PlayerPrefs.DeleteKey(TEST_POPUP_KEY);
+			PlayerPrefs.DeleteKey(TEST_DPS_KEY);
 		}
 
 		[Test]
@@ -89,6 +91,16 @@ namespace WitchMendokusai.Tests
 
 			CombatPopupTextSettings.Set(CombatPopupMode.Off, TEST_POPUP_KEY);
 			Assert.IsFalse(CombatPopupTextSettings.ShouldShow(CombatPopupImportance.Key, TEST_POPUP_KEY));
+		}
+
+		[Test]
+		public void LiveDpsMeterSettings_DefaultsOffAndPersistsToggle()
+		{
+			Assert.IsFalse(LiveDpsMeterSettings.IsEnabled(TEST_DPS_KEY));
+			LiveDpsMeterSettings.SetEnabled(true, TEST_DPS_KEY);
+			Assert.IsTrue(LiveDpsMeterSettings.IsEnabled(TEST_DPS_KEY));
+			LiveDpsMeterSettings.SetEnabled(false, TEST_DPS_KEY);
+			Assert.IsFalse(LiveDpsMeterSettings.IsEnabled(TEST_DPS_KEY));
 		}
 	}
 }

@@ -27,7 +27,10 @@ namespace WitchMendokusai
 		{
 			if (completedUses <= 0)
 				return 0f;
-			return Math.Min(MAX_LUCK_BONUS, completedUses * LUCK_BONUS_PER_USE);
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			float perUse = cfg != null ? cfg.BloodAltarLuckPerUse : LUCK_BONUS_PER_USE;
+			float maxBonus = cfg != null ? cfg.BloodAltarMaxLuck : MAX_LUCK_BONUS;
+			return Math.Min(maxBonus, completedUses * perUse);
 		}
 	}
 

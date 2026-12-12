@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d274bc2e74374982ed2337be122e3052, type: 3}
+  m_Name: SurvivalExpansionConfig
+  m_EditorClassIdentifier: 
+  <SynergyBonusMultiplier>k__BackingField: 1
+  <OverclockDamagePerStack>k__BackingField: 3
+  <OverclockCritPerStack>k__BackingField: 2
+  <OverdriveHitsRequired>k__BackingField: 45
+  <OverdriveDamageMultiplier>k__BackingField: 1.75
+  <OverdriveRadius>k__BackingField: 3.2
+  <OverloadRadius>k__BackingField: 3
+  <OverloadMaxHpPercent>k__BackingField: 0.06
+  <OverloadMinDamage>k__BackingField: 15
+  <ShatterMaxHpPercent>k__BackingField: 0.08
+  <ShatterMinDamage>k__BackingField: 20
+  <CorrosionRadius>k__BackingField: 2.2
+  <CorrosionMaxHpPercent>k__BackingField: 0.05
+  <CorrosionMinDamage>k__BackingField: 12
+  <ElementalBossRatio>k__BackingField: 0.25
+  <WeaknessNormalMaxHpPercent>k__BackingField: 0.04
+  <WeaknessBossMaxHpPercent>k__BackingField: 0.015
+  <WeaknessMinDamage>k__BackingField: 8
+  <OvertimeHealthLinearPerMin>k__BackingField: 0.25
+  <OvertimeHealthQuadPerMin>k__BackingField: 0.03
+  <OvertimeDamagePerMin>k__BackingField: 0.15
+  <OvertimeSpawnRatePerMin>k__BackingField: 0.12
+  <OvertimeMaxSpawnRate>k__BackingField: 3
+  <OvertimeNyangBonusPerMin>k__BackingField: 0.2
+  <ChallengeBellDurationSeconds>k__BackingField: 30
+  <ChallengeBellSpawnMultiplier>k__BackingField: 2
+  <BloodAltarLuckPerUse>k__BackingField: 0.5
+  <BloodAltarMaxLuck>k__BackingField: 2.5
+  <ConstraintSynergyBonusPerExtra>k__BackingField: 0.15

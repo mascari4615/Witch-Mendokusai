@@ -40,18 +40,25 @@ namespace WitchMendokusai
 		}
 
 		public static int ComputeOverdriveDamage(int baseHitDamage)
-			=> Math.Max(1, (int)Math.Round(Math.Max(1, baseHitDamage) * OVERDRIVE_DAMAGE_MULTIPLIER));
+		{
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			float mult = cfg != null ? cfg.OverdriveDamageMultiplier : OVERDRIVE_DAMAGE_MULTIPLIER;
+			return Math.Max(1, (int)Math.Round(Math.Max(1, baseHitDamage) * mult));
+		}
 
 		// 적중 누적 도달 시 반경 내 적에게 초월 폭발 피해와 효과음, 럼블 발동
 		public static bool TryTriggerExplosion(Vector3 origin, DamageInfo hitInfo)
 		{
 			if (hitInfo.equipmentDataId == DamageInfo.NO_DATA_ID || hitInfo.damage <= 0)
 				return false;
-			if (RegisterHit(hitInfo.equipmentDataId) == false)
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			int hitsRequired = cfg != null ? cfg.OverdriveHitsRequired : DEFAULT_HITS_REQUIRED;
+			if (RegisterHit(hitInfo.equipmentDataId, hitsRequired) == false)
 				return false;
 
 			int burstDamage = ComputeOverdriveDamage(hitInfo.damage);
-			float radiusSqr = OVERDRIVE_RADIUS * OVERDRIVE_RADIUS;
+			float radius = cfg != null ? cfg.OverdriveRadius : OVERDRIVE_RADIUS;
+			float radiusSqr = radius * radius;
 			List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
 			for (int i = 0; i < monsters.Count; i++)
 			{

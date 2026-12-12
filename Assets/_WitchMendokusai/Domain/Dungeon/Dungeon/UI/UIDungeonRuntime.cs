@@ -110,8 +110,7 @@ namespace WitchMendokusai
 			lastLiveDpsSecond = int.MinValue;
 			lastSynergyHudText = string.Empty;
 			overtimeAnnounced = false;
-			if (liveDpsText != null)
-				liveDpsText.gameObject.SetActive(ShowLiveDpsMeter);
+			SetLiveDpsMeterVisible(LiveDpsMeterSettings.IsEnabled());
 			if (synergyHudText != null)
 				synergyHudText.text = string.Empty;
 			if (timeText != null)
@@ -254,9 +253,11 @@ namespace WitchMendokusai
 			}
 		}
 
-		public void ToggleLiveDpsMeter()
+		public void ToggleLiveDpsMeter() => SetLiveDpsMeterVisible(ShowLiveDpsMeter == false);
+
+		public void SetLiveDpsMeterVisible(bool visible)
 		{
-			ShowLiveDpsMeter = ShowLiveDpsMeter == false;
+			ShowLiveDpsMeter = visible;
 			if (ShowLiveDpsMeter && liveDpsText == null && timeText != null)
 			{
 				liveDpsText = Instantiate(timeText, timeText.transform.parent);

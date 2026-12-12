@@ -45,24 +45,49 @@ namespace WitchMendokusai
 			bloodAltarUses++;
 		}
 
-		public bool GrantNextRunRelic()
+		public System.Collections.Generic.List<RunRelicId> RollUnownedRelicOptions(int maxCount = 3)
 		{
-			if (IsDungeon == false)
-				return false;
+			System.Collections.Generic.List<RunRelicId> result = new(maxCount);
 			int start = Math.Abs(RunSeed.Current + runRelics.Owned.Count) % RunRelicInventory.MAX_RELIC_SLOTS;
-			for (int i = 0; i < RunRelicInventory.MAX_RELIC_SLOTS; i++)
+			for (int i = 0; i < RunRelicInventory.MAX_RELIC_SLOTS && result.Count < maxCount; i++)
 			{
 				RunRelicId candidate = (RunRelicId)((start + i) % RunRelicInventory.MAX_RELIC_SLOTS);
-				if (runRelics.TryAcquire(candidate))
-				{
-					SyncRunRelicBonuses();
-					RunRelicSpec spec = RunRelicInventory.SpecOf(candidate);
-					if (UIManager.TryGetExistingInstance(out UIManager ui) && playerProvider != null && playerProvider.Current != null)
-						ui.PopText($"유물 획득: {spec.Name} ({spec.EffectText})", TextType.Warning, playerProvider.Current.transform.position + UnityEngine.Vector3.up * 2.0f);
-					return true;
-				}
+				if (runRelics.Has(candidate) == false)
+					result.Add(candidate);
 			}
-			return false;
+			return result;
+		}
+
+		public bool AcquireRunRelic(RunRelicId relicId)
+		{
+			if (IsDungeon == false || runRelics.TryAcquire(relicId) == false)
+				return false;
+			SyncRunRelicBonuses();
+			RunRelicSpec spec = RunRelicInventory.SpecOf(relicId);
+			if (UIManager.TryGetExistingInstance(out UIManager ui) && playerProvider != null && playerProvider.Current != null)
+				ui.PopText($"유물 획득: {spec.Name} ({spec.EffectText})", TextType.Warning, playerProvider.Current.transform.position + UnityEngine.Vector3.up * 2.0f);
+			return true;
+		}
+
+		public void OfferBossKillRelicChoice()
+		{
+			if (IsDungeon == false)
+				return;
+			System.Collections.Generic.List<RunRelicId> options = RollUnownedRelicOptions(3);
+			if (options.Count == 0)
+				return;
+			if (clearDelayRoutine != null || IsClearReached())
+			{
+				AcquireRunRelic(options[0]);
+				return;
+			}
+			UIBossRelicChoice.Show(gameObject, options, selected => AcquireRunRelic(selected));
+		}
+
+		public bool GrantNextRunRelic()
+		{
+			System.Collections.Generic.List<RunRelicId> options = RollUnownedRelicOptions(1);
+			return options.Count > 0 && AcquireRunRelic(options[0]);
 		}
 
 		private void SyncRunRelicBonuses()
@@ -170,6 +195,7 @@ namespace WitchMendokusai
 			if (activeDailyChallenge.HasValue)
 				RunSeed.SetDevOverride(null);
 
+			UIBossRelicChoice.Close();
 			runRelics.Clear();
 			SyncRunRelicBonuses();
 			appliedRelicBonuses = default;

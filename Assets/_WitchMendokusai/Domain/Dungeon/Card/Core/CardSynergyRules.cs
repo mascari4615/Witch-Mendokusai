@@ -244,10 +244,13 @@ namespace WitchMendokusai
 		{
 			if (overclockStacks <= 0)
 				return default;
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			int dmgPer = cfg != null ? cfg.OverclockDamagePerStack : DAMAGE_BONUS_PER_STACK;
+			int critPer = cfg != null ? cfg.OverclockCritPerStack : CRIT_CHANCE_PER_STACK;
 			return new CardSynergyBonuses(
-				overclockStacks * DAMAGE_BONUS_PER_STACK,
+				overclockStacks * dmgPer,
 				0,
-				overclockStacks * CRIT_CHANCE_PER_STACK,
+				overclockStacks * critPer,
 				0);
 		}
 	}

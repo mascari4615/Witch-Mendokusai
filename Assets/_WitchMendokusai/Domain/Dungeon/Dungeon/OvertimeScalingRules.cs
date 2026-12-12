@@ -35,12 +35,20 @@ namespace WitchMendokusai
 			if (overtimeSeconds <= 0d)
 				return new OvertimeScalingSnapshot(0, 1f, 1f, 1f, 1f);
 
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			float hpLin = cfg != null ? cfg.OvertimeHealthLinearPerMin : HEALTH_LINEAR_PER_MIN;
+			float hpQuad = cfg != null ? cfg.OvertimeHealthQuadPerMin : HEALTH_QUAD_PER_MIN;
+			float dmgPerMin = cfg != null ? cfg.OvertimeDamagePerMin : DAMAGE_PER_MIN;
+			float spawnPerMin = cfg != null ? cfg.OvertimeSpawnRatePerMin : SPAWN_RATE_PER_MIN;
+			float maxSpawn = cfg != null ? cfg.OvertimeMaxSpawnRate : MAX_SPAWN_RATE_MULTIPLIER;
+			float nyangPerMin = cfg != null ? cfg.OvertimeNyangBonusPerMin : NYANG_BONUS_PER_MIN;
+
 			int minutes = (int)(overtimeSeconds / 60d);
 			float minuteF = (float)(overtimeSeconds / 60d);
-			float healthMult = 1f + (minuteF * HEALTH_LINEAR_PER_MIN) + (minuteF * minuteF * HEALTH_QUAD_PER_MIN);
-			float damageMult = 1f + (minuteF * DAMAGE_PER_MIN);
-			float spawnMult = Math.Min(MAX_SPAWN_RATE_MULTIPLIER, 1f + (minuteF * SPAWN_RATE_PER_MIN));
-			float nyangMult = 1f + (minuteF * NYANG_BONUS_PER_MIN);
+			float healthMult = 1f + (minuteF * hpLin) + (minuteF * minuteF * hpQuad);
+			float damageMult = 1f + (minuteF * dmgPerMin);
+			float spawnMult = Math.Min(maxSpawn, 1f + (minuteF * spawnPerMin));
+			float nyangMult = 1f + (minuteF * nyangPerMin);
 
 			return new OvertimeScalingSnapshot(minutes, healthMult, damageMult, spawnMult, nyangMult);
 		}

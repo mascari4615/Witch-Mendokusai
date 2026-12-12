@@ -38,6 +38,8 @@ namespace WitchMendokusai
 		[SerializeField] private Transform itemParent;
 		[SerializeField] private UIMiniCard entryTemplate;
 		[SerializeField] private Button retryButton;
+		[SerializeField, Tooltip("결과창 정식 빌드 복사 버튼 (미할당 시 런타임 자동 복제)")] private Button copySnapshotButton;
+		[SerializeField, Tooltip("결과창 정식 화력 및 기록 요약 텍스트 (미할당 시 런타임 자동 복제)")] private TextMeshProUGUI damageReportText;
 		[SerializeField, Tooltip("마도서 페이지 진행 줄을 강화 수 글보다 왼쪽으로 넓히는 폭. 재료가 둘인 페이지가 한 줄에 들어가게")] private float pageLineExtraWidth = 290f;
 
 		[SerializeField] private string battleHudObjectName = "[Block] Lower";
@@ -56,8 +58,6 @@ namespace WitchMendokusai
 		private GridLayoutGroup itemGrid;
 		private CanvasGroup battleHudGroup;
 		private TextMeshProUGUI pageText;
-		private TextMeshProUGUI damageReportText;
-		private Button copySnapshotButton;
 		private TextMeshProUGUI copySnapshotLabel;
 		public string LastBuildSnapshot { get; private set; } = string.Empty;
 		private Vector2 cardArea;
@@ -333,23 +333,29 @@ namespace WitchMendokusai
 			rect.sizeDelta += new Vector2(pageLineExtraWidth, 0f);
 			pageText.text = string.Empty;
 
-			damageReportText = Instantiate(pageText, pageText.transform.parent);
-			damageReportText.name = "[Text] DamageReport";
-			damageReportText.rectTransform.anchoredPosition = rect.anchoredPosition - new Vector2(0f, rect.sizeDelta.y + 4f);
+			if (damageReportText == null)
+			{
+				damageReportText = Instantiate(pageText, pageText.transform.parent);
+				damageReportText.name = "[Text] DamageReport";
+				damageReportText.rectTransform.anchoredPosition = rect.anchoredPosition - new Vector2(0f, rect.sizeDelta.y + 4f);
+			}
 			damageReportText.text = string.Empty;
 		}
 
 		private void BuildCopySnapshotButton()
 		{
-			if (retryButton == null)
-				return;
-			copySnapshotButton = Instantiate(retryButton, retryButton.transform.parent);
-			copySnapshotButton.name = "[Button] CopyBuildSnapshot";
+			if (copySnapshotButton == null)
+			{
+				if (retryButton == null)
+					return;
+				copySnapshotButton = Instantiate(retryButton, retryButton.transform.parent);
+				copySnapshotButton.name = "[Button] CopyBuildSnapshot";
+				RectTransform sourceRect = (RectTransform)retryButton.transform;
+				RectTransform copyRect = (RectTransform)copySnapshotButton.transform;
+				copyRect.anchoredPosition = sourceRect.anchoredPosition + new Vector2(0f, sourceRect.sizeDelta.y + 10f);
+			}
 			copySnapshotButton.onClick.RemoveAllListeners();
 			copySnapshotButton.onClick.AddListener(CopyBuildSnapshot);
-			RectTransform sourceRect = (RectTransform)retryButton.transform;
-			RectTransform copyRect = (RectTransform)copySnapshotButton.transform;
-			copyRect.anchoredPosition = sourceRect.anchoredPosition + new Vector2(0f, sourceRect.sizeDelta.y + 10f);
 			copySnapshotLabel = copySnapshotButton.GetComponentInChildren<TextMeshProUGUI>(true);
 			if (copySnapshotLabel != null)
 				copySnapshotLabel.text = "빌드 복사";

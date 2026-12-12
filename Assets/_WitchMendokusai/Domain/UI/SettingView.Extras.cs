@@ -11,6 +11,7 @@ namespace WitchMendokusai
 			BuildLanguageSection(content);
 			BuildCameraSettings(content);
 			BuildCombatViewSettings(content);
+			BuildSurvivalHudSettings(content);
 			BuildPlayerModelSettings(content);
 			BuildMonsterViewSettings(content);
 			BuildDeveloperSettings(content);

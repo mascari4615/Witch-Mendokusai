@@ -126,6 +126,7 @@ namespace WitchMendokusai
 			Button equippedButton = AddRunModeButton(modeRow, DungeonRunMode.Equipped, "장착 모드");
 			Button randomButton = AddRunModeButton(modeRow, DungeonRunMode.Random, "랜덤 모드");
 			BuildThreatRow(runSection);
+			BuildEntranceExpansionSection(detail);
 
 			// 보상은 입장 버튼 바로 위
 			AddBlock(detail, "__spacer").pickingMode = PickingMode.Ignore;
@@ -219,6 +220,7 @@ namespace WitchMendokusai
 			UiSfx.Play(UiSfxEvent.Slider);
 			selectedThreatLevel = DungeonThreatRules.StepSelection(selectedThreatLevel, direction, CurDungeon.ClearedThreatCount, dungeonManager.GetMaxThreatLevel(CurDungeon));
 			UpdateThreatRow();
+			RefreshEntranceExpansion();
 		}
 
 		private void UpdateThreatRow()
@@ -409,6 +411,7 @@ namespace WitchMendokusai
 				horizontalFocusOrder.Insert(horizontalFocusOrder.IndexOf(backButton) + 1, constraintUI);
 
 			UpdateThreatRow();
+			RefreshEntranceExpansion();
 		}
 
 		// 목록 칸 기록 배지. 최고 클리어 위험도, 위험도 없이 깼으면 클리어만

@@ -27,9 +27,13 @@ namespace WitchMendokusai
 
 		public static int ComputeWeaknessBonusDamage(int targetMaxHp, bool isBoss)
 		{
-			float ratio = isBoss ? 0.015f : 0.04f;
+			SurvivalExpansionConfig cfg = SurvivalExpansionConfig.Current;
+			float normalPct = cfg != null ? cfg.WeaknessNormalMaxHpPercent : 0.04f;
+			float bossPct = cfg != null ? cfg.WeaknessBossMaxHpPercent : 0.015f;
+			int minDmg = cfg != null ? cfg.WeaknessMinDamage : MIN_WEAKNESS_DAMAGE;
+			float ratio = isBoss ? bossPct : normalPct;
 			int scaled = (int)Math.Round(Math.Max(0, targetMaxHp) * ratio);
-			return Math.Max(MIN_WEAKNESS_DAMAGE, scaled);
+			return Math.Max(minDmg, scaled);
 		}
 	}
 }
