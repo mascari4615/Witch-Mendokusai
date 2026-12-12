@@ -62,6 +62,7 @@ namespace WitchMendokusai
 			row.style.alignItems = Align.Stretch;
 			overlay.Add(row);
 
+			Button firstCard = null;
 			for (int i = 0; i < options.Count; i++)
 			{
 				RunRelicId relicId = options[i];
@@ -74,6 +75,8 @@ namespace WitchMendokusai
 						TimeManager.Instance.Resume(pauseOwner);
 					onSelected(relicId);
 				});
+				if (firstCard == null)
+					firstCard = card;
 				card.style.width = 220;
 				card.style.minHeight = 140;
 				card.style.marginLeft = 8;
@@ -113,6 +116,8 @@ namespace WitchMendokusai
 
 			activeOverlay = overlay;
 			UIRoot.Instance.HudLayer.Add(overlay);
+			if (firstCard != null)
+				overlay.schedule.Execute(() => firstCard.Focus());
 		}
 	}
 }

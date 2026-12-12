@@ -35,6 +35,19 @@ namespace WitchMendokusai
 
 			int popupIdx = (int)CombatPopupTextSettings.Current();
 			parent.Add(CreateStepSlider("전투 팝 텍스트", POPUP_MODE_LABELS.Length, popupIdx, idx => POPUP_MODE_LABELS[idx], ChooseCombatPopupMode, out Slider _, out Label _));
+
+			Button quickRetryBtn = new(TriggerQuickRetryFromSettings) { text = "던전 즉석 재시작 (던전 중)" };
+			quickRetryBtn.style.marginTop = 6;
+			parent.Add(quickRetryBtn);
+		}
+
+		private void TriggerQuickRetryFromSettings()
+		{
+			if (DungeonManagerBridge.IsDungeon == false || DungeonManager.TryGetExistingInstance(out DungeonManager mgr) == false)
+				return;
+			UiSfx.Play(UiSfxEvent.Confirm);
+			Close();
+			mgr.QuickRetryDuringRun();
 		}
 
 		private void ChooseLiveDpsMeter(int index)

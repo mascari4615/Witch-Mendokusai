@@ -102,5 +102,16 @@ namespace WitchMendokusai.Tests
 			LiveDpsMeterSettings.SetEnabled(false, TEST_DPS_KEY);
 			Assert.IsFalse(LiveDpsMeterSettings.IsEnabled(TEST_DPS_KEY));
 		}
+
+		[Test]
+		public void SurvivalExpansionConfig_LoadsFromResourcesWithValidDefaults()
+		{
+			SurvivalExpansionConfig cfg = Resources.Load<SurvivalExpansionConfig>(nameof(SurvivalExpansionConfig));
+			Assert.IsNotNull(cfg);
+			Assert.Greater(cfg.OverdriveHitsRequired, 0);
+			Assert.Greater(cfg.OverdriveDamageMultiplier, 1f);
+			Assert.Greater(cfg.OvertimeMaxSpawnRate, 1f);
+			Assert.Greater(cfg.ChallengeBellDurationSeconds, 0f);
+		}
 	}
 }

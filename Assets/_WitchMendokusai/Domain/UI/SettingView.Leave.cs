@@ -20,6 +20,16 @@ namespace WitchMendokusai
 		public void RequestDungeonExit(Action closeMenu)
 			=> OpenConfirmFromMenu(closeMenu, "던전을 포기할까요?", "이번 판은 패배로 끝납니다.", "포기", OnDungeonExit);
 
+		/// <summary> 전체 메뉴의 던전 즉석 재시작. 마을을 거치지 않고 현재 던전을 즉시 재도전 </summary>
+		public void RequestDungeonQuickRetry(Action closeMenu)
+			=> OpenConfirmFromMenu(closeMenu, "던전을 바로 재시작할까요?", "진행 중인 판을 접고 같은 던전을 즉시 다시 시작합니다.", "재시작", OnDungeonQuickRetry);
+
+		private static void OnDungeonQuickRetry()
+		{
+			if (DungeonManager.TryGetExistingInstance(out DungeonManager mgr))
+				mgr.QuickRetryDuringRun();
+		}
+
 		/// <summary> 전체 메뉴의 게임 종료 </summary>
 		public void OpenQuitConfirm(Action closeMenu)
 			=> OpenConfirmFromMenu(closeMenu, "게임을 종료할까요?", "진행 중인 내용은 저장 시점까지만 남습니다.", "종료", OnQuit);

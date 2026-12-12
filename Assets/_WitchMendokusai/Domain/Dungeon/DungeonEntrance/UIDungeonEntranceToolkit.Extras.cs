@@ -39,24 +39,25 @@ namespace WitchMendokusai
 			dailyRow.Add(dailyChallengeLabel);
 
 			Button dailyEnterBtn = new(EnterDailyChallenge) { text = "일일 챌린지" };
-			dailyEnterBtn.style.fontSize = 12;
+			StyleExpansionButton(dailyEnterBtn, accent: true);
 			dailyRow.Add(dailyEnterBtn);
 			section.Add(dailyRow);
 
 			VisualElement presetRow = new();
 			presetRow.style.flexDirection = FlexDirection.Row;
+			presetRow.style.flexWrap = Wrap.Wrap;
 			presetRow.style.alignItems = Align.Center;
-			presetRow.style.marginTop = 4;
+			presetRow.style.marginTop = 6;
 
 			for (int i = 0; i < RunLoadoutPresetBook.SLOT_COUNT; i++)
 			{
 				int slotIdx = i;
 				Button saveBtn = new(() => SavePresetSlot(slotIdx)) { text = $"P{slotIdx + 1} 저장" };
-				saveBtn.style.fontSize = 11;
+				StyleExpansionButton(saveBtn, accent: false);
 				presetRow.Add(saveBtn);
 
 				Button loadBtn = new(() => LoadPresetSlot(slotIdx)) { text = $"P{slotIdx + 1} 불러오기" };
-				loadBtn.style.fontSize = 11;
+				StyleExpansionButton(loadBtn, accent: false);
 				presetRow.Add(loadBtn);
 			}
 			section.Add(presetRow);
@@ -110,9 +111,57 @@ namespace WitchMendokusai
 			}
 			UiSfx.Play(UiSfxEvent.Confirm);
 			selectedThreatLevel = Mathf.Clamp(slot.ThreatLevel, 0, dungeonManager.GetMaxThreatLevel(CurDungeon));
+			RestorePresetConstraints(slot.ConstraintIds);
 			UpdateThreatRow();
+			constraintUI.UpdateUI();
 			if (presetStatusLabel != null)
-				presetStatusLabel.text = $"프리셋 {slotIndex + 1} 적용 완료 (위협 {selectedThreatLevel})";
+				presetStatusLabel.text = $"프리셋 {slotIndex + 1} 적용 완료 (위협 {selectedThreatLevel}, 제약 {CurDungeon.SelectedConstraints().Count}개)";
+		}
+
+		private void RestorePresetConstraints(int[] constraintIds)
+		{
+			if (CurDungeon == null || CurDungeon.Constraints == null)
+				return;
+			System.Collections.Generic.HashSet<int> wanted = new();
+			if (constraintIds != null)
+			{
+				for (int i = 0; i < constraintIds.Length; i++)
+					wanted.Add(constraintIds[i]);
+			}
+			for (int i = 0; i < CurDungeon.Constraints.Count; i++)
+			{
+				DungeonConstraint c = CurDungeon.Constraints[i];
+				if (c == null)
+					continue;
+				bool shouldEnable = wanted.Contains(c.ID) && CurDungeon.IsConstraintUnlocked(c);
+				CurDungeon.ConstraintSelected[c.ID] = shouldEnable;
+			}
+		}
+
+		private static void StyleExpansionButton(Button button, bool accent)
+		{
+			button.style.fontSize = accent ? 12 : 11;
+			button.style.paddingTop = 4;
+			button.style.paddingBottom = 4;
+			button.style.paddingLeft = 8;
+			button.style.paddingRight = 8;
+			button.style.marginRight = 4;
+			button.style.marginBottom = 3;
+			button.style.borderTopLeftRadius = 6;
+			button.style.borderTopRightRadius = 6;
+			button.style.borderBottomLeftRadius = 6;
+			button.style.borderBottomRightRadius = 6;
+			button.style.borderTopWidth = 1;
+			button.style.borderBottomWidth = 1;
+			button.style.borderLeftWidth = 1;
+			button.style.borderRightWidth = 1;
+			Color borderColor = accent ? new Color(0.95f, 0.78f, 0.30f, 0.9f) : new Color(0.55f, 0.58f, 0.68f, 0.6f);
+			button.style.borderTopColor = borderColor;
+			button.style.borderBottomColor = borderColor;
+			button.style.borderLeftColor = borderColor;
+			button.style.borderRightColor = borderColor;
+			button.style.backgroundColor = accent ? new Color(0.24f, 0.19f, 0.08f, 0.92f) : new Color(0.14f, 0.15f, 0.22f, 0.85f);
+			button.style.color = accent ? new Color(1f, 0.92f, 0.62f, 1f) : Color.white;
 		}
 	}
 }
