@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 namespace WitchMendokusai
 {
@@ -9,15 +8,50 @@ namespace WitchMendokusai
 	{
 		public static List<CardData> Pick(IReadOnlyList<CardData> treeCards, IReadOnlyList<CardData> selectedCards, SkillTree tree, int maxCount)
 		{
-			List<CardData> cards = treeCards.Where(card => card != null).GroupBy(card => card.ID).Select(group => group.First()).ToList();
+			List<CardData> cards = new();
+			if (treeCards == null || maxCount <= 0)
+				return cards;
+
+			HashSet<int> seenIds = new();
+			for (int i = 0; i < treeCards.Count; i++)
+			{
+				CardData card = treeCards[i];
+				if (card != null && seenIds.Add(card.ID))
+					cards.Add(card);
+			}
+
 			if (cards.Count <= maxCount || tree == null)
 				return cards;
-			return cards.Where(card => IsOwned(card, selectedCards) || tree.IsUnlocked(card, selectedCards))
-				.OrderBy(card => IsOwned(card, selectedCards) ? 0 : 1)
-				.Take(maxCount)
-				.ToList();
+
+			List<CardData> owned = new();
+			List<CardData> unlocked = new();
+			for (int i = 0; i < cards.Count; i++)
+			{
+				CardData card = cards[i];
+				if (IsOwned(card, selectedCards))
+					owned.Add(card);
+				else if (tree.IsUnlocked(card, selectedCards))
+					unlocked.Add(card);
+			}
+
+			List<CardData> result = new(maxCount);
+			for (int i = 0; i < owned.Count && result.Count < maxCount; i++)
+				result.Add(owned[i]);
+			for (int i = 0; i < unlocked.Count && result.Count < maxCount; i++)
+				result.Add(unlocked[i]);
+			return result;
 		}
 
-		private static bool IsOwned(CardData card, IReadOnlyList<CardData> selectedCards) => selectedCards.Any(selected => selected.ID == card.ID);
+		private static bool IsOwned(CardData card, IReadOnlyList<CardData> selectedCards)
+		{
+			if (selectedCards == null)
+				return false;
+			for (int i = 0; i < selectedCards.Count; i++)
+			{
+				if (selectedCards[i] != null && selectedCards[i].ID == card.ID)
+					return true;
+			}
+			return false;
+		}
 	}
 }

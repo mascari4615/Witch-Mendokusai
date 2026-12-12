@@ -236,7 +236,7 @@ namespace WitchMendokusai
 			yield return null;
 			while (selectCardPanel.IsChestRevealing)
 				yield return null;
-			yield return new WaitForSecondsRealtime(seconds);
+			yield return WaitCache.GetRealtime(seconds);
 			chestCloseRoutine = null;
 			CloseChest();
 		}

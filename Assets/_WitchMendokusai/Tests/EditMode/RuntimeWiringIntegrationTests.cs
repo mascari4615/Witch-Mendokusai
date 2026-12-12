@@ -202,5 +202,22 @@ namespace WitchMendokusai.Tests
 				Time.timeScale = 1f;
 			}
 		}
+
+		[Test]
+		public void WaitCacheRealtimeAndDeckMiniCardsWork()
+		{
+			WaitCache.ClearForTest();
+			WaitForSecondsRealtime r1 = WaitCache.GetRealtime(0.5f);
+			WaitForSecondsRealtime r2 = WaitCache.GetRealtime(0.5f);
+			Assert.AreSame(r1, r2);
+			Assert.IsNotNull(WaitCache.GetRealtime(float.NaN));
+			Assert.IsNotNull(WaitCache.GetRealtime(-2f));
+
+			System.Collections.Generic.List<CardData> emptyPicked = DeckMiniCards.Pick(null, null, null, 5);
+			Assert.AreEqual(0, emptyPicked.Count);
+
+			SkillTree tree = new(1001);
+			Assert.AreEqual(0, tree.InlineCards.Count);
+		}
 	}
 }

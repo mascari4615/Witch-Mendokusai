@@ -279,7 +279,7 @@ namespace WitchMendokusai
 					yield return null;
 			}
 			timeManager.Pause(gameObject);
-			yield return new WaitForSecondsRealtime(selectionDelay);
+			yield return WaitCache.GetRealtime(selectionDelay);
 			EnsureCardPanels();
 			if (ShuffleDeck() == false)
 			{

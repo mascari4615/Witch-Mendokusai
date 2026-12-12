@@ -18,7 +18,22 @@ namespace WitchMendokusai.Idle
 		private Transform fill;
 		private Material fillSkin;
 		private Material backSkin;
+		private Camera cachedCamera;
 		private float width;
+
+		private void OnDestroy()
+		{
+			if (fillSkin != null)
+			{
+				Destroy(fillSkin);
+				fillSkin = null;
+			}
+			if (backSkin != null)
+			{
+				Destroy(backSkin);
+				backSkin = null;
+			}
+		}
 
 		/// <summary>바 하나를 만들어 <paramref name="owner"/> 위에 매단다.</summary>
 		public static HealthBar Attach(Transform owner, float height, float width, float thickness,
@@ -80,13 +95,14 @@ namespace WitchMendokusai.Idle
 		/// <summary>카메라를 향한다 — 쿼터뷰라 안 돌리면 옆에서 본 종잇장이 된다.</summary>
 		private void LateUpdate()
 		{
-			Camera watching = Camera.main;
-			if (watching == null)
+			if (cachedCamera == null || cachedCamera.isActiveAndEnabled == false)
+				cachedCamera = Camera.main;
+			if (cachedCamera == null)
 			{
 				return;
 			}
 
-			pivot.rotation = watching.transform.rotation;
+			pivot.rotation = cachedCamera.transform.rotation;
 		}
 
 		private static Material Skin(GameObject piece, Color color)
@@ -111,12 +127,14 @@ namespace WitchMendokusai.Idle
 				made.SetColor("_BaseColor", color);
 			}
 
-			piece.GetComponent<MeshRenderer>().sharedMaterial = made;
-
-			// 그림자는 끈다 — 얇은 판이 땅에 줄무늬를 그린다.
+			// 그림자 비활성화 및 재질 1회 할당
 			MeshRenderer renderer = piece.GetComponent<MeshRenderer>();
-			renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-			renderer.receiveShadows = false;
+			if (renderer != null)
+			{
+				renderer.sharedMaterial = made;
+				renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+				renderer.receiveShadows = false;
+			}
 
 			Collider hull = piece.GetComponent<Collider>();
 			if (Application.isPlaying)

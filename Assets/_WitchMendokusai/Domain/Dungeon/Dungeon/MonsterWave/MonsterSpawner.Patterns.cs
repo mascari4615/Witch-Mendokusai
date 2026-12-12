@@ -140,7 +140,7 @@ namespace WitchMendokusai
 		// 잡몹만 드롭 없이 정리. 보스와 정예는 남김
 		private IEnumerator ClearMobsAfter(float delaySeconds)
 		{
-			yield return new WaitForSeconds(delaySeconds);
+			yield return WaitCache.Get(delaySeconds);
 			List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
 			for (int i = monsters.Count - 1; i >= 0; i--)
 			{

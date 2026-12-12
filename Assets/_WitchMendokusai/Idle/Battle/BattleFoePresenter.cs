@@ -250,13 +250,13 @@ namespace WitchMendokusai.Idle
 				}
 				else if (foe.Entering)
 				{
-					// 멀리서 시작해도 FoeEntranceSeconds 안에는 닿는다. 시뮬은 이미 싸우고 있으니
-					float gap = Vector3.Distance(foe.Piece.localPosition, wanted);
+					// 멀리서 시작해도 FoeEntranceSeconds 안에 도착
+					Vector3 currentPos = foe.Piece.localPosition;
+					float gap = Vector3.Distance(currentPos, wanted);
 					float speed = Mathf.Max(settings.FoeEntranceSpeed, gap / settings.FoeEntranceSeconds);
-					foe.Piece.localPosition = Vector3.MoveTowards(
-						foe.Piece.localPosition, wanted, speed * delta);
-					foe.Entering = Vector3.Distance(foe.Piece.localPosition, wanted) >
-						settings.FoeEntranceThreshold;
+					float step = speed * delta;
+					foe.Piece.localPosition = Vector3.MoveTowards(currentPos, wanted, step);
+					foe.Entering = (gap - step) > settings.FoeEntranceThreshold;
 				}
 				else
 				{

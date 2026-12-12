@@ -33,7 +33,7 @@ namespace WitchMendokusai
 		{
 			// 입질까지 랜덤 대기
 			float biteDelay = Random.Range(context.Data.BiteDelayMin, context.Data.BiteDelayMax);
-			yield return new WaitForSeconds(biteDelay);
+			yield return WaitCache.Get(biteDelay);
 
 			// 입질 신호
 			CombatSfx.Play(biteSfx, context.Fisherman.position);

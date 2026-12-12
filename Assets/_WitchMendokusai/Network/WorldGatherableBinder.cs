@@ -206,5 +206,19 @@ namespace WitchMendokusai
 			if (renderer.sharedMaterial != wanted)
 				renderer.sharedMaterial = wanted;
 		}
+
+		private void OnDestroy()
+		{
+			if (nearMaterial != null)
+			{
+				Destroy(nearMaterial);
+				nearMaterial = null;
+			}
+			if (farMaterial != null)
+			{
+				Destroy(farMaterial);
+				farMaterial = null;
+			}
+		}
 	}
 }

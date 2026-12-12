@@ -6,21 +6,13 @@ namespace WitchMendokusai
 {
 	public class UIDungeonConstraint : UIBase
 	{
-		// TODO: 던전 난이도/제약
-
-		// 난이도 : 보통, 어려움, 매우 어려움
-		// 하나의 UI
-
-		// 제약 : ~
-
-		// 슬롯으로?
-
 		private Dungeon dungeon;
-		private List<UISlot> constraintSlots;
+		private readonly List<UISlot> constraintSlots = new();
 
 		public override void Init()
 		{
-			constraintSlots = GetComponentsInChildren<UISlot>(true).ToList();
+			constraintSlots.Clear();
+			GetComponentsInChildren(true, constraintSlots);
 			
 			for (int i = 0; i < constraintSlots.Count; i++)
 			{

@@ -139,9 +139,10 @@ namespace WitchMendokusai
 				// 이름이 아직 안 왔으면 번호로 버틴다 — 빈 이름표는 「누구인지 모르겠다」보다 나쁘다.
 				tag.text = string.IsNullOrEmpty(doll.name) ? "#" + doll.id : doll.name;
 
-				// 늘 사람 쪽을 본다 — 뒤돌면 글자가 뒤집혀 읽을 수 없다.
-				if (Camera.main != null)
-					tag.transform.rotation = Camera.main.transform.rotation;
+				// 카메라 방향 정면 유지
+				Camera mainCam = Camera.main;
+				if (mainCam != null)
+					tag.transform.rotation = mainCam.transform.rotation;
 			}
 		}
 

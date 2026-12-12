@@ -41,9 +41,9 @@ namespace WitchMendokusai
 		/// <summary>root 아래 wm-text-wave Label 전부에</summary>
 		public void ApplyAll(VisualElement root)
 		{
-			List<Label> labels = root.Query<Label>(className: TARGET_CLASS).ToList();
-			foreach (Label label in labels)
-				Apply(label);
+			if (root == null)
+				return;
+			root.Query<Label>(className: TARGET_CLASS).ForEach(Apply);
 		}
 
 		/// <summary>label 을 글자 단위로 나눠 움직임. label.text 가 새로 들어왔으면 그 글, 아니면 처음 나눈 글로 다시</summary>

@@ -104,7 +104,7 @@ namespace WitchMendokusai
 
 		private IEnumerator RespawnAfterDelay(WaveInstance waveInstance)
 		{
-			yield return new WaitForSeconds(waveInstance.Data.RespawnDelay);
+			yield return WaitCache.Get(waveInstance.Data.RespawnDelay);
 
 			if (waveInstance.ActiveCount < waveInstance.Data.MaxNodeCount)
 				SpawnNode(waveInstance);

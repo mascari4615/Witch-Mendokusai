@@ -48,7 +48,12 @@ namespace WitchMendokusai
 
 		private void Update()
 		{
-			hpBar.LookAt(Camera.main.transform.position, Vector3.up);
+			if (hpBar == null || hpBar.gameObject.activeSelf == false)
+				return;
+			Camera viewCamera = ViewCameraResolver.Current;
+			if (viewCamera == null)
+				return;
+			hpBar.LookAt(viewCamera.transform.position, Vector3.up);
 			hpBar.rotation = Quaternion.Euler(0, hpBar.rotation.eulerAngles.y, 0);
 		}
 

@@ -90,17 +90,20 @@ namespace WitchMendokusai
 	{
 		private readonly Dictionary<int, SkillTreeNode> nodesByCard = new();
 		private readonly List<SkillTreeBundleNode> bundleNodes = new();
+		private readonly List<CardData> inlineCards = new();
 
 		public int EquipmentID { get; }
 		public List<SkillTreeNode> Nodes { get; } = new();
 
 		public SkillTree(int equipmentId) => EquipmentID = equipmentId;
 
-		public IEnumerable<CardData> InlineCards => Nodes.Where(node => node.IsInline).Select(node => node.Card);
+		public IReadOnlyList<CardData> InlineCards => inlineCards;
 
 		public void Add(SkillTreeNode node)
 		{
 			Nodes.Add(node);
+			if (node.IsInline && node.Card != null)
+				inlineCards.Add(node.Card);
 			nodesByCard.Add(node.Card.ID, node);
 			bundleNodes.Add(new SkillTreeBundleNode(node.Id, node.Bundle, node.ExclusiveGroup));
 			node.AttachTo(this);

@@ -66,7 +66,7 @@ namespace WitchMendokusai
 			if (cachedSpawnWait == null || Mathf.Approximately(cachedSpawnDelay, spawnDelay) == false)
 			{
 				cachedSpawnDelay = spawnDelay;
-				cachedSpawnWait = new WaitForSeconds(spawnDelay);
+				cachedSpawnWait = WaitCache.Get(spawnDelay);
 			}
 			return cachedSpawnWait;
 		}

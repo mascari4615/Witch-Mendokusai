@@ -53,7 +53,7 @@ namespace WitchMendokusai
 		// 남은 보상을 잃지 않고 한꺼번에. 보석, 냥, 재료 아이템. 보물 상자는 여는 효과 (카드 고르기) 가 있어서 뺌. 보스가 떨군 마도서 재료를 판이 끝나며 잃지 않게 아이템도 포함
 		private IEnumerator VacuumDropsAfter(float delay)
 		{
-			yield return new WaitForSecondsRealtime(delay);
+			yield return WaitCache.GetRealtime(delay);
 			bool pulled = false;
 			foreach (GameObject drop in ObjectBufferManager.GetObjects(ObjectType.Drop).ToArray())
 			{
@@ -71,7 +71,7 @@ namespace WitchMendokusai
 
 		private IEnumerator EndDungeonAfterDelay(float delay, bool isCleared)
 		{
-			yield return new WaitForSecondsRealtime(delay);
+			yield return WaitCache.GetRealtime(delay);
 			clearDelayRoutine = null;
 			EndDungeon(isCleared);
 		}

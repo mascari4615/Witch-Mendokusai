@@ -96,11 +96,22 @@ namespace WitchMendokusai
 		{
 			tree = newTree;
 			selectedCards = selected;
-			offeredCardIds = new HashSet<int>(offered.Where(card => card != null).Select(card => card.ID));
+			offeredCardIds = new HashSet<int>();
+			if (offered != null)
+			{
+				for (int i = 0; i < offered.Count; i++)
+				{
+					if (offered[i] != null)
+						offeredCardIds.Add(offered[i].ID);
+				}
+			}
 
 			bandIcon.style.backgroundImage = new StyleBackground(equipment.Sprite);
 			bandName.text = equipment.Name;
-			bandTotal.text = string.Format(settings.TotalFormat, tree.Nodes.Sum(node => SkillTree.Count(node.Card, selected)));
+			int totalCount = 0;
+			for (int i = 0; i < tree.Nodes.Count; i++)
+				totalCount += SkillTree.Count(tree.Nodes[i].Card, selected);
+			bandTotal.text = string.Format(settings.TotalFormat, totalCount);
 
 			foreach (SkillTreeNodeElement element in elements.Values)
 				element.RemoveFromHierarchy();

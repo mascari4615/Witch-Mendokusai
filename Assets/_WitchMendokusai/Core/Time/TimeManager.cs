@@ -217,7 +217,7 @@ namespace WitchMendokusai
 		// Timescale does not affect coroutines
 		private IEnumerator SlowMotion()
 		{
-			yield return new WaitForSecondsRealtime(.05f);
+			yield return WaitCache.GetRealtime(0.05f);
 
 			Time.timeScale = slowFactor;
 			// Time.fixedDeltaTime = Time.timeScale * 0.02f;
@@ -225,7 +225,7 @@ namespace WitchMendokusai
 
 			// Timescale affects WaitForSeconds
 			// yield return new WaitForSeconds(slowTime);
-			yield return new WaitForSecondsRealtime(slowTime);
+			yield return WaitCache.GetRealtime(slowTime);
 
 			while (true)
 			{
