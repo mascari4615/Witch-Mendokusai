@@ -218,8 +218,7 @@ namespace WitchMendokusai
 			}
 			CombatSfx.Play(CombatSfxEvent.Freeze, transform.position, 1.35f, 0.9f);
 			GamepadRumbleProfile.Play(RumblePreset.JustDash);
-			if (UIManager.TryGetExistingInstance(out UIManager dashUi))
-				dashUi.PopText("JUST DASH!", TextType.Warning, transform.position + Vector3.up * 1.6f);
+			CombatPopupTextSettings.TryShow("JUST DASH!", transform.position + Vector3.up * 1.6f, CombatPopupImportance.Key);
 			if (SurvivalFeel.Instance != null && resourceManager != null && resourceManager.SurvivalFeel != null)
 				SurvivalFeel.Instance.OnCustomMoment(resourceManager.SurvivalFeel.CriticalHit, transform.position);
 			return true;
@@ -319,8 +318,7 @@ namespace WitchMendokusai
 			if (wasLowHp && UnitStat != null && UnitStat[UnitStatType.HP_CUR] > maxHp * 0.25f)
 			{
 				UiSfx.Play(UiSfxEvent.Confirm);
-				if (UIManager.TryGetExistingInstance(out UIManager healUi))
-					healUi.PopText("위기 탈출!", TextType.Warning, transform.position + Vector3.up * 1.5f);
+				CombatPopupTextSettings.TryShow("위기 탈출!", transform.position + Vector3.up * 1.5f, CombatPopupImportance.Detail);
 			}
 			if (healAmount > scaled)
 				DungeonManagerBridge.ReportHealLoss(healAmount - scaled);

@@ -8,12 +8,14 @@ namespace WitchMendokusai.Tests
 	{
 		private const string TEST_PREFS_KEY = "WM_TEST_LOADOUT_PRESETS_TEMP";
 		private const string TEST_ACH_KEY = "WM_TEST_ACHIEVEMENTS_TEMP";
+		private const string TEST_POPUP_KEY = "WM_TEST_POPUP_MODE_TEMP";
 
 		[TearDown]
 		public void TearDown()
 		{
 			PlayerPrefs.DeleteKey(TEST_PREFS_KEY);
 			PlayerPrefs.DeleteKey(TEST_ACH_KEY);
+			PlayerPrefs.DeleteKey(TEST_POPUP_KEY);
 		}
 
 		[Test]
@@ -73,6 +75,20 @@ namespace WitchMendokusai.Tests
 				new DungeonHistoryEntry("숲", true, 310, 200, 88000, 4200),
 			};
 			StringAssert.Contains("88,000", UIDungeonResult.FormatHistorySummary(history));
+		}
+
+		[Test]
+		public void CombatPopupTextSettings_FiltersByModeAndPersists()
+		{
+			Assert.AreEqual(CombatPopupMode.KeyOnly, CombatPopupTextSettings.Current(TEST_POPUP_KEY));
+			Assert.IsTrue(CombatPopupTextSettings.ShouldShow(CombatPopupImportance.Key, TEST_POPUP_KEY));
+			Assert.IsFalse(CombatPopupTextSettings.ShouldShow(CombatPopupImportance.Detail, TEST_POPUP_KEY));
+
+			CombatPopupTextSettings.Set(CombatPopupMode.All, TEST_POPUP_KEY);
+			Assert.IsTrue(CombatPopupTextSettings.ShouldShow(CombatPopupImportance.Detail, TEST_POPUP_KEY));
+
+			CombatPopupTextSettings.Set(CombatPopupMode.Off, TEST_POPUP_KEY);
+			Assert.IsFalse(CombatPopupTextSettings.ShouldShow(CombatPopupImportance.Key, TEST_POPUP_KEY));
 		}
 	}
 }

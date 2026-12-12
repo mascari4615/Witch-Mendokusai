@@ -209,8 +209,8 @@ namespace WitchMendokusai
 						equipmentDataId = DamageInfo.NO_DATA_ID,
 						skillDataId = DamageInfo.NO_DATA_ID,
 					});
-					if ((SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("weak_pop")) && UIManager.TryGetExistingInstance(out UIManager weakUi))
-						weakUi.PopText("약점!", TextType.Warning, targetMonster.transform.position + Vector3.up * 1.6f);
+					if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("weak_pop"))
+						CombatPopupTextSettings.TryShow("약점!", targetMonster.transform.position + Vector3.up * 1.6f, CombatPopupImportance.Detail);
 				}
 			}
 		}
@@ -237,8 +237,7 @@ namespace WitchMendokusai
 			if (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("elem_react"))
 			{
 				CombatSfx.Play(CombatSfxEvent.WeaponHitLight, origin);
-				if (UIManager.TryGetExistingInstance(out UIManager reactUi))
-					reactUi.PopText(ElementalReactionRules.LabelOf(reaction.Type), TextType.Warning, origin + Vector3.up * 1.4f);
+				CombatPopupTextSettings.TryShow(ElementalReactionRules.LabelOf(reaction.Type), origin + Vector3.up * 1.4f, CombatPopupImportance.Detail);
 			}
 
 			if (reaction.Radius <= 0f)

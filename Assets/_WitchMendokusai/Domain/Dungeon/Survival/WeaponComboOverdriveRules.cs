@@ -77,8 +77,7 @@ namespace WitchMendokusai
 				CombatSfx.Play(CombatSfxEvent.ClearBlast, origin);
 				if (SurvivalFeel.Instance != null && ResourceManager.Instance != null && ResourceManager.Instance.SurvivalFeel != null)
 					SurvivalFeel.Instance.OnCustomMoment(ResourceManager.Instance.SurvivalFeel.EliteKill, origin);
-				if (UIManager.TryGetExistingInstance(out UIManager burstUi))
-					burstUi.PopText("초월 폭발!", TextType.Warning, origin + Vector3.up * 1.6f);
+				CombatPopupTextSettings.TryShow("초월 폭발!", origin + Vector3.up * 1.6f, CombatPopupImportance.Key);
 			}
 			GamepadRumbleProfile.Play(RumblePreset.Crit);
 			return true;

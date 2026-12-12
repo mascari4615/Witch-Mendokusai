@@ -54,8 +54,7 @@ namespace WitchMendokusai
 					SurvivalFeel.Instance.OnBossSpawned(unitObject.transform.position);
 				CombatSfx.Play(CombatSfxEvent.ClearBlast, unitObject.transform.position);
 				GamepadRumbleProfile.Play(RumblePreset.BossPhase);
-				if (UIManager.TryGetExistingInstance(out UIManager phaseUi))
-					phaseUi.PopText($"페이즈 {phaseIndex + 1} 돌입!", TextType.Warning, unitObject.transform.position + Vector3.up * 2.2f);
+				CombatPopupTextSettings.TryShow($"페이즈 {phaseIndex + 1} 돌입!", unitObject.transform.position + Vector3.up * 2.2f, CombatPopupImportance.Key);
 				Begin(attack.Phases[next].Entrance);
 			}
 			if (IsEntranceOver())

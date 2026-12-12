@@ -55,8 +55,7 @@ namespace WitchMendokusai
 					UnitStatus.Apply(boss, bossGroggyVulnerability, monster, bossGroggySeconds);
 					if (TimeManager.Instance != null)
 						TimeManager.Instance.HitStop(0.12f, 0.25f);
-					if (UIManager.TryGetExistingInstance(out UIManager groggyUi))
-						groggyUi.PopText("그로기!", TextType.Warning, boss.transform.position + Vector3.up * 2.0f);
+					CombatPopupTextSettings.TryShow("그로기!", boss.transform.position + Vector3.up * 2.0f, CombatPopupImportance.Key);
 				}
 				CombatSfx.Play(partBreakSfx, position);
 			}
