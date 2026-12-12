@@ -43,6 +43,11 @@ namespace WitchMendokusai
 		[SerializeField] private float grassCellSize = 16f;
 		[SerializeField] private Vector2 bladeHeight = new(0.16f, 0.34f);
 		[SerializeField] private Vector2 grassWidth = new(0.05f, 0.1f);
+		[Tooltip("풀 포기 하나에 든 칼날 수 (최소, 최대). 칼날이 한 올씩이 아니라 묶음으로 보이게")]
+		[SerializeField] private Vector2Int tuftBlades = new(6, 10);
+		[SerializeField] private float tuftRadius = 0.12f;
+		[Tooltip("1 이면 덩어리 노이즈에 비례, 클수록 높은 곳에만 포기가 모여 군데군데 보임")]
+		[SerializeField] private float tuftPatchSharpness = 2f;
 		[Tooltip("마을 안. 풀이 짧고 고르며 꽃 무더기가 적음")]
 		[SerializeField] private Rect settled = new(-24f, -12f, 42f, 38f);
 		[SerializeField] private float settledFade = 5f;
@@ -278,25 +283,36 @@ namespace WitchMendokusai
 				if ((float)random.NextDouble() < path * 1.6f + earth * 0.5f + control.a / 255f * 2f || WaterDistance(x, z) < 0f || Nearest(blocks, x, z) < 0f)
 					continue;
 				float clump = ForestFloor.Fractal(x * grassClumpScale, z * grassClumpScale, grassSeed + 76, 3);
-				if ((float)random.NextDouble() > clump * 1.1f + 0.15f)
+				// 풀 포기는 큰 덩어리 노이즈가 높은 곳에만 모임. 지수로 낮은 곳을 더 비움
+				if ((float)random.NextDouble() > Mathf.Pow(Mathf.Clamp01(clump * 1.1f + 0.15f), tuftPatchSharpness))
 					continue;
 				float hue = ForestFloor.Fractal(x * grassHueScale, z * grassHueScale, grassSeed + 78, 2);
 				float tame = Settled(x, z);
-				float height = Range01(random, bladeHeight) * Mathf.Lerp(0.55f + clump * 0.8f, 0.8f, tame) * (1f - earth * 0.45f) * Mathf.Lerp(1f, settledBlade, tame);
-				float angle = (float)random.NextDouble() * Mathf.PI * 2f;
-				Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range01(random, grassWidth);
-				Vector3 lean = new Vector3(grassWind.x + (float)random.NextDouble() * 0.5f - 0.25f, 0f, grassWind.y + (float)random.NextDouble() * 0.5f - 0.25f) * (height * 0.65f);
-				bool isFlower = random.NextDouble() < grassFlowerChance && earth < 0.4f;
+				float tuftHeight = Range01(random, bladeHeight) * Mathf.Lerp(0.55f + clump * 0.8f, 0.8f, tame) * (1f - earth * 0.45f) * Mathf.Lerp(1f, settledBlade, tame);
 				float shade = Mathf.Lerp(grassShade.x, grassShade.y, Mathf.Clamp01(clump * 1.4f - 0.2f));
-				Color32 root = Shaded(Color32.Lerp(Color32.Lerp(grassRootA, grassRootB, hue), grassDryRoot, earth), shade);
-				Color32 tip = isFlower ? new Color32(0xff, 0xf2, 0xc0, 0xff) : Shaded(Color32.Lerp(Color32.Lerp(grassTipA, grassTipB, hue), grassDryTip, earth * 0.7f), shade);
-				Color32 middle = Color32.Lerp(root, tip, 0.55f);
-				root.a = 0;
-				middle.a = 140;
-				tip.a = 255;
+				bool isFlower = random.NextDouble() < grassFlowerChance && earth < 0.4f;
 				int column = Mathf.Min(columns - 1, (int)((x - grassArea.xMin) / grassCellSize));
 				int row = Mathf.Min(rows - 1, (int)((z - grassArea.yMin) / grassCellSize));
-				cells[row * columns + column].AddBlade(new Vector3(x, -0.03f, z), side, lean, height, isFlower, root, middle, tip);
+				int bladeCount = random.Next(tuftBlades.x, tuftBlades.y + 1);
+				for (int blade = 0; blade < bladeCount; blade++)
+				{
+					// 포기 안 칼날. 가운데는 곧고 높고, 바깥은 낮고 바깥으로 기욺
+					float around = (float)random.NextDouble() * Mathf.PI * 2f;
+					float spread = Mathf.Sqrt((float)random.NextDouble());
+					Vector3 offset = new Vector3(Mathf.Cos(around), 0f, Mathf.Sin(around)) * (spread * tuftRadius);
+					float height = tuftHeight * Mathf.Lerp(1f, 0.55f, spread) * Mathf.Lerp(0.8f, 1.1f, (float)random.NextDouble());
+					float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+					Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range01(random, grassWidth);
+					Vector3 outward = offset.sqrMagnitude > 0.0001f ? offset.normalized : Vector3.zero;
+					Vector3 lean = (new Vector3(grassWind.x, 0f, grassWind.y) * 0.6f + outward * (spread * 0.9f) + new Vector3((float)random.NextDouble() - 0.5f, 0f, (float)random.NextDouble() - 0.5f) * 0.3f) * (height * 0.65f);
+					Color32 root = Shaded(Color32.Lerp(Color32.Lerp(grassRootA, grassRootB, hue), grassDryRoot, earth), shade);
+					Color32 tip = isFlower ? new Color32(0xff, 0xf2, 0xc0, 0xff) : Shaded(Color32.Lerp(Color32.Lerp(grassTipA, grassTipB, hue), grassDryTip, earth * 0.7f), shade);
+					Color32 middle = Color32.Lerp(root, tip, 0.55f);
+					root.a = 0;
+					middle.a = 140;
+					tip.a = 255;
+					cells[row * columns + column].AddBlade(new Vector3(x + offset.x, -0.03f, z + offset.z), side, lean, height, isFlower, root, middle, tip);
+				}
 			}
 			for (int i = 0; i < cells.Length; i++)
 			{

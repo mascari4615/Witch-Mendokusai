@@ -25,10 +25,10 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _FadeLength: 20
-    - _FadeStart: 10
-    - _RootShade: 0.6
-    - _TipShade: 0.82
+    - _FadeLength: 5
+    - _FadeStart: 9
+    - _RootShade: 0.78
+    - _TipShade: 0.9
     - _Wrap: 0.45
     m_Colors: []
   m_BuildTextureStacks: []
