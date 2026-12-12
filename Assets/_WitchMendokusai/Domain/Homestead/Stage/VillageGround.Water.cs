@@ -15,6 +15,8 @@ namespace WitchMendokusai
 		[SerializeField] private float bankNoiseScale = 0.45f;
 		[SerializeField] private float bankNoiseStrength = 1.1f;
 		[SerializeField, Min(0.1f)] private float waterCell = 0.35f;
+		[Tooltip("물 밖 바닥 격자 최대 간격 (m). 휘어도 바닥이 소품 아래로 처지지 않게 작게. 처짐 = 휨 x (간격 / 2)^2")]
+		[SerializeField, Min(0.5f)] private float floorCell = 2f;
 		[SerializeField] private Vector2 bedRange = new(-0.4f, 0.7f);
 
 		// 평지에서 파낸 깊이 (m). 물 밖은 0
@@ -55,22 +57,34 @@ namespace WitchMendokusai
 			return Rect.MinMaxRect(xMin, zMin, xMax, zMax);
 		}
 
-		private static List<float> Lines(float from, float denseFrom, float denseTo, float to, float step)
+		// 물 둘레는 waterCell, 그 밖은 coarseCell 이하 간격으로. 둥근 지평선은 정점마다 내려서 삼각형 안은 직선으로 이어지므로,
+		// 큰 판이면 휜 땅 (진짜 곡선) 위에 선 소품과 풀보다 바닥이 아래로 처져 따로 논다. 처짐은 휨 x (간격 / 2)^2
+		private static List<float> Lines(float from, float denseFrom, float denseTo, float to, float step, float coarseStep)
 		{
-			List<float> lines = new() { from };
+			List<float> lines = new();
+			AddSpan(lines, from, denseFrom, coarseStep);
 			int count = Mathf.CeilToInt((denseTo - denseFrom) / step);
-			for (int i = 0; i <= count; i++)
+			for (int i = 0; i < count; i++)
 				lines.Add(denseFrom + i * step);
+			AddSpan(lines, denseFrom + count * step, to, coarseStep);
 			lines.Add(to);
 			return lines;
 		}
 
-		// 물 둘레만 촘촘한 격자. 나머지는 큰 판
+		// from 에서 to 앞까지 coarseStep 이하로 균등하게 쪼갠 선들. 끝점 to 는 부르는 쪽이 넣음
+		private static void AddSpan(List<float> lines, float from, float to, float coarseStep)
+		{
+			int pieces = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(to - from) / coarseStep));
+			for (int i = 0; i < pieces; i++)
+				lines.Add(from + (to - from) * i / pieces);
+		}
+
+		// 물 둘레는 waterCell, 나머지는 floorCell 격자
 		private Mesh FloorMesh()
 		{
 			Rect water = WaterBounds();
-			List<float> columns = Lines(paintArea.xMin, water.xMin, water.xMax, paintArea.xMax, waterCell);
-			List<float> rows = Lines(paintArea.yMin, water.yMin, water.yMax, paintArea.yMax, waterCell);
+			List<float> columns = Lines(paintArea.xMin, water.xMin, water.xMax, paintArea.xMax, waterCell, floorCell);
+			List<float> rows = Lines(paintArea.yMin, water.yMin, water.yMax, paintArea.yMax, waterCell, floorCell);
 			List<Vector3> vertices = new();
 			List<Vector3> normals = new();
 			List<int> triangles = new();
