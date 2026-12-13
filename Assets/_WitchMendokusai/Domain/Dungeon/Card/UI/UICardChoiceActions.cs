@@ -98,14 +98,21 @@ namespace WitchMendokusai
 		{
 			if (title != null)
 			{
-				RectTransform titleRect = title.rectTransform;
-				titleRect.anchoredPosition = new Vector2(0f, titleRect.anchoredPosition.y);
+				CenterHorizontally(title.rectTransform);
 				title.alignment = TextAlignmentOptions.Center;
 			}
-			RectTransform rowRect = transform as RectTransform;
-			if (rowRect != null)
-				rowRect.anchoredPosition = new Vector2(0f, rowRect.anchoredPosition.y);
+			if (transform is RectTransform rowRect)
+				CenterHorizontally(rowRect);
 			LayoutActionButtonsCentered();
+		}
+
+		// 프리팹은 왼쪽 위 고정이라 x만 0으로 두면 화면 왼쪽 끝에 붙음. 고정점과 중심점을 함께 가운데로
+		private static void CenterHorizontally(RectTransform rect)
+		{
+			rect.anchorMin = new Vector2(0.5f, rect.anchorMin.y);
+			rect.anchorMax = new Vector2(0.5f, rect.anchorMax.y);
+			rect.pivot = new Vector2(0.5f, rect.pivot.y);
+			rect.anchoredPosition = new Vector2(0f, rect.anchoredPosition.y);
 		}
 
 		private void LayoutActionButtonsCentered()

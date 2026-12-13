@@ -16,6 +16,8 @@ namespace WitchMendokusai
 		[SerializeField] private UICardChoiceActions actions;
 		[SerializeField] private UIEvolutionStrip evolutionStrip;
 		[SerializeField] private UIChestReward chestReward;
+		// 옆 패널 없이 가운데 정렬할 때의 확대 배율
+		[SerializeField] private float centeredScale = 1.1f;
 
 		private UICardFocusSound focusSound;
 		private UICardRevealDirector reveal;
@@ -23,6 +25,8 @@ namespace WitchMendokusai
 		private UICardSlot receivingSlot;
 		private Vector3 receiptHome;
 		private Vector3 receiptScale;
+		private float cardPitch;
+		private int shownCardCount;
 		private readonly List<CardRevealEntry> revealEntries = new();
 		private SkillTree cachedSkillTree;
 		private EquipmentData cachedEquipment;
@@ -46,7 +50,7 @@ namespace WitchMendokusai
 			if (UIEffects.Enabled == false || PlayReveal() == false)
 			{
 				deckPanelContent.localScale = Vector3.zero;
-				deckPanelContent.DOScale(Vector3.one, openAnimDuration).SetEase(Ease.OutBack).SetUpdate(true);
+				deckPanelContent.DOScale(Vector3.one * ContentScale, openAnimDuration).SetEase(Ease.OutBack).SetUpdate(true);
 			}
 			// 첫 카드 포커스. 공개가 먼저 시작돼야 선택 정보가 공개 전에 뜨지 않음
 			cardSelectButtons[0].Select();
@@ -175,6 +179,10 @@ namespace WitchMendokusai
 			actions.SetDeckTreeAction(OpenFullscreenDeckTree);
 			if (deckTabs != null)
 				deckTabs.gameObject.SetActive(false);
+			shownCardCount = cardSelectButtons.Count;
+			// 프리팹의 칸 간격. 가운데 정렬이 위치를 바꾸기 전에 읽어 둠
+			if (cardSelectButtons.Count > 1)
+				cardPitch = CardHolder(1).anchoredPosition.x - CardHolder(0).anchoredPosition.x;
 			CenterCardSelectionLayout();
 			chestReward.Bind(cardManager);
 			for (int i = 0; i < cardSelectButtons.Count; i++)
@@ -211,17 +219,36 @@ namespace WitchMendokusai
 			}
 		}
 		
+		private bool IsSidePanelShown => deckTabs != null && deckTabs.gameObject.activeInHierarchy;
+		private float ContentScale => IsSidePanelShown ? 1f : centeredScale;
+		private RectTransform CardHolder(int index) => (RectTransform)cardSelectButtons[index].transform.parent;
+
 		private void CenterCardSelectionLayout()
 		{
-			if (deckTabs != null && deckTabs.gameObject.activeInHierarchy)
+			if (IsSidePanelShown)
 				return;
 			if (deckPanelContent is RectTransform contentRect)
 			{
 				contentRect.anchoredPosition = new Vector2(0f, contentRect.anchoredPosition.y);
-				contentRect.localScale = Vector3.one * 1.1f;
+				contentRect.localScale = Vector3.one * centeredScale;
 			}
+			CenterCards();
 			if (actions != null)
 				actions.CenterLayoutForFullscreen();
+		}
+
+		// 보이는 장수만큼 화면 가운데에 좌우 대칭으로 배치
+		private void CenterCards()
+		{
+			for (int i = 0; i < shownCardCount; i++)
+			{
+				RectTransform holder = CardHolder(i);
+				holder.anchorMin = new Vector2(0.5f, holder.anchorMin.y);
+				holder.anchorMax = new Vector2(0.5f, holder.anchorMax.y);
+				float center = (i - (shownCardCount - 1) * 0.5f) * cardPitch;
+				float pivotShift = (holder.pivot.x - 0.5f) * holder.rect.width * holder.localScale.x;
+				holder.anchoredPosition = new Vector2(center + pivotShift, holder.anchoredPosition.y);
+			}
 		}
 
 		private void OnEnable()
@@ -356,6 +383,8 @@ namespace WitchMendokusai
 			cachedSelectedCards = selectedCards;
 			cachedOfferedCards = cardDataList;
 			cachedSkillTrees = skillTrees;
+			shownCardCount = Mathf.Min(cardDataList.Count, cardSelectButtons.Count);
+			CenterCardSelectionLayout();
 			if (deckTabs != null && deckTabs.gameObject.activeInHierarchy)
 				deckTabs.SetOverview(equipments, selectedCards, skillTrees);
 			ApplyNavigation(cardDataList.Count);

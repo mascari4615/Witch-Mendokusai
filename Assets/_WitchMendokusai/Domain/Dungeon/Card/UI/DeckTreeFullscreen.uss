@@ -152,12 +152,9 @@
     overflow: hidden;
 }
 
+/* GraphPanZoomCanvas 가 position 을 inline 으로 relative 로 둠. absolute 늘리기 대신 flex 로 높이를 받음 */
 .wm-decktree__canvas {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
+    flex-grow: 1;
 }
 
 .wm-decktree__empty {

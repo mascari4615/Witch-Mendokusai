@@ -12,6 +12,10 @@ namespace WitchMendokusai
 		private const float NODE_SIZE = 84f;
 		private const float COLUMN_PITCH = 172f;
 		private const float ROW_PITCH = 138f;
+		// 열 때는 노드가 읽히는 배율. 전체 보기는 ZOOM_MIN 까지 줄여 트리 전부를 담음
+		private const float OPEN_ZOOM = 0.9f;
+		private const float ZOOM_MIN = 0.25f;
+		private const float OPEN_TOP_MARGIN = 40f;
 
 		private static VisualElement activeOverlay;
 		private static Action onClosedCallback;
@@ -163,7 +167,7 @@ namespace WitchMendokusai
 
 			// 스킬 트리 드래그·줌 그래프 구성
 			GraphPanZoomCanvas canvas = new(
-				zoomMin: 0.45f,
+				zoomMin: ZOOM_MIN,
 				zoomMax: 1.9f,
 				zoomStep: 1.16f,
 				followSharpness: 14f,
@@ -176,6 +180,7 @@ namespace WitchMendokusai
 			Dictionary<int, SkillTreeNode> nodeByCardId = new();
 			Rect graphBounds = new(-200f, -150f, 400f, 300f);
 			string focusedNodeId = null;
+			float openFocusY = 0f;
 
 			void ShowNodeInfo(SkillTreeNode node)
 			{
@@ -269,6 +274,8 @@ namespace WitchMendokusai
 					}
 				}
 				ShowNodeInfo(initialNode);
+				if (initialNode != null)
+					openFocusY = nodeCenters[initialNode.Id].y;
 			}
 			else
 			{
@@ -291,6 +298,27 @@ namespace WitchMendokusai
 			content.Add(deckScroll);
 
 			bool showTreeTab = skillTree != null && skillTree.Nodes.Count > 0;
+			// 캔버스 크기는 배치가 끝나야 생김. 크기가 없으면 첫 배치 때 맞춤
+			bool needsFit = false;
+			// 첫 화면은 한 번만. 탭을 오가도 보던 위치와 배율 유지
+			bool hasOpened = false;
+			bool FitGraph(bool instant) => canvas.FitBounds(graphBounds, new Vector2(96f, 80f), 0.92f, 0f, 0f, instant);
+			// 첫 화면: 가로는 가운데, 세로는 첫 후보 줄. 트리 위쪽에 빈칸이 생기지 않게 자름
+			bool ShowOpeningView()
+			{
+				float viewHeight = canvas.contentRect.height;
+				if ((viewHeight > 0f) == false)
+					return false;
+				float topAlignedY = graphBounds.yMin - OPEN_TOP_MARGIN + viewHeight * 0.5f / OPEN_ZOOM;
+				canvas.MoveTo(new Vector2(graphBounds.center.x, Mathf.Max(openFocusY, topAlignedY)), OPEN_ZOOM, true);
+				hasOpened = true;
+				return true;
+			}
+			canvas.RegisterCallback<GeometryChangedEvent>(_ =>
+			{
+				if (needsFit && ShowOpeningView())
+					needsFit = false;
+			});
 			void ApplyTab(bool isTree)
 			{
 				showTreeTab = isTree;
@@ -301,8 +329,7 @@ namespace WitchMendokusai
 				zoomOutBtn.style.display = isTree ? DisplayStyle.Flex : DisplayStyle.None;
 				fitBtn.style.display = isTree ? DisplayStyle.Flex : DisplayStyle.None;
 				zoomInBtn.style.display = isTree ? DisplayStyle.Flex : DisplayStyle.None;
-				if (isTree)
-					canvas.schedule.Execute(() => canvas.FitBounds(graphBounds, new Vector2(96f, 80f), 0.92f, 0f, 0f, true));
+				needsFit = isTree && hasOpened == false && ShowOpeningView() == false;
 			}
 
 			treeTabBtn.clicked += () =>
@@ -317,7 +344,7 @@ namespace WitchMendokusai
 			};
 			zoomInBtn.clicked += () => canvas.ZoomByStep(true);
 			zoomOutBtn.clicked += () => canvas.ZoomByStep(false);
-			fitBtn.clicked += () => canvas.FitBounds(graphBounds, new Vector2(96f, 80f), 0.92f, 0f, 0f, false);
+			fitBtn.clicked += () => FitGraph(false);
 
 			// 현재 선택지 후보 칩 채우기 (클릭 시 스킬 트리 해당 노드로 이동)
 			if (offeredCards != null && offeredCards.Count > 0)
@@ -334,6 +361,7 @@ namespace WitchMendokusai
 							if (showTreeTab == false)
 								ApplyTab(true);
 							ShowNodeInfo(node);
+							needsFit = false;
 							canvas.MoveTo(center, 1.15f, false);
 						}
 						else

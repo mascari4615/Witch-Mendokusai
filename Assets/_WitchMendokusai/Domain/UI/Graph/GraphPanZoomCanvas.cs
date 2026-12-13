@@ -73,10 +73,13 @@ namespace WitchMendokusai
 
 		public Vector2 WorldToLocal(Vector2 worldPos) => ViewCenter + (worldPos - cameraCenter) * cameraZoom;
 
+		// 배치 전 contentRect 는 NaN. "0 이하" 비교는 NaN 을 통과시켜 카메라가 NaN 이 되므로 "0 초과" 로 확인
+		private static bool HasSize(Vector2 size) => size.x > 0f && size.y > 0f;
+
 		public bool FitBounds(Rect bounds, Vector2 padding, float fitMargin, float coveredTop, float coveredBottom, bool instant)
 		{
 			Vector2 view = contentRect.size;
-			if (view.x <= 0f || view.y <= 0f)
+			if (HasSize(view) == false)
 				return false;
 
 			float zoom = ComputeFitZoom(bounds, padding, view, coveredTop, coveredBottom, fitMargin, zoomMin, zoomMax);
@@ -111,7 +114,7 @@ namespace WitchMendokusai
 		public void Follow(Vector2 worldPos, float followInset)
 		{
 			Vector2 view = contentRect.size;
-			if (view.x <= 0f || view.y <= 0f)
+			if (HasSize(view) == false)
 				return;
 			Vector2 shift = ComputeFollowShift(worldPos, targetCenter, view, targetZoom, followInset);
 			if (shift != Vector2.zero)
