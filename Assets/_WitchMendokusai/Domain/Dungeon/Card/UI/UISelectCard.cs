@@ -24,6 +24,12 @@ namespace WitchMendokusai
 		private Vector3 receiptHome;
 		private Vector3 receiptScale;
 		private readonly List<CardRevealEntry> revealEntries = new();
+		private SkillTree cachedSkillTree;
+		private EquipmentData cachedEquipment;
+		private IReadOnlyList<EquipmentData> cachedEquipments;
+		private IReadOnlyList<CardData> cachedSelectedCards;
+		private IReadOnlyList<CardData> cachedOfferedCards;
+		private SkillTreeCatalog cachedSkillTrees;
 
 		public override bool IsFullscreen => true;
 		public bool IsChestRevealing => chestReward.IsRevealing;
@@ -82,7 +88,7 @@ namespace WitchMendokusai
 
 		private void SelectCardByHotkeyIndex(int hotkeyIndex)
 		{
-			if (IsShowing == false || (reveal != null && reveal.IsRevealing) || chestReward.IsOpen || actions.IsBanMode || ConsumeInput())
+			if (IsShowing == false || UIDeckTreeFullscreenOverlay.IsOpen || (reveal != null && reveal.IsRevealing) || chestReward.IsOpen || actions.IsBanMode || ConsumeInput())
 				return;
 			CardManager cardManager = PanelGroup as CardManager;
 			if (cardManager == null || hotkeyIndex < 0 || hotkeyIndex >= cardSelectButtons.Count)
@@ -166,6 +172,9 @@ namespace WitchMendokusai
 			reveal.Finished += ShowSelectedInfo;
 			actions.Init(cardManager);
 			actions.SetInputGate(ConsumeInput);
+			actions.SetDeckTreeAction(OpenFullscreenDeckTree);
+			if (deckTabs != null)
+				deckTabs.gameObject.SetActive(false);
 			chestReward.Bind(cardManager);
 			for (int i = 0; i < cardSelectButtons.Count; i++)
 			{
@@ -207,7 +216,23 @@ namespace WitchMendokusai
 			RegisterCardHotkeys();
 		}
 
-		private bool ConsumeInput() => receipt != null || reveal.ConsumeBlockedChoice();
+		private void OpenFullscreenDeckTree()
+		{
+			UIDeckTreeFullscreenOverlay.Show(
+				cachedSkillTree,
+				cachedEquipment,
+				cachedEquipments,
+				cachedSelectedCards,
+				cachedOfferedCards,
+				cachedSkillTrees,
+				onClosed: () =>
+				{
+					if (IsShowing && cardSelectButtons.Count > 0 && cardSelectButtons[0] != null)
+						cardSelectButtons[0].Select();
+				});
+		}
+
+		private bool ConsumeInput() => receipt != null || UIDeckTreeFullscreenOverlay.IsOpen || reveal.ConsumeBlockedChoice();
 
 		private void ReceiveCard(UICardSlot slot, CardManager manager)
 		{
@@ -223,7 +248,7 @@ namespace WitchMendokusai
 			Canvas canvas = GetComponentInParent<Canvas>().rootCanvas;
 			int before = manager.HeldCount(card);
 			RectTransform rect = (RectTransform)slot.transform;
-			RectTransform target = deckTabs.ReceiptTarget(card);
+			RectTransform target = actions.DeckTreeButtonRect != null ? actions.DeckTreeButtonRect : deckTabs.ReceiptTarget(card);
 			receivingSlot = slot;
 			receiptHome = rect.localPosition;
 			receiptScale = rect.localScale;
@@ -271,6 +296,7 @@ namespace WitchMendokusai
 
 		private void OnDisable()
 		{
+			UIDeckTreeFullscreenOverlay.Close();
 			UnregisterCardHotkeys();
 			RestoreChoice();
 			UIHideWhileChatting.Request(this, false);
@@ -280,6 +306,7 @@ namespace WitchMendokusai
 		{
 			actions.Refresh();
 			actions.SetUpTarget(cardSelectButtons[0].Selectable);
+			bool sidePanelVisible = deckTabs != null && deckTabs.gameObject.activeInHierarchy;
 			int visibleCount = Mathf.Min(count, cardSelectButtons.Count);
 			for (int i = 0; i < visibleCount; i++)
 			{
@@ -287,21 +314,35 @@ namespace WitchMendokusai
 				{
 					mode = Navigation.Mode.Explicit,
 					selectOnLeft = i > 0 ? cardSelectButtons[i - 1].Selectable : null,
-					selectOnRight = i < visibleCount - 1 ? cardSelectButtons[i + 1].Selectable : deckTabs.CurrentTabButton,
+					selectOnRight = i < visibleCount - 1 ? cardSelectButtons[i + 1].Selectable : (sidePanelVisible ? deckTabs.CurrentTabButton : null),
 					selectOnDown = actions.FirstEnabled,
 				});
 			}
-			if (visibleCount > 0)
+			if (visibleCount > 0 && sidePanelVisible)
 				deckTabs.SetCardNeighbor(cardSelectButtons[visibleCount - 1].Selectable);
 		}
 
-		public void SetSkillTree(SkillTree tree, EquipmentData equipment, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> offeredCards) => deckTabs.SetSkillTree(tree, equipment, selectedCards, offeredCards);
+		public void SetSkillTree(SkillTree tree, EquipmentData equipment, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> offeredCards)
+		{
+			cachedSkillTree = tree;
+			cachedEquipment = equipment;
+			cachedSelectedCards = selectedCards;
+			cachedOfferedCards = offeredCards;
+			if (deckTabs != null && deckTabs.gameObject.activeInHierarchy)
+				deckTabs.SetSkillTree(tree, equipment, selectedCards, offeredCards);
+		}
 
 		public void SetCardSelectButtons(List<CardData> cardDataList, EquipmentData equipment, IReadOnlyList<EquipmentData> equipments, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> deckCards, SkillTreeCatalog skillTrees)
 		{
 			RestoreChoice();
 			reveal.Cancel();
-			deckTabs.SetOverview(equipments, selectedCards, skillTrees);
+			cachedEquipment = equipment;
+			cachedEquipments = equipments;
+			cachedSelectedCards = selectedCards;
+			cachedOfferedCards = cardDataList;
+			cachedSkillTrees = skillTrees;
+			if (deckTabs != null && deckTabs.gameObject.activeInHierarchy)
+				deckTabs.SetOverview(equipments, selectedCards, skillTrees);
 			ApplyNavigation(cardDataList.Count);
 			for (int i = 0; i < cardSelectButtons.Count; i++)
 			{

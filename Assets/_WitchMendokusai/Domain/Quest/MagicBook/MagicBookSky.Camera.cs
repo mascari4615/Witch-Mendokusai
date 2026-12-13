@@ -71,12 +71,8 @@ namespace WitchMendokusai
 			{
 				return false;
 			}
-			// 별 자리만이 아니라 옆과 아래의 별 이름까지 담기게 넓힘
-			Rect padded = new(skyBounds.min - settings.FitPadding, skyBounds.size + settings.FitPadding * 2f);
-			float openHeight = view.y - coveredTop - coveredBottom;
-			float zoom = Mathf.Clamp(Mathf.Min(view.x / padded.width, openHeight / padded.height) * settings.FitMargin, settings.ZoomMin, settings.ZoomMax);
-			// 두 줄 사이의 가운데가 화면 가운데보다 내려온 (올라간) 만큼 카메라를 옮김
-			Vector2 center = padded.center - new Vector2(0f, (coveredTop - coveredBottom) * 0.5f / zoom);
+			float zoom = GraphPanZoomCanvas.ComputeFitZoom(skyBounds, settings.FitPadding, view, coveredTop, coveredBottom, settings.FitMargin, settings.ZoomMin, settings.ZoomMax);
+			Vector2 center = GraphPanZoomCanvas.ComputeFitCenter(skyBounds, coveredTop, coveredBottom, zoom);
 			MoveTo(center, zoom, instant);
 			return true;
 		}
@@ -98,9 +94,7 @@ namespace WitchMendokusai
 			{
 				return;
 			}
-			Vector2 half = view * (0.5f - settings.FollowInset) / targetZoom;
-			Vector2 offset = sky - targetCenter;
-			Vector2 shift = new(Overflow(offset.x, half.x), Overflow(offset.y, half.y));
+			Vector2 shift = GraphPanZoomCanvas.ComputeFollowShift(sky, targetCenter, view, targetZoom, settings.FollowInset);
 			if (shift != Vector2.zero)
 			{
 				MoveTo(targetCenter + shift, targetZoom, false);
@@ -163,9 +157,8 @@ namespace WitchMendokusai
 			}
 			float zoom = Mathf.Clamp(targetZoom * (evt.delta.y < 0f ? settings.ZoomStep : 1f / settings.ZoomStep), settings.ZoomMin, settings.ZoomMax);
 			// 커서 아래 하늘 자리가 그대로 남게
-			Vector2 cursor = evt.localMousePosition;
-			Vector2 skyUnderCursor = targetCenter + (cursor - ViewCenter) / targetZoom;
-			MoveTo(skyUnderCursor - (cursor - ViewCenter) / zoom, zoom, false);
+			Vector2 nextCenter = GraphPanZoomCanvas.ComputeCursorZoomCenter(targetCenter, evt.localMousePosition, ViewCenter, targetZoom, zoom);
+			MoveTo(nextCenter, zoom, false);
 			evt.StopPropagation();
 		}
 

@@ -1,0 +1,329 @@
+/* 전체화면 덱 / 드래그 가능 스킬 트리 패널 (UIDeckTreeFullscreenOverlay.cs).
+   BlurPanel 위 흑요석 반투명 틀 + 마도서 공용 GraphPanZoomCanvas 기반 그래프 맵 */
+
+.wm-decktree-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: column;
+    background-color: rgba(8, 10, 16, 0.62);
+    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+}
+
+.wm-decktree__topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background-color: rgba(14, 16, 24, 0.92);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(232, 197, 104, 0.45);
+    flex-shrink: 0;
+}
+
+.wm-decktree__brand {
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-decktree__equip-icon {
+    width: 34px;
+    height: 34px;
+    margin-right: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-decktree__title {
+    font-size: 20px;
+    color: rgb(250, 242, 214);
+    margin: 0;
+    padding: 0;
+}
+
+.wm-decktree__tabs {
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-decktree__tab {
+    margin: 0 6px;
+    padding: 7px 20px;
+    background-color: rgba(26, 28, 38, 0.9);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    color: rgb(196, 200, 212);
+    font-size: 15px;
+}
+
+.wm-decktree__tab:hover,
+.wm-decktree__tab:focus {
+    border-color: rgba(232, 197, 104, 0.85);
+    color: rgb(252, 244, 216);
+}
+
+.wm-decktree__tab--active {
+    background-color: rgba(232, 197, 104, 0.22);
+    border-color: rgb(238, 206, 118);
+    border-bottom-width: 2px;
+    color: rgb(255, 236, 174);
+}
+
+.wm-decktree__controls {
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-decktree__btn {
+    margin-left: 6px;
+    padding: 6px 12px;
+    background-color: rgba(24, 26, 36, 0.92);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+    border-radius: 0;
+    color: rgb(232, 234, 240);
+    font-size: 13px;
+}
+
+.wm-decktree__btn:hover,
+.wm-decktree__btn:focus {
+    background-color: rgba(44, 42, 56, 0.96);
+    border-color: rgb(238, 206, 118);
+    color: rgb(255, 238, 178);
+}
+
+.wm-decktree__btn--close {
+    margin-left: 14px;
+    border-color: rgba(232, 197, 104, 0.72);
+    color: rgb(248, 224, 145);
+}
+
+/* 현재 선택지 후보 띠 */
+.wm-decktree__offered-bar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 8px 28px;
+    background-color: rgba(18, 18, 26, 0.86);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+
+.wm-decktree__offered-label {
+    font-size: 12px;
+    color: rgb(232, 197, 104);
+    margin: 0 12px 0 0;
+    padding: 0;
+}
+
+.wm-decktree__offered-chip {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 8px;
+    padding: 4px 10px 4px 6px;
+    background-color: rgba(232, 197, 104, 0.14);
+    border-width: 1px;
+    border-color: rgba(232, 197, 104, 0.7);
+    border-radius: 0;
+    color: rgb(252, 242, 204);
+    font-size: 13px;
+}
+
+.wm-decktree__offered-chip:hover,
+.wm-decktree__offered-chip:focus {
+    background-color: rgba(232, 197, 104, 0.28);
+    border-color: rgb(255, 232, 152);
+}
+
+.wm-decktree__offered-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* 본문 영역 */
+.wm-decktree__content {
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.wm-decktree__canvas {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.wm-decktree__empty {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    color: rgb(186, 190, 204);
+    font-size: 18px;
+}
+
+/* 하단 상세 정보 바 */
+.wm-decktree__detail {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 28px;
+    min-height: 76px;
+    background-color: rgba(14, 16, 24, 0.94);
+    border-top-width: 1px;
+    border-top-color: rgba(232, 197, 104, 0.42);
+    flex-shrink: 0;
+}
+
+.wm-decktree__detail-left {
+    flex-direction: column;
+    flex-grow: 1;
+    margin-right: 20px;
+}
+
+.wm-decktree__detail-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.wm-decktree__detail-name {
+    font-size: 18px;
+    color: rgb(250, 232, 148);
+    margin: 0 12px 0 0;
+    padding: 0;
+}
+
+.wm-decktree__detail-state {
+    font-size: 13px;
+    color: rgb(146, 236, 184);
+    margin: 0;
+    padding: 0;
+}
+
+.wm-decktree__detail-desc {
+    font-size: 14px;
+    color: rgb(230, 234, 242);
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-decktree__detail-cond {
+    font-size: 12px;
+    color: rgb(186, 194, 210);
+    white-space: normal;
+    margin-top: 3px;
+    padding: 0;
+}
+
+.wm-decktree__detail-hint {
+    font-size: 12px;
+    color: rgba(206, 210, 222, 0.72);
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* 덱 현황 탭 */
+.wm-decktree__deck-scroll {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding: 20px 36px;
+}
+
+.wm-decktree__equip-section {
+    margin-bottom: 18px;
+    padding: 14px 18px;
+    background-color: rgba(18, 20, 30, 0.88);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.wm-decktree__equip-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.wm-decktree__equip-name {
+    font-size: 17px;
+    color: rgb(246, 236, 204);
+    margin: 0 10px 0 0;
+    padding: 0;
+}
+
+.wm-decktree__equip-count {
+    font-size: 12px;
+    color: rgb(232, 197, 104);
+    margin: 0;
+    padding: 0;
+}
+
+.wm-decktree__card-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.wm-decktree__card-tile {
+    width: 188px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    background-color: rgba(26, 28, 38, 0.92);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.18);
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-decktree__card-tile--owned {
+    border-color: rgba(232, 197, 104, 0.55);
+}
+
+.wm-decktree__card-tile--offered {
+    background-color: rgba(58, 48, 26, 0.94);
+    border-width: 2px;
+    border-color: rgb(252, 218, 114);
+}
+
+.wm-decktree__card-tile-icon {
+    width: 34px;
+    height: 34px;
+    margin-right: 8px;
+    -unity-background-scale-mode: scale-to-fit;
+    flex-shrink: 0;
+}
+
+.wm-decktree__card-tile-col {
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.wm-decktree__card-tile-name {
+    font-size: 13px;
+    color: rgb(242, 244, 248);
+    white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-decktree__card-tile-meta {
+    font-size: 11px;
+    color: rgb(232, 197, 104);
+    margin-top: 2px;
+    padding: 0;
+}

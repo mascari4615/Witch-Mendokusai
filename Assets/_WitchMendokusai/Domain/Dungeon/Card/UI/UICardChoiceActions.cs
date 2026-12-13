@@ -28,10 +28,14 @@ namespace WitchMendokusai
 		private CardManager cardManager;
 		private Selectable upTarget;
 		private string normalTitle;
+		private Button deckTreeButton;
+		private TextMeshProUGUI deckTreeLabel;
+		private Action onOpenDeckTree;
 		// 카드 등장 연출 중 입력 관문. 참이면 입력 소비
 		private Func<bool> consumeBlocked = () => false;
 
 		public bool IsBanMode { get; private set; }
+		public RectTransform DeckTreeButtonRect => deckTreeButton != null ? (RectTransform)deckTreeButton.transform : null;
 
 		public void Init(CardManager manager)
 		{
@@ -49,6 +53,48 @@ namespace WitchMendokusai
 		}
 
 		public void SetInputGate(Func<bool> gate) => consumeBlocked = gate;
+
+		// 카드 선택 하단 줄(리롤·스킵·차단 옆)에 전체화면 덱/스킬트리 버튼 생성 및 연결
+		public void SetDeckTreeAction(Action openAction)
+		{
+			onOpenDeckTree = openAction;
+			if (openAction == null)
+			{
+				if (deckTreeButton != null)
+					deckTreeButton.gameObject.SetActive(false);
+				ApplyNavigation();
+				return;
+			}
+			if (deckTreeButton == null)
+			{
+				Button template = banButton != null ? banButton : skipButton;
+				if (template == null)
+					return;
+				deckTreeButton = Instantiate(template, template.transform.parent);
+				deckTreeButton.name = "[Button] DeckAndSkillTree";
+				deckTreeButton.onClick.RemoveAllListeners();
+				deckTreeButton.onClick.AddListener(OnDeckTreeClicked);
+				deckTreeLabel = deckTreeButton.GetComponentInChildren<TextMeshProUGUI>(true);
+				if (deckTreeLabel != null)
+				{
+					// 복제된 차단 아이콘 제거 후 깔끔한 라벨 표시
+					for (int i = deckTreeLabel.transform.childCount - 1; i >= 0; i--)
+						Destroy(deckTreeLabel.transform.GetChild(i).gameObject);
+					deckTreeLabel.text = "덱 / 스킬트리";
+				}
+			}
+			deckTreeButton.gameObject.SetActive(true);
+			deckTreeButton.interactable = true;
+			ApplyNavigation();
+		}
+
+		private void OnDeckTreeClicked()
+		{
+			if (consumeBlocked())
+				return;
+			UiSfx.Play(UiSfxEvent.Tab);
+			onOpenDeckTree?.Invoke();
+		}
 
 		public Selectable FirstEnabled
 		{
@@ -138,6 +184,8 @@ namespace WitchMendokusai
 				rerollLabel.color = rerollButton.IsInteractable() ? enabledText : disabledText;
 				banLabel.color = banButton.IsInteractable() ? enabledText : disabledText;
 			}
+			if (deckTreeButton != null && deckTreeLabel != null)
+				deckTreeLabel.color = deckTreeButton.IsInteractable() ? enabledText : disabledText;
 		}
 
 		private List<Selectable> EnabledButtons()
@@ -149,6 +197,8 @@ namespace WitchMendokusai
 				buttons.Add(skipButton);
 			if (banButton != null && banButton.interactable)
 				buttons.Add(banButton);
+			if (deckTreeButton != null && deckTreeButton.gameObject.activeInHierarchy && deckTreeButton.interactable)
+				buttons.Add(deckTreeButton);
 			return buttons;
 		}
 

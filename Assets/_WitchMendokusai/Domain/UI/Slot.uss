@@ -5,6 +5,8 @@
 @import url("../Dungeon/DungeonEntrance/DungeonEntrance.uss");
 @import url("../Dungeon/Survival/RunEquipmentHud.uss");
 @import url("../Dungeon/Dungeon/UI/DungeonHudOverlays.uss");
+@import url("../Dungeon/Card/SkillTree/SkillTree.uss");
+@import url("../Dungeon/Card/UI/DeckTreeFullscreen.uss");
 @import url("../Doll/Mastery/DollMasteryHud.uss");
 
 .wm-item-grid {

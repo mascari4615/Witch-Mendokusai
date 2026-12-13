@@ -287,6 +287,15 @@ namespace WitchMendokusai.Tests
 			});
 			new DeckChoiceTooltipBuilder().Build(tipRoot, tipData, WitchMendokusai.Presentation.TooltipMode.Detailed);
 			Assert.GreaterOrEqual(tipRoot.childCount, 3);
+
+			Rect graphRect = new(-300f, -200f, 600f, 400f);
+			float fitZoom = GraphPanZoomCanvas.ComputeFitZoom(graphRect, new Vector2(50f, 50f), new Vector2(1200f, 800f), 0f, 0f, 0.9f, 0.4f, 2f);
+			Assert.Greater(fitZoom, 0.4f);
+			Assert.LessOrEqual(fitZoom, 2f);
+			Vector2 zoomedCenter = GraphPanZoomCanvas.ComputeCursorZoomCenter(Vector2.zero, new Vector2(700f, 400f), new Vector2(600f, 400f), 1f, 2f);
+			Assert.AreEqual(50f, zoomedCenter.x, 0.01f);
+			Vector2 followShift = GraphPanZoomCanvas.ComputeFollowShift(new Vector2(500f, 0f), Vector2.zero, new Vector2(800f, 600f), 1f, 0.1f);
+			Assert.Greater(followShift.x, 0f);
 		}
 	}
 }
