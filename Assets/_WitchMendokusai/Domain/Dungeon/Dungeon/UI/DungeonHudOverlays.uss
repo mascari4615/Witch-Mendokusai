@@ -82,7 +82,7 @@
     right: 0;
     top: 0;
     bottom: 0;
-    background-color: rgba(8, 10, 15, 0.78);
+    background-color: rgba(8, 10, 15, 0.56);
     align-items: center;
     justify-content: center;
     flex-direction: column;

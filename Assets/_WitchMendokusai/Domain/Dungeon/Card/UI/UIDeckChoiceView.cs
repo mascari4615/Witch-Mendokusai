@@ -24,10 +24,12 @@ namespace WitchMendokusai
 		[SerializeField] private Transform miniParent;
 		[SerializeField] private UIMiniCard miniTemplate;
 		[SerializeField] private string newEquipmentLabel = "새 장비";
+		[SerializeField, Tooltip("켜면 카드 면에는 아이콘만 깔끔하게 두고 이름·설명·이번 판 강화는 호버/포커스 툴팁에 표시")] private bool iconOnlyCardMode = true;
 
 		private readonly List<UIMiniCard> minis = new();
 
 		public UIChoiceCard ChoiceCard => choiceCard;
+		public DeckChoiceTooltipData TooltipData { get; private set; }
 
 		public void Set(EquipmentData equipment, IReadOnlyList<CardData> equipmentCards, IReadOnlyList<CardData> selectedCards, bool isNewEquipment, SkillTree tree)
 		{
@@ -39,22 +41,49 @@ namespace WitchMendokusai
 			panelTile.sprite = style.Tile;
 
 			List<CardData> cards = DeckMiniCards.Pick(equipmentCards, selectedCards, tree, maxMinis);
+			List<DeckChoiceTooltipData.UpgradeEntry> tooltipEntries = new(cards.Count);
 			float cell = cards.Count > compactThreshold ? compactCell : normalCell;
 			miniGrid.cellSize = new Vector2(cell, cell);
 			int total = 0;
 			for (int i = 0; i < cards.Count; i++)
 			{
-				if (i >= minis.Count)
-					minis.Add(Instantiate(miniTemplate, miniParent));
 				int count = selectedCards.Count(selected => selected.ID == cards[i].ID);
 				total += count;
-				minis[i].gameObject.SetActive(true);
-				minis[i].SetCard(cards[i], count);
+				tooltipEntries.Add(new DeckChoiceTooltipData.UpgradeEntry(cards[i].Sprite, cards[i].Name, count));
+				if (iconOnlyCardMode == false)
+				{
+					if (i >= minis.Count)
+						minis.Add(Instantiate(miniTemplate, miniParent));
+					minis[i].gameObject.SetActive(true);
+					minis[i].SetCard(cards[i], count);
+				}
 			}
-			for (int i = cards.Count; i < minis.Count; i++)
+			for (int i = iconOnlyCardMode ? 0 : cards.Count; i < minis.Count; i++)
 				minis[i].gameObject.SetActive(false);
 			miniTemplate.gameObject.SetActive(false);
 			totalText.text = isNewEquipment ? newEquipmentLabel : $"{total}회";
+
+			TooltipData = new DeckChoiceTooltipData(equipment.Sprite, equipment.Name, equipment.Description, isNewEquipment, total, tooltipEntries);
+			ApplyCardSurfaceMode();
+		}
+
+		// 아이콘 중심 카드 모드: 카드 표면의 이름 띠·설명·하단 강화 목록을 숨기고 툴팁에 위임
+		private void ApplyCardSurfaceMode()
+		{
+			bool showInlineDetails = iconOnlyCardMode == false;
+			if (choiceCard != null)
+				choiceCard.SetBandVisible(showInlineDetails);
+			if (miniGrid != null)
+				miniGrid.gameObject.SetActive(showInlineDetails);
+			if (totalText != null)
+				totalText.gameObject.SetActive(showInlineDetails);
+
+			TextMeshProUGUI[] labels = GetComponentsInChildren<TextMeshProUGUI>(true);
+			for (int i = 0; i < labels.Length; i++)
+			{
+				if (labels[i] != null)
+					labels[i].gameObject.SetActive(showInlineDetails);
+			}
 		}
 	}
 }

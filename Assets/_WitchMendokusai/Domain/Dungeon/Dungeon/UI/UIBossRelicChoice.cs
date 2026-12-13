@@ -61,6 +61,7 @@ namespace WitchMendokusai
 
 			VisualElement overlay = new() { name = "BossRelicChoiceOverlay" };
 			overlay.AddToClassList("wm-relic-choice");
+			BlurPanel.AttachBehind(overlay);
 			overlay.RegisterCallback<NavigationCancelEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
 
 			// 머리글: 마름모 장식 + 영문 라벨 + 제목 + 금빛 구분선

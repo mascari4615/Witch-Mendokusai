@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using WitchMendokusai.Presentation;
 
 namespace WitchMendokusai
 {
@@ -15,6 +17,8 @@ namespace WitchMendokusai
 
 		private UICardFocusSound focusSound;
 		private UICardRevealDirector reveal;
+		private TooltipController tooltipController;
+		private readonly Vector3[] slotCorners = new Vector3[4];
 		private readonly List<CardRevealEntry> revealEntries = new();
 		private readonly HashSet<UISlot> newDeckSlots = new();
 
@@ -56,9 +60,11 @@ namespace WitchMendokusai
 
 		protected override void OnInit()
 		{
+			UIDimBlurBackdrop.AttachTo(transform);
 			CardManager cardManager = PanelGroup as CardManager;
 			focusSound = UICardFocusSound.AttachTo(gameObject);
 			reveal = UICardRevealDirector.AttachTo(gameObject, (RectTransform)transform, selectDeckPanelContent);
+			reveal.Finished += ShowFocusedSlotTooltip;
 			actions.Init(cardManager);
 			actions.SetInputGate(reveal.ConsumeBlockedChoice);
 			for (int i = 0; i < deckSelectButtons.Count; i++)
@@ -69,14 +75,92 @@ namespace WitchMendokusai
 				{
 					if (reveal.ConsumeBlockedChoice())
 						return;
+					HideTooltip();
 					cardManager.SelectDeck(slot.Index);
 				});
+				deckSelectButtons[i].SetSelectAction(OnSlotFocused);
 			}
+		}
+
+		private void LateUpdate()
+		{
+			if (reveal != null && reveal.IsRevealing)
+			{
+				HideTooltip();
+				return;
+			}
+			GameObject current = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+			if (current == null)
+			{
+				HideTooltip();
+				return;
+			}
+			for (int i = 0; i < deckSelectButtons.Count; i++)
+			{
+				if (deckSelectButtons[i] != null && deckSelectButtons[i].gameObject == current)
+					return;
+			}
+			HideTooltip();
+		}
+
+		private void OnSlotFocused(UISlot slot)
+		{
+			if (slot == null || (reveal != null && reveal.IsRevealing))
+				return;
+			if (slot.TryGetComponent(out UIDeckChoiceView view) == false || view.TooltipData == null)
+			{
+				HideTooltip();
+				return;
+			}
+			TooltipController controller = ResolveTooltipController();
+			if (controller == null)
+				return;
+			Vector2 anchorPos = ComputeCardTooltipScreenPos((RectTransform)slot.transform);
+			controller.ShowAnchored(view.TooltipData, anchorPos, TooltipMode.Detailed);
+		}
+
+		private void ShowFocusedSlotTooltip()
+		{
+			GameObject current = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+			for (int i = 0; i < deckSelectButtons.Count; i++)
+			{
+				if (deckSelectButtons[i] != null && deckSelectButtons[i].gameObject == current)
+				{
+					OnSlotFocused(deckSelectButtons[i]);
+					return;
+				}
+			}
+		}
+
+		private Vector2 ComputeCardTooltipScreenPos(RectTransform rect)
+		{
+			rect.GetWorldCorners(slotCorners);
+			Canvas rootCanvas = GetComponentInParent<Canvas>();
+			Camera uiCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? rootCanvas.worldCamera : null;
+			Vector2 topRight = RectTransformUtility.WorldToScreenPoint(uiCamera, slotCorners[2]);
+			return new Vector2(topRight.x, topRight.y - 8f);
+		}
+
+		private TooltipController ResolveTooltipController()
+		{
+			if (tooltipController == null)
+				tooltipController = FindAnyObjectByType<TooltipController>(FindObjectsInactive.Include);
+			return tooltipController;
+		}
+
+		private void HideTooltip()
+		{
+			if (tooltipController != null)
+				tooltipController.Hide();
 		}
 
 		private void OnEnable() => UIHideWhileChatting.Request(this, true);
 
-		private void OnDisable() => UIHideWhileChatting.Request(this, false);
+		private void OnDisable()
+		{
+			HideTooltip();
+			UIHideWhileChatting.Request(this, false);
+		}
 
 		private void ApplyNavigation()
 		{

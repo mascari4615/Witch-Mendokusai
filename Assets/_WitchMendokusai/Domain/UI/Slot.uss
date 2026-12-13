@@ -394,13 +394,15 @@
 
 .wm-tooltip {
     position: absolute;
-    background-color: rgb(20, 20, 24);
-    border-color: rgb(227, 227, 230);
-    border-width: 2px;
+    background-color: rgba(14, 16, 23, 0.95);
+    border-color: rgba(212, 204, 184, 0.72);
+    border-width: 1px;
+    border-top-width: 2px;
+    border-top-color: rgba(238, 206, 118, 0.92);
     border-radius: 0;
-    padding: 8px 10px;
-    min-width: 180px;
-    max-width: 300px;
+    padding: 12px 14px;
+    min-width: 230px;
+    max-width: 310px;
     opacity: 0;
     transition-property: opacity;
     transition-duration: 0.08s;
@@ -418,25 +420,135 @@
     margin-bottom: 4px;
 }
 
+.wm-tooltip__icon-box {
+    width: 44px;
+    height: 44px;
+    margin-right: 10px;
+    padding: 4px;
+    background-color: rgba(28, 31, 42, 0.95);
+    border-width: 1px;
+    border-color: rgba(232, 197, 104, 0.65);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
 .wm-tooltip__icon {
-    width: 32px;
-    height: 32px;
-    margin-right: 8px;
+    width: 34px;
+    height: 34px;
     -unity-background-scale-mode: scale-to-fit;
     flex-shrink: 0;
 }
 
-.wm-tooltip__name {
+.wm-tooltip__title-col {
     flex-grow: 1;
-    color: rgb(242, 226, 122);
-    font-size: 17px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.wm-tooltip__name {
+    color: rgb(248, 228, 134);
+    font-size: 18px;
     white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-tooltip__badge {
+    margin-top: 3px;
+    padding: 1px 6px;
+    background-color: rgba(255, 255, 255, 0.09);
+    border-width: 1px;
+    border-color: rgba(232, 197, 104, 0.45);
+    color: rgb(228, 224, 210);
+    font-size: 11px;
+}
+
+.wm-tooltip__badge--new {
+    background-color: rgba(88, 206, 138, 0.22);
+    border-color: rgba(126, 240, 174, 0.8);
+    color: rgb(164, 252, 198);
+}
+
+.wm-tooltip__divider {
+    height: 1px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    background-color: rgba(255, 255, 255, 0.16);
 }
 
 .wm-tooltip__description {
-    color: rgb(241, 241, 243);
-    font-size: 14px;
+    color: rgb(232, 234, 240);
+    font-size: 13px;
     white-space: normal;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-tooltip__section-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.wm-tooltip__section-title {
+    color: rgb(174, 182, 198);
+    font-size: 12px;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-tooltip__section-count {
+    color: rgb(248, 222, 126);
+    font-size: 13px;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-tooltip__upgrade-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.wm-tooltip__upgrade-item {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    padding: 3px;
+    background-color: rgba(24, 26, 34, 0.9);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.18);
+    opacity: 0.48;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-tooltip__upgrade-item--owned {
+    opacity: 1;
+    border-color: rgba(232, 197, 104, 0.72);
+    background-color: rgba(44, 38, 26, 0.92);
+}
+
+.wm-tooltip__upgrade-icon {
+    width: 26px;
+    height: 26px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-tooltip__upgrade-count {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    padding: 0 2px;
+    background-color: rgba(10, 12, 16, 0.85);
+    color: rgb(252, 232, 146);
+    font-size: 10px;
+    margin: 0;
 }
 
 .wm-tooltip__grade {

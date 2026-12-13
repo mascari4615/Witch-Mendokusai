@@ -276,6 +276,17 @@ namespace WitchMendokusai.Tests
 			Assert.Greater(midScale, baseScale);
 			Assert.Greater(highScale, midScale);
 			Assert.LessOrEqual(highScale, 2f);
+
+			Assert.AreEqual("NEW", DeckChoiceTooltipData.FormatUpgradeBadge(true, 0));
+			Assert.AreEqual("강화 5회", DeckChoiceTooltipData.FormatUpgradeBadge(false, 5));
+			WitchMendokusai.Presentation.TooltipView tipRoot = new();
+			DeckChoiceTooltipData tipData = new(null, "반짇고리", "앞쪽을 가위로 싹둑 벤다.", false, 3, new[]
+			{
+				new DeckChoiceTooltipData.UpgradeEntry(null, "강화 A", 2),
+				new DeckChoiceTooltipData.UpgradeEntry(null, "강화 B", 1)
+			});
+			new DeckChoiceTooltipBuilder().Build(tipRoot, tipData, WitchMendokusai.Presentation.TooltipMode.Detailed);
+			Assert.GreaterOrEqual(tipRoot.childCount, 3);
 		}
 	}
 }

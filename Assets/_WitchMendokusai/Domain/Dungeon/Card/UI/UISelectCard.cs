@@ -159,6 +159,7 @@ namespace WitchMendokusai
 
 		protected override void OnInit()
 		{
+			UIDimBlurBackdrop.AttachTo(transform);
 			CardManager cardManager = PanelGroup as CardManager;
 			focusSound = UICardFocusSound.AttachTo(gameObject, selected => chestReward.IsOpen || deckTabs.IsTabButton(selected));
 			reveal = UICardRevealDirector.AttachTo(gameObject, (RectTransform)transform, deckPanelContent);

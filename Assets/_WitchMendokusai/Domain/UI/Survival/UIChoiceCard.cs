@@ -26,6 +26,14 @@ namespace WitchMendokusai
 
 		public SurvivalUITheme Theme => theme;
 
+		public void SetBandVisible(bool visible)
+		{
+			if (band != null)
+				band.gameObject.SetActive(visible);
+			if (bandText != null)
+				bandText.gameObject.SetActive(visible);
+		}
+
 		public void SetKind(SurvivalUIKind newKind)
 		{
 			kind = newKind;

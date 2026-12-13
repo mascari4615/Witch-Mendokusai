@@ -54,6 +54,7 @@ namespace WitchMendokusai
 			RegisterBuilder(typeof(ItemData), new ItemTooltipBuilder());
 			RegisterBuilder(typeof(Building), new BuildingTooltipBuilder());
 			RegisterBuilder(typeof(SlotData), new SlotDataTooltipBuilder());
+			RegisterBuilder(typeof(DeckChoiceTooltipData), new DeckChoiceTooltipBuilder());
 		}
 
 		private void OnEnable()
