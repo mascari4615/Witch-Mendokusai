@@ -296,6 +296,25 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(50f, zoomedCenter.x, 0.01f);
 			Vector2 followShift = GraphPanZoomCanvas.ComputeFollowShift(new Vector2(500f, 0f), Vector2.zero, new Vector2(800f, 600f), 1f, 0.1f);
 			Assert.Greater(followShift.x, 0f);
+
+			DollMastery mastery = new(new[] { 1, 1 });
+			mastery.AddShard(0, 1);
+			mastery.AddShard(1, 1);
+			DollMasteryRun.SetActiveForTest(mastery);
+			try
+			{
+				Assert.IsTrue(DollMasteryRun.IsTrackEligible(0));
+				Assert.IsTrue(DollMasteryRun.IsTrackEligible(1));
+				Assert.IsTrue(DollMasteryRun.TryConfirm(1));
+				Assert.IsFalse(DollMasteryRun.IsTrackEligible(0));
+				Assert.IsTrue(DollMasteryRun.IsTrackEligible(1));
+				Assert.IsFalse(DollMasteryRun.TryConfirm(0));
+				Assert.IsFalse(DollMasteryRun.TryConfirm(1));
+			}
+			finally
+			{
+				DollMasteryRun.SetActiveForTest(null);
+			}
 		}
 	}
 }

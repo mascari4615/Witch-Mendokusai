@@ -142,7 +142,7 @@ namespace WitchMendokusai
 			}
 			playerProvider.CurrentObject.ApplyFormTint(form.BodyTint);
 			if (form.ConfirmMasteryTrack != DollMastery.NO_TRACK)
-				DollMasteryRun.Confirm(form.ConfirmMasteryTrack);
+				DollMasteryRun.TryConfirm(form.ConfirmMasteryTrack);
 			PlayFormTransform(form);
 			Debug.Log($"[DollForm] {form.Key} ({form.DisplayName})");
 		}

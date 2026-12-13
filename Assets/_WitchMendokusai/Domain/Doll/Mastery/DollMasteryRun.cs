@@ -79,7 +79,11 @@ namespace WitchMendokusai
 			return grant;
 		}
 
-		public static bool IsTrackReady(int track) => active != null && track < active.TrackCount && active.IsReady(track);
+		public static bool IsTrackReady(int track) => active != null && track >= 0 && track < active.TrackCount && active.IsReady(track);
+
+		// 아직 확정 전이면 준비된 막대 허용, 이미 확정된 뒤에는 확정된 갈래만 허용 (반대 갈래 변신 카드 재등장 방지)
+		public static bool IsTrackEligible(int track)
+			=> IsTrackReady(track) && (active.AcceptsShards || active.ConfirmedTrack == track);
 
 		// 막대가 이번에 찼으면 true
 		public static bool AddShard(int track, int amount)
@@ -100,6 +104,27 @@ namespace WitchMendokusai
 			active.Confirm(track);
 			Version++;
 			Debug.Log($"[Mastery] 막대 {track} 로 확정");
+		}
+
+		// 이미 확정된 상태에서 중복 확정이 들어오면 예외로 카드 선택 흐름을 멈추지 않고 안전하게 무시
+		public static bool TryConfirm(int track)
+		{
+			if (active == null)
+				return false;
+			if (active.AcceptsShards == false)
+			{
+				Debug.LogWarning($"[Mastery] 이미 막대 {active.ConfirmedTrack} 로 확정되어 막대 {track} 중복 확정 건너뜀");
+				return false;
+			}
+			if (active.IsReady(track) == false)
+			{
+				Debug.LogWarning($"[Mastery] 막대 {track} 미충족으로 확정 건너뜀");
+				return false;
+			}
+			active.Confirm(track);
+			Version++;
+			Debug.Log($"[Mastery] 막대 {track} 로 확정");
+			return true;
 		}
 
 		public static void SetActiveForTest(DollMastery mastery)

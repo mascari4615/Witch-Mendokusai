@@ -73,7 +73,7 @@ namespace WitchMendokusai
 			&& ChoiceRequirements.All(requirement => requirement.IsMet(selectedCards))
 			&& (ExclusiveGroup == null || Tree.IsExcluded(this, selectedCards) == false)
 			&& RequiredBundles.All(bundle => Tree.IsBundleFinished(bundle, selectedCards))
-			&& (RequiredMasteryTrack == DollMastery.NO_TRACK || DollMasteryRun.IsTrackReady(RequiredMasteryTrack));
+			&& (RequiredMasteryTrack == DollMastery.NO_TRACK || DollMasteryRun.IsTrackEligible(RequiredMasteryTrack));
 
 		public SkillTreeNodeState State(IReadOnlyList<CardData> selectedCards)
 		{
