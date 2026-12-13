@@ -77,15 +77,73 @@ namespace WitchMendokusai
 				deckTreeLabel = deckTreeButton.GetComponentInChildren<TextMeshProUGUI>(true);
 				if (deckTreeLabel != null)
 				{
-					// 복제된 차단 아이콘 제거 후 깔끔한 라벨 표시
+					// 복제된 UITermIcon 컴포넌트와 아이콘 자식 제거 + 왼쪽 여백 초기화 (NRE 및 텍스트 겹침 방지)
+					if (deckTreeLabel.TryGetComponent(out UITermIcon clonedIcon))
+						Destroy(clonedIcon);
 					for (int i = deckTreeLabel.transform.childCount - 1; i >= 0; i--)
 						Destroy(deckTreeLabel.transform.GetChild(i).gameObject);
+					deckTreeLabel.margin = Vector4.zero;
+					deckTreeLabel.alignment = TextAlignmentOptions.Center;
 					deckTreeLabel.text = "덱 / 스킬트리";
 				}
 			}
 			deckTreeButton.gameObject.SetActive(true);
 			deckTreeButton.interactable = true;
+			LayoutActionButtonsCentered();
 			ApplyNavigation();
+		}
+
+		// 사이드 패널 숨김 상태에서 제목과 하단 액션 버튼 줄을 화면 중앙에 겹침 없이 정렬
+		public void CenterLayoutForFullscreen()
+		{
+			if (title != null)
+			{
+				RectTransform titleRect = title.rectTransform;
+				titleRect.anchoredPosition = new Vector2(0f, titleRect.anchoredPosition.y);
+				title.alignment = TextAlignmentOptions.Center;
+			}
+			RectTransform rowRect = transform as RectTransform;
+			if (rowRect != null)
+				rowRect.anchoredPosition = new Vector2(0f, rowRect.anchoredPosition.y);
+			LayoutActionButtonsCentered();
+		}
+
+		private void LayoutActionButtonsCentered()
+		{
+			List<Button> activeButtons = new(4);
+			if (rerollButton != null && rerollButton.gameObject.activeSelf)
+				activeButtons.Add(rerollButton);
+			if (skipButton != null && skipButton.gameObject.activeSelf)
+				activeButtons.Add(skipButton);
+			if (banButton != null && banButton.gameObject.activeSelf)
+				activeButtons.Add(banButton);
+			if (deckTreeButton != null && deckTreeButton.gameObject.activeSelf)
+				activeButtons.Add(deckTreeButton);
+			if (activeButtons.Count <= 1)
+				return;
+
+			Transform parent = activeButtons[0].transform.parent;
+			if (parent != null && parent.TryGetComponent(out HorizontalLayoutGroup _))
+			{
+				if (parent is RectTransform parentRect)
+					parentRect.anchoredPosition = new Vector2(0f, parentRect.anchoredPosition.y);
+				return;
+			}
+
+			RectTransform sample = (RectTransform)activeButtons[0].transform;
+			float btnWidth = sample.sizeDelta.x > 1f ? sample.sizeDelta.x : (sample.rect.width > 1f ? sample.rect.width : 170f);
+			float gap = 18f;
+			float stride = btnWidth + gap;
+			float startX = -((activeButtons.Count - 1) * stride) * 0.5f;
+			float baseY = sample.anchoredPosition.y;
+			for (int i = 0; i < activeButtons.Count; i++)
+			{
+				RectTransform btnRect = (RectTransform)activeButtons[i].transform;
+				btnRect.anchorMin = new Vector2(0.5f, btnRect.anchorMin.y);
+				btnRect.anchorMax = new Vector2(0.5f, btnRect.anchorMax.y);
+				btnRect.pivot = new Vector2(0.5f, btnRect.pivot.y);
+				btnRect.anchoredPosition = new Vector2(startX + i * stride, baseY);
+			}
 		}
 
 		private void OnDeckTreeClicked()

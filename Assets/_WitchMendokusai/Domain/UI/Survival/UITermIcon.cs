@@ -53,6 +53,8 @@ namespace WitchMendokusai
 
 		private void LateUpdate()
 		{
+			if (label == null || image == null || theme == null || iconRect == null)
+				return;
 			string text = label.text;
 			bool hasText = string.IsNullOrEmpty(text) == false;
 			if (image.enabled != hasText)

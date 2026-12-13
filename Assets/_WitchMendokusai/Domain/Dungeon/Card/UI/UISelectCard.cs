@@ -175,6 +175,7 @@ namespace WitchMendokusai
 			actions.SetDeckTreeAction(OpenFullscreenDeckTree);
 			if (deckTabs != null)
 				deckTabs.gameObject.SetActive(false);
+			CenterCardSelectionLayout();
 			chestReward.Bind(cardManager);
 			for (int i = 0; i < cardSelectButtons.Count; i++)
 			{
@@ -210,10 +211,24 @@ namespace WitchMendokusai
 			}
 		}
 		
+		private void CenterCardSelectionLayout()
+		{
+			if (deckTabs != null && deckTabs.gameObject.activeInHierarchy)
+				return;
+			if (deckPanelContent is RectTransform contentRect)
+			{
+				contentRect.anchoredPosition = new Vector2(0f, contentRect.anchoredPosition.y);
+				contentRect.localScale = Vector3.one * 1.1f;
+			}
+			if (actions != null)
+				actions.CenterLayoutForFullscreen();
+		}
+
 		private void OnEnable()
 		{
 			UIHideWhileChatting.Request(this, true);
 			RegisterCardHotkeys();
+			CenterCardSelectionLayout();
 		}
 
 		private void OpenFullscreenDeckTree()
