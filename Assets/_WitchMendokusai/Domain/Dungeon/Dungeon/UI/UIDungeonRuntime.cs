@@ -390,7 +390,7 @@ namespace WitchMendokusai
 		{
 			if (equipmentId == DamageInfo.NO_DATA_ID)
 				return "스킬";
-			EquipmentData data = SOHelper.Get<EquipmentData>(equipmentId);
+			SOHelper.TryGet(equipmentId, out EquipmentData data);
 			return data != null && string.IsNullOrEmpty(data.Name) == false ? data.Name : "기타";
 		}
 
