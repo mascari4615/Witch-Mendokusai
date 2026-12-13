@@ -28,7 +28,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _L0:
-        m_Texture: {fileID: 2800000, guid: b10d7a6a383ace54b8a6912d594d4463, type: 3}
+        m_Texture: {fileID: 2800000, guid: b46919e4304644b5ad10b2639fc3097f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _L1:
@@ -64,7 +64,7 @@ Material:
     - _WallOn: 0
     - _WallTile: 3.2
     m_Colors:
-    - _GrassTint: {r: 0.98, g: 1.03, b: 0.91, a: 1}
+    - _GrassTint: {r: 0.8, g: 0.9, b: 0.56, a: 1}
     - _PatchDark: {r: 0.7, g: 0.89, b: 0.91, a: 1}
     - _PatchLight: {r: 1.25, g: 1.2, b: 0.82, a: 1}
     - _PathTint: {r: 1.05, g: 0.92, b: 0.88, a: 1}

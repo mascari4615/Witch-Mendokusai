@@ -72,6 +72,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		Building = 0,
 		Decor = 1,
 		Path = 2,
+		// 한 단 올린 땅. 1x1 길과 꾸밈이 위에 올라감
+		Step = 3,
 	}
 
 	// 거절 사유. 화면 글은 표현 층 담당

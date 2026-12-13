@@ -184,7 +184,22 @@ namespace WitchMendokusai
 			if (view == null)
 				return false;
 			Ray ray = view.ScreenPointToRay(screenPosition);
-			Plane plane = new(Vector3.up, transform.position);
+			// 언덕 윗면을 먼저 봄. 그 높이에서 닿은 칸이 언덕이 아니면 바닥 칸
+			if (TryCellAt(ray, stepHeight, out Vector2Int raised) && Sim.IsRaised(raised.x, raised.y))
+			{
+				cell = raised;
+				return true;
+			}
+			if (TryCellAt(ray, 0f, out Vector2Int ground) == false)
+				return false;
+			cell = ground;
+			return true;
+		}
+
+		private bool TryCellAt(Ray ray, float height, out Vector2Int cell)
+		{
+			cell = default;
+			Plane plane = new(Vector3.up, transform.position + Vector3.up * height);
 			if (plane.Raycast(ray, out float distance) == false)
 				return false;
 			Vector3 local = transform.InverseTransformPoint(ray.GetPoint(distance));
@@ -288,7 +303,8 @@ namespace WitchMendokusai
 				HomesteadResult made = Sim.Put(held.Id, corner.x, corner.y, heldTurn, out PlacedPiece placed);
 				if (Refuse(made))
 					return;
-				undo.Push(() => Sim.RemovePiece(placed.Uid));
+				// 거뒀다 되살리면 Uid 가 바뀌므로 자리로 찾음
+				undo.Push(() => RemovePlaced(placed.Id, placed.X, placed.Z));
 				UiSfx.Play(UiSfxEvent.Confirm);
 				RefreshBuildHud();
 				return;
@@ -308,6 +324,13 @@ namespace WitchMendokusai
 			UiSfx.Play(UiSfxEvent.Confirm);
 			ShowGrid(true);
 			RefreshBuildHud();
+		}
+
+		private void RemovePlaced(string id, int x, int z)
+		{
+			PlacedPiece piece = Sim.State.Village.Find(candidate => candidate.Id == id && candidate.X == x && candidate.Z == z);
+			if (piece != null)
+				Sim.RemovePiece(piece.Uid);
 		}
 
 		private bool Refuse(HomesteadResult result)
@@ -345,6 +368,12 @@ namespace WitchMendokusai
 		{
 			if (piece == null)
 				return;
+			PlaceableKind kind = Sim.PlaceableOf(piece).Kind;
+			if (kind == PlaceableKind.Path || kind == PlaceableKind.Step)
+			{
+				liftedTileUid = visible ? 0 : piece.Uid;
+				RefreshGroundCells();
+			}
 			if (decorBodies.TryGetValue(piece.Uid, out (string Look, GameObject Body) decor))
 				decor.Body.SetActive(visible);
 			else if (siteBodies.TryGetValue(piece.Id, out (string Look, GameObject Body) site))
@@ -452,6 +481,17 @@ namespace WitchMendokusai
 				heldBody.transform.SetLocalPositionAndRotation(CenterOf(held, corner.x, corner.y, heldTurn), FacingOf(heldTurn));
 		}
 
+		private float HighestLevel(Vector2Int corner, int width, int depth)
+		{
+			float highest = 0f;
+			for (int x = 0; x < width; x++)
+			{
+				for (int z = 0; z < depth; z++)
+					highest = Mathf.Max(highest, LevelAt(corner.x + x, corner.y + z));
+			}
+			return highest;
+		}
+
 		private void ShowFootprint(Vector2Int corner, int width, int depth, Color color)
 		{
 			if (footprint == null)
@@ -467,7 +507,7 @@ namespace WitchMendokusai
 				plate.sharedMaterial = LineMaterial;
 				plate.shadowCastingMode = ShadowCastingMode.Off;
 			}
-			footprint.transform.localPosition = new Vector3(corner.x, footprintHeight, corner.y);
+			footprint.transform.localPosition = new Vector3(corner.x, HighestLevel(corner, width, depth) + footprintHeight, corner.y);
 			footprint.transform.localScale = new Vector3(width, 1f, depth);
 			footprintMesh.SetColors(new[] { color, color, color, color });
 		}

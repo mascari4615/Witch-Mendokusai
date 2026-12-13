@@ -50,7 +50,8 @@ namespace WitchMendokusai.Tests
 		{
 			List<PathQuarter> quarters = Build((0, 0), (1, 1));
 			Assert.That(quarters.Count(quarter => quarter.Shape == PathShape.InnerFillet), Is.EqualTo(2));
-			Assert.That(quarters.Count(quarter => quarter.Shape == PathShape.OuterCorner), Is.EqualTo(8));
+			Assert.That(quarters.Count(quarter => quarter.Shape == PathShape.OuterCorner), Is.EqualTo(6));
+			Assert.That(ShapeAt(quarters, 0, 0, 1, 1), Is.EqualTo(PathShape.Full));
 		}
 	}
 }

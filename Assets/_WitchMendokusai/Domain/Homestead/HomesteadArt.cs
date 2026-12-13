@@ -63,6 +63,9 @@ namespace WitchMendokusai
 		[field: SerializeField] public Material SpriteMaterial { get; private set; }
 		[field: SerializeField] public Material Sky { get; private set; }
 		[field: SerializeField] public Material Shaft { get; private set; }
+		// 마을 칸 조각. 길 바닥과 언덕 옆면
+		[field: SerializeField] public Material TileSoil { get; private set; }
+		[field: SerializeField] public Material TileCliff { get; private set; }
 
 		private static HomesteadArt instance;
 

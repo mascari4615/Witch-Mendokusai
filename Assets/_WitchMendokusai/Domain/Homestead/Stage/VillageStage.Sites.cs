@@ -85,8 +85,9 @@ namespace WitchMendokusai
 
 		private Vector3 CenterOf(PlacedPiece piece) => CenterOf(Sim.PlaceableOf(piece), piece.X, piece.Z, piece.Turn);
 
-		private static Vector3 CenterOf(PlaceableDef placeable, int x, int z, int turn) =>
-			new(x + VillageRules.WidthOf(placeable, turn) * 0.5f, 0f, z + VillageRules.DepthOf(placeable, turn) * 0.5f);
+		// 언덕 위에 놓인 것은 그만큼 올라감. 건물은 언덕에 못 놓아 늘 0
+		private Vector3 CenterOf(PlaceableDef placeable, int x, int z, int turn) =>
+			new(x + VillageRules.WidthOf(placeable, turn) * 0.5f, placeable.Kind == PlaceableKind.Step ? 0f : LevelAt(x, z), z + VillageRules.DepthOf(placeable, turn) * 0.5f);
 
 		private static Quaternion FacingOf(int turn) => Quaternion.Euler(0f, turn * 90f, 0f);
 
@@ -160,24 +161,35 @@ namespace WitchMendokusai
 			RefreshLamps();
 		}
 
-		private static string LookOf(PlacedPiece piece, string look) => $"{look}@{piece.X},{piece.Z},{piece.Turn}";
+		private string LookOf(PlacedPiece piece, string look) => $"{look}@{piece.X},{piece.Z},{piece.Turn},{LevelAt(piece.X, piece.Z)}";
 
+		// 길과 언덕은 칸 조각 (VillageStage.Tiles) 이 그림. 바닥에는 풀을 접을 칸과 밟힌 칸만 알림
 		private void RefreshGroundCells()
 		{
-			HashSet<Vector2Int> dirt = new();
+			HashSet<Vector2Int> covered = new();
 			HashSet<Vector2Int> bare = new();
+			HashSet<(int X, int Z)> paths = new();
+			HashSet<(int X, int Z)> steps = new();
 			foreach (PlacedPiece piece in Sim.State.Village)
 			{
+				// 집어 든 길과 언덕은 원래 자리에서 걷음
+				if (piece.Uid == liftedTileUid)
+					continue;
 				PlaceableDef placeable = Sim.PlaceableOf(piece);
-				// 돌길도 바닥은 흙길로 칠한다. 돌이 드문드문해서 빈 바닥이 풀색 섞인 흙으로 보이면 포석이 흩어져 보임
-				HashSet<Vector2Int> cells = piece.Id == "path_dirt" || piece.Id == "path_stone" ? dirt : bare;
+				if (placeable.Kind == PlaceableKind.Step)
+					steps.Add((piece.X, piece.Z));
+				// 돌길도 흙 바닥을 깔고 그 위에 포석 모델이 놓임
+				if (placeable.Kind == PlaceableKind.Path)
+					paths.Add((piece.X, piece.Z));
+				HashSet<Vector2Int> cells = placeable.Kind == PlaceableKind.Path || placeable.Kind == PlaceableKind.Step ? covered : bare;
 				for (int x = 0; x < VillageRules.WidthOf(placeable, piece.Turn); x++)
 				{
 					for (int z = 0; z < VillageRules.DepthOf(placeable, piece.Turn); z++)
 						cells.Add(new Vector2Int(piece.X + x, piece.Z + z));
 				}
 			}
-			ground.SetCells(dirt, bare);
+			ground.SetCells(covered, bare);
+			RefreshTiles(paths, steps);
 		}
 
 		private bool IsNight => manager.Hour >= lampOnHour || manager.Hour < lampOffHour;

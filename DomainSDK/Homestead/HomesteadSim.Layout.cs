@@ -26,19 +26,36 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		public PlaceableDef PlaceableOf(PlacedPiece piece) => Catalog.Get<PlaceableDef>(piece.Id);
 
-		// 위층부터. 길 위의 꾸밈을 먼저
+		// 언덕 칸인지
+		public bool IsRaised(int x, int z) =>
+			State.Village.Exists(piece => piece.X == x && piece.Z == z && PlaceableOf(piece).Kind == PlaceableKind.Step);
+
+		// 위층부터. 꾸밈, 길, 언덕 순
 		public PlacedPiece PieceAt(int x, int z)
 		{
 			PlacedPiece found = null;
 			foreach (PlacedPiece piece in State.Village)
 			{
 				PlaceableDef placeable = PlaceableOf(piece);
-				if (VillageRules.Covers(placeable, piece, x, z) && (found == null || placeable.Kind != PlaceableKind.Path))
+				if (VillageRules.Covers(placeable, piece, x, z) && (found == null || LayerOf(placeable.Kind) > LayerOf(PlaceableOf(found).Kind)))
 				{
 					found = piece;
 				}
 			}
 			return found;
+		}
+
+		private static int LayerOf(PlaceableKind kind)
+		{
+			switch (kind)
+			{
+				case PlaceableKind.Step:
+					return 0;
+				case PlaceableKind.Path:
+					return 1;
+				default:
+					return 2;
+			}
 		}
 
 		// 처음이면 정해진 배치 그대로. 뒤에 건물이 늘면 빠진 것만 빈자리에

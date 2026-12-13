@@ -37,6 +37,8 @@ MonoBehaviour:
   <SpriteMaterial>k__BackingField: {fileID: 2100000, guid: 498f73d56bb87ab4cb040563514df458, type: 2}
   <Sky>k__BackingField: {fileID: 2100000, guid: 55da0a3d7dd599da6e09e5edc67a779b, type: 2}
   <Shaft>k__BackingField: {fileID: 2100000, guid: e9df3cb527d0a10b73219eae44f34454, type: 2}
+  <TileSoil>k__BackingField: {fileID: 2100000, guid: 5067c644e9994fe398f205ead31b66eb, type: 2}
+  <TileCliff>k__BackingField: {fileID: 2100000, guid: 8de61180445d4a0e99a85939592e4acb, type: 2}
   animals:
   - Id: hen
     Frames:

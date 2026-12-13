@@ -120,6 +120,7 @@
 		{"Id": "trial", "Name": "시련소", "Kind": "Building", "Width": 4, "Depth": 4},
 		{"Id": "path_dirt", "Name": "흙길", "Kind": "Path", "Width": 1, "Depth": 1, "TownHall": 1, "Cost": {"Nyang": 0, "Goods": {}}, "Models": []},
 		{"Id": "path_stone", "Name": "돌길", "Kind": "Path", "Width": 1, "Depth": 1, "TownHall": 1, "Cost": {"Nyang": 0, "Goods": {"stone": 1}}, "Models": ["StonePath", "StonePathB"]},
+		{"Id": "ground_step", "Name": "언덕", "Kind": "Step", "Width": 1, "Depth": 1, "TownHall": 1, "Cost": {"Nyang": 0, "Goods": {}}, "Models": []},
 		{"Id": "wall_stone", "Name": "돌담", "Kind": "Decor", "Width": 1, "Depth": 1, "TownHall": 1, "Cost": {"Nyang": 0, "Goods": {"stone": 2}}, "Models": ["StoneWall", "StoneWallB"]},
 		{"Id": "fence", "Name": "울타리", "Kind": "Decor", "Width": 1, "Depth": 1, "TownHall": 1, "Cost": {"Nyang": 0, "Goods": {"wood": 1}}, "Models": ["Fence"]},
 		{"Id": "lamp", "Name": "등", "Kind": "Decor", "Width": 1, "Depth": 1, "TownHall": 1, "Cost": {"Nyang": 0, "Goods": {"wood": 2, "coal": 1}}, "Models": ["Lamp"]},

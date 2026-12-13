@@ -85,8 +85,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				return PathShape.EdgeZ;
 			if (besideZ)
 				return PathShape.EdgeX;
-			// 대각선 칸만 있어도 모서리는 둥글게. 이음은 옆 빈 칸의 채움이 함
-			return PathShape.OuterCorner;
+			// 대각선으로 닿은 모서리를 깎으면 가운데에 별 모양 구멍이 남음. 채우고 둥글림은 옆 빈 칸의 채움이 함
+			return cells.Contains((cell.X + signX, cell.Z + signZ)) ? PathShape.Full : PathShape.OuterCorner;
 		}
 	}
 }

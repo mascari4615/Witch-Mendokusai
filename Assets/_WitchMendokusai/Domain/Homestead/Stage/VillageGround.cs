@@ -103,6 +103,9 @@ namespace WitchMendokusai
 			generated.Clear();
 		}
 
+		// 언덕 윗면이 바닥과 같은 칠을 쓰도록 내줌
+		public MeshRenderer FloorRenderer { get; private set; }
+
 		public void AddPath(Vector2 from, Vector2 to) => paths.Add((from, to));
 
 		// 풀을 비우고 흙을 밟힌 자리
@@ -169,6 +172,7 @@ namespace WitchMendokusai
 			floor.AddComponent<MeshFilter>().sharedMesh = mesh;
 			MeshRenderer floorRenderer = floor.AddComponent<MeshRenderer>();
 			floorRenderer.sharedMaterial = terrainMaterial;
+			FloorRenderer = floorRenderer;
 			floorRenderer.shadowCastingMode = ShadowCastingMode.Off;
 			BoxCollider box = floor.AddComponent<BoxCollider>();
 			box.center = new Vector3(paintArea.center.x, -0.5f, paintArea.center.y);

@@ -15,18 +15,26 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public static bool IsInside(VillageAreaDef area, PlaceableDef placeable, int x, int z, int turn) =>
 			x >= area.X && z >= area.Z && x + WidthOf(placeable, turn) <= area.X + area.Width && z + DepthOf(placeable, turn) <= area.Z + area.Depth;
 
-		// 길 위의 꾸밈만 겹칠 수 있음
-		public static bool CanShare(PlaceableKind first, PlaceableKind second) =>
-			(first == PlaceableKind.Path && second == PlaceableKind.Decor) || (first == PlaceableKind.Decor && second == PlaceableKind.Path);
+		// 길 위의 꾸밈, 언덕 위의 한 칸짜리 길과 꾸밈만 겹칠 수 있음
+		public static bool CanShare(PlaceableDef first, PlaceableDef second) =>
+			(first.Kind == PlaceableKind.Path && second.Kind == PlaceableKind.Decor) || (first.Kind == PlaceableKind.Decor && second.Kind == PlaceableKind.Path)
+			|| IsOnStep(first, second) || IsOnStep(second, first);
+
+		private static bool IsOnStep(PlaceableDef upper, PlaceableDef lower) =>
+			lower.Kind == PlaceableKind.Step && (upper.Kind == PlaceableKind.Path || upper.Kind == PlaceableKind.Decor) && upper.Width == 1 && upper.Depth == 1;
 
 		public static bool Collides(PlaceableDef firstDef, PlacedPiece first, PlaceableDef secondDef, PlacedPiece second)
 		{
-			if (CanShare(firstDef.Kind, secondDef.Kind))
+			if (CanShare(firstDef, secondDef))
 			{
 				return false;
 			}
-			return first.X < second.X + WidthOf(secondDef, second.Turn) && second.X < first.X + WidthOf(firstDef, first.Turn)
-				&& first.Z < second.Z + DepthOf(secondDef, second.Turn) && second.Z < first.Z + DepthOf(firstDef, first.Turn);
+			// 언덕은 건물에서 한 칸 띄움. 문 앞과 건물 둘레 자리가 벽에 묻히지 않게
+			bool keepsGap = (firstDef.Kind == PlaceableKind.Step && secondDef.Kind == PlaceableKind.Building)
+				|| (firstDef.Kind == PlaceableKind.Building && secondDef.Kind == PlaceableKind.Step);
+			int gap = keepsGap ? 1 : 0;
+			return first.X < second.X + WidthOf(secondDef, second.Turn) + gap && second.X < first.X + WidthOf(firstDef, first.Turn) + gap
+				&& first.Z < second.Z + DepthOf(secondDef, second.Turn) + gap && second.Z < first.Z + DepthOf(firstDef, first.Turn) + gap;
 		}
 
 		public static bool Covers(PlaceableDef placeable, PlacedPiece piece, int x, int z) =>

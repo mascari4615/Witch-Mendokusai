@@ -11,7 +11,6 @@ namespace WitchMendokusai
 
 		[Header("Cells")]
 		[SerializeField] private float cellPathNoise = 0.22f;
-		[SerializeField] private Vector2 cellPathRange = new(0.02f, 0.34f);
 		[SerializeField] private Vector2 cellWornRange = new(0f, 0.9f);
 		[SerializeField, Range(0f, 1f)] private float cellWorn = 0.5f;
 		[SerializeField] private float grassMargin = 0.06f;
@@ -25,7 +24,7 @@ namespace WitchMendokusai
 		}
 
 		private readonly List<GrassPatch> grassPatches = new();
-		private HashSet<Vector2Int> pathCells = new();
+		private HashSet<Vector2Int> coveredCells = new();
 		private HashSet<Vector2Int> bareCells = new();
 		private Color32[] shownPixels;
 
@@ -35,19 +34,19 @@ namespace WitchMendokusai
 			grassPatches.Add(new GrassPatch { Mesh = mesh, Home = mesh.vertices, Stride = stride, Area = Rect.MinMaxRect(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z) });
 		}
 
-		// path 는 흙길 칸, bare 는 건물과 꾸밈 아래라 풀이 없는 칸
-		public void SetCells(HashSet<Vector2Int> path, HashSet<Vector2Int> bare)
+		// covered 는 길과 언덕이 덮는 칸 (풀만 접음), bare 는 건물과 꾸밈 아래라 풀이 없고 밟힌 칸
+		public void SetCells(HashSet<Vector2Int> covered, HashSet<Vector2Int> bare)
 		{
-			HashSet<Vector2Int> changed = new(path);
-			changed.SymmetricExceptWith(pathCells);
 			HashSet<Vector2Int> changedBare = new(bare);
 			changedBare.SymmetricExceptWith(bareCells);
+			HashSet<Vector2Int> changed = new(covered);
+			changed.SymmetricExceptWith(coveredCells);
 			changed.UnionWith(changedBare);
 			if (changed.Count == 0)
 				return;
-			pathCells = path;
+			coveredCells = covered;
 			bareCells = bare;
-			Repaint(changed);
+			Repaint(changedBare);
 			FoldGrass(changed);
 		}
 
@@ -73,10 +72,9 @@ namespace WitchMendokusai
 				float x = paintArea.xMin + (pixel % paintResolution + 0.5f) * texel;
 				float z = paintArea.yMin + (pixel / paintResolution + 0.5f) * texel;
 				Color32 ground = controlPixels[pixel];
-				float path = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(cellPathRange.x, cellPathRange.y, CellDistance(pathCells, x, z) + edgeNoise[pixel] * cellPathNoise));
-				float worn = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(cellWornRange.x, cellWornRange.y, CellDistance(bareCells, x, z) + edgeNoise[pixel] * cellPathNoise))) * cellWorn * (1f - path);
-				float keep = 1f - Mathf.Max(path, worn);
-				shownPixels[pixel] = new Color32((byte)(ground.r * keep), (byte)Mathf.Min(255f, ground.g * keep + worn * (255f - ground.a)), (byte)Mathf.Min(255f, ground.b * keep + path * (255f - ground.a)), ground.a);
+				float worn = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(cellWornRange.x, cellWornRange.y, CellDistance(bareCells, x, z) + edgeNoise[pixel] * cellPathNoise))) * cellWorn;
+				float keep = 1f - worn;
+				shownPixels[pixel] = new Color32((byte)(ground.r * keep), (byte)Mathf.Min(255f, ground.g * keep + worn * (255f - ground.a)), (byte)(ground.b * keep), ground.a);
 			}
 			control.SetPixels32(shownPixels);
 			control.Apply(false);
@@ -121,7 +119,7 @@ namespace WitchMendokusai
 			}
 		}
 
-		private bool IsBare(float x, float z) => CellDistance(bareCells, x, z) < grassMargin || CellDistance(pathCells, x, z) < grassMargin;
+		private bool IsBare(float x, float z) => CellDistance(bareCells, x, z) < grassMargin || CellDistance(coveredCells, x, z) < grassMargin;
 
 		private static bool Touches(Rect area, HashSet<Vector2Int> cells)
 		{
