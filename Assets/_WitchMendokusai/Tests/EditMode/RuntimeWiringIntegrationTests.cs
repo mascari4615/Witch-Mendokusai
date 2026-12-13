@@ -241,5 +241,23 @@ namespace WitchMendokusai.Tests
 			result.Add(new DialogueGraphIssue(DialogueGraphIssueKind.UnreachableNode, WitchMendokusai.NodeGraph.NodeGraphIssueSeverity.Warning, "unreachable"));
 			Assert.AreEqual("오류 1건, 경고 1건", result.FormatSummary());
 		}
+
+		[Test]
+		public void BossHpTrailPhaseLabelAndTelegraphUrgencyCueWork()
+		{
+			Assert.AreEqual(0.8f, UIBossHpBar.ComputeDamageTrailFill(0.8f, 0.5f, 0.1f, 1f, 0.1f), 0.001f);
+			Assert.AreEqual(0.7f, UIBossHpBar.ComputeDamageTrailFill(0.8f, 0.5f, 0f, 1f, 0.1f), 0.001f);
+			Assert.AreEqual(0.5f, UIBossHpBar.ComputeDamageTrailFill(0.55f, 0.5f, 0f, 1f, 0.2f), 0.001f);
+			Assert.AreEqual(0.9f, UIBossHpBar.ComputeDamageTrailFill(0.6f, 0.9f, 0.2f, 1f, 0.1f), 0.001f);
+
+			Assert.AreEqual("슬라임 킹", UIBossHpBar.FormatBossNameWithPhase("슬라임 킹", 1));
+			Assert.AreEqual("슬라임 킹  [PHASE 2]", UIBossHpBar.FormatBossNameWithPhase("슬라임 킹", 2));
+			Assert.AreEqual("[PHASE 3]", UIBossHpBar.FormatBossNameWithPhase(string.Empty, 3));
+
+			Assert.IsTrue(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 0.8f, 0.78f, 0.9f));
+			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.8f, 0.9f, 0.78f, 0.9f));
+			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 0.8f, 0.78f, 0.3f));
+			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 1f, 1f, 0.9f));
+		}
 	}
 }

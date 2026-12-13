@@ -152,6 +152,8 @@ namespace WitchMendokusai
 
 			float seconds = context.Seconds > 0f ? context.Seconds : defaultSeconds;
 			float elapsed = 0f;
+			float previousProgress = 0f;
+			bool urgencyCuePlayed = false;
 			if (style.PlaySfx)
 				CombatSfx.Play(CombatSfxEvent.TelegraphCharge, GetSoundPosition(context, hasFollow));
 			while (elapsed < seconds)
@@ -167,7 +169,15 @@ namespace WitchMendokusai
 				// 등장: 가장자리가 그려지면서 작은 크기에서 제 크기로 (끝이 느려지는 곡선)
 				float appearEased = 1f - (1f - appear) * (1f - appear);
 				plate.transform.localScale = Vector3.Scale(fullScale, new Vector3(Mathf.Lerp(style.AppearStartScale, 1f, appearEased), 1f, Mathf.Lerp(style.AppearStartScale, 1f, appearEased)));
-				ApplyProperties(plateRenderer, context, halfSize, plateSize, style.FillCurve.Evaluate(elapsed / seconds), 0f, 0f, appearEased, Mathf.Clamp01(appear * 2f));
+				float currentProgress = Mathf.Clamp01(style.FillCurve.Evaluate(elapsed / seconds));
+				if (urgencyCuePlayed == false && ShouldTriggerUrgencyCue(previousProgress, currentProgress, style.UrgencyThreshold, seconds))
+				{
+					urgencyCuePlayed = true;
+					if (style.PlaySfx && (SurvivalFeel.Instance == null || SurvivalFeel.Instance.TakeSound("telegraph_urgent")))
+						CombatSfx.Play(CombatSfxEvent.Warning, GetSoundPosition(context, hasFollow), 1.35f, 0.55f);
+				}
+				previousProgress = currentProgress;
+				ApplyProperties(plateRenderer, context, halfSize, plateSize, currentProgress, 0f, 0f, appearEased, Mathf.Clamp01(appear * 2f));
 				yield return null;
 				elapsed += Time.deltaTime;
 			}
@@ -211,6 +221,14 @@ namespace WitchMendokusai
 			=> SpawnSites.TryFloorBelow(origin + Vector3.up * groundProbeLift, out SpawnSite floor) ? floor.Ground.y + liftHeight : fallbackHeight;
 
 		private static Vector3 GetSoundPosition(CombatFxContext context, bool hasFollow) => hasFollow ? context.Follow.position : context.Position;
+
+		// 발동 임박 구간 진입 순간 경고음 재생 여부 판정 (짧은 예고 제외)
+		public static bool ShouldTriggerUrgencyCue(float previousProgress, float currentProgress, float threshold, float durationSeconds)
+		{
+			if (durationSeconds < 0.45f || threshold <= 0f || threshold >= 1f)
+				return false;
+			return previousProgress < threshold && currentProgress >= threshold;
+		}
 
 		private static bool IsAlive(Transform follow) => follow != null && follow.gameObject.activeInHierarchy;
 

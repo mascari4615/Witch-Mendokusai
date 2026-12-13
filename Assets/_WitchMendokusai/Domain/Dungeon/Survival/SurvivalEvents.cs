@@ -44,6 +44,14 @@ namespace WitchMendokusai
 		public Monster Monster;
 	}
 
+	// 보스 체력 페이즈 전환 순간
+	public struct BossPhaseChangedEvent
+	{
+		public Monster Monster;
+		public int PhaseNumber;
+		public int TotalPhases;
+	}
+
 	// 갇힌 사람을 구함. 던전은 누구인지 모르고 열쇠만 전함. 마을 (HomesteadManager) 이 받음
 	public struct CaptiveRescuedEvent
 	{

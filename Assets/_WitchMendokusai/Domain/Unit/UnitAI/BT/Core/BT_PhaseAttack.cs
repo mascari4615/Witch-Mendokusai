@@ -51,7 +51,14 @@ namespace WitchMendokusai
 				hasRetried = false;
 				ApplyBody();
 				if (SurvivalFeel.Instance != null)
-					SurvivalFeel.Instance.OnBossSpawned(unitObject.transform.position);
+					SurvivalFeel.Instance.OnBossPhaseChanged(unitObject.transform.position);
+				Monster bossData = unitObject is MonsterObject bossMonster ? bossMonster.UnitData : null;
+				EventBusBridge.Publish(new BossPhaseChangedEvent
+				{
+					Monster = bossData,
+					PhaseNumber = phaseIndex + 1,
+					TotalPhases = attack.Phases.Count
+				});
 				CombatSfx.Play(CombatSfxEvent.ClearBlast, unitObject.transform.position);
 				GamepadRumbleProfile.Play(RumblePreset.BossPhase);
 				CombatPopupTextSettings.TryShow($"페이즈 {phaseIndex + 1} 돌입!", unitObject.transform.position + Vector3.up * 2.2f, CombatPopupImportance.Key);

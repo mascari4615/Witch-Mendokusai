@@ -292,10 +292,32 @@ namespace WitchMendokusai
 			EmitImpactRing(impactPos, config.Kill, config.Kill.Color, chainScale);
 		}
 
-		public void OnEliteKilled(Vector3 position) => PlayMoment(Config.EliteKill, position, false);
+		public void OnEliteKilled(Vector3 position)
+		{
+			PlayMoment(Config.EliteKill, position, false);
+			GamepadRumbleProfile.Play(RumblePreset.Execute);
+			if (TakeSound("elite_kill"))
+				CombatSfx.Play(CombatSfxEvent.ClearBlast, position, 1.25f, 0.65f);
+		}
 		public void OnSwarmStarted(Vector3 position) => PlayMoment(Config.SwarmStart, position, false);
 		public void OnBossSpawned(Vector3 position) => PlayMoment(Config.BossSpawn, position, false);
-		public void OnBossKilled(Vector3 position) => PlayMoment(Config.BossKill, position, false);
+		public void OnBossPhaseChanged(Vector3 position)
+		{
+			SurvivalFeelConfig config = Config;
+			PlayMoment(config.BossSpawn, position, false);
+			if (config.BossSpawn.Hitstop <= 0f && timeManager != null)
+				timeManager.HitStop(0.08f, 0.04f);
+			if (rings != null)
+				EmitRing(rings, position, config.BossSpawn, config.BossSpawn.Color, 1.35f);
+		}
+		public void OnBossKilled(Vector3 position)
+		{
+			SurvivalFeelConfig config = Config;
+			PlayMoment(config.BossKill, position, false);
+			GamepadRumbleProfile.Play(RumblePreset.BossKill);
+			if (rings != null)
+				EmitRing(rings, position, config.BossKill, config.BossKill.Color, 1.45f);
+		}
 		public void OnPlayerDied(Vector3 position) => PlayMoment(Config.PlayerDeath, position, true);
 		public void OnPlayerRevived(Vector3 position) => PlayMoment(Config.PlayerRevive, position, true);
 

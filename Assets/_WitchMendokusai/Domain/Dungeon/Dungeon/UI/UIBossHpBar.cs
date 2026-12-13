@@ -23,13 +23,27 @@ namespace WitchMendokusai
 		[SerializeField, Range(0f, 1f), Tooltip("저체력 강조 시작 비율")] private float lowHpThreshold = 0.25f;
 		[SerializeField, Tooltip("저체력 맥동 강조 색")] private Color lowHpColor = new(1f, 0.22f, 0.22f, 1f);
 		[SerializeField, Min(0f), Tooltip("저체력 맥동 속도 (초당 라디안)")] private float lowHpPulseSpeed = 7f;
+		[SerializeField, Min(0f), Tooltip("피격 후 잔상 체력바가 머무는 시간 (초, 실제 시간)")] private float trailHoldSeconds = 0.22f;
+		[SerializeField, Min(0.05f), Tooltip("잔상 체력바가 줄어드는 속도 (초당 비율)")] private float trailDrainSpeed = 0.9f;
+		[SerializeField, Tooltip("잔상 체력바 색")] private Color trailBarColor = new(1f, 0.72f, 0.25f, 0.9f);
+		[SerializeField, Min(0f), Tooltip("페이즈 전환 시 강조 지속 시간 (초, 실제 시간)")] private float phaseFlashSeconds = 0.32f;
+		[SerializeField, Tooltip("페이즈 전환 시 강조 색")] private Color phaseFlashColor = new(1f, 0.42f, 0.24f, 1f);
+		[SerializeField, Min(0f), Tooltip("보스 첫 등장 시 체력바 탄성 펀치 지속 시간 (초, 실제 시간)")] private float entrancePunchSeconds = 0.26f;
+		[SerializeField, Range(0f, 0.25f), Tooltip("보스 첫 등장 시 체력바 확대 비율")] private float entrancePunchScale = 0.08f;
 
 		private MonsterObject target;
 		private int shownCurrent = -1;
 		private int shownMax = -1;
 		private float targetFill;
 		private float displayedFill;
+		private float trailFill;
+		private float trailHoldRemaining;
 		private float hitFlashRemaining;
+		private float phaseFlashRemaining;
+		private float entrancePunchRemaining;
+		private int currentPhaseNumber = 1;
+		private string baseBossName = string.Empty;
+		private Image damageTrailBar;
 		private Color baseBarColor = Color.white;
 		private RectTransform slideTarget;
 		private Vector2 restPosition;
@@ -43,12 +57,16 @@ namespace WitchMendokusai
 			restPosition = slideTarget.anchoredPosition;
 			restScale = slideTarget.localScale;
 			if (hpBar != null)
+			{
 				baseBarColor = hpBar.color;
+				EnsureDamageTrailBar();
+			}
 		}
 
 		private void OnEnable()
 		{
 			EventBusBridge.Subscribe<BossSpawnedEvent>(OnBossSpawned);
+			EventBusBridge.Subscribe<BossPhaseChangedEvent>(OnBossPhaseChanged);
 			ApplyVisibility(0f);
 			FindBoss();
 		}
@@ -56,8 +74,14 @@ namespace WitchMendokusai
 		private void OnDisable()
 		{
 			EventBusBridge.Unsubscribe<BossSpawnedEvent>(OnBossSpawned);
+			EventBusBridge.Unsubscribe<BossPhaseChangedEvent>(OnBossPhaseChanged);
 			target = null;
 			hitFlashRemaining = 0f;
+			phaseFlashRemaining = 0f;
+			entrancePunchRemaining = 0f;
+			trailHoldRemaining = 0f;
+			currentPhaseNumber = 1;
+			baseBossName = string.Empty;
 			if (slideTarget != null)
 				slideTarget.localScale = restScale;
 			if (hpBar != null)
@@ -66,6 +90,20 @@ namespace WitchMendokusai
 		}
 
 		private void OnBossSpawned(BossSpawnedEvent evt) => FindBoss();
+
+		private void OnBossPhaseChanged(BossPhaseChangedEvent evt)
+		{
+			if (target == null)
+				return;
+			if (evt.Monster != null && target.UnitData != evt.Monster)
+				return;
+
+			currentPhaseNumber = Mathf.Max(1, evt.PhaseNumber);
+			if (nameText != null)
+				nameText.text = FormatBossNameWithPhase(baseBossName, currentPhaseNumber);
+			phaseFlashRemaining = phaseFlashSeconds;
+			hitFlashRemaining = Mathf.Max(hitFlashRemaining, phaseFlashSeconds);
+		}
 
 		private void FindBoss()
 		{
@@ -82,14 +120,22 @@ namespace WitchMendokusai
 					continue;
 
 				target = monsterObject;
-				nameText.text = target.UnitData.Name;
+				baseBossName = target.UnitData.Name;
+				currentPhaseNumber = 1;
+				nameText.text = FormatBossNameWithPhase(baseBossName, currentPhaseNumber);
 				shownCurrent = -1;
 				shownMax = -1;
 				int max = target.UnitStat[UnitStatType.HP_MAX];
 				int cur = target.UnitStat[UnitStatType.HP_CUR];
 				targetFill = max > 0 ? Mathf.Clamp01((float)cur / max) : 0f;
 				displayedFill = targetFill;
+				trailFill = targetFill;
+				trailHoldRemaining = 0f;
+				phaseFlashRemaining = 0f;
+				entrancePunchRemaining = entrancePunchSeconds;
 				hpBar.fillAmount = displayedFill;
+				if (damageTrailBar != null)
+					damageTrailBar.fillAmount = trailFill;
 				return;
 			}
 		}
@@ -122,7 +168,10 @@ namespace WitchMendokusai
 				// 빈 막대로 사라짐
 				targetFill = 0f;
 				displayedFill = 0f;
+				trailFill = 0f;
 				hpBar.fillAmount = 0f;
+				if (damageTrailBar != null)
+					damageTrailBar.fillAmount = 0f;
 				if (shownMax > 0)
 					hpBarText.text = $"0 / {shownMax}";
 				return false;
@@ -138,7 +187,15 @@ namespace WitchMendokusai
 				hpBarText.text = $"{current} / {max}";
 				targetFill = Mathf.Clamp01((float)current / max);
 				if (damaged)
+				{
 					hitFlashRemaining = hitFlashSeconds;
+					trailHoldRemaining = trailHoldSeconds;
+				}
+				else if (targetFill > trailFill)
+				{
+					trailFill = targetFill;
+					trailHoldRemaining = 0f;
+				}
 			}
 			return true;
 		}
@@ -150,6 +207,10 @@ namespace WitchMendokusai
 			float dt = Time.unscaledDeltaTime;
 			if (hitFlashRemaining > 0f)
 				hitFlashRemaining = Mathf.Max(0f, hitFlashRemaining - dt);
+			if (phaseFlashRemaining > 0f)
+				phaseFlashRemaining = Mathf.Max(0f, phaseFlashRemaining - dt);
+			if (entrancePunchRemaining > 0f)
+				entrancePunchRemaining = Mathf.Max(0f, entrancePunchRemaining - dt);
 			if (show)
 			{
 				float lerpT = 1f - Mathf.Exp(-fillLerpSpeed * dt);
@@ -157,14 +218,81 @@ namespace WitchMendokusai
 				if (Mathf.Abs(displayedFill - targetFill) < 0.001f)
 					displayedFill = targetFill;
 				hpBar.fillAmount = displayedFill;
+
+				if (trailHoldRemaining > 0f)
+					trailHoldRemaining = Mathf.Max(0f, trailHoldRemaining - dt);
+				trailFill = ComputeDamageTrailFill(trailFill, targetFill, trailHoldRemaining, trailDrainSpeed, dt);
+				if (damageTrailBar != null)
+					damageTrailBar.fillAmount = trailFill;
 			}
 			float flashRatio = hitFlashSeconds > 0f ? Mathf.Clamp01(hitFlashRemaining / hitFlashSeconds) : 0f;
-			hpBar.color = ComputeBarVisualColor(baseBarColor, lowHpColor, hitFlashColor, targetFill, lowHpThreshold, lowHpPulseSpeed, flashRatio, Time.unscaledTime);
+			float phaseRatio = phaseFlashSeconds > 0f ? Mathf.Clamp01(phaseFlashRemaining / phaseFlashSeconds) : 0f;
+			Color activeFlashColor = phaseRatio > 0f ? Color.Lerp(hitFlashColor, phaseFlashColor, phaseRatio) : hitFlashColor;
+			float activeFlashRatio = Mathf.Max(flashRatio, phaseRatio);
+			hpBar.color = ComputeBarVisualColor(baseBarColor, lowHpColor, activeFlashColor, targetFill, lowHpThreshold, lowHpPulseSpeed, activeFlashRatio, Time.unscaledTime);
 			if (slideTarget != null)
 			{
-				float punch = ComputeHitPunchScale(flashRatio, hitPunchScale);
-				slideTarget.localScale = new Vector3(restScale.x, restScale.y * punch, restScale.z);
+				float hitPunch = ComputeHitPunchScale(activeFlashRatio, hitPunchScale * (phaseRatio > 0f ? 1.6f : 1f));
+				float entranceRatio = entrancePunchSeconds > 0f ? Mathf.Clamp01(entrancePunchRemaining / entrancePunchSeconds) : 0f;
+				float entrancePunch = ComputeHitPunchScale(entranceRatio, entrancePunchScale);
+				float combinedY = hitPunch * entrancePunch;
+				float combinedX = entrancePunch;
+				slideTarget.localScale = new Vector3(restScale.x * combinedX, restScale.y * combinedY, restScale.z);
 			}
+		}
+
+		// hpBar 바로 뒤에 잔상 체력바 동적 생성
+		private void EnsureDamageTrailBar()
+		{
+			if (damageTrailBar != null || hpBar == null || hpBar.transform.parent == null)
+				return;
+
+			GameObject trailObj = new("BossHpDamageTrail");
+			trailObj.transform.SetParent(hpBar.transform.parent, false);
+			trailObj.transform.SetSiblingIndex(hpBar.transform.GetSiblingIndex());
+
+			RectTransform srcRect = hpBar.rectTransform;
+			RectTransform dstRect = trailObj.AddComponent<RectTransform>();
+			dstRect.anchorMin = srcRect.anchorMin;
+			dstRect.anchorMax = srcRect.anchorMax;
+			dstRect.pivot = srcRect.pivot;
+			dstRect.anchoredPosition = srcRect.anchoredPosition;
+			dstRect.sizeDelta = srcRect.sizeDelta;
+			dstRect.localRotation = srcRect.localRotation;
+			dstRect.localScale = srcRect.localScale;
+
+			Image trailImage = trailObj.AddComponent<Image>();
+			trailImage.sprite = hpBar.sprite;
+			trailImage.type = hpBar.type;
+			trailImage.fillMethod = hpBar.fillMethod;
+			trailImage.fillOrigin = hpBar.fillOrigin;
+			trailImage.fillClockwise = hpBar.fillClockwise;
+			trailImage.preserveAspect = hpBar.preserveAspect;
+			trailImage.raycastTarget = false;
+			trailImage.color = trailBarColor;
+			trailImage.fillAmount = trailFill;
+			damageTrailBar = trailImage;
+		}
+
+		// 피격 후 대기 시간이 끝난 뒤 잔상 체력바가 목표 비율까지 따라 내려오는 값 계산
+		public static float ComputeDamageTrailFill(float currentTrailFill, float targetFill, float holdRemaining, float drainSpeed, float deltaTime)
+		{
+			float clampedTarget = Mathf.Clamp01(targetFill);
+			float clampedCurrent = Mathf.Clamp01(currentTrailFill);
+			if (clampedCurrent <= clampedTarget)
+				return clampedTarget;
+			if (holdRemaining > 0f || deltaTime <= 0f || drainSpeed <= 0f)
+				return clampedCurrent;
+			return Mathf.Max(clampedTarget, clampedCurrent - drainSpeed * deltaTime);
+		}
+
+		// 보스 이름에 2페이즈 이상 단계 표기 조합
+		public static string FormatBossNameWithPhase(string bossName, int phaseNumber)
+		{
+			string safeName = string.IsNullOrEmpty(bossName) ? string.Empty : bossName;
+			if (phaseNumber <= 1)
+				return safeName;
+			return string.IsNullOrEmpty(safeName) ? $"[PHASE {phaseNumber}]" : $"{safeName}  [PHASE {phaseNumber}]";
 		}
 
 		// 피격 번쩍임과 저체력 맥동을 합친 체력 막대 색
