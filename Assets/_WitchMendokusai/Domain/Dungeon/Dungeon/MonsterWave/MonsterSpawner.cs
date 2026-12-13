@@ -209,10 +209,13 @@ namespace WitchMendokusai
 				yield break;
 			position = site.Position;
 			pendingSpawns++;
-			GameObject spawnCircle = objectPoolManager.Spawn(spawnCirclePrefab);
-			spawnCircle.transform.position = site.Ground;
-			spawnCircle.SetActive(true);
-			ObjectBufferManager.AddObject(ObjectType.SpawnCircle, spawnCircle);
+			if (spawnCirclePrefab != null)
+			{
+				GameObject spawnCircle = objectPoolManager.Spawn(spawnCirclePrefab);
+				spawnCircle.transform.position = site.Ground;
+				spawnCircle.SetActive(true);
+				ObjectBufferManager.AddObject(ObjectType.SpawnCircle, spawnCircle);
+			}
 
 			yield return SpawnWait();
 			pendingSpawns = Mathf.Max(0, pendingSpawns - 1);
@@ -368,10 +371,13 @@ namespace WitchMendokusai
 			pendingSpawns++;
 			Vector3 spawnPos = site.Position;
 
-			GameObject spawnCircle = objectPoolManager.Spawn(spawnCirclePrefab);
-			spawnCircle.transform.position = site.Ground;
-			spawnCircle.SetActive(true);
-			ObjectBufferManager.AddObject(ObjectType.SpawnCircle, spawnCircle);
+			if (spawnCirclePrefab != null)
+			{
+				GameObject spawnCircle = objectPoolManager.Spawn(spawnCirclePrefab);
+				spawnCircle.transform.position = site.Ground;
+				spawnCircle.SetActive(true);
+				ObjectBufferManager.AddObject(ObjectType.SpawnCircle, spawnCircle);
+			}
 
 			yield return SpawnWait();
 			pendingSpawns = Mathf.Max(0, pendingSpawns - 1);
