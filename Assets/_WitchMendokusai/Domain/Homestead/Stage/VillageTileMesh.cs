@@ -8,6 +8,8 @@ namespace WitchMendokusai
 	public sealed class VillageTileMesh
 	{
 		private const float HALF = 0.5f;
+		private const float FRINGE_PIECE = 0.07f;
+		private const float FRINGE_WAVE = 7.3f;
 
 		private readonly float cornerRadius;
 		private readonly float filletRadius;
@@ -31,12 +33,31 @@ namespace WitchMendokusai
 		// wallDepth 가 0 이면 윗면만
 		public Mesh Build(ICollection<(int X, int Z)> cells, float height, float wallDepth, float uvTile, string meshName)
 		{
+			Clear();
+			foreach (PathQuarter quarter in PathTiling.Build(cells))
+				AddQuarter(quarter, height, wallDepth, uvTile);
+			return ToMesh(meshName);
+		}
+
+		// 윗면 끝에서 옆면 위로 흘러내린 풀 자락. 아랫단은 들쭉날쭉, 음영은 윗면과 같게 위를 향함
+		public Mesh BuildFringe(ICollection<(int X, int Z)> cells, float height, float depth, float overhang, float uvTile, string meshName)
+		{
+			Clear();
+			foreach (PathQuarter quarter in PathTiling.Build(cells))
+				AddFringe(quarter, height, depth, overhang, uvTile);
+			return ToMesh(meshName);
+		}
+
+		private void Clear()
+		{
 			vertices.Clear();
 			normals.Clear();
 			uvs.Clear();
 			triangles.Clear();
-			foreach (PathQuarter quarter in PathTiling.Build(cells))
-				AddQuarter(quarter, height, wallDepth, uvTile);
+		}
+
+		private Mesh ToMesh(string meshName)
+		{
 			Mesh mesh = new() { name = meshName, hideFlags = HideFlags.DontSave, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
 			mesh.SetVertices(vertices);
 			mesh.SetNormals(normals);
@@ -66,6 +87,39 @@ namespace WitchMendokusai
 				AddTriangle(topFrom, topTo, lowTo, outward, uvTile);
 				AddTriangle(topFrom, lowTo, lowFrom, outward, uvTile);
 			}
+		}
+
+		private void AddFringe(PathQuarter quarter, float height, float depth, float overhang, float uvTile)
+		{
+			Shape(quarter.Shape);
+			Vector2 center = new(quarter.X + HALF, quarter.Z + HALF);
+			Vector3 At(Vector2 local, float y) => new(center.x + quarter.SignX * local.x, y, center.y + quarter.SignZ * local.y);
+			foreach ((int from, int to) in exposed)
+			{
+				Vector2 along = outline[to] - outline[from];
+				Vector3 outward = new Vector3(quarter.SignX * along.y, 0f, quarter.SignZ * -along.x).normalized;
+				Vector3 start = At(outline[from], height);
+				Vector3 end = At(outline[to], height);
+				int pieces = Mathf.Max(1, Mathf.RoundToInt(along.magnitude / FRINGE_PIECE));
+				Vector3 lastTop = start;
+				Vector3 lastLow = FringeTip(start, outward, depth, overhang);
+				for (int i = 1; i <= pieces; i++)
+				{
+					Vector3 top = Vector3.Lerp(start, end, i / (float)pieces);
+					Vector3 low = FringeTip(top, outward, depth, overhang);
+					AddTriangle(lastTop, top, low, outward + Vector3.up, uvTile, Vector3.up);
+					AddTriangle(lastTop, low, lastLow, outward + Vector3.up, uvTile, Vector3.up);
+					lastTop = top;
+					lastLow = low;
+				}
+			}
+		}
+
+		// 자락 끝. 흔들림은 마을 좌표로 정해서 이웃 귀퉁이와 이어지고 다시 지어도 같음
+		private static Vector3 FringeTip(Vector3 top, Vector3 outward, float depth, float overhang)
+		{
+			float wave = Mathf.PerlinNoise(top.x * FRINGE_WAVE, top.z * FRINGE_WAVE);
+			return top + outward * (overhang * (0.6f + wave)) + Vector3.down * (depth * (0.25f + wave * wave * 1.8f));
 		}
 
 		private void Shape(PathShape shape)
@@ -130,7 +184,7 @@ namespace WitchMendokusai
 			}
 		}
 
-		private void AddTriangle(Vector3 a, Vector3 b, Vector3 c, Vector3 outward, float uvTile)
+		private void AddTriangle(Vector3 a, Vector3 b, Vector3 c, Vector3 outward, float uvTile, Vector3? shadeNormal = null)
 		{
 			// 앞면이 바깥을 보게 순서를 맞춤. 귀퉁이를 뒤집으면 도는 방향이 바뀜
 			if (Vector3.Dot(Vector3.Cross(b - a, c - a), outward) < 0f)
@@ -139,7 +193,7 @@ namespace WitchMendokusai
 			foreach (Vector3 point in new[] { a, b, c })
 			{
 				vertices.Add(point);
-				normals.Add(outward);
+				normals.Add(shadeNormal ?? outward);
 				uvs.Add(Mathf.Abs(outward.y) > 0.5f
 					? new Vector2(point.x, point.z) / uvTile
 					: new Vector2(Mathf.Abs(outward.x) > Mathf.Abs(outward.z) ? point.z : point.x, point.y) / uvTile);
