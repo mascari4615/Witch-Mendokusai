@@ -16,6 +16,8 @@ namespace WitchMendokusai
 		private const float OPEN_ZOOM = 0.9f;
 		private const float ZOOM_MIN = 0.25f;
 		private const float OPEN_TOP_MARGIN = 40f;
+		private const long OFFER_PULSE_MS = 520;
+		private const float OPEN_SPAN_PADDING_ROWS = 1.6f;
 
 		private static VisualElement activeOverlay;
 		private static Action onClosedCallback;
@@ -126,14 +128,6 @@ namespace WitchMendokusai
 			topbar.Add(controls);
 			overlay.Add(topbar);
 
-			// 2. 현재 선택지 후보 띠 (클릭 시 해당 노드로 카메라 이동)
-			VisualElement offeredBar = new();
-			offeredBar.AddToClassList("wm-decktree__offered-bar");
-			Label offeredTitle = new("이번 선택지 후보");
-			offeredTitle.AddToClassList("wm-decktree__offered-label");
-			offeredBar.Add(offeredTitle);
-			overlay.Add(offeredBar);
-
 			// 3. 본문 컨테이너 (스킬 트리 드래그 캔버스 / 덱 스크롤 뷰)
 			VisualElement content = new();
 			content.AddToClassList("wm-decktree__content");
@@ -178,9 +172,12 @@ namespace WitchMendokusai
 			Dictionary<string, SkillTreeNodeElement> nodeElements = new();
 			Dictionary<string, Vector2> nodeCenters = new();
 			Dictionary<int, SkillTreeNode> nodeByCardId = new();
+			List<SkillTreeNodeElement> offeredElements = new();
 			Rect graphBounds = new(-200f, -150f, 400f, 300f);
 			string focusedNodeId = null;
-			float openFocusY = 0f;
+			// 후보 노드가 걸친 세로 범위. 열 때 후보 전부가 보이게 맞춤
+			float offeredMinY = float.MaxValue;
+			float offeredMaxY = float.MinValue;
 
 			void ShowNodeInfo(SkillTreeNode node)
 			{
@@ -245,7 +242,21 @@ namespace WitchMendokusai
 					elem.style.top = center.y - NODE_SIZE * 0.5f;
 					bool isOffered = node.Card != null && offeredIds.Contains(node.Card.ID);
 					elem.SetState(node, node.State(selectedCards), isOffered, selectedCards);
+					if (isOffered)
+					{
+						DecorateOffered(elem, node.Card);
+						offeredElements.Add(elem);
+						offeredMinY = Mathf.Min(offeredMinY, center.y);
+						offeredMaxY = Mathf.Max(offeredMaxY, center.y);
+					}
 					SkillTreeNode captured = node;
+					// 키보드로도 노드에 닿음. 초점이 온 노드로 카메라 이동
+					elem.focusable = true;
+					elem.RegisterCallback<FocusInEvent>(_ =>
+					{
+						ShowNodeInfo(captured);
+						canvas.Follow(center, 0.16f);
+					});
 					elem.RegisterCallback<PointerEnterEvent>(_ => ShowNodeInfo(captured));
 					elem.RegisterCallback<PointerDownEvent>(evt =>
 					{
@@ -274,8 +285,6 @@ namespace WitchMendokusai
 					}
 				}
 				ShowNodeInfo(initialNode);
-				if (initialNode != null)
-					openFocusY = nodeCenters[initialNode.Id].y;
 			}
 			else
 			{
@@ -284,6 +293,14 @@ namespace WitchMendokusai
 				canvas.Add(empty);
 				ShowNodeInfo(null);
 			}
+
+			bool isPulseOn = false;
+			overlay.schedule.Execute(() =>
+			{
+				isPulseOn = isPulseOn == false;
+				for (int i = 0; i < offeredElements.Count; i++)
+					offeredElements[i].SetPulse(isPulseOn);
+			}).Every(OFFER_PULSE_MS);
 
 			// 덱 현황 스크롤 뷰 구성
 			ScrollView deckScroll = BuildDeckOverview(equipments, selectedCards, offeredIds, skillTrees, card =>
@@ -303,14 +320,22 @@ namespace WitchMendokusai
 			// 첫 화면은 한 번만. 탭을 오가도 보던 위치와 배율 유지
 			bool hasOpened = false;
 			bool FitGraph(bool instant) => canvas.FitBounds(graphBounds, new Vector2(96f, 80f), 0.92f, 0f, 0f, instant);
-			// 첫 화면: 가로는 가운데, 세로는 첫 후보 줄. 트리 위쪽에 빈칸이 생기지 않게 자름
+			// 첫 화면: 가로는 가운데, 세로는 후보들의 가운데. 후보가 멀리 떨어지면 다 들어갈 만큼 줄임. 트리 위쪽에 빈칸이 생기지 않게 자름
 			bool ShowOpeningView()
 			{
 				float viewHeight = canvas.contentRect.height;
 				if ((viewHeight > 0f) == false)
 					return false;
-				float topAlignedY = graphBounds.yMin - OPEN_TOP_MARGIN + viewHeight * 0.5f / OPEN_ZOOM;
-				canvas.MoveTo(new Vector2(graphBounds.center.x, Mathf.Max(openFocusY, topAlignedY)), OPEN_ZOOM, true);
+				float zoom = OPEN_ZOOM;
+				float focusY = 0f;
+				if (offeredElements.Count > 0)
+				{
+					float offeredSpan = offeredMaxY - offeredMinY + ROW_PITCH * OPEN_SPAN_PADDING_ROWS;
+					zoom = Mathf.Clamp(viewHeight / offeredSpan, ZOOM_MIN, OPEN_ZOOM);
+					focusY = (offeredMinY + offeredMaxY) * 0.5f;
+				}
+				float topAlignedY = graphBounds.yMin - OPEN_TOP_MARGIN + viewHeight * 0.5f / zoom;
+				canvas.MoveTo(new Vector2(graphBounds.center.x, Mathf.Max(focusY, topAlignedY)), zoom, true);
 				hasOpened = true;
 				return true;
 			}
@@ -346,54 +371,21 @@ namespace WitchMendokusai
 			zoomOutBtn.clicked += () => canvas.ZoomByStep(false);
 			fitBtn.clicked += () => FitGraph(false);
 
-			// 현재 선택지 후보 칩 채우기 (클릭 시 스킬 트리 해당 노드로 이동)
-			if (offeredCards != null && offeredCards.Count > 0)
-			{
-				for (int i = 0; i < offeredCards.Count; i++)
-				{
-					CardData offered = offeredCards[i];
-					if (offered == null)
-						continue;
-					Button chip = new(() =>
-					{
-						if (nodeByCardId.TryGetValue(offered.ID, out SkillTreeNode node) && nodeCenters.TryGetValue(node.Id, out Vector2 center))
-						{
-							if (showTreeTab == false)
-								ApplyTab(true);
-							ShowNodeInfo(node);
-							needsFit = false;
-							canvas.MoveTo(center, 1.15f, false);
-						}
-						else
-						{
-							detailName.text = offered.Name;
-							detailState.text = "이번 후보";
-							detailDesc.text = offered.DescriptionText;
-							detailCond.text = string.Empty;
-						}
-					});
-					chip.AddToClassList("wm-decktree__offered-chip");
-					if (offered.Sprite != null)
-					{
-						VisualElement icon = new();
-						icon.AddToClassList("wm-decktree__offered-icon");
-						icon.style.backgroundImage = new StyleBackground(offered.Sprite);
-						chip.Add(icon);
-					}
-					Label chipLabel = new(offered.Name);
-					chip.Add(chipLabel);
-					offeredBar.Add(chip);
-				}
-			}
-			else
-			{
-				offeredBar.style.display = DisplayStyle.None;
-			}
-
 			activeOverlay = overlay;
 			targetLayer.Add(overlay);
 			ApplyTab(showTreeTab);
 			overlay.schedule.Execute(() => closeBtn.Focus());
+		}
+
+		// 이번 선택지 후보 표시: 바깥 마름모 테두리와 카드 이름
+		private static void DecorateOffered(SkillTreeNodeElement element, CardData card)
+		{
+			VisualElement frame = new() { pickingMode = PickingMode.Ignore };
+			frame.AddToClassList("wm-decktree__offer-frame");
+			element.Add(frame);
+			Label label = new(card.Name) { pickingMode = PickingMode.Ignore };
+			label.AddToClassList("wm-decktree__offer-name");
+			element.Add(label);
 		}
 
 		private static ScrollView BuildDeckOverview(

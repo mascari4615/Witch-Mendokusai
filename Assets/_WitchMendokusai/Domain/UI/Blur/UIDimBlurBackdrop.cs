@@ -10,9 +10,9 @@ namespace WitchMendokusai
 		private Image dimImage;
 		private bool isBlurRequested;
 
-		private static readonly Color BlurTint = new(0.76f, 0.78f, 0.84f, 1f);
-		private static readonly Color DimOverlayWithBlur = new(0.04f, 0.05f, 0.09f, 0.42f);
-		private static readonly Color DimOverlayFallback = new(0.04f, 0.05f, 0.09f, 0.66f);
+		private static readonly Color BlurTint = new(0.66f, 0.68f, 0.74f, 1f);
+		private static readonly Color DimOverlayWithBlur = new(0.04f, 0.05f, 0.09f, 0.6f);
+		private static readonly Color DimOverlayFallback = new(0.04f, 0.05f, 0.09f, 0.78f);
 
 		public static UIDimBlurBackdrop AttachTo(Transform panelHost)
 		{
