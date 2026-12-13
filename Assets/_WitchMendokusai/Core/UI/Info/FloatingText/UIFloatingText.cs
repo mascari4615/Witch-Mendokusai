@@ -146,9 +146,6 @@ namespace WitchMendokusai
 		private void UpdateTextStyle(ref TextMeshProUGUI text, TextType textType)
 		{
 			text.color = ResolveTextColor(textType, text.text);
-
-			if (textType == TextType.Critical)
-				text.text = $"크리티컬!\n{text.text}";
 		}
 	}
 }

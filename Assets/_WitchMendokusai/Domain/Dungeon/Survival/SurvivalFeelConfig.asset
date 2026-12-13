@@ -41,40 +41,40 @@ MonoBehaviour:
     Shake: 0.05
     Hitstop: 0
     HitstopScale: 0.05
-    Shards: 8
-    ShardSpeed: 9
-    ShardLife: 0.3
-    ShardSize: 0.32
-    FlashSize: 2.8
-    FlashLife: 0.13
-    RingSize: 2.4
-    RingLife: 0.2
+    Shards: 7
+    ShardSpeed: 9.5
+    ShardLife: 0.24
+    ShardSize: 0.22
+    FlashSize: 1.55
+    FlashLife: 0.11
+    RingSize: 1.35
+    RingLife: 0.18
     Color: {r: 1, g: 1, b: 1, a: 1}
   CriticalHit:
     Shake: 0.14
     Hitstop: 0.024
     HitstopScale: 0.15
-    Shards: 14
-    ShardSpeed: 12
-    ShardLife: 0.36
-    ShardSize: 0.42
-    FlashSize: 4.2
-    FlashLife: 0.16
-    RingSize: 3.6
-    RingLife: 0.26
+    Shards: 12
+    ShardSpeed: 12.5
+    ShardLife: 0.3
+    ShardSize: 0.28
+    FlashSize: 2.5
+    FlashLife: 0.15
+    RingSize: 2.2
+    RingLife: 0.24
     Color: {r: 1, g: 0.84, b: 0.25, a: 1}
   Kill:
     Shake: 0.05
     Hitstop: 0.03
     HitstopScale: 0.2
-    Shards: 6
-    ShardSpeed: 5
-    ShardLife: 0.32
-    ShardSize: 0.16
-    FlashSize: 3.4
-    FlashLife: 0.16
-    RingSize: 2.6
-    RingLife: 0.26
+    Shards: 10
+    ShardSpeed: 7.5
+    ShardLife: 0.28
+    ShardSize: 0.2
+    FlashSize: 2.1
+    FlashLife: 0.14
+    RingSize: 1.85
+    RingLife: 0.24
     Color: {r: 1, g: 0.95, b: 0.75, a: 1}
   EliteAura:
     Shake: 0

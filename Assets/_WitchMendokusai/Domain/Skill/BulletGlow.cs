@@ -35,8 +35,8 @@ namespace WitchMendokusai
 				root.gameObject.SetActive(false);
 		}
 
-		// 탄이 방향과 시작 자리를 정한 직후에 부름
-		public void Begin(BulletMovement owner)
+		// 탄이 방향과 시작 자리를 정한 직후에 부름 (강화 단계에 따라 크기와 궤적 점진 확대)
+		public void Begin(BulletMovement owner, SkillObject skillObject = null)
 		{
 			BulletLook look = ResourceManager.Instance.SurvivalFeel.PlayerBullet;
 			movement = owner;
@@ -45,13 +45,30 @@ namespace WitchMendokusai
 			root.gameObject.SetActive(look.Enabled);
 			if (look.Enabled == false)
 				return;
-			Apply(look);
+			float projectileScale = 1f;
+			int playerLevel = 1;
+			if (skillObject != null && skillObject.Context != null && skillObject.Context.User != null)
+			{
+				UnitStat stat = skillObject.Context.User.UnitStat;
+				projectileScale = stat.PercentMultiplier(UnitStatType.PROJECTILE_SCALE_BONUS);
+				playerLevel = stat[UnitStatType.LEVEL_CUR];
+			}
+			float powerScale = ComputeBulletPowerScale(projectileScale, playerLevel);
+			Apply(look, powerScale);
 			Vector3 center = Center;
 			root.position = center;
 			Face(owner.MoveDirection);
 			trail.Clear();
 			if (SurvivalFeel.Instance != null)
-				SurvivalFeel.Instance.OnPlayerShot(center, owner.MoveDirection);
+				SurvivalFeel.Instance.OnPlayerShot(center, owner.MoveDirection, powerScale);
+		}
+
+		// 기본공격(1레벨, 무강화)은 1.0x로 심플하게 두고 레벨·투사체 크기 강화에 따라 점진 확대
+		public static float ComputeBulletPowerScale(float projectileScaleMultiplier, int playerLevel)
+		{
+			float statBoost = Mathf.Max(0f, projectileScaleMultiplier - 1f) * 0.75f;
+			float levelBoost = Mathf.Clamp01((Mathf.Max(1, playerLevel) - 1) / 14f) * 0.45f;
+			return Mathf.Clamp(1f + statBoost + levelBoost, 0.85f, 2.0f);
 		}
 
 		private Vector3 Center => transform.position + Vector3.up * movement.BodyCenterOffsetY;
@@ -107,16 +124,20 @@ namespace WitchMendokusai
 		}
 
 		// 수치는 발사마다 읽어 에셋을 고치면 다음 탄부터 반영
-		private void Apply(BulletLook look)
+		private void Apply(BulletLook look, float powerScale)
 		{
-			core.localScale = new Vector3(look.CoreDiameter, look.CoreDiameter, look.CoreLength);
+			float scale = Mathf.Max(0.5f, powerScale);
+			float trailScale = Mathf.Lerp(1f, scale, 0.85f);
+			core.localScale = new Vector3(look.CoreDiameter * scale, look.CoreDiameter * scale, look.CoreLength * scale);
 			if (coreRenderer != null)
 				coreRenderer.SetPropertyBlock(CoreBlock(look.CoreColor));
-			halo.localScale = Vector3.one * look.HaloDiameter;
+			halo.localScale = Vector3.one * (look.HaloDiameter * scale);
+			Color scaledHalo = look.HaloColor;
+			scaledHalo.a = Mathf.Clamp01(look.HaloColor.a * Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(scale - 1f)));
 			if (haloFilter != null)
-				haloFilter.sharedMesh = QuadMesh(look.HaloColor);
-			trail.time = look.TrailSeconds;
-			trail.widthMultiplier = look.TrailWidth;
+				haloFilter.sharedMesh = QuadMesh(scaledHalo);
+			trail.time = look.TrailSeconds * Mathf.Lerp(1f, 1.35f, Mathf.Clamp01(scale - 1f));
+			trail.widthMultiplier = look.TrailWidth * trailScale;
 			trail.widthCurve = TrailTaper;
 			trail.colorGradient = TrailFade(look.TrailColor);
 		}

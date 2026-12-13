@@ -20,6 +20,7 @@ namespace WitchMendokusai
 		private ParticleSystem impactRings;
 		private ParticleSystem unscaledShards;
 		private ParticleSystem unscaledRings;
+		private Material impactFlashMaterial;
 		private readonly List<MonsterObject> elites = new();
 
 		private float shakeEnergy;
@@ -68,17 +69,34 @@ namespace WitchMendokusai
 		private void OnDestroy()
 		{
 			RemoveFeverBuff();
+			if (impactFlashMaterial != null)
+			{
+				Destroy(impactFlashMaterial);
+				impactFlashMaterial = null;
+			}
 			if (Instance == this)
 				Instance = null;
 			gameEventManager?.UnregisterCallback(GameEventType.OnLevelUp, OnLevelUp);
 		}
 
+		private static readonly int SHAPE_ID = Shader.PropertyToID("_Shape");
+		private static readonly int INTENSITY_ID = Shader.PropertyToID("_Intensity");
+
 		private void BuildSystems()
 		{
 			shards = BuildSystem("Shards", Config.ShardMaterial, false, ParticleSystemRenderMode.Stretch);
 			rings = BuildSystem("Rings", Config.RingMaterial, false, ParticleSystemRenderMode.HorizontalBillboard);
-			// 충돌 번쩍임과 서 있는 충격파 고리. 바닥 고리는 몸에 가려 안 보여서 카메라를 보는 고리를 따로
-			flashes = BuildSystem("Flashes", Config.FlashMaterial, false, ParticleSystemRenderMode.Billboard);
+			// 타격 섬광은 서브컬쳐풍 4각 별섬광+사선 슬래시 모드(_Shape = 3) 전용 재질 인스턴스 사용
+			Material flashMat = Config.FlashMaterial;
+			if (flashMat != null && flashMat.HasProperty(SHAPE_ID))
+			{
+				impactFlashMaterial = new Material(flashMat) { name = "AnimeImpactFlash_Runtime" };
+				impactFlashMaterial.SetFloat(SHAPE_ID, 3f);
+				if (impactFlashMaterial.HasProperty(INTENSITY_ID))
+					impactFlashMaterial.SetFloat(INTENSITY_ID, 1.9f);
+				flashMat = impactFlashMaterial;
+			}
+			flashes = BuildSystem("Flashes", flashMat, false, ParticleSystemRenderMode.Billboard);
 			impactRings = BuildSystem("ImpactRings", Config.RingMaterial, false, ParticleSystemRenderMode.Billboard, true);
 			unscaledShards = BuildSystem("UnscaledShards", Config.ShardMaterial, true, ParticleSystemRenderMode.Stretch);
 			unscaledRings = BuildSystem("UnscaledRings", Config.RingMaterial, true, ParticleSystemRenderMode.HorizontalBillboard);
@@ -132,8 +150,8 @@ namespace WitchMendokusai
 			systemRenderer.receiveShadows = false;
 			if (ring == false && renderMode == ParticleSystemRenderMode.Stretch)
 			{
-				systemRenderer.velocityScale = 0.06f;
-				systemRenderer.lengthScale = 1.2f;
+				systemRenderer.velocityScale = 0.085f;
+				systemRenderer.lengthScale = 2.1f;
 			}
 			host.SetActive(true);
 			system.Play();
@@ -234,11 +252,13 @@ namespace WitchMendokusai
 			Vector3 impactPos = position + Vector3.up * config.ImpactHeight;
 			EmitShards(shards, position, moment, hitColor);
 			EmitFlash(impactPos, moment, hitColor);
+			if (isCritical)
+				EmitFlash(impactPos, moment, Color.Lerp(hitColor, Color.white, 0.45f), 0.72f);
 			EmitImpactRing(impactPos, moment, hitColor);
 		}
 
-		// 플레이어 탄이 나간 순간의 총구 섬광. 탄이 많아도 화면이 하얗게 덮이지 않게 초당 상한
-		public void OnPlayerShot(Vector3 position, Vector3 direction)
+		// 플레이어 탄이 나간 순간의 총구 섬광. 기본공격은 절제하고 강화 단계(powerScale)에 따라 점진 확대
+		public void OnPlayerShot(Vector3 position, Vector3 direction, float powerScale = 1f)
 		{
 			BulletLook look = Config.PlayerBullet;
 			if (Time.unscaledTime >= muzzleWindowEnd)
@@ -248,17 +268,19 @@ namespace WitchMendokusai
 			}
 			if (++muzzleCount > look.MuzzlePerSecond)
 				return;
-			EmitFlash(position, look.Muzzle, look.Muzzle.Color);
-			if (look.Muzzle.Shards <= 0)
+			float shotScale = Mathf.Clamp(powerScale, 0.7f, 2f);
+			EmitFlash(position, look.Muzzle, look.Muzzle.Color, shotScale);
+			int shardCount = Mathf.RoundToInt(look.Muzzle.Shards * Mathf.Lerp(1f, 1.8f, Mathf.Clamp01(shotScale - 1f)));
+			if (shardCount <= 0)
 				return;
 			ParticleSystem.EmitParams emitParams = new() { startLifetime = look.Muzzle.ShardLife, startColor = look.Muzzle.Color, applyShapeToPosition = false };
-			for (int i = 0; i < look.Muzzle.Shards; i++)
+			for (int i = 0; i < shardCount; i++)
 			{
 				// 진행 방향 앞쪽 부채꼴로 튀는 조각
 				Vector3 spray = (direction + Random.insideUnitSphere * 0.45f).normalized;
 				emitParams.position = position;
 				emitParams.velocity = spray * (look.Muzzle.ShardSpeed * Random.Range(0.6f, 1f));
-				emitParams.startSize = look.Muzzle.ShardSize * Random.Range(0.7f, 1.2f);
+				emitParams.startSize = look.Muzzle.ShardSize * shotScale * Random.Range(0.7f, 1.15f);
 				shards.Emit(emitParams, 1);
 			}
 		}
@@ -487,6 +509,7 @@ namespace WitchMendokusai
 				velocity = Vector3.zero,
 				startSize = moment.FlashSize * sizeScale * Mathf.Lerp(0.5f, 1f, scale),
 				startLifetime = moment.FlashLife,
+				rotation = Random.Range(0f, 360f),
 				startColor = color,
 				applyShapeToPosition = false,
 			};
@@ -503,6 +526,7 @@ namespace WitchMendokusai
 				velocity = Vector3.zero,
 				startSize = moment.RingSize * sizeScale,
 				startLifetime = moment.RingLife,
+				rotation = Random.Range(0f, 360f),
 				startColor = color,
 				applyShapeToPosition = false,
 			};

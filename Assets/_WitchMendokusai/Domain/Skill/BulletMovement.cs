@@ -87,7 +87,7 @@ namespace WitchMendokusai
 			{
 				if (TryGetComponent(out BulletGlow glow) == false)
 					glow = gameObject.AddComponent<BulletGlow>();
-				glow.Begin(this);
+				glow.Begin(this, skillObject);
 			}
 		}
 

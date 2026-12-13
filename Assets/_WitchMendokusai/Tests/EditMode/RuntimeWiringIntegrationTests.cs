@@ -259,5 +259,22 @@ namespace WitchMendokusai.Tests
 			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 0.8f, 0.78f, 0.3f));
 			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 1f, 1f, 0.9f));
 		}
+
+		[Test]
+		public void CriticalTextSingleLineAndBulletPowerScalingWork()
+		{
+			Assert.AreEqual("250", FloatingTextView.FormatCriticalText(string.Empty, "250"));
+			Assert.AreEqual("250", FloatingTextView.FormatCriticalText("\n", "250"));
+			Assert.IsFalse(FloatingTextView.FormatCriticalText("CRIT\n", "250").Contains("\n"));
+			Assert.Less(FloatingTextView.ComputeIconOffsetX(60f, 30f, 28f, 0.14f), -40f);
+
+			float baseScale = BulletGlow.ComputeBulletPowerScale(1f, 1);
+			float midScale = BulletGlow.ComputeBulletPowerScale(1.25f, 8);
+			float highScale = BulletGlow.ComputeBulletPowerScale(2.5f, 20);
+			Assert.AreEqual(1f, baseScale, 0.001f);
+			Assert.Greater(midScale, baseScale);
+			Assert.Greater(highScale, midScale);
+			Assert.LessOrEqual(highScale, 2f);
+		}
 	}
 }

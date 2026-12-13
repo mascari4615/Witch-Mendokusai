@@ -173,8 +173,9 @@ namespace WitchMendokusai
 			if (active.Count >= MAX_VISIBLE_TEXTS)
 				Retire(0);
 			TextInstance item = pool.Count > 0 ? pool.Pop() : CreateItem();
-			item.Label.text = textType == TextType.Critical ? ActiveSkin.CriticalPrefix + message : message;
-			item.Label.fontSize = ActiveSkin.FontSize * (textType == TextType.Critical ? ActiveSkin.CriticalScale : 1f);
+			bool isCritical = textType == TextType.Critical;
+			item.Label.text = isCritical ? FormatCriticalText(ActiveSkin.CriticalPrefix, message) : message;
+			item.Label.fontSize = ActiveSkin.FontSize * (isCritical ? ActiveSkin.CriticalScale : 1f);
 			item.Label.color = textType switch
 			{
 				TextType.Critical => ActiveSkin.CriticalColor,
@@ -182,10 +183,95 @@ namespace WitchMendokusai
 				TextType.Warning => ActiveSkin.WarningColor,
 				_ => ActiveSkin.NormalColor,
 			};
-			item.Icon.enabled = false;
+			if (isCritical)
+			{
+				float fontSize = item.Label.fontSize;
+				float iconSize = fontSize * 0.92f;
+				item.Icon.sprite = GetOrCreateCritIconSprite();
+				item.Icon.color = ActiveSkin.CriticalColor;
+				item.Icon.rectTransform.sizeDelta = new Vector2(iconSize, iconSize);
+				item.Icon.rectTransform.anchoredPosition = new Vector2(ComputeIconOffsetX(item.Label.preferredWidth, fontSize, iconSize, 0.14f), 0f);
+				item.Icon.enabled = true;
+			}
+			else
+			{
+				item.Icon.enabled = false;
+			}
 			item.Object.SetActive(true);
-			active.Add(new ActiveText { Instance = item, Skin = ActiveSkin, WorldPosition = worldPosition.GetValueOrDefault(), HasWorldPosition = worldPosition.HasValue, TargetId = targetId, IsCritical = textType == TextType.Critical });
+			active.Add(new ActiveText { Instance = item, Skin = ActiveSkin, WorldPosition = worldPosition.GetValueOrDefault(), HasWorldPosition = worldPosition.HasValue, TargetId = targetId, IsCritical = isCritical });
 			return item;
+		}
+
+		private static Sprite critIconSprite;
+		private static Texture2D critIconTexture;
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetCritIconStatics()
+		{
+			critIconSprite = null;
+			critIconTexture = null;
+		}
+
+		// 치명타 접두사 줄바꿈 제거 후 한 줄 표기 조합
+		public static string FormatCriticalText(string prefix, string message)
+		{
+			string safeMessage = string.IsNullOrEmpty(message) ? string.Empty : message;
+			if (string.IsNullOrEmpty(prefix))
+				return safeMessage;
+			string cleaned = prefix.Replace("\r", string.Empty).Replace("\n", string.Empty).Trim();
+			return string.IsNullOrEmpty(cleaned) ? safeMessage : cleaned + safeMessage;
+		}
+
+		// 숫자 왼쪽 옆에 붙는 아이콘 가로 위치 계산
+		public static float ComputeIconOffsetX(float preferredWidth, float fontSize, float iconSize, float gapFactor)
+			=> -(Mathf.Max(0f, preferredWidth) * 0.5f + Mathf.Max(0f, fontSize) * Mathf.Max(0f, gapFactor) + Mathf.Max(0f, iconSize) * 0.5f);
+
+		// 롤 스타일 치명타 4각 별섬광 아이콘 런타임 생성 (어두운 외곽선 + 밝은 핵)
+		private static Sprite GetOrCreateCritIconSprite()
+		{
+			if (critIconSprite != null)
+				return critIconSprite;
+
+			const int size = 64;
+			critIconTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+			{
+				name = "CritStarburstIcon",
+				wrapMode = TextureWrapMode.Clamp,
+				filterMode = FilterMode.Bilinear
+			};
+			Color[] pixels = new Color[size * size];
+			float half = (size - 1) * 0.5f;
+			for (int y = 0; y < size; y++)
+			{
+				for (int x = 0; x < size; x++)
+				{
+					float u = (x - half) / half;
+					float v = (y - half) / half;
+					float ax = Mathf.Abs(u);
+					float ay = Mathf.Abs(v);
+					float r = Mathf.Sqrt(u * u + v * v);
+					// 4방향 날카로운 별빛 + 45도 보조 스파이크
+					float crossMain = Mathf.Pow(ax, 0.52f) + Mathf.Pow(ay, 0.52f);
+					float diagU = (u + v) * 0.70710678f;
+					float diagV = (u - v) * 0.70710678f;
+					float crossDiag = (Mathf.Pow(Mathf.Abs(diagU), 0.58f) + Mathf.Pow(Mathf.Abs(diagV), 0.58f)) * 1.38f;
+					float starDist = Mathf.Min(crossMain, crossDiag);
+
+					float outlineAlpha = Mathf.Clamp01((1.06f - starDist) * 8f);
+					float bodyMask = Mathf.Clamp01((0.92f - starDist) * 10f);
+					float coreMask = Mathf.Clamp01((0.48f - r) * 3.5f);
+
+					Color outlineColor = new Color(0.18f, 0.05f, 0.02f, 1f);
+					Color bodyColor = Color.Lerp(new Color(1f, 0.72f, 0.25f, 1f), Color.white, coreMask * 0.85f);
+					Color finalColor = Color.Lerp(outlineColor, bodyColor, bodyMask);
+					finalColor.a = outlineAlpha;
+					pixels[y * size + x] = finalColor;
+				}
+			}
+			critIconTexture.SetPixels(pixels);
+			critIconTexture.Apply(false, true);
+			critIconSprite = Sprite.Create(critIconTexture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+			return critIconSprite;
 		}
 
 		// 피해 숫자 상승 진행도 (초반 빠르게 떠오르고 후반 천천히 머묾)
@@ -240,6 +326,12 @@ namespace WitchMendokusai
 					Color iconColor = status.IconColor;
 					iconColor.a *= alpha;
 					text.Instance.Icon.color = iconColor;
+				}
+				else if (text.IsCritical && text.Instance.Icon.enabled)
+				{
+					Color critIconColor = text.Skin.CriticalColor;
+					critIconColor.a *= alpha;
+					text.Instance.Icon.color = critIconColor;
 				}
 				text.Instance.Rect.anchoredPosition = position + new Vector2(horizontal, 18f + text.Lane * spacing + rise);
 				text.Instance.Rect.localScale = Vector3.one * ComputePopScale(text.IsCritical, progress, text.Skin.ImpactScale, text.Skin.CriticalImpactScale);

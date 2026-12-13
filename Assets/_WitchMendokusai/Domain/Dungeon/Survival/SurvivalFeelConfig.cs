@@ -36,16 +36,16 @@ namespace WitchMendokusai
 	public class BulletLook
 	{
 		[Tooltip("끄면 탄이 프리팹 그림만 보임")] public bool Enabled = true;
-		[Min(0.05f), Tooltip("탄 알맹이의 지름. 입체 타원체라 위에서 보나 옆에서 보나 둥글게 보임")] public float CoreDiameter = 0.55f;
-		[Min(0.05f), Tooltip("알맹이의 진행 방향 길이")] public float CoreLength = 1.5f;
-		[ColorUsage(false, true), Tooltip("알맹이 색. 빛탄 색보다 밝게 (흰 핵)")] public Color CoreColor = new(1f, 0.98f, 0.85f, 1f);
-		[Min(0.1f), Tooltip("알맹이를 감싸는 후광 지름. 풀밭에서도 윤곽이 읽히게 큰 값")] public float HaloDiameter = 3.2f;
-		public Color HaloColor = new(1f, 0.65f, 0.1f, 1f);
-		[Min(0.01f), Tooltip("꼬리가 남는 초")] public float TrailSeconds = 0.3f;
-		[Min(0.01f), Tooltip("꼬리 머리 쪽 굵기")] public float TrailWidth = 0.55f;
-		public Color TrailColor = new(1f, 0.78f, 0.28f, 0.9f);
-		[Tooltip("발사 순간 총구 섬광")] public FeelMoment Muzzle = new() { FlashSize = 2.2f, FlashLife = 0.09f, Shards = 4, ShardSpeed = 9f, ShardLife = 0.16f, ShardSize = 0.22f, Color = new Color(1f, 0.9f, 0.5f, 1f) };
-		[Min(0), Tooltip("초당 총구 섬광 상한. 탄이 많을 때 섬광이 화면을 덮지 않게")] public int MuzzlePerSecond = 18;
+		[Min(0.05f), Tooltip("기본 1단계 탄 알맹이 지름 (강화 시 자동 확대)")] public float CoreDiameter = 0.16f;
+		[Min(0.05f), Tooltip("기본 1단계 탄 알맹이 진행 방향 길이")] public float CoreLength = 0.68f;
+		[ColorUsage(false, true), Tooltip("알맹이 색. 빛탄 색보다 밝게 (흰 핵)")] public Color CoreColor = new(1f, 0.98f, 0.88f, 1f);
+		[Min(0.1f), Tooltip("기본 1단계 탄 후광 지름 (심플한 기본공격, 강화 시 단계 확대)")] public float HaloDiameter = 0.56f;
+		public Color HaloColor = new(1f, 0.72f, 0.25f, 0.62f);
+		[Min(0.01f), Tooltip("기본 1단계 꼬리 잔상 초")] public float TrailSeconds = 0.13f;
+		[Min(0.01f), Tooltip("기본 1단계 꼬리 머리 쪽 굵기")] public float TrailWidth = 0.12f;
+		public Color TrailColor = new(1f, 0.82f, 0.42f, 0.72f);
+		[Tooltip("발사 순간 총구 섬광 (기본은 절제, 강화 시 확대)")] public FeelMoment Muzzle = new() { FlashSize = 0.45f, FlashLife = 0.06f, Shards = 2, ShardSpeed = 6f, ShardLife = 0.1f, ShardSize = 0.11f, Color = new Color(1f, 0.92f, 0.6f, 0.85f) };
+		[Min(0), Tooltip("초당 총구 섬광 상한. 탄이 많을 때 섬광이 화면을 덮지 않게")] public int MuzzlePerSecond = 14;
 	}
 
 	[Serializable]
