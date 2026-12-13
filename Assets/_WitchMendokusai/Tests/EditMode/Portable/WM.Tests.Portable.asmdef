@@ -12,6 +12,7 @@
         "WitchMendokusai.DomainSDK.Effect",
         "WitchMendokusai.DomainSDK.Farming",
         "WitchMendokusai.DomainSDK.GameEvent",
+        "WitchMendokusai.DomainSDK.Homestead",
         "WitchMendokusai.DomainSDK.Identity",
         "WitchMendokusai.DomainSDK.Idle",
         "WitchMendokusai.DomainSDK.Life",
