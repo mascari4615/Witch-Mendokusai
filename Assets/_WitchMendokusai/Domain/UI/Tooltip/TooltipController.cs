@@ -47,7 +47,9 @@ namespace WitchMendokusai
 
 		// anchored 모드 (역할② — 고정 인라인 상세, 마우스추종/자동숨김 X). false = hover 팝업(기존).
 		private bool isAnchored;
+		private bool isAnchoredRect;
 		private Vector2 anchorScreenPos;
+		private Rect anchorScreenRect;
 
 		private void Awake()
 		{
@@ -95,6 +97,7 @@ namespace WitchMendokusai
 		public void Show(object data, TooltipMode mode = TooltipMode.Simple, VisualElement owner = null)
 		{
 			isAnchored = false;
+			isAnchoredRect = false;
 			BuildAndShow(data, mode);
 			if (isShowing)
 				hoverOwner = owner;
@@ -108,7 +111,19 @@ namespace WitchMendokusai
 		public void ShowAnchored(object data, Vector2 screenPos, TooltipMode mode = TooltipMode.Simple)
 		{
 			isAnchored = true;
+			isAnchoredRect = false;
 			anchorScreenPos = screenPos;
+			BuildAndShow(data, mode);
+		}
+
+		/// <summary>
+		/// 카드 등 사각 영역 바깥쪽(기본 오른쪽, 화면 넘치면 왼쪽 바깥)에 가리지 않게 고정 배치
+		/// </summary>
+		public void ShowAnchoredOutsideRect(object data, Rect screenRect, TooltipMode mode = TooltipMode.Simple)
+		{
+			isAnchored = true;
+			isAnchoredRect = true;
+			anchorScreenRect = screenRect;
 			BuildAndShow(data, mode);
 		}
 
@@ -141,6 +156,7 @@ namespace WitchMendokusai
 		{
 			isShowing = false;
 			isAnchored = false;
+			isAnchoredRect = false;
 			hoverOwner = null;
 			if (view != null)
 				view.SetVisible(false);
@@ -181,30 +197,42 @@ namespace WitchMendokusai
 				return;
 			}
 
-			Vector2 screen;
-			if (isAnchored)
-			{
-				screen = anchorScreenPos;
-			}
-			else
-			{
-				if (inputManager.IsMouseAvailable == false)
-					return;
-				screen = inputManager.MouseScreenPosition;
-			}
-			screen.y = Screen.height - screen.y;
-			Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(view.panel, screen);
-
 			float panelWidth = view.panel.visualTree.layout.width;
 			float panelHeight = view.panel.visualTree.layout.height;
 			float viewWidth = view.layout.width;
 			float viewHeight = view.layout.height;
 
-			float left = panelPosition.x + offsetX;
-			float top = panelPosition.y + offsetY;
-
-			if (left + viewWidth + edgePadding > panelWidth)
-				left = panelPosition.x - viewWidth - offsetX;
+			float left;
+			float top;
+			if (isAnchored && isAnchoredRect)
+			{
+				Vector2 topRightPanel = RuntimePanelUtils.ScreenToPanel(view.panel, new Vector2(anchorScreenRect.xMax, Screen.height - anchorScreenRect.yMax));
+				Vector2 topLeftPanel = RuntimePanelUtils.ScreenToPanel(view.panel, new Vector2(anchorScreenRect.xMin, Screen.height - anchorScreenRect.yMax));
+				left = topRightPanel.x + offsetX;
+				if (left + viewWidth + edgePadding > panelWidth)
+					left = topLeftPanel.x - viewWidth - offsetX;
+				top = topRightPanel.y;
+			}
+			else
+			{
+				Vector2 screen;
+				if (isAnchored)
+				{
+					screen = anchorScreenPos;
+				}
+				else
+				{
+					if (inputManager.IsMouseAvailable == false)
+						return;
+					screen = inputManager.MouseScreenPosition;
+				}
+				screen.y = Screen.height - screen.y;
+				Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(view.panel, screen);
+				left = panelPosition.x + offsetX;
+				top = panelPosition.y + offsetY;
+				if (left + viewWidth + edgePadding > panelWidth)
+					left = panelPosition.x - viewWidth - offsetX;
+			}
 			if (top + viewHeight + edgePadding > panelHeight)
 				top = panelHeight - viewHeight - edgePadding;
 			if (left < edgePadding)

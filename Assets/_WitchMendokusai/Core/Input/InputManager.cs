@@ -170,6 +170,7 @@ namespace WitchMendokusai
 			UpdatePointer();
 			UpdateMouseWorldPosition();
 			UpdateIsPointerOverUI();
+			UpdateUIInputDeviceMode();
 			UpdateMoveInput();
 			UpdateCameraRotateInput();
 			UpdateLookInput();

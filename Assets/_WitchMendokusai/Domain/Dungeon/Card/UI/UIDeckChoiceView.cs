@@ -27,6 +27,13 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("켜면 카드 면에는 아이콘만 깔끔하게 두고 이름·설명·이번 판 강화는 호버/포커스 툴팁에 표시")] private bool iconOnlyCardMode = true;
 
 		private readonly List<UIMiniCard> minis = new();
+		private bool hasCachedCardGeometry;
+		private float originalWrapperHeight;
+		private Vector2 originalDiamondAnchorMin;
+		private Vector2 originalDiamondAnchorMax;
+		private Vector2 originalDiamondPivot;
+		private Vector2 originalDiamondPos;
+		private Vector2 originalDiamondSize;
 
 		public UIChoiceCard ChoiceCard => choiceCard;
 		public DeckChoiceTooltipData TooltipData { get; private set; }
@@ -67,7 +74,7 @@ namespace WitchMendokusai
 			ApplyCardSurfaceMode();
 		}
 
-		// 아이콘 중심 카드 모드: 카드 표면의 이름 띠·설명·하단 강화 목록을 숨기고 툴팁에 위임
+		// 아이콘 중심 메달 카드 모드: 불필요한 가로선·텍스트·하단 격자를 숨기고 정사각 메달 비율로 재정렬
 		private void ApplyCardSurfaceMode()
 		{
 			bool showInlineDetails = iconOnlyCardMode == false;
@@ -78,12 +85,80 @@ namespace WitchMendokusai
 			if (totalText != null)
 				totalText.gameObject.SetActive(showInlineDetails);
 
+			Transform sumLine = FindDeepChild(transform, "[Image] SumLine");
+			if (sumLine != null)
+				sumLine.gameObject.SetActive(showInlineDetails);
+
 			TextMeshProUGUI[] labels = GetComponentsInChildren<TextMeshProUGUI>(true);
 			for (int i = 0; i < labels.Length; i++)
 			{
 				if (labels[i] != null)
 					labels[i].gameObject.SetActive(showInlineDetails);
 			}
+
+			ApplyMedallionProportions(iconOnlyCardMode);
+		}
+
+		private void ApplyMedallionProportions(bool compactMedallion)
+		{
+			RectTransform wrapper = transform.parent as RectTransform;
+			RectTransform diamondRect = diamond != null ? diamond.rectTransform : null;
+			if (hasCachedCardGeometry == false)
+			{
+				hasCachedCardGeometry = true;
+				if (wrapper != null)
+					originalWrapperHeight = wrapper.sizeDelta.y;
+				if (diamondRect != null)
+				{
+					originalDiamondAnchorMin = diamondRect.anchorMin;
+					originalDiamondAnchorMax = diamondRect.anchorMax;
+					originalDiamondPivot = diamondRect.pivot;
+					originalDiamondPos = diamondRect.anchoredPosition;
+					originalDiamondSize = diamondRect.sizeDelta;
+				}
+			}
+
+			if (wrapper != null && wrapper.sizeDelta.x > 0f)
+			{
+				float targetHeight = compactMedallion ? wrapper.sizeDelta.x * 1.04f : originalWrapperHeight;
+				wrapper.sizeDelta = new Vector2(wrapper.sizeDelta.x, targetHeight);
+				if (wrapper.TryGetComponent(out LayoutElement layoutElem))
+					layoutElem.preferredHeight = targetHeight;
+			}
+
+			if (diamondRect != null)
+			{
+				if (compactMedallion)
+				{
+					diamondRect.anchorMin = new Vector2(0.5f, 0.5f);
+					diamondRect.anchorMax = new Vector2(0.5f, 0.5f);
+					diamondRect.pivot = new Vector2(0.5f, 0.5f);
+					diamondRect.anchoredPosition = Vector2.zero;
+					diamondRect.sizeDelta = originalDiamondSize * 1.12f;
+				}
+				else
+				{
+					diamondRect.anchorMin = originalDiamondAnchorMin;
+					diamondRect.anchorMax = originalDiamondAnchorMax;
+					diamondRect.pivot = originalDiamondPivot;
+					diamondRect.anchoredPosition = originalDiamondPos;
+					diamondRect.sizeDelta = originalDiamondSize;
+				}
+			}
+		}
+
+		private static Transform FindDeepChild(Transform root, string targetName)
+		{
+			for (int i = 0; i < root.childCount; i++)
+			{
+				Transform child = root.GetChild(i);
+				if (child.name == targetName)
+					return child;
+				Transform found = FindDeepChild(child, targetName);
+				if (found != null)
+					return found;
+			}
+			return null;
 		}
 	}
 }

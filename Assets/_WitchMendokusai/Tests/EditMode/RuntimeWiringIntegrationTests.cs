@@ -315,6 +315,11 @@ namespace WitchMendokusai.Tests
 			{
 				DollMasteryRun.SetActiveForTest(null);
 			}
+
+			Assert.AreEqual(UIInputDeviceMode.Keyboard, InputManager.ResolveNextUIInputMode(UIInputDeviceMode.Mouse, true, false, false));
+			Assert.AreEqual(UIInputDeviceMode.Mouse, InputManager.ResolveNextUIInputMode(UIInputDeviceMode.Keyboard, false, false, true));
+			Assert.AreEqual(UIInputDeviceMode.Gamepad, InputManager.ResolveNextUIInputMode(UIInputDeviceMode.Keyboard, true, true, true));
+			Assert.AreEqual(UIInputDeviceMode.Keyboard, InputManager.ResolveNextUIInputMode(UIInputDeviceMode.Keyboard, false, false, false));
 		}
 	}
 }

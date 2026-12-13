@@ -18,6 +18,8 @@ namespace WitchMendokusai
 		private UICardFocusSound focusSound;
 		private UICardRevealDirector reveal;
 		private TooltipController tooltipController;
+		private UISlot hoveredSlot;
+		private UISlot shownTooltipSlot;
 		private readonly Vector3[] slotCorners = new Vector3[4];
 		private readonly List<CardRevealEntry> revealEntries = new();
 		private readonly HashSet<UISlot> newDeckSlots = new();
@@ -69,45 +71,58 @@ namespace WitchMendokusai
 			actions.SetInputGate(reveal.ConsumeBlockedChoice);
 			for (int i = 0; i < deckSelectButtons.Count; i++)
 			{
-				deckSelectButtons[i].Init();
-				deckSelectButtons[i].SetSlotIndex(i);
-				deckSelectButtons[i].SetClickAction((slot) =>
+				UISlot boundSlot = deckSelectButtons[i];
+				boundSlot.Init();
+				boundSlot.SetSlotIndex(i);
+				boundSlot.SetClickAction((slot) =>
 				{
 					if (reveal.ConsumeBlockedChoice())
 						return;
 					HideTooltip();
 					cardManager.SelectDeck(slot.Index);
 				});
-				deckSelectButtons[i].SetSelectAction(OnSlotFocused);
+				boundSlot.SetSelectAction(OnSlotFocused);
+				if (boundSlot.TryGetComponent(out UIDeckChoiceView view) && view.ChoiceCard != null)
+				{
+					view.ChoiceCard.HoverChanged += isHovering =>
+					{
+						if (isHovering)
+							hoveredSlot = boundSlot;
+						else if (hoveredSlot == boundSlot)
+							hoveredSlot = null;
+						RefreshTooltipForCurrentMode();
+					};
+				}
 			}
 		}
 
 		private void LateUpdate()
+		{
+			RefreshTooltipForCurrentMode();
+		}
+
+		private void OnSlotFocused(UISlot slot) => RefreshTooltipForCurrentMode();
+
+		private void ShowFocusedSlotTooltip() => RefreshTooltipForCurrentMode();
+
+		// UI 입력 모드 규칙: 마우스 모드 = 호버 중에만 표시, 키보드/패드 모드 = 포커스 카드에 표시
+		private void RefreshTooltipForCurrentMode()
 		{
 			if (reveal != null && reveal.IsRevealing)
 			{
 				HideTooltip();
 				return;
 			}
-			GameObject current = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-			if (current == null)
+			UIInputDeviceMode mode = InputManager.Instance != null ? InputManager.Instance.UIInputMode : UIInputDeviceMode.Mouse;
+			UISlot targetSlot = mode == UIInputDeviceMode.Mouse ? hoveredSlot : FindFocusedDeckSlot();
+			if (targetSlot == null || targetSlot.gameObject.activeInHierarchy == false)
 			{
 				HideTooltip();
 				return;
 			}
-			for (int i = 0; i < deckSelectButtons.Count; i++)
-			{
-				if (deckSelectButtons[i] != null && deckSelectButtons[i].gameObject == current)
-					return;
-			}
-			HideTooltip();
-		}
-
-		private void OnSlotFocused(UISlot slot)
-		{
-			if (slot == null || (reveal != null && reveal.IsRevealing))
+			if (targetSlot == shownTooltipSlot)
 				return;
-			if (slot.TryGetComponent(out UIDeckChoiceView view) == false || view.TooltipData == null)
+			if (targetSlot.TryGetComponent(out UIDeckChoiceView view) == false || view.TooltipData == null)
 			{
 				HideTooltip();
 				return;
@@ -115,30 +130,32 @@ namespace WitchMendokusai
 			TooltipController controller = ResolveTooltipController();
 			if (controller == null)
 				return;
-			Vector2 anchorPos = ComputeCardTooltipScreenPos((RectTransform)slot.transform);
-			controller.ShowAnchored(view.TooltipData, anchorPos, TooltipMode.Detailed);
+			shownTooltipSlot = targetSlot;
+			Rect cardScreenRect = ComputeCardScreenRect((RectTransform)targetSlot.transform);
+			controller.ShowAnchoredOutsideRect(view.TooltipData, cardScreenRect, TooltipMode.Detailed);
 		}
 
-		private void ShowFocusedSlotTooltip()
+		private UISlot FindFocusedDeckSlot()
 		{
 			GameObject current = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+			if (current == null)
+				return null;
 			for (int i = 0; i < deckSelectButtons.Count; i++)
 			{
 				if (deckSelectButtons[i] != null && deckSelectButtons[i].gameObject == current)
-				{
-					OnSlotFocused(deckSelectButtons[i]);
-					return;
-				}
+					return deckSelectButtons[i];
 			}
+			return null;
 		}
 
-		private Vector2 ComputeCardTooltipScreenPos(RectTransform rect)
+		private Rect ComputeCardScreenRect(RectTransform rect)
 		{
 			rect.GetWorldCorners(slotCorners);
 			Canvas rootCanvas = GetComponentInParent<Canvas>();
 			Camera uiCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? rootCanvas.worldCamera : null;
-			Vector2 topRight = RectTransformUtility.WorldToScreenPoint(uiCamera, slotCorners[2]);
-			return new Vector2(topRight.x, topRight.y - 8f);
+			Vector2 bl = RectTransformUtility.WorldToScreenPoint(uiCamera, slotCorners[0]);
+			Vector2 tr = RectTransformUtility.WorldToScreenPoint(uiCamera, slotCorners[2]);
+			return Rect.MinMaxRect(bl.x, bl.y, tr.x, tr.y);
 		}
 
 		private TooltipController ResolveTooltipController()
@@ -150,14 +167,27 @@ namespace WitchMendokusai
 
 		private void HideTooltip()
 		{
+			shownTooltipSlot = null;
 			if (tooltipController != null)
 				tooltipController.Hide();
 		}
 
-		private void OnEnable() => UIHideWhileChatting.Request(this, true);
+		private void OnUIInputModeChanged(UIInputDeviceMode _) => RefreshTooltipForCurrentMode();
+
+		private void OnEnable()
+		{
+			hoveredSlot = null;
+			shownTooltipSlot = null;
+			if (InputManager.Instance != null)
+				InputManager.Instance.OnUIInputModeChanged += OnUIInputModeChanged;
+			UIHideWhileChatting.Request(this, true);
+		}
 
 		private void OnDisable()
 		{
+			hoveredSlot = null;
+			if (InputManager.Instance != null)
+				InputManager.Instance.OnUIInputModeChanged -= OnUIInputModeChanged;
 			HideTooltip();
 			UIHideWhileChatting.Request(this, false);
 		}

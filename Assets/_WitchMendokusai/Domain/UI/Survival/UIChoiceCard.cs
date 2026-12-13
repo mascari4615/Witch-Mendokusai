@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,6 +26,8 @@ namespace WitchMendokusai
 		private Tween moveTween;
 
 		public SurvivalUITheme Theme => theme;
+		public bool IsHovered => isHovered;
+		public event Action<bool> HoverChanged = delegate { };
 
 		public void SetBandVisible(bool visible)
 		{
@@ -66,12 +69,14 @@ namespace WitchMendokusai
 			isHovered = true;
 			button.Select();
 			Move(ComputeTargetLift(isSelected, isHovered, theme.HoverLift));
+			HoverChanged(true);
 		}
 
 		public void OnPointerExit(PointerEventData eventData)
 		{
 			isHovered = false;
 			Move(ComputeTargetLift(isSelected, isHovered, theme.HoverLift));
+			HoverChanged(false);
 		}
 
 		// 선택 또는 마우스 호버 상태에 따른 카드 상승 높이
