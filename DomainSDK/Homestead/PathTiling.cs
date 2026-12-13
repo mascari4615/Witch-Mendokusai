@@ -5,15 +5,15 @@ namespace WitchMendokusai.DomainSDK.Homestead
 	public enum PathShape
 	{
 		// 길로 꽉 참
-		Full,
+		Full = 0,
 		// X 쪽 옆 칸이 길이 아님 (그 면이 가장자리)
-		EdgeX,
+		EdgeX = 1,
 		// Z 쪽 옆 칸이 길이 아님
-		EdgeZ,
+		EdgeZ = 2,
 		// 길 칸의 바깥 모서리. 둥글게 깎음
-		OuterCorner,
+		OuterCorner = 3,
 		// 빈 칸의 안쪽 모서리. 둥글게 조금 채움
-		InnerFillet,
+		InnerFillet = 4,
 	}
 
 	// 1m 칸의 네 귀퉁이 가운데 하나. SignX, SignZ 는 칸 가운데에서 본 방향 (-1 또는 1)
