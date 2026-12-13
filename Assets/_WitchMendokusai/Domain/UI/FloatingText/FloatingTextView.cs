@@ -174,7 +174,9 @@ namespace WitchMendokusai
 				Retire(0);
 			TextInstance item = pool.Count > 0 ? pool.Pop() : CreateItem();
 			bool isCritical = textType == TextType.Critical;
-			item.Label.text = isCritical ? FormatCriticalText(ActiveSkin.CriticalPrefix, message) : message;
+			string formatted = isCritical ? FormatCriticalText(ActiveSkin.CriticalPrefix, message) : message;
+			item.Label.text = formatted;
+			item.Label.fontStyle = isCritical ? FontStyles.Bold : FontStyles.Normal;
 			item.Label.fontSize = ActiveSkin.FontSize * (isCritical ? ActiveSkin.CriticalScale : 1f);
 			item.Label.color = textType switch
 			{
@@ -186,11 +188,12 @@ namespace WitchMendokusai
 			if (isCritical)
 			{
 				float fontSize = item.Label.fontSize;
-				float iconSize = fontSize * 0.92f;
+				float iconSize = fontSize * 1.38f;
+				Vector2 preferred = item.Label.GetPreferredValues(formatted);
 				item.Icon.sprite = GetOrCreateCritIconSprite();
-				item.Icon.color = ActiveSkin.CriticalColor;
+				item.Icon.color = Color.white;
 				item.Icon.rectTransform.sizeDelta = new Vector2(iconSize, iconSize);
-				item.Icon.rectTransform.anchoredPosition = new Vector2(ComputeIconOffsetX(item.Label.preferredWidth, fontSize, iconSize, 0.14f), 0f);
+				item.Icon.rectTransform.anchoredPosition = new Vector2(ComputeCritIconOffsetX(preferred.x, fontSize, iconSize, 0.04f), 0f);
 				item.Icon.enabled = true;
 			}
 			else
@@ -226,7 +229,11 @@ namespace WitchMendokusai
 		public static float ComputeIconOffsetX(float preferredWidth, float fontSize, float iconSize, float gapFactor)
 			=> -(Mathf.Max(0f, preferredWidth) * 0.5f + Mathf.Max(0f, fontSize) * Mathf.Max(0f, gapFactor) + Mathf.Max(0f, iconSize) * 0.5f);
 
-		// 롤 스타일 치명타 4각 별섬광 아이콘 런타임 생성 (어두운 외곽선 + 밝은 핵)
+		// 롤 스타일 치명타 아이콘 가로 위치 (숫자 오른쪽 바로 옆)
+		public static float ComputeCritIconOffsetX(float preferredWidth, float fontSize, float iconSize, float gapFactor)
+			=> Mathf.Max(0f, preferredWidth) * 0.5f + Mathf.Max(0f, fontSize) * Mathf.Max(0f, gapFactor) + Mathf.Max(0f, iconSize) * 0.36f;
+
+		// 롤 스타일 두툼한 8각 치명타 폭발 아이콘 런타임 생성 (굵은 어두운 외곽선 + 주황 테두리 + 노란 백열 핵)
 		private static Sprite GetOrCreateCritIconSprite()
 		{
 			if (critIconSprite != null)
@@ -241,29 +248,35 @@ namespace WitchMendokusai
 			};
 			Color[] pixels = new Color[size * size];
 			float half = (size - 1) * 0.5f;
+			const int points = 8;
+			float sector = (Mathf.PI * 2f) / points;
 			for (int y = 0; y < size; y++)
 			{
 				for (int x = 0; x < size; x++)
 				{
 					float u = (x - half) / half;
 					float v = (y - half) / half;
-					float ax = Mathf.Abs(u);
-					float ay = Mathf.Abs(v);
 					float r = Mathf.Sqrt(u * u + v * v);
-					// 4방향 날카로운 별빛 + 45도 보조 스파이크
-					float crossMain = Mathf.Pow(ax, 0.52f) + Mathf.Pow(ay, 0.52f);
-					float diagU = (u + v) * 0.70710678f;
-					float diagV = (u - v) * 0.70710678f;
-					float crossDiag = (Mathf.Pow(Mathf.Abs(diagU), 0.58f) + Mathf.Pow(Mathf.Abs(diagV), 0.58f)) * 1.38f;
-					float starDist = Mathf.Min(crossMain, crossDiag);
+					float angle = Mathf.Atan2(v, u) + 0.22f;
+					if (angle < 0f)
+						angle += Mathf.PI * 2f;
+					int sectorIndex = Mathf.FloorToInt(angle / sector);
+					float local = (angle - sectorIndex * sector) / sector;
+					// 삼각파(0 -> 1 -> 0)로 또렷한 8각 폭발 스파이크 실루엣 생성
+					float spike = 1f - Mathf.Abs(local * 2f - 1f);
+					float peakRadius = (sectorIndex % 2 == 0) ? 0.92f : 0.78f;
+					float valleyRadius = 0.44f;
+					float boundary = Mathf.Lerp(valleyRadius, peakRadius, spike * spike);
 
-					float outlineAlpha = Mathf.Clamp01((1.06f - starDist) * 8f);
-					float bodyMask = Mathf.Clamp01((0.92f - starDist) * 10f);
-					float coreMask = Mathf.Clamp01((0.48f - r) * 3.5f);
+					float outlineAlpha = Mathf.Clamp01((boundary + 0.08f - r) * 14f);
+					float fillMask = Mathf.Clamp01((boundary - 0.04f - r) * 16f);
+					float innerCore = Mathf.Clamp01((0.46f - r) * 3.8f);
 
-					Color outlineColor = new Color(0.18f, 0.05f, 0.02f, 1f);
-					Color bodyColor = Color.Lerp(new Color(1f, 0.72f, 0.25f, 1f), Color.white, coreMask * 0.85f);
-					Color finalColor = Color.Lerp(outlineColor, bodyColor, bodyMask);
+					Color outlineColor = new Color(0.14f, 0.03f, 0.02f, 1f);
+					Color rimColor = new Color(1f, 0.34f, 0.14f, 1f);
+					Color coreColor = new Color(1f, 0.93f, 0.45f, 1f);
+					Color bodyColor = Color.Lerp(rimColor, coreColor, innerCore);
+					Color finalColor = Color.Lerp(outlineColor, bodyColor, fillMask);
 					finalColor.a = outlineAlpha;
 					pixels[y * size + x] = finalColor;
 				}
@@ -329,9 +342,7 @@ namespace WitchMendokusai
 				}
 				else if (text.IsCritical && text.Instance.Icon.enabled)
 				{
-					Color critIconColor = text.Skin.CriticalColor;
-					critIconColor.a *= alpha;
-					text.Instance.Icon.color = critIconColor;
+					text.Instance.Icon.color = new Color(1f, 1f, 1f, alpha);
 				}
 				text.Instance.Rect.anchoredPosition = position + new Vector2(horizontal, 18f + text.Lane * spacing + rise);
 				text.Instance.Rect.localScale = Vector3.one * ComputePopScale(text.IsCritical, progress, text.Skin.ImpactScale, text.Skin.CriticalImpactScale);

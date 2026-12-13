@@ -267,6 +267,7 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual("250", FloatingTextView.FormatCriticalText("\n", "250"));
 			Assert.IsFalse(FloatingTextView.FormatCriticalText("CRIT\n", "250").Contains("\n"));
 			Assert.Less(FloatingTextView.ComputeIconOffsetX(60f, 30f, 28f, 0.14f), -40f);
+			Assert.Greater(FloatingTextView.ComputeCritIconOffsetX(60f, 32f, 44f, 0.04f), 40f);
 
 			float baseScale = BulletGlow.ComputeBulletPowerScale(1f, 1);
 			float midScale = BulletGlow.ComputeBulletPowerScale(1.25f, 8);
