@@ -5,23 +5,30 @@ using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
-	// 보스 처치 시 미보유 유물 3종 중 1종을 고르는 UI Toolkit 선택 오버레이
+	// 보스 처치 시 미보유 유물 3종 중 1종을 고르는 UI Toolkit 선택 오버레이 (DungeonHudOverlays.uss)
 	public static class UIBossRelicChoice
 	{
 		private static VisualElement activeOverlay;
 		private static GameObject activePauseOwner;
+		private static Action hotkey1;
+		private static Action hotkey2;
+		private static Action hotkey3;
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
 		private static void ResetStatic()
 		{
 			activeOverlay = null;
 			activePauseOwner = null;
+			hotkey1 = null;
+			hotkey2 = null;
+			hotkey3 = null;
 		}
 
 		public static bool IsOpen => activeOverlay != null;
 
 		public static void Close()
 		{
+			UnregisterHotkeys();
 			if (activeOverlay != null)
 			{
 				activeOverlay.RemoveFromHierarchy();
@@ -40,7 +47,8 @@ namespace WitchMendokusai
 			if (options == null || options.Count == 0 || onSelected == null)
 				return;
 
-			if (UIRoot.Instance == null || UIRoot.Instance.HudLayer == null)
+			VisualElement targetLayer = UIRoot.Instance != null ? (UIRoot.Instance.ScreenLayer ?? UIRoot.Instance.HudLayer) : null;
+			if (targetLayer == null)
 			{
 				onSelected(options[0]);
 				return;
@@ -52,95 +60,166 @@ namespace WitchMendokusai
 				TimeManager.Instance.Pause(pauseOwner);
 
 			VisualElement overlay = new() { name = "BossRelicChoiceOverlay" };
+			overlay.AddToClassList("wm-relic-choice");
 			overlay.RegisterCallback<NavigationCancelEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
-			overlay.style.position = Position.Absolute;
-			overlay.style.left = 0;
-			overlay.style.right = 0;
-			overlay.style.top = 0;
-			overlay.style.bottom = 0;
-			overlay.style.backgroundColor = new Color(0.04f, 0.04f, 0.08f, 0.72f);
-			overlay.style.alignItems = Align.Center;
-			overlay.style.justifyContent = Justify.Center;
-			overlay.style.flexDirection = FlexDirection.Column;
+
+			// 머리글: 마름모 장식 + 영문 라벨 + 제목 + 금빛 구분선
+			VisualElement header = new();
+			header.AddToClassList("wm-relic-choice__header");
+			VisualElement eyebrowRow = new();
+			eyebrowRow.AddToClassList("wm-relic-choice__eyebrow-row");
+			VisualElement leftCrest = new();
+			leftCrest.AddToClassList("wm-relic-choice__crest");
+			Label eyebrow = new("BOSS RELIC");
+			eyebrow.AddToClassList("wm-relic-choice__eyebrow");
+			VisualElement rightCrest = new();
+			rightCrest.AddToClassList("wm-relic-choice__crest");
+			eyebrowRow.Add(leftCrest);
+			eyebrowRow.Add(eyebrow);
+			eyebrowRow.Add(rightCrest);
+			header.Add(eyebrowRow);
 
 			Label title = new("보스 토벌 유물 선택");
-			title.style.fontSize = 28;
-			title.style.color = new Color(1f, 0.88f, 0.42f, 1f);
-			title.style.unityFontStyleAndWeight = FontStyle.Bold;
-			title.style.marginBottom = 18;
-			overlay.Add(title);
+			title.AddToClassList("wm-relic-choice__title");
+			header.Add(title);
+
+			VisualElement divider = new();
+			divider.AddToClassList("wm-relic-choice__divider");
+			header.Add(divider);
+			overlay.Add(header);
 
 			VisualElement row = new();
-			row.style.flexDirection = FlexDirection.Row;
-			row.style.justifyContent = Justify.Center;
-			row.style.alignItems = Align.Stretch;
+			row.AddToClassList("wm-relic-choice__row");
 			overlay.Add(row);
 
 			Button firstCard = null;
+			List<Action> pickActions = new(options.Count);
 			for (int i = 0; i < options.Count; i++)
 			{
 				RunRelicId relicId = options[i];
 				RunRelicSpec spec = RunRelicInventory.SpecOf(relicId);
-				Button card = new(() =>
+				Action pick = () =>
 				{
 					UiSfx.Play(UiSfxEvent.Confirm);
 					Close();
 					onSelected(relicId);
-				});
+				};
+				pickActions.Add(pick);
+
+				Button card = new(pick);
+				card.AddToClassList("wm-relic-card");
 				if (firstCard == null)
 					firstCard = card;
-				card.style.width = 220;
-				card.style.minHeight = 140;
-				card.style.marginLeft = 8;
-				card.style.marginRight = 8;
-				card.style.paddingTop = 16;
-				card.style.paddingBottom = 16;
-				card.style.paddingLeft = 14;
-				card.style.paddingRight = 14;
-				card.style.backgroundColor = new Color(0.12f, 0.12f, 0.18f, 0.96f);
-				card.style.borderTopWidth = 2;
-				card.style.borderBottomWidth = 2;
-				card.style.borderLeftWidth = 2;
-				card.style.borderRightWidth = 2;
-				card.style.borderTopColor = new Color(0.95f, 0.78f, 0.30f, 0.9f);
-				card.style.borderBottomColor = new Color(0.95f, 0.78f, 0.30f, 0.9f);
-				card.style.borderLeftColor = new Color(0.95f, 0.78f, 0.30f, 0.9f);
-				card.style.borderRightColor = new Color(0.95f, 0.78f, 0.30f, 0.9f);
-				card.style.flexDirection = FlexDirection.Column;
-				card.style.justifyContent = Justify.Center;
-				card.style.alignItems = Align.Center;
 
-				Label nameLabel = new($"[{i + 1}] {spec.Name}");
-				nameLabel.style.fontSize = 18;
-				nameLabel.style.color = Color.white;
-				nameLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-				nameLabel.style.marginBottom = 6;
-				card.Add(nameLabel);
+				// 상단 키 배지 + 등급 태그
+				VisualElement top = new();
+				top.AddToClassList("wm-relic-card__top");
+				Label keyBadge = new($"{i + 1}");
+				keyBadge.AddToClassList("wm-relic-card__key");
+				Label tagLabel = new("RELIC");
+				tagLabel.AddToClassList("wm-relic-card__tag");
+				top.Add(keyBadge);
+				top.Add(tagLabel);
+				card.Add(top);
 
-				string statDelta = FormatStatDelta(spec);
-				if (string.IsNullOrEmpty(statDelta) == false)
+				// 본문: 마름모 문장 + 이름 + 스탯 칩 + 효과 설명
+				VisualElement body = new();
+				body.AddToClassList("wm-relic-card__body");
+
+				VisualElement emblem = new();
+				emblem.AddToClassList("wm-relic-card__emblem");
+				VisualElement emblemCore = new();
+				emblemCore.AddToClassList("wm-relic-card__emblem-core");
+				emblem.Add(emblemCore);
+				body.Add(emblem);
+
+				Label nameLabel = new(spec.Name);
+				nameLabel.AddToClassList("wm-relic-card__name");
+				body.Add(nameLabel);
+
+				List<string> statTokens = BuildStatChips(spec);
+				if (statTokens.Count > 0)
 				{
-					Label statLabel = new(statDelta);
-					statLabel.style.fontSize = 12;
-					statLabel.style.color = new Color(0.55f, 0.96f, 0.68f, 1f);
-					statLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-					statLabel.style.marginBottom = 6;
-					card.Add(statLabel);
+					VisualElement statsWrap = new();
+					statsWrap.AddToClassList("wm-relic-card__stats");
+					for (int s = 0; s < statTokens.Count; s++)
+					{
+						Label chip = new(statTokens[s]);
+						chip.AddToClassList("wm-relic-card__stat-chip");
+						statsWrap.Add(chip);
+					}
+					body.Add(statsWrap);
 				}
 
 				Label descLabel = new(spec.EffectText);
-				descLabel.style.fontSize = 14;
-				descLabel.style.color = new Color(0.85f, 0.88f, 0.95f, 1f);
-				descLabel.style.whiteSpace = WhiteSpace.Normal;
-				card.Add(descLabel);
+				descLabel.AddToClassList("wm-relic-card__desc");
+				body.Add(descLabel);
+				card.Add(body);
+
+				// 하단 선택 안내 띠
+				VisualElement footer = new();
+				footer.AddToClassList("wm-relic-card__footer");
+				Label cta = new("선택하기");
+				cta.AddToClassList("wm-relic-card__cta");
+				footer.Add(cta);
+				card.Add(footer);
 
 				row.Add(card);
 			}
 
+			Label hint = new("[1~3] 빠른 선택   |   [방향키 / 클릭] 선택");
+			hint.AddToClassList("wm-relic-choice__hint");
+			overlay.Add(hint);
+
 			activeOverlay = overlay;
-			UIRoot.Instance.HudLayer.Add(overlay);
+			RegisterHotkeys(pickActions);
+			targetLayer.Add(overlay);
 			if (firstCard != null)
 				overlay.schedule.Execute(() => firstCard.Focus());
+		}
+
+		private static void RegisterHotkeys(List<Action> pickActions)
+		{
+			if (InputManager.Instance == null)
+				return;
+			if (pickActions.Count > 0)
+			{
+				hotkey1 = pickActions[0];
+				InputManager.Instance.RegisterInputEvent(InputEventType.HotbarSlot1, InputEventResponseType.Performed, hotkey1);
+			}
+			if (pickActions.Count > 1)
+			{
+				hotkey2 = pickActions[1];
+				InputManager.Instance.RegisterInputEvent(InputEventType.HotbarSlot2, InputEventResponseType.Performed, hotkey2);
+			}
+			if (pickActions.Count > 2)
+			{
+				hotkey3 = pickActions[2];
+				InputManager.Instance.RegisterInputEvent(InputEventType.HotbarSlot3, InputEventResponseType.Performed, hotkey3);
+			}
+		}
+
+		private static void UnregisterHotkeys()
+		{
+			if (InputManager.Instance != null)
+			{
+				if (hotkey1 != null) InputManager.Instance.UnregisterInputEvent(InputEventType.HotbarSlot1, InputEventResponseType.Performed, hotkey1);
+				if (hotkey2 != null) InputManager.Instance.UnregisterInputEvent(InputEventType.HotbarSlot2, InputEventResponseType.Performed, hotkey2);
+				if (hotkey3 != null) InputManager.Instance.UnregisterInputEvent(InputEventType.HotbarSlot3, InputEventResponseType.Performed, hotkey3);
+			}
+			hotkey1 = null;
+			hotkey2 = null;
+			hotkey3 = null;
+		}
+
+		public static List<string> BuildStatChips(RunRelicSpec spec)
+		{
+			List<string> chips = new(4);
+			if (spec.DamageBonus > 0) chips.Add($"공격 +{spec.DamageBonus}");
+			if (spec.AttackSpeedBonus > 0) chips.Add($"공속 +{spec.AttackSpeedBonus}");
+			if (spec.CriticalChance > 0) chips.Add($"치명 +{spec.CriticalChance}%");
+			if (spec.MovementSpeed > 0) chips.Add($"이속 +{spec.MovementSpeed}");
+			return chips;
 		}
 
 		public static string FormatStatDelta(RunRelicSpec spec)

@@ -3,7 +3,9 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 using VContainer;
+using Image = UnityEngine.UI.Image;
 
 namespace WitchMendokusai
 {
@@ -46,10 +48,13 @@ namespace WitchMendokusai
 		private bool lastFeverActive;
 		private int lastOvertimeSeconds = -1;
 		private int lastChallengeBellSeconds = -1;
-		private TextMeshProUGUI liveDpsText;
-		private TextMeshProUGUI synergyHudText;
+		private VisualElement telemetryHud;
+		private VisualElement synergyChipRow;
+		private VisualElement dpsChip;
+		private Label dpsChipLabel;
 		private int lastLiveDpsSecond = int.MinValue;
 		private string lastSynergyHudText = string.Empty;
+		private int lastRelicCount = -1;
 		private bool overtimeAnnounced;
 		public bool ShowLiveDpsMeter { get; private set; }
 		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
@@ -109,10 +114,11 @@ namespace WitchMendokusai
 			lastChallengeBellSeconds = -1;
 			lastLiveDpsSecond = int.MinValue;
 			lastSynergyHudText = string.Empty;
+			lastRelicCount = -1;
 			overtimeAnnounced = false;
 			SetLiveDpsMeterVisible(LiveDpsMeterSettings.IsEnabled());
-			if (synergyHudText != null)
-				synergyHudText.text = string.Empty;
+			if (synergyChipRow != null)
+				synergyChipRow.Clear();
 			if (timeText != null)
 				timeText.color = timeTextBaseColor;
 			StartLoop();
@@ -125,6 +131,7 @@ namespace WitchMendokusai
 			SetHudVisible(true);
 			RunEquipment.Hide();
 			HideMasteryHud();
+			HideTelemetryHud();
 		}
 
 		// 던전 도중 로비 이동으로 씬이 내려가면 OnClose 없이 파괴됨
@@ -133,10 +140,16 @@ namespace WitchMendokusai
 			StopLoop();
 			runEquipmentBinder?.Hide();
 			HideMasteryHud();
+			HideTelemetryHud();
 		}
 
 		private void Update()
 		{
+			if (telemetryHud != null)
+			{
+				bool paused = TimeManager.Instance != null && TimeManager.Instance.IsPaused;
+				telemetryHud.EnableInClassList("wm-run-telemetry--hidden", isSelecting || paused || UIBossRelicChoice.IsOpen);
+			}
 			EnsureCardManager();
 			if (cardManager == null)
 				return;
@@ -183,6 +196,8 @@ namespace WitchMendokusai
 			}
 			RunEquipment.SetVisible(isVisible);
 			MasteryHud.SetVisible(isVisible);
+			if (telemetryHud != null)
+				telemetryHud.EnableInClassList("wm-run-telemetry--hidden", isVisible == false);
 		}
 
 		// 숙련 막대: 숙련 있는 인물 판에만 (사용자 2026-11-22 22:26 '조각 얼마나 모였는지 보이는 전용 UI')
@@ -258,63 +273,117 @@ namespace WitchMendokusai
 		public void SetLiveDpsMeterVisible(bool visible)
 		{
 			ShowLiveDpsMeter = visible;
-			if (ShowLiveDpsMeter && liveDpsText == null && timeText != null)
-			{
-				liveDpsText = Instantiate(timeText, timeText.transform.parent);
-				liveDpsText.name = "[Text] LiveDpsMeter";
-				liveDpsText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.45f);
-				liveDpsText.outlineWidth = 0.24f;
-				liveDpsText.outlineColor = new Color32(20, 18, 22, 255);
-				liveDpsText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y * 1.55f + 8f);
-			}
-			if (liveDpsText != null)
-				liveDpsText.gameObject.SetActive(ShowLiveDpsMeter);
+			if (ShowLiveDpsMeter)
+				EnsureTelemetryHud();
+			if (dpsChip != null)
+				dpsChip.style.display = ShowLiveDpsMeter ? DisplayStyle.Flex : DisplayStyle.None;
 			lastLiveDpsSecond = int.MinValue;
+		}
+
+		private void EnsureTelemetryHud()
+		{
+			if (telemetryHud != null)
+			{
+				if (telemetryHud.parent == null && UIRoot.Instance != null && UIRoot.Instance.HudLayer != null)
+					UIRoot.Instance.HudLayer.Add(telemetryHud);
+				return;
+			}
+			if (UIRoot.Instance == null || UIRoot.Instance.HudLayer == null)
+				return;
+
+			telemetryHud = new VisualElement { name = "DungeonRunTelemetryHud", pickingMode = PickingMode.Ignore };
+			telemetryHud.AddToClassList("wm-run-telemetry");
+
+			synergyChipRow = new VisualElement { pickingMode = PickingMode.Ignore };
+			synergyChipRow.AddToClassList("wm-run-telemetry__row");
+			telemetryHud.Add(synergyChipRow);
+
+			dpsChip = CreateTelemetryChip(string.Empty, "wm-run-telemetry__chip--dps", out dpsChipLabel);
+			dpsChip.style.display = ShowLiveDpsMeter ? DisplayStyle.Flex : DisplayStyle.None;
+			telemetryHud.Add(dpsChip);
+
+			UIRoot.Instance.HudLayer.Add(telemetryHud);
+		}
+
+		private void HideTelemetryHud()
+		{
+			if (telemetryHud == null)
+				return;
+			telemetryHud.RemoveFromHierarchy();
+			lastSynergyHudText = string.Empty;
+			lastRelicCount = -1;
+			lastLiveDpsSecond = int.MinValue;
+		}
+
+		private static VisualElement CreateTelemetryChip(string text, string modifierClass, out Label label)
+		{
+			VisualElement chip = new() { pickingMode = PickingMode.Ignore };
+			chip.AddToClassList("wm-run-telemetry__chip");
+			if (string.IsNullOrEmpty(modifierClass) == false)
+				chip.AddToClassList(modifierClass);
+			VisualElement diamond = new() { pickingMode = PickingMode.Ignore };
+			diamond.AddToClassList("wm-run-telemetry__diamond");
+			label = new Label(text) { pickingMode = PickingMode.Ignore };
+			label.AddToClassList("wm-run-telemetry__text");
+			chip.Add(diamond);
+			chip.Add(label);
+			return chip;
 		}
 
 		private void UpdateSynergyHud()
 		{
-			if (cardManager == null || timeText == null)
+			if (cardManager == null)
 				return;
-			string badge = cardManager.ActiveSynergyBadgeText;
-			int relicCount = dungeonManager != null && dungeonManager.RunRelics != null ? dungeonManager.RunRelics.Owned.Count : 0;
-			if (relicCount > 0)
+			if (telemetryHud != null)
 			{
-				string relicTag = $"유물 x{relicCount}";
-				badge = string.IsNullOrEmpty(badge) ? relicTag : $"{badge}  |  {relicTag}";
+				bool paused = TimeManager.Instance != null && TimeManager.Instance.IsPaused;
+				telemetryHud.EnableInClassList("wm-run-telemetry--hidden", isSelecting || paused);
 			}
-			if (badge == lastSynergyHudText)
+			string badge = cardManager.ActiveSynergyBadgeText ?? string.Empty;
+			int relicCount = dungeonManager != null && dungeonManager.RunRelics != null ? dungeonManager.RunRelics.Owned.Count : 0;
+			if (badge == lastSynergyHudText && relicCount == lastRelicCount)
 				return;
 			lastSynergyHudText = badge;
-			if (string.IsNullOrEmpty(badge))
+			lastRelicCount = relicCount;
+
+			if (string.IsNullOrEmpty(badge) && relicCount <= 0)
 			{
-				if (synergyHudText != null)
-					synergyHudText.gameObject.SetActive(false);
+				if (synergyChipRow != null)
+					synergyChipRow.Clear();
 				return;
 			}
-			if (synergyHudText == null)
+			EnsureTelemetryHud();
+			if (synergyChipRow == null)
+				return;
+
+			synergyChipRow.Clear();
+			if (string.IsNullOrEmpty(badge) == false)
 			{
-				synergyHudText = Instantiate(timeText, timeText.transform.parent);
-				synergyHudText.name = "[Text] SynergyBadges";
-				synergyHudText.fontSize = Mathf.Max(14f, timeText.fontSize * 0.42f);
-				synergyHudText.color = feverTimeColor;
-				synergyHudText.outlineWidth = 0.24f;
-				synergyHudText.outlineColor = new Color32(20, 18, 22, 255);
-				synergyHudText.rectTransform.anchoredPosition = timeText.rectTransform.anchoredPosition - new Vector2(0f, timeText.rectTransform.sizeDelta.y + 2f);
+				string[] parts = badge.Split('/');
+				for (int i = 0; i < parts.Length; i++)
+				{
+					string token = parts[i].Trim();
+					if (string.IsNullOrEmpty(token))
+						continue;
+					synergyChipRow.Add(CreateTelemetryChip(token, null, out _));
+				}
 			}
-			synergyHudText.gameObject.SetActive(true);
-			synergyHudText.text = badge;
+			if (relicCount > 0)
+				synergyChipRow.Add(CreateTelemetryChip($"유물 x{relicCount}", "wm-run-telemetry__chip--relic", out _));
 		}
 
 		private void UpdateLiveDpsMeter()
 		{
-			if (ShowLiveDpsMeter == false || liveDpsText == null || dungeonManager == null || dungeonManager.Context == null)
+			if (ShowLiveDpsMeter == false || dungeonManager == null || dungeonManager.Context == null)
+				return;
+			EnsureTelemetryHud();
+			if (dpsChipLabel == null)
 				return;
 			int wholeSec = (int)dungeonManager.Context.ElapsedTime.TotalSeconds;
 			if (wholeSec == lastLiveDpsSecond)
 				return;
 			lastLiveDpsSecond = wholeSec;
-			liveDpsText.text = LiveDpsMeterFormatter.FormatTopLine(dungeonManager.Context.ElapsedTime.TotalSeconds, ResolveLiveEquipmentName);
+			dpsChipLabel.text = LiveDpsMeterFormatter.FormatTopLine(dungeonManager.Context.ElapsedTime.TotalSeconds, ResolveLiveEquipmentName);
 		}
 
 		private static string ResolveLiveEquipmentName(int equipmentId)

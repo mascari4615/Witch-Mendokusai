@@ -1,0 +1,297 @@
+/* 던전 런타임 보조 HUD (시너지·유물·DPS) + 보스 토벌 유물 선택 오버레이.
+   기존 WM UI Toolkit 팔레트(DollMasteryHud, Slot.uss, Spacing.uss)와 동일한 흑요석 바탕 + 금빛/아이보리 선 + 45도 마름모 장식 */
+
+/* =========================================================
+   1. 런타임 시너지 / 유물 / 실시간 DPS 칩 HUD (좌상단 고정)
+   ========================================================= */
+.wm-run-telemetry {
+    position: absolute;
+    left: var(--wm-space-edge);
+    top: 28px;
+    max-width: 440px;
+    flex-direction: column;
+    align-items: flex-start;
+    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+}
+
+.wm-run-telemetry--hidden {
+    display: none;
+}
+
+.wm-run-telemetry__row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.wm-run-telemetry__chip {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    padding: 4px 9px 4px 7px;
+    background-color: rgba(12, 16, 22, 0.82);
+    border-width: 1px;
+    border-color: rgba(232, 197, 104, 0.42);
+    border-left-width: 2px;
+    border-left-color: rgba(232, 197, 104, 0.9);
+}
+
+.wm-run-telemetry__chip--relic {
+    border-color: rgba(130, 214, 170, 0.48);
+    border-left-color: rgba(130, 214, 170, 0.95);
+}
+
+.wm-run-telemetry__chip--dps {
+    margin-top: 2px;
+    border-color: rgba(255, 255, 255, 0.28);
+    border-left-color: rgba(145, 205, 255, 0.92);
+}
+
+.wm-run-telemetry__diamond {
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    rotate: 45deg;
+    background-color: rgb(232, 197, 104);
+}
+
+.wm-run-telemetry__chip--relic .wm-run-telemetry__diamond {
+    background-color: rgb(130, 214, 170);
+}
+
+.wm-run-telemetry__chip--dps .wm-run-telemetry__diamond {
+    background-color: rgb(145, 205, 255);
+}
+
+.wm-run-telemetry__text {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(241, 241, 243);
+    -unity-text-outline-width: 0.6px;
+    -unity-text-outline-color: rgba(10, 12, 16, 0.9);
+}
+
+/* =========================================================
+   2. 보스 토벌 유물 선택 오버레이 (ScreenLayer, WM 카드 톤)
+   ========================================================= */
+.wm-relic-choice {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(8, 10, 15, 0.78);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: var(--wm-space-edge);
+    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+}
+
+.wm-relic-choice__header {
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.wm-relic-choice__eyebrow-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.wm-relic-choice__crest {
+    width: 8px;
+    height: 8px;
+    rotate: 45deg;
+    background-color: rgb(232, 197, 104);
+    margin: 0 10px;
+}
+
+.wm-relic-choice__eyebrow {
+    font-size: 12px;
+    color: rgba(232, 197, 104, 0.85);
+    letter-spacing: 3px;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-relic-choice__title {
+    font-size: 30px;
+    color: rgb(252, 244, 216);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(12, 10, 8, 0.95);
+    margin: 0 0 10px 0;
+    padding: 0;
+}
+
+.wm-relic-choice__divider {
+    width: 240px;
+    height: 2px;
+    background-color: rgba(232, 197, 104, 0.55);
+}
+
+.wm-relic-choice__row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    max-width: var(--wm-space-center-max-width);
+}
+
+.wm-relic-card {
+    width: 248px;
+    min-height: 260px;
+    margin: 0 14px;
+    padding: 0;
+    background-color: rgba(22, 21, 28, 0.96);
+    border-width: 2px;
+    border-color: rgba(227, 227, 230, 0.35);
+    border-top-width: 3px;
+    border-top-color: rgba(232, 197, 104, 0.85);
+    border-radius: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    transition-property: scale, translate, border-color, background-color;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-back;
+}
+
+.wm-relic-card:hover,
+.wm-relic-card:focus {
+    background-color: rgba(34, 31, 42, 0.98);
+    border-color: rgb(238, 206, 118);
+    border-top-color: rgb(255, 226, 140);
+    scale: 1.03 1.03;
+    translate: 0 -6px;
+}
+
+.wm-relic-card:active {
+    scale: 0.99 0.99;
+    translate: 0 -2px;
+}
+
+.wm-relic-card__top {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background-color: rgba(12, 12, 18, 0.65);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.wm-relic-card__key {
+    padding: 2px 8px;
+    background-color: rgba(232, 197, 104, 0.18);
+    border-width: 1px;
+    border-color: rgba(232, 197, 104, 0.72);
+    font-size: 13px;
+    color: rgb(248, 224, 145);
+    margin: 0;
+}
+
+.wm-relic-card__tag {
+    font-size: 11px;
+    color: rgba(232, 197, 104, 0.75);
+    margin: 0;
+    padding: 0;
+}
+
+.wm-relic-card__body {
+    flex-grow: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px 14px 16px;
+}
+
+.wm-relic-card__emblem {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 14px;
+    rotate: 45deg;
+    background-color: rgba(232, 197, 104, 0.14);
+    border-width: 2px;
+    border-color: rgba(232, 197, 104, 0.85);
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-relic-card__emblem-core {
+    width: 12px;
+    height: 12px;
+    background-color: rgb(246, 218, 134);
+}
+
+.wm-relic-card__name {
+    font-size: 20px;
+    color: rgb(248, 248, 250);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin: 0 0 10px 0;
+    padding: 0;
+}
+
+.wm-relic-card__stats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.wm-relic-card__stat-chip {
+    margin: 2px 3px;
+    padding: 2px 7px;
+    background-color: rgba(74, 196, 128, 0.16);
+    border-width: 1px;
+    border-color: rgba(114, 234, 162, 0.55);
+    font-size: 12px;
+    color: rgb(148, 245, 186);
+}
+
+.wm-relic-card__desc {
+    font-size: 14px;
+    color: rgb(210, 214, 224);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-relic-card__footer {
+    padding: 9px 12px;
+    background-color: rgba(14, 14, 20, 0.72);
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.1);
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-relic-card__cta {
+    font-size: 12px;
+    color: rgba(232, 197, 104, 0.82);
+    margin: 0;
+    padding: 0;
+}
+
+.wm-relic-card:hover .wm-relic-card__footer,
+.wm-relic-card:focus .wm-relic-card__footer {
+    background-color: rgba(232, 197, 104, 0.2);
+    border-top-color: rgba(232, 197, 104, 0.7);
+}
+
+.wm-relic-card:hover .wm-relic-card__cta,
+.wm-relic-card:focus .wm-relic-card__cta {
+    color: rgb(255, 236, 174);
+}
+
+.wm-relic-choice__hint {
+    margin-top: 22px;
+    font-size: 13px;
+    color: rgba(218, 220, 228, 0.72);
+    padding: 0;
+}
