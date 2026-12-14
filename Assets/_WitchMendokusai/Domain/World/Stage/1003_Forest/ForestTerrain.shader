@@ -34,6 +34,17 @@ Shader "WM/ForestTerrain"
         _Accent ("Grass accent (rgb, a=coverage)", 2D) = "black" {}
         _AccentTile ("Accent tile size (m)", Float) = 9
         _AccentOn ("Accent on", Float) = 0
+        // 마을 전용 마스크 (VillageGroundMask). 길, 디딤돌, 언덕과 물건 밑 그늘. 기본 0 이면 안 씀
+        _MaskOn ("Ground mask on", Float) = 0
+        _PathBase ("Path base colour", Color) = (0.72, 0.58, 0.4, 1)
+        _PathGrain ("Path texture share", Range(0, 1)) = 0.25
+        _PaintPathGain ("Painted road edge sharpness", Float) = 0.8
+        _PaintRoadOn ("Show painted roads (0 on raised tops)", Float) = 1
+        _PathEdgeShade ("Dirt under the grass edge", Color) = (0.78, 0.76, 0.68, 1)
+        _StoneColor ("Stepping stone colour", Color) = (0.68, 0.66, 0.57, 1)
+        _ContactTint ("Contact shade tint", Color) = (0.66, 0.74, 0.7, 1)
+        _StepContact ("Step foot shade", Float) = 1
+        _CastShadowTint ("Cast shadow tint (1 = off)", Color) = (1, 1, 1, 1)
     }
     SubShader
     {
@@ -57,10 +68,13 @@ Shader "WM/ForestTerrain"
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             TEXTURE2D(_Wall);
             TEXTURE2D(_Accent); SAMPLER(sampler_Accent);
+            TEXTURE2D(_WMGroundMask); SAMPLER(sampler_WMGroundMask);
+            float4 _WMGroundMaskRect;
             CBUFFER_START(UnityPerMaterial)
             float4 _Tiles; float4 _WorldSize; float _Hex; float _Macro; float _Far; float _HeightBlend; float _Linear; float _WallTile; float _WallOn; float4 _GrassTint; float4 _PathTint;
             float _PatchStrength; float _PatchScale; float4 _PatchLight; float4 _PatchDark; float _GrassDesat; float4 _ShadeTint;
             float _AccentTile; float _AccentOn;
+            float _MaskOn; float4 _PathBase; float _PathGrain; float _PaintPathGain; float _PaintRoadOn; float4 _PathEdgeShade; float4 _StoneColor; float4 _ContactTint; float _StepContact; float4 _CastShadowTint;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; float3 n : NORMAL; };
@@ -112,11 +126,28 @@ Shader "WM/ForestTerrain"
                 return lerp(nearC, lerp(nearC, farC, 0.35), far);
             }
 
+            // 잎 끝 모양 가장자리: 흩뿌린 점까지의 거리로 볼록한 둥근 조각 (m)
+            float LeafEdge(float2 xz)
+            {
+                float2 g = xz / 0.17, cell = floor(g);
+                float best = 2.0;
+                for (int x = -1; x <= 1; x++)
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        float2 at = cell + float2(x, y);
+                        best = min(best, length(g - at - 0.1 - Hash2(at) * 0.8));
+                    }
+                return (0.45 - best) * 0.15;
+            }
+
             half4 frag(V i) : SV_Target
             {
                 float2 xz = i.os.xz;
                 float2 cuv = (xz - _WorldSize.xy) / _WorldSize.zw;
                 float4 ctl = SAMPLE_TEXTURE2D(_Control, sampler_Control, cuv);
+                // 마스크를 쓰면 칠해 둔 길은 풀로 깔고, 모양은 아래에서 마스크 길과 함께 그림
+                float paintPath = ctl.b * _PaintRoadOn;
+                if (_MaskOn > 0.5) ctl = float4(ctl.r + ctl.b, ctl.g, 0, ctl.a);
                 float dist = distance(GetCameraPositionWS(), i.ws);
                 float far = saturate((dist - 40.0) / 80.0);
                 float4 c0 = Layer(_L0, xz, _Tiles.x, far);
@@ -167,10 +198,34 @@ Shader "WM/ForestTerrain"
                     // 벽 텍스처로 교체
                     alb = lerp(alb, wcol, wall);
                 }
+                if (_MaskOn > 0.5)
+                {
+                    float4 mask = SAMPLE_TEXTURE2D(_WMGroundMask, sampler_WMGroundMask, (xz - _WMGroundMaskRect.xy) / _WMGroundMaskRect.zw);
+                    float wobble = (SAMPLE_TEXTURE2D(_Noise, sampler_Noise, xz * 0.09).r - 0.5) * 0.2;
+                    // 양수면 풀, 음수면 흙 (m)
+                    float edge = 0.5 - max(mask.r, 0.5 + (paintPath - 0.5) * _PaintPathGain) + wobble + LeafEdge(xz);
+                    float aa = max(fwidth(edge), 0.004);
+                    float dirt = (1.0 - smoothstep(-aa, aa, edge)) * step(0.001, grassWeight);
+                    // 풀 끝은 밝게, 그 아래 흙에는 얇은 그늘
+                    alb *= 1.0 + 0.09 * smoothstep(0.08, 0.0, edge) * (1.0 - dirt) * step(0.0, edge);
+                    float3 soil = SAMPLE_TEXTURE2D(_L2, sampler_L0, xz / _Tiles.z).rgb * _PathTint.rgb;
+                    float tone = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, xz * 0.13 + 0.7).g;
+                    float3 path = lerp(_PathBase.rgb, soil, _PathGrain) * lerp(0.93, 1.07, tone);
+                    path *= lerp(float3(1, 1, 1), _PathEdgeShade.rgb, smoothstep(-0.13, -0.01, edge));
+                    alb = lerp(alb, path, dirt);
+                    // 디딤돌: 바깥은 흙에 박힌 그늘, 안은 가운데가 조금 밝은 납작한 돌
+                    float stone = smoothstep(0.48, 0.52, mask.a);
+                    alb *= lerp(1.0, 0.74, smoothstep(0.24, 0.47, mask.a) * (1.0 - stone));
+                    alb = lerp(alb, _StoneColor.rgb * lerp(0.9, 1.04, smoothstep(0.5, 0.62, mask.a)) * lerp(0.95, 1.05, tone), stone);
+                    grassWeight *= 1.0 - max(dirt, stone);
+                    alb *= lerp(float3(1, 1, 1), _ContactTint.rgb, max(mask.b, mask.g * _StepContact));
+                }
                 Light L = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float nl = saturate(dot(n, L.direction));
                 float3 shadeTint = lerp(float3(1, 1, 1), _ShadeTint.rgb, grassWeight);
                 float3 lit = alb * (L.color * nl * L.shadowAttenuation + SampleSH(n) * shadeTint);
+                // 주변광이 세서 직사광만 끄면 그림자가 안 보임. 그림자 안은 색을 한 번 더 곱함
+                lit *= lerp(float3(1, 1, 1), _CastShadowTint.rgb, saturate((1.0 - L.shadowAttenuation) * 1.8));
                 lit = MixFog(lit, i.fog);
                 return half4(lit, 1);
             }

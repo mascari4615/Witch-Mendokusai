@@ -137,7 +137,8 @@ namespace WitchMendokusai
 			foreach (PlacedPiece piece in Sim.State.Village)
 			{
 				PlaceableDef placeable = Sim.PlaceableOf(piece);
-				if (placeable.Models.Count == 0)
+				// 길은 모델을 세우지 않고 바닥 마스크에 그림. 모델은 놓기 전 미리보기에만
+				if (placeable.Models.Count == 0 || placeable.Kind == PlaceableKind.Path)
 					continue;
 				seen.Add(piece.Uid);
 				string look = LookOf(piece, piece.Id);
@@ -163,12 +164,13 @@ namespace WitchMendokusai
 
 		private string LookOf(PlacedPiece piece, string look) => $"{look}@{piece.X},{piece.Z},{piece.Turn},{LevelAt(piece.X, piece.Z)}";
 
-		// 길과 언덕은 칸 조각 (VillageStage.Tiles) 이 그림. 바닥에는 풀을 접을 칸과 밟힌 칸만 알림
+		// 길과 언덕은 VillageStage.Tiles 가 그림. 바닥에는 풀을 접을 칸과 밟힌 칸만 알림
 		private void RefreshGroundCells()
 		{
 			HashSet<Vector2Int> covered = new();
 			HashSet<Vector2Int> bare = new();
 			HashSet<(int X, int Z)> paths = new();
+			HashSet<(int X, int Z)> stones = new();
 			HashSet<(int X, int Z)> steps = new();
 			foreach (PlacedPiece piece in Sim.State.Village)
 			{
@@ -178,9 +180,13 @@ namespace WitchMendokusai
 				PlaceableDef placeable = Sim.PlaceableOf(piece);
 				if (placeable.Kind == PlaceableKind.Step)
 					steps.Add((piece.X, piece.Z));
-				// 돌길도 흙 바닥을 깔고 그 위에 포석 모델이 놓임
+				// 돌길도 흙 바닥을 깔고 그 위에 디딤돌
 				if (placeable.Kind == PlaceableKind.Path)
+				{
 					paths.Add((piece.X, piece.Z));
+					if (placeable.Models.Count > 0)
+						stones.Add((piece.X, piece.Z));
+				}
 				HashSet<Vector2Int> cells = placeable.Kind == PlaceableKind.Path || placeable.Kind == PlaceableKind.Step ? covered : bare;
 				for (int x = 0; x < VillageRules.WidthOf(placeable, piece.Turn); x++)
 				{
@@ -189,7 +195,7 @@ namespace WitchMendokusai
 				}
 			}
 			ground.SetCells(covered, bare);
-			RefreshTiles(paths, steps);
+			RefreshTiles(paths, stones, steps);
 		}
 
 		private bool IsNight => manager.Hour >= lampOnHour || manager.Hour < lampOffHour;
@@ -390,6 +396,8 @@ namespace WitchMendokusai
 				else
 					Show(id, isYard ? "RuinYard" : RUIN_MODELS[i % RUIN_MODELS.Length]);
 			}
+			if (isGroundMaskDirty)
+				RefreshGroundMask();
 		}
 
 		// 모습이 바뀐 자리만 다시 지음
@@ -408,6 +416,7 @@ namespace WitchMendokusai
 			body.AddComponent<GroundSurface>();
 			body.SetActive(piece.Uid != heldUid);
 			siteBodies[id] = (look, body);
+			isGroundMaskDirty = true;
 			if (risingId == id)
 			{
 				risingId = null;

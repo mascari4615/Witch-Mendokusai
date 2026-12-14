@@ -378,6 +378,8 @@ namespace WitchMendokusai
 				decor.Body.SetActive(visible);
 			else if (siteBodies.TryGetValue(piece.Id, out (string Look, GameObject Body) site))
 				site.Body.SetActive(visible);
+			// 집어 든 것의 밑동 그늘도 걷음
+			RefreshGroundMask();
 		}
 
 		private void TurnHeld()

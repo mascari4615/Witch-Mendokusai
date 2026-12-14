@@ -20,6 +20,7 @@ namespace WitchMendokusai
 		private readonly List<Vector3> normals = new();
 		private readonly List<Vector2> uvs = new();
 		private readonly List<int> triangles = new();
+		private readonly List<Color> colors = new();
 		// 귀퉁이 안 좌표 (칸 가운데에서 바깥으로 0 에서 0.5) 의 윗면 둘레와 옆으로 드러난 선
 		private readonly List<Vector2> outline = new();
 		private readonly List<(int From, int To)> exposed = new();
@@ -31,13 +32,24 @@ namespace WitchMendokusai
 			this.arcSteps = Mathf.Max(1, arcSteps);
 		}
 
-		// wallDepth 가 0 이면 윗면만
-		public Mesh Build(ICollection<(int X, int Z)> cells, float height, float wallDepth, float uvTile, string meshName)
+		// wallDepth 가 0 이면 윗면만. footShade 는 옆면 아래 끝에 곱하는 밝기 (정점 색 0.5 가 그대로)
+		public Mesh Build(ICollection<(int X, int Z)> cells, float height, float wallDepth, float uvTile, string meshName, float footShade = 1f)
 		{
 			Clear();
 			foreach (PathQuarter quarter in PathTiling.Build(cells))
 				AddQuarter(quarter, height, wallDepth, uvTile);
-			return ToMesh(meshName);
+			Mesh mesh = ToMesh(meshName);
+			if (wallDepth > 0f)
+			{
+				colors.Clear();
+				foreach (Vector3 vertex in vertices)
+				{
+					float bright = 0.5f * Mathf.Lerp(footShade, 1f, Mathf.InverseLerp(height - wallDepth, height, vertex.y));
+					colors.Add(new Color(bright, bright, bright, 1f));
+				}
+				mesh.SetColors(colors);
+			}
+			return mesh;
 		}
 
 		// 윗면 끝에서 옆면 위로 늘어진 잎 한 겹. 음영은 윗면과 같게 위를 향함. 두 번 불러 두 겹을 만듦

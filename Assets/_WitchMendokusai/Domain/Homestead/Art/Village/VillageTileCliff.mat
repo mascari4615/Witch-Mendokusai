@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: c68922136c66431d84be9be771362a4e, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _VERTEX_COLOR
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -84,7 +85,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _WM_Occludable: 0
-    - _VertexColor: 0
+    - _VertexColor: 1
     - _AmbientBounce: 0.4
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
