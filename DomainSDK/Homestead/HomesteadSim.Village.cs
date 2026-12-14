@@ -105,6 +105,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		// 타운홀 단계당 던전 희귀 재료 확률 가산 (1단은 0)
 		public float TownHallRareBonus => Math.Max(0, State.TownHall - 1) * Tuning.TownHallRareBonusPerTier;
 
+		// 길드 레벨 혜택: 기준 레벨 이상이면 던전 귀환 재료 추가
+		public int GuildReturnBonusMaterials => GuildLevel >= Tuning.GuildReturnBonusLevel ? Tuning.GuildReturnBonusAmount : 0;
+
 		public HomesteadResult CanBuild(string buildingId)
 		{
 			if (TryGetNextLevel(buildingId, out BuildingLevelDef next) == false)

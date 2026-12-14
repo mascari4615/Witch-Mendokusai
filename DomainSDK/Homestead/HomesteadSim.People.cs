@@ -165,6 +165,25 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			return step;
 		}
 
+		// 도착한 모든 주민의 호감 단계 합과 그에 따른 가속 보너스
+		public int TotalAffinitySteps
+		{
+			get
+			{
+				int sum = 0;
+				foreach (ResidentDef resident in Catalog.Residents)
+				{
+					if (HasArrived(resident.Id))
+					{
+						sum += AffinityStep(resident.Id);
+					}
+				}
+				return sum;
+			}
+		}
+
+		public float AffinitySpeedBonus => Math.Min(Tuning.AffinitySpeedBonusMax, TotalAffinitySteps * Tuning.AffinitySpeedBonusPerStep);
+
 		private void AddAffinity(string residentId, int points)
 		{
 			ResidentDef resident = Catalog.Get<ResidentDef>(residentId);

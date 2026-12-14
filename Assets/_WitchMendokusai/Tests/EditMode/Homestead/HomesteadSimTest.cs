@@ -488,6 +488,32 @@ namespace WitchMendokusai.Tests
 			Assert.That(sim.SaveCostumePreset(sim.Catalog.Tuning.CostumePresetSlots).Failure, Is.EqualTo(HomesteadFailure.NoRoom));
 		}
 
+		[Test]
+		public void Room_recognition_returns_name_and_reason()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			Assert.That(sim.CurrentRoom.IsRecognized, Is.False);
+			Assert.That(sim.CurrentRoom.Reason, Is.Not.Empty);
+			sim.AddFurniture("wood_table", 1);
+			sim.AddFurniture("wood_chair", 1);
+			Assert.That(sim.Place("wood_table", 0f, 0f, 0f, out PlacedFurniture _).Ok, Is.True);
+			Assert.That(sim.Place("wood_chair", 1.5f, 0f, 0f, out PlacedFurniture _).Ok, Is.True);
+			RoomRecognition room = sim.CurrentRoom;
+			Assert.That(room.IsRecognized, Is.True);
+			Assert.That(room.Name, Is.EqualTo("따뜻한 거실"));
+			Assert.That(room.BonusComfort, Is.GreaterThan(0));
+		}
+
+		[Test]
+		public void Guild_return_bonus_unlocks_at_configured_level()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			Assert.That(sim.GuildReturnBonusMaterials, Is.EqualTo(0));
+			int targetIdx = sim.Catalog.Tuning.GuildReturnBonusLevel - 1;
+			sim.State.GuildExp = sim.Catalog.Tuning.GuildSteps[targetIdx];
+			Assert.That(sim.GuildReturnBonusMaterials, Is.EqualTo(sim.Catalog.Tuning.GuildReturnBonusAmount));
+		}
+
 		// ---- 집
 
 		[Test]

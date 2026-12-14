@@ -42,6 +42,12 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int HiveExpeditionRuns { get; set; } = 2;
 		// 코디 묶음 저장 슬롯 수
 		public int CostumePresetSlots { get; set; } = 2;
+		// 길드 레벨 혜택: 지정 레벨 이상에서 던전 귀환 재료 추가
+		public int GuildReturnBonusLevel { get; set; } = 5;
+		public int GuildReturnBonusAmount { get; set; } = 1;
+		// 주민 호감도 단계 합당 보너스 비율과 상한
+		public float AffinitySpeedBonusPerStep { get; set; } = 0.02f;
+		public float AffinitySpeedBonusMax { get; set; } = 0.30f;
 
 		// 길드
 		public List<int> GuildSteps { get; set; } = new List<int>();

@@ -216,6 +216,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		public bool IsRested => State.RestedUntil > State.Minutes;
 
+		public RoomRecognition CurrentRoom => RoomRules.RecognizeRoom(Catalog, State.Placed);
+
 		// 아침까지 쉼. 흐를 게임 분을 돌려줌. 시계를 미는 것은 부르는 쪽
 		public int MinutesUntilMorning(int hour, int minute)
 		{

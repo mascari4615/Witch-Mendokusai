@@ -69,6 +69,18 @@ namespace WitchMendokusai.Tests
 			Assert.That(sim.State.Residents["r_shop"].KnownGifts.Count, Is.EqualTo(1));
 		}
 
+		[Test]
+		public void Total_affinity_steps_and_speed_bonus_scale_with_residents()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out _);
+			Assert.That(sim.TotalAffinitySteps, Is.EqualTo(0));
+			Assert.That(sim.AffinitySpeedBonus, Is.EqualTo(0f));
+			sim.State.Residents["r_shop"] = new ResidentState { Arrived = true, Affinity = 500 };
+			sim.State.Residents["r_trial"] = new ResidentState { Arrived = true, Affinity = 550 };
+			Assert.That(sim.TotalAffinitySteps, Is.EqualTo(5));
+			Assert.That(sim.AffinitySpeedBonus, Is.EqualTo(5 * sim.Catalog.Tuning.AffinitySpeedBonusPerStep).Within(0.0001f));
+		}
+
 		// 챙기는 손: 시설 하루 한 번과 가진 것 중 가장 반기는 선물 하루 한 번. 의뢰만: 둘 다 안 함
 		// 갇힌 사람은 판마다 이 확률로 구함
 		[TestCase(0.5)]

@@ -3,6 +3,21 @@ using System.Collections.Generic;
 
 namespace WitchMendokusai.DomainSDK.Homestead
 {
+	public readonly struct RoomRecognition
+	{
+		public string Name { get; }
+		public string Reason { get; }
+		public int BonusComfort { get; }
+		public bool IsRecognized => Name.Length > 0;
+
+		public RoomRecognition(string name, string reason, int bonusComfort)
+		{
+			Name = name;
+			Reason = reason;
+			BonusComfort = bonusComfort;
+		}
+	}
+
 	// 방 안 배치의 기하와 아늑함 점수. 상태 없음
 	// 방은 가운데가 원점, 문은 z 가 작은 쪽. 벽 가구는 네 벽에 등을 붙임
 	public static class RoomRules
@@ -139,6 +154,36 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				total += pair.Value.Count / catalog.Tuning.ThemePieces * catalog.Tuning.ThemeBonus;
 			}
 			return (int)Math.Round(total);
+		}
+
+		// 놓인 가구 모양 조합으로 방 이름과 판정 이유 한 문장을 반환
+		public static RoomRecognition RecognizeRoom(HomesteadCatalog catalog, List<PlacedFurniture> placed)
+		{
+			HashSet<string> shapes = new HashSet<string>();
+			foreach (PlacedFurniture piece in placed)
+			{
+				if (catalog.TryGet<FurnitureDef>(piece.Id, out FurnitureDef furniture))
+				{
+					shapes.Add(furniture.Shape);
+				}
+			}
+			if (shapes.Contains("cauldron") && (shapes.Contains("bottles") || shapes.Contains("desk")))
+			{
+				return new RoomRecognition("마녀의 작업방", "솥과 작업 가구가 놓여 있습니다", 4);
+			}
+			if (shapes.Contains("telescope") && (shapes.Contains("globe") || shapes.Contains("crystal") || shapes.Contains("sconce")))
+			{
+				return new RoomRecognition("별빛 관측방", "망원경과 별빛 가구가 놓여 있습니다", 4);
+			}
+			if (shapes.Contains("bed") && (shapes.Contains("fireplace") || shapes.Contains("lamp") || shapes.Contains("candle") || shapes.Contains("table")))
+			{
+				return new RoomRecognition("아늑한 침실", "침대와 휴식 가구가 놓여 있습니다", 3);
+			}
+			if (shapes.Contains("table") && shapes.Contains("chair"))
+			{
+				return new RoomRecognition("따뜻한 거실", "탁자와 의자가 놓여 있습니다", 2);
+			}
+			return new RoomRecognition(string.Empty, "아직 방 조건을 채우지 않았습니다 (예: 침대와 탁자, 탁자와 의자)", 0);
 		}
 	}
 }
