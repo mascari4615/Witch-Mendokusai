@@ -7,6 +7,7 @@ namespace WitchMendokusai
 	public sealed class MuseumPage : HomesteadPage
 	{
 		private const string RESTORE_ID = "restore";
+		private const string FRAGMENT_ID = "fragments";
 
 		private readonly List<string> tabs = new();
 
@@ -39,6 +40,7 @@ namespace WitchMendokusai
 			if (tab >= Catalog.Wings.Count)
 			{
 				entries.Add(RestoreEntry());
+				entries.Add(FragmentEntry());
 				return entries;
 			}
 			WingDef wing = Catalog.Wings[tab];
@@ -118,6 +120,32 @@ namespace WitchMendokusai
 		{
 			if (Sim.HasClaimableMilestone(wing))
 				AddAction(detail, "보상 받기", HomesteadResult.Success, () => Sim.ClaimMilestone(wing.Id, out RewardDef _), UiSfxEvent.LevelUp);
+		}
+
+		private HomesteadEntry FragmentEntry()
+		{
+			int have = Sim.State.RelicFragments;
+			int need = Catalog.Tuning.RelicFragmentsPerRelic;
+			HomesteadResult can = Sim.CanAssembleRelic();
+			return new HomesteadEntry
+			{
+				Id = FRAGMENT_ID,
+				Icon = Art.Icon(HomesteadSim.MUSEUM),
+				Name = "유물 조각 합치기",
+				Sub = $"어느 조각이든 {need}개를 미손질 유물 1점으로",
+				Count = $"{have} / {need}",
+				IsDim = can.Ok == false,
+				IsMarked = can.Ok,
+				Detail = () =>
+				{
+					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.MUSEUM), Title = "유물 조각 합치기", Note = $"조각 {have} / {need}" };
+					detail.Bar = need > 0 ? UnityEngine.Mathf.Clamp01((float)have / need) : 1f;
+					detail.BarText = $"조각 {have} / {need}";
+					detail.Lines.Add($"조각 {need}개를 모으면 미손질 유물 1점으로 합칠 수 있습니다.");
+					AddAction(detail, "유물 1점으로 합치기", can, Sim.AssembleRelic, UiSfxEvent.Purchase);
+					return detail;
+				},
+			};
 		}
 
 		// ---- 손질
