@@ -24,6 +24,8 @@ namespace WitchMendokusai
 		[SerializeField] private float lowestSun = 16f;
 		[Tooltip("하루 동안 해가 도는 방위 (도). 시작과 끝")]
 		[SerializeField] private Vector2 sunAzimuth = new(-70f, 70f);
+		[Tooltip("해 방위에 더하는 값 (도). 0 이면 한낮의 그림자가 걷는 시점의 정면 뒤로 숨음")]
+		[SerializeField] private float sunYawOffset = 55f;
 		[SerializeField] private float sunIntensity = 1.5f;
 		[SerializeField] private Color sunTint = new(1f, 0.94f, 0.82f);
 		[Tooltip("그림자 세기. 낮출수록 한 톤으로 얕은 그림자 (동숲 결). 0.9 에서 0.6, 참고 룩 색 비교 뒤 0.58")]
@@ -136,7 +138,7 @@ namespace WitchMendokusai
 			Color sunColor = preset.SunLightColor.Evaluate(time) * sunTint;
 			sun.color = sunColor;
 			sun.intensity = preset.SunIntensity.Evaluate(time) * sunIntensity;
-			sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(lowestSun, highestSun, altitude), Mathf.Lerp(sunAzimuth.x, sunAzimuth.y, Mathf.InverseLerp(0.2f, 0.8f, time)), 0f);
+			sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(lowestSun, highestSun, altitude), sunYawOffset + Mathf.Lerp(sunAzimuth.x, sunAzimuth.y, Mathf.InverseLerp(0.2f, 0.8f, time)), 0f);
 			Shader.SetGlobalVector(SUN_DIRECTION, -sun.transform.forward);
 			Shader.SetGlobalColor(SUN_COLOR, sunColor * Mathf.Clamp01(preset.SunIntensity.Evaluate(time)));
 			// 하늘 시계의 해 높이 (0 밤, 1 한낮). 햇살 줄기처럼 낮에만 보이는 것
