@@ -34,7 +34,6 @@ namespace WitchMendokusai
 			VisualElement art = Add(face, new VisualElement(), "art");
 			Add(art, new VisualElement(), "diamond");
 			icon = Add(art, new VisualElement(), "icon");
-			Add(face, new VisualElement(), "rule");
 			// 수치 줄과 효과 글은 높이가 고정된 칸을 위에서부터 채움. 아래 칸 자리는 카드마다 같음
 			VisualElement body = Add(face, new VisualElement(), "body");
 			stats = Add(body, new VisualElement(), "stats");

@@ -3,39 +3,38 @@ using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
-	// 모서리를 깎은 카드 바탕과 금속 테두리. USS 에 그라데이션과 깎인 모서리가 없어 직접 칠함
+	// 카드 바탕과 가는 테두리. USS 에 그라데이션이 없어 직접 칠함
 	public class CardTooltipBackdrop : VisualElement
 	{
-		private static readonly CustomStyleProperty<Color> TopColor = new("--wm-cardtip-glow");
-		private static readonly CustomStyleProperty<Color> MiddleColor = new("--wm-cardtip-base");
+		private static readonly CustomStyleProperty<Color> GlowColor = new("--wm-cardtip-glow");
+		private static readonly CustomStyleProperty<Color> TopColor = new("--wm-cardtip-base");
 		private static readonly CustomStyleProperty<Color> BottomColor = new("--wm-cardtip-floor");
 		private static readonly CustomStyleProperty<Color> FrameColor = new("--wm-cardtip-frame");
-		private static readonly CustomStyleProperty<Color> FrameShadeColor = new("--wm-cardtip-frame-shade");
-		private static readonly CustomStyleProperty<float> CornerLength = new("--wm-cardtip-corner");
+		private static readonly CustomStyleProperty<float> FrameWidth = new("--wm-cardtip-frame-width");
 
-		// 테두리 선의 굵기와 안쪽 여백 (논리 픽셀)
-		private const float SHADE_WIDTH = 7f;
-		private const float EDGE_WIDTH = 2f;
-		private const float INNER_INSET = 9f;
+		// 빛 번짐의 가운데 높이와 반지름 (카드 크기에 대한 비율)
+		private static readonly Vector2 GLOW_CENTER = new(0.5f, 0.26f);
+		private static readonly Vector2 GLOW_RADIUS = new(0.62f, 0.5f);
+		// 빛 번짐이 각지지 않을 만큼의 칸 수
+		private const int COLUMNS = 12;
+		private const int ROWS = 18;
 
+		private Color glow;
 		private Color top;
-		private Color middle;
 		private Color bottom;
 		private Color frame;
-		private Color frameShade;
-		private float corner;
+		private float frameWidth;
 
 		public CardTooltipBackdrop()
 		{
 			generateVisualContent += Draw;
 			RegisterCallback<CustomStyleResolvedEvent>(evt =>
 			{
+				evt.customStyle.TryGetValue(GlowColor, out glow);
 				evt.customStyle.TryGetValue(TopColor, out top);
-				evt.customStyle.TryGetValue(MiddleColor, out middle);
 				evt.customStyle.TryGetValue(BottomColor, out bottom);
 				evt.customStyle.TryGetValue(FrameColor, out frame);
-				evt.customStyle.TryGetValue(FrameShadeColor, out frameShade);
-				evt.customStyle.TryGetValue(CornerLength, out corner);
+				evt.customStyle.TryGetValue(FrameWidth, out frameWidth);
 				MarkDirtyRepaint();
 			});
 		}
@@ -47,56 +46,47 @@ namespace WitchMendokusai
 				return;
 
 			Fill(context, rect);
-			Outline(context.painter2D, rect, SHADE_WIDTH * 0.5f, SHADE_WIDTH, frameShade);
-			Outline(context.painter2D, rect, EDGE_WIDTH * 0.5f, EDGE_WIDTH, frame);
-			Outline(context.painter2D, rect, INNER_INSET, EDGE_WIDTH * 0.5f, frame);
+			Outline(context.painter2D, rect);
 		}
 
-		// 가로 띠 네 개로 쌓아 위아래 모서리를 깎고 세 색을 잇기
 		private void Fill(MeshGenerationContext context, Rect rect)
 		{
-			float[] heights = { rect.yMin, rect.yMin + corner, rect.center.y, rect.yMax - corner, rect.yMax };
-			float[] insets = { corner, 0f, 0f, 0f, corner };
-			MeshWriteData mesh = context.Allocate(heights.Length * 2, (heights.Length - 1) * 6);
-			for (int i = 0; i < heights.Length; i++)
+			MeshWriteData mesh = context.Allocate((COLUMNS + 1) * (ROWS + 1), COLUMNS * ROWS * 6);
+			for (int i = 0; i <= ROWS; i++)
 			{
-				float ratio = (heights[i] - rect.yMin) / rect.height;
-				Color color = ratio < 0.5f ? Color.Lerp(top, middle, ratio * 2f) : Color.Lerp(middle, bottom, ratio * 2f - 1f);
-				Point(mesh, rect.xMin + insets[i], heights[i], color);
-				Point(mesh, rect.xMax - insets[i], heights[i], color);
+				for (int j = 0; j <= COLUMNS; j++)
+				{
+					Vector2 ratio = new((float)j / COLUMNS, (float)i / ROWS);
+					Vector2 offset = (ratio - GLOW_CENTER) / GLOW_RADIUS;
+					Color color = Color.Lerp(glow, Color.Lerp(top, bottom, ratio.y), Mathf.Clamp01(offset.magnitude));
+					Vector3 position = new(rect.xMin + ratio.x * rect.width, rect.yMin + ratio.y * rect.height, Vertex.nearZ);
+					mesh.SetNextVertex(new Vertex { position = position, tint = color });
+				}
 			}
-			for (int i = 0; i < heights.Length - 1; i++)
+			for (int i = 0; i < ROWS; i++)
 			{
-				ushort first = (ushort)(i * 2);
-				foreach (int offset in new[] { 0, 1, 2, 2, 1, 3 })
-					mesh.SetNextIndex((ushort)(first + offset));
+				for (int j = 0; j < COLUMNS; j++)
+				{
+					int first = i * (COLUMNS + 1) + j;
+					int below = first + COLUMNS + 1;
+					foreach (int index in new[] { first, first + 1, below, below, first + 1, below + 1 })
+						mesh.SetNextIndex((ushort)index);
+				}
 			}
 		}
 
-		private void Outline(Painter2D painter, Rect rect, float inset, float width, Color color)
+		private void Outline(Painter2D painter, Rect rect)
 		{
-			float left = rect.xMin + inset;
-			float right = rect.xMax - inset;
-			float upper = rect.yMin + inset;
-			float lower = rect.yMax - inset;
-			float cut = Mathf.Max(0f, corner - inset * 0.5f);
-
-			painter.lineWidth = width;
-			painter.strokeColor = color;
+			float inset = frameWidth * 0.5f;
+			painter.lineWidth = frameWidth;
+			painter.strokeColor = frame;
 			painter.BeginPath();
-			painter.MoveTo(new Vector2(left + cut, upper));
-			painter.LineTo(new Vector2(right - cut, upper));
-			painter.LineTo(new Vector2(right, upper + cut));
-			painter.LineTo(new Vector2(right, lower - cut));
-			painter.LineTo(new Vector2(right - cut, lower));
-			painter.LineTo(new Vector2(left + cut, lower));
-			painter.LineTo(new Vector2(left, lower - cut));
-			painter.LineTo(new Vector2(left, upper + cut));
+			painter.MoveTo(new Vector2(rect.xMin + inset, rect.yMin + inset));
+			painter.LineTo(new Vector2(rect.xMax - inset, rect.yMin + inset));
+			painter.LineTo(new Vector2(rect.xMax - inset, rect.yMax - inset));
+			painter.LineTo(new Vector2(rect.xMin + inset, rect.yMax - inset));
 			painter.ClosePath();
 			painter.Stroke();
 		}
-
-		private static void Point(MeshWriteData mesh, float x, float y, Color color)
-			=> mesh.SetNextVertex(new Vertex { position = new Vector3(x, y, Vertex.nearZ), tint = color });
 	}
 }
