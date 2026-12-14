@@ -18,13 +18,13 @@ namespace WitchMendokusai
 		[Tooltip("흙 질감 한 장이 덮는 길이 (m)")]
 		[SerializeField] private float soilTile = 2f;
 		[Tooltip("언덕 윗면 풀 색에 곱하는 값. 위에서 봐도 바닥과 갈리게 밝힘")]
-		[SerializeField] private Color stepTopTint = new(1.14f, 1.12f, 1.0f);
+		[SerializeField] private Color stepTopTint = new(1.07f, 1.06f, 1.0f);
 		[Tooltip("언덕 가장자리에 늘어지는 잎 길이 (m)")]
-		[SerializeField] private float fringeDepth = 0.13f;
+		[SerializeField] private float fringeDepth = 0.1f;
 		[Tooltip("잎이 옆면 밖으로 나오는 길이 (m)")]
 		[SerializeField] private float fringeOverhang = 0.05f;
 		[Tooltip("아래 겹 잎 색에 곱하는 값. 윗 겹 그늘처럼 보이게 어둡게")]
-		[SerializeField] private Color fringeShadeTint = new(0.66f, 0.74f, 0.62f);
+		[SerializeField] private Color fringeShadeTint = new(0.8f, 0.86f, 0.72f);
 
 		[Header("Ground mask")]
 		[Tooltip("마스크 1m 당 화소 수")]
@@ -36,7 +36,11 @@ namespace WitchMendokusai
 		[Tooltip("건물과 소품 밑동 그늘이 퍼지는 거리 (m)")]
 		[SerializeField] private float contactReach = 0.45f;
 		[Tooltip("언덕 옆면 아래쪽 색에 곱하는 값. 1 이면 위아래 같음")]
-		[SerializeField, Range(0f, 1f)] private float cliffFootShade = 0.66f;
+		[SerializeField, Range(0f, 1f)] private float cliffFootShade = 0.86f;
+		[Tooltip("언덕 밑에서 위로 자라는 풀 뭉치 높이 (m). 0 이면 없음")]
+		[SerializeField] private float cliffGrassHeight = 0.1f;
+		[Tooltip("밑동 풀을 비우는 정도. 0 이면 빈틈없이")]
+		[SerializeField, Range(0f, 1f)] private float cliffGrassGap = 0.48f;
 
 		private VillageGroundMask groundMask;
 		// 언덕 윗면과 잎이 읽는 장. 아랫길이 벽을 타고 올라와 비치지 않게 언덕 위 것만 담음
@@ -81,12 +85,24 @@ namespace WitchMendokusai
 			paint.SetFloat("_PaintRoadOn", 0f);
 			paint.SetTexture("_WMGroundMask", stepMask.Texture);
 			top.SetPropertyBlock(paint);
+			// 늘어진 잎에는 위에서 찍는 길, 디딤돌, 꽃 덧칠이 늘어나 보이므로 풀만
+			paint.SetFloat("_MaskOn", 0f);
+			paint.SetFloat("_AccentOn", 0f);
 			MeshRenderer fringe = AddTile("StepFringe", builder.BuildFringe(steps, stepHeight, fringeDepth, fringeOverhang, 0.5f, soilTile, "VillageStepFringe"), floor.sharedMaterial);
 			fringe.SetPropertyBlock(paint);
 			// 아래 겹은 윗 겹 안쪽에서 더 낮고 어둡게, 반 칸 어긋나게
 			MeshRenderer shade = AddTile("StepFringeShade", builder.BuildFringe(steps, stepHeight - 0.07f, fringeDepth * 1.25f, fringeOverhang * 0.2f, 0f, soilTile, "VillageStepFringeShade", stepHeight), floor.sharedMaterial);
 			paint.SetColor("_GrassTint", floor.sharedMaterial.GetColor("_GrassTint") * fringeShadeTint);
 			shade.SetPropertyBlock(paint);
+			if (cliffGrassHeight > 0f)
+			{
+				MeshRenderer foot = AddTile("StepFootGrass", builder.BuildFringe(steps, 0f, -cliffGrassHeight, fringeOverhang, 0.25f, soilTile, "VillageStepFootGrass", gap: cliffGrassGap), floor.sharedMaterial);
+				floor.GetPropertyBlock(paint);
+				paint.SetFloat("_MaskOn", 0f);
+				paint.SetFloat("_AccentOn", 0f);
+				paint.SetFloat("_PaintRoadOn", 0f);
+				foot.SetPropertyBlock(paint);
+			}
 			MeshRenderer sides = AddTile("StepSides", builder.Build(steps, stepHeight, stepHeight, soilTile, "VillageStepSides", cliffFootShade), Art.TileCliff);
 			sides.shadowCastingMode = ShadowCastingMode.On;
 			foreach ((int X, int Z) cell in steps)
