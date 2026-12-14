@@ -184,11 +184,26 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int GiftPoints(string residentId, string goodsId)
 		{
 			ResidentDef resident = Catalog.Get<ResidentDef>(residentId);
-			if (resident.Favorites.Contains(goodsId))
+			int raw = resident.Favorites.Contains(goodsId)
+				? Tuning.GiftFavoritePoints
+				: (resident.Likes.Contains(Catalog.Get<GoodsDef>(goodsId).Kind) ? Tuning.GiftLikedPoints : Tuning.GiftPlainPoints);
+			return ScaleGiftPoints(resident, raw);
+		}
+
+		// 단계 수가 적은 주민이 선물 한 번으로 과도하게 오르지 않도록 기준 끝 문턱 대비 비례 축소
+		private int ScaleGiftPoints(ResidentDef resident, int raw)
+		{
+			if (Tuning.GiftReferenceMaxAffinity <= 0 || resident.AffinitySteps.Count == 0)
 			{
-				return Tuning.GiftFavoritePoints;
+				return raw;
 			}
-			return resident.Likes.Contains(Catalog.Get<GoodsDef>(goodsId).Kind) ? Tuning.GiftLikedPoints : Tuning.GiftPlainPoints;
+			int maxStep = resident.AffinitySteps[resident.AffinitySteps.Count - 1];
+			if (maxStep <= 0 || maxStep >= Tuning.GiftReferenceMaxAffinity)
+			{
+				return raw;
+			}
+			int scaled = (int)Math.Round(raw * (double)maxStep / Tuning.GiftReferenceMaxAffinity, MidpointRounding.AwayFromZero);
+			return Math.Max(1, scaled);
 		}
 
 		public bool CanGiftToday(string residentId) => ResidentOf(residentId).GiftDay != Day;

@@ -27,6 +27,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int GiftLikedPoints { get; set; } = 30;
 		public int GiftFavoritePoints { get; set; } = 60;
 		public int GiftPlainPoints { get; set; } = 12;
+		// 선물 점수 비율 기준이 되는 끝 문턱 (5단 주민 기준). 끝 문턱이 이보다 작은 주민은 비례 축소
+		public int GiftReferenceMaxAffinity { get; set; } = 1300;
 		public int FacilityPoints { get; set; } = 6;
 		public int FavorPoints { get; set; } = 80;
 

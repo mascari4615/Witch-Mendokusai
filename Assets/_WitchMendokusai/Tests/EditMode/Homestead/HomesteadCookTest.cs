@@ -171,7 +171,7 @@ namespace WitchMendokusai.Tests
 		public void Favorite_dish_gift_is_worth_double_a_liked_one()
 		{
 			HomesteadSim sim = MakeSim();
-			Assert.That(sim.GiftPoints("r_trial", "eel_skewer"), Is.EqualTo(sim.Catalog.Tuning.GiftLikedPoints * 2));
+			Assert.That(sim.GiftPoints("r_shop", "pancake"), Is.EqualTo(sim.Catalog.Tuning.GiftLikedPoints * 2));
 		}
 
 		// ---- 굽기 바늘

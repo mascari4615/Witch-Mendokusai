@@ -28,6 +28,21 @@ namespace WitchMendokusai.Tests
 			Assert.That(counts, Is.EquivalentTo(new[] { 2, 3, 5 }));
 		}
 
+		[Test]
+		public void Gift_points_scale_with_resident_max_affinity_step()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out _);
+			foreach (ResidentDef resident in sim.Catalog.Residents)
+			{
+				int maxStep = resident.AffinitySteps[resident.AffinitySteps.Count - 1];
+				int favorite = sim.GiftPoints(resident.Id, resident.Favorites[0]);
+				double ratio = (double)favorite / maxStep;
+				Assert.That(ratio, Is.InRange(0.04, 0.055), $"{resident.Id}: 최대 선물 {favorite} / 끝 문턱 {maxStep}");
+			}
+			Assert.That(sim.GiftPoints("r_shop", "honey"), Is.EqualTo(60), "5단 주민은 기준값 유지");
+			Assert.That(sim.GiftPoints("r_trial", "eel"), Is.EqualTo(25), "2단 주민은 끝 문턱 비례 축소");
+		}
+
 		// 챙기는 손: 시설 하루 한 번과 가진 것 중 가장 반기는 선물 하루 한 번. 의뢰만: 둘 다 안 함
 		// 갇힌 사람은 판마다 이 확률로 구함
 		[TestCase(0.5)]
