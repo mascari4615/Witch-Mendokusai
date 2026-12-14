@@ -45,6 +45,22 @@ namespace WitchMendokusai
 		[SerializeField] private float fogDensity = 0.2f;
 		[SerializeField, Range(0f, 1f)] private float fogBlue = 0.5f;
 
+		[Header("Night")]
+		[Tooltip("밤 야외 남색 보간이 시작되는 해 높이 문턱. 이보다 높으면 낮 색 그대로 유지")]
+		[SerializeField, Range(0.05f, 0.5f)] private float nightFadeAltitude = 0.2f;
+		[Tooltip("밤 야외 천정 주변광 (남색 톤, 검정 뭉개짐 방지)")]
+		[SerializeField] private Color nightSkyColor = new(0.22f, 0.30f, 0.48f);
+		[Tooltip("밤 야외 수평 주변광")]
+		[SerializeField] private Color nightEquatorColor = new(0.15f, 0.21f, 0.34f);
+		[Tooltip("밤 야외 지면 주변광")]
+		[SerializeField] private Color nightGroundColor = new(0.10f, 0.14f, 0.23f);
+		[Tooltip("밤 야외 안개 색")]
+		[SerializeField] private Color nightFogColor = new(0.14f, 0.19f, 0.31f);
+		[Tooltip("밤 야외 하늘 천정 틴트")]
+		[SerializeField] private Color nightZenithTint = new(0.14f, 0.21f, 0.38f);
+		[Tooltip("밤 야외 하늘 지평선 틴트")]
+		[SerializeField] private Color nightHorizonTint = new(0.20f, 0.27f, 0.42f);
+
 		[Tooltip("하늘 위쪽 색에 곱하는 값 (R, G, B). 마을 하늘 셰이더가 쓰는 시계의 천정색에 곱함. 낮출수록 R 이 빠져 파랑이 진해짐. 이전 값 0.2, 0.55, 1 (연한 하늘색이라 참고 룩의 진한 파랑에 못 미침). 옛 값 0.5, 0.74, 1")]
 		[SerializeField] private Color zenithTint = new(0.08f, 0.34f, 1f);
 		[Tooltip("지평선 색에 곱하는 값 (R, G, B)")]
@@ -130,11 +146,13 @@ namespace WitchMendokusai
 			if (sun == null || SkyDirector.TryGetExistingInstance(out SkyDirector sky) == false || sky.ActivePreset == null)
 				return;
 			SkyPresetSO preset = sky.ActivePreset;
-			Shader.SetGlobalVector(ZENITH_TINT, zenithTint);
-			Shader.SetGlobalVector(HORIZON_TINT, horizonTint);
-			Shader.SetGlobalVector(SKY_PARAMS, new Vector4(horizonToZenith, cloudBrightness, cloudEdge, 1f));
 			float time = Shader.GetGlobalFloat(NORMALIZED_TIME);
 			float altitude = Mathf.Max(0f, preset.SunAltitude.Evaluate(time));
+			bool isIndoor = IndoorScope.IsIndoor;
+			float outdoorNight = isIndoor ? 0f : 1f - Mathf.SmoothStep(0f, nightFadeAltitude, altitude);
+			Shader.SetGlobalVector(ZENITH_TINT, Color.Lerp(zenithTint, nightZenithTint, outdoorNight));
+			Shader.SetGlobalVector(HORIZON_TINT, Color.Lerp(horizonTint, nightHorizonTint, outdoorNight));
+			Shader.SetGlobalVector(SKY_PARAMS, new Vector4(horizonToZenith, cloudBrightness, cloudEdge, 1f));
 			Color sunColor = preset.SunLightColor.Evaluate(time) * sunTint;
 			sun.color = sunColor;
 			sun.intensity = preset.SunIntensity.Evaluate(time) * sunIntensity;
@@ -145,14 +163,13 @@ namespace WitchMendokusai
 			Shader.SetGlobalFloat(DAYLIGHT, altitude);
 
 			// 박물관과 갱도도 이 빛을 씀. 실내면 시계를 약하게만 따름
-			bool isIndoor = IndoorScope.IsIndoor;
 			Color air = (isIndoor ? sky.Indoor.Ambient(preset.AmbientColor, time) : preset.AmbientColor.Evaluate(time)) * (isIndoor ? indoorAmbient : ambient);
-			RenderSettings.ambientSkyColor = air * preset.AmbientSkyTint;
-			RenderSettings.ambientEquatorColor = air * preset.AmbientEquatorTint;
-			RenderSettings.ambientGroundColor = air * preset.AmbientGroundTint;
+			RenderSettings.ambientSkyColor = Color.Lerp(air * preset.AmbientSkyTint, nightSkyColor, outdoorNight);
+			RenderSettings.ambientEquatorColor = Color.Lerp(air * preset.AmbientEquatorTint, nightEquatorColor, outdoorNight);
+			RenderSettings.ambientGroundColor = Color.Lerp(air * preset.AmbientGroundTint, nightGroundColor, outdoorNight);
 			Color fog = isIndoor ? sky.Indoor.Blend(preset.FogColor, time) : preset.FogColor.Evaluate(time);
 			Color zenith = isIndoor ? sky.Indoor.Blend(preset.ZenithColor, time) : preset.ZenithColor.Evaluate(time);
-			RenderSettings.fogColor = Color.Lerp(fog, zenith, fogBlue);
+			RenderSettings.fogColor = Color.Lerp(Color.Lerp(fog, zenith, fogBlue), nightFogColor, outdoorNight);
 			RenderSettings.fogDensity = preset.FogDensity.Evaluate(time) * fogDensity;
 		}
 	}

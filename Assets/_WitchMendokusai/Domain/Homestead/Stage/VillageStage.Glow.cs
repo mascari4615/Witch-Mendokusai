@@ -6,7 +6,7 @@ namespace WitchMendokusai
 	public sealed partial class VillageStage
 	{
 		[Header("Glow")]
-		[SerializeField] private Color glowColor = new(1f, 0.82f, 0.6f);
+		[SerializeField] private Color glowColor = new(1f, 0.76f, 0.46f);
 		[SerializeField] private Color shadeColor = new(0.35f, 0.3f, 0.42f);
 
 		private Light AddGlow(Transform body, Vector3 localPosition, float range, float intensity) =>

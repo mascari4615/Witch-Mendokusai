@@ -22,8 +22,8 @@ namespace WitchMendokusai
 		[Header("Lamps")]
 		[SerializeField] private int lampOnHour = 17;
 		[SerializeField] private int lampOffHour = 6;
-		[SerializeField] private float lampRange = 7f;
-		[SerializeField] private float lampIntensity = 2.4f;
+		[SerializeField] private float lampRange = 9.5f;
+		[SerializeField] private float lampIntensity = 3.8f;
 		[SerializeField] private Vector3 lampLightOffset = new(0.4f, 1.6f, 0f);
 
 		[System.Serializable]
