@@ -100,8 +100,18 @@ namespace WitchMendokusai
 		private void BuildCategories()
 		{
 			categories.Clear();
-			SOHelper.ForEach<AchievementCategorySO>(category => categories.Add(category));
+			SOHelper.ForEach<AchievementCategorySO>(category =>
+			{
+				if (IsCategoryVisible(category))
+				{
+					categories.Add(category);
+				}
+			});
 			categories.Sort((left, right) => left.Order.CompareTo(right.Order));
+			if (currentCategory != null && categories.Contains(currentCategory) == false)
+			{
+				currentCategory = null;
+			}
 
 			categoryList.Clear();
 			AddCategory(null, ALL_NAME, settings.AllCategoryIcon);
@@ -109,6 +119,26 @@ namespace WitchMendokusai
 			{
 				AddCategory(category, category.Name, category.Sprite);
 			}
+		}
+
+		// 분류 안의 업적이 전부 숨김이고 하나도 달성 전이면 목차에서 숨김
+		private bool IsCategoryVisible(AchievementCategorySO category)
+		{
+			AchievementBook book = manager.Book;
+			bool hasAny = false;
+			foreach (AchievementSO achievement in manager.Achievements)
+			{
+				if (achievement.Category != category)
+				{
+					continue;
+				}
+				hasAny = true;
+				if (achievement.Hidden == false || book.TierOf(achievement.ID) > 0)
+				{
+					return true;
+				}
+			}
+			return hasAny == false;
 		}
 
 		private void AddCategory(AchievementCategorySO category, string label, UnityEngine.Sprite icon)

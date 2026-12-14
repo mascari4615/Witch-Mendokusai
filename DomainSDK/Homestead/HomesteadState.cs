@@ -31,6 +31,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int MineDeepest { get; set; }
 
 		public int DirtyRelics { get; set; }
+		// 어느 조각이든 모으면 유물 한 점으로 합침
+		public int RelicFragments { get; set; }
 		public RelicRestoration Restoring { get; set; }
 		public List<string> Donated { get; set; } = new List<string>();
 		// 관 id -> 받은 이정표 수

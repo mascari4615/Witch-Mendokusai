@@ -20,6 +20,38 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		public bool IsDonated(string goodsId) => State.Donated.Contains(goodsId);
 
+		public int EffectiveMinutesPerDay => Math.Max(1, (int)Math.Round(Tuning.MinutesPerDay * Math.Max(0.25f, Tuning.DayLengthScale), MidpointRounding.AwayFromZero));
+
+		public void AddRelicFragments(int count)
+		{
+			if (count <= 0)
+			{
+				return;
+			}
+			State.RelicFragments += count;
+			NotifyChanged();
+		}
+
+		public HomesteadResult CanAssembleRelic()
+		{
+			int needed = Math.Max(1, Tuning.RelicFragmentsPerRelic);
+			return State.RelicFragments >= needed ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotEnoughGoods);
+		}
+
+		// 어느 유물 조각이든 지정 개수를 모아 미손질 유물 한 점으로 합침
+		public HomesteadResult AssembleRelic()
+		{
+			HomesteadResult can = CanAssembleRelic();
+			if (can.Ok == false)
+			{
+				return can;
+			}
+			State.RelicFragments -= Math.Max(1, Tuning.RelicFragmentsPerRelic);
+			State.DirtyRelics++;
+			NotifyChanged();
+			return HomesteadResult.Success;
+		}
+
 		public bool CanExhibit(string goodsId) => FindWing(Catalog.Get<GoodsDef>(goodsId)) != null;
 
 		// 이 물건을 받는 관. 받는 관이 없으면 던짐

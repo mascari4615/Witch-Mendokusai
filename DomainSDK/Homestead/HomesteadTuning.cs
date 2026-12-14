@@ -48,6 +48,10 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		// 주민 호감도 단계 합당 보너스 비율과 상한
 		public float AffinitySpeedBonusPerStep { get; set; } = 0.02f;
 		public float AffinitySpeedBonusMax { get; set; } = 0.30f;
+		// 유물 한 점으로 합치는 데 필요한 조각 수
+		public int RelicFragmentsPerRelic { get; set; } = 4;
+		// 하루 길이 배율 (1.0 이 기본, 압박 완화 옵션용)
+		public float DayLengthScale { get; set; } = 1f;
 
 		// 길드
 		public List<int> GuildSteps { get; set; } = new List<int>();

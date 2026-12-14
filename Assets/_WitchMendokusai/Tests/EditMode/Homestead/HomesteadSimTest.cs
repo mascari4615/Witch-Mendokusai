@@ -514,6 +514,27 @@ namespace WitchMendokusai.Tests
 			Assert.That(sim.GuildReturnBonusMaterials, Is.EqualTo(sim.Catalog.Tuning.GuildReturnBonusAmount));
 		}
 
+		[Test]
+		public void Relic_fragments_assemble_into_dirty_relic_at_four()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			sim.AddRelicFragments(3);
+			Assert.That(sim.CanAssembleRelic().Ok, Is.False);
+			sim.AddRelicFragments(1);
+			Assert.That(sim.AssembleRelic().Ok, Is.True);
+			Assert.That(sim.State.RelicFragments, Is.EqualTo(0));
+			Assert.That(sim.State.DirtyRelics, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void Effective_minutes_per_day_scales_with_day_length_setting()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			Assert.That(sim.EffectiveMinutesPerDay, Is.EqualTo(sim.Catalog.Tuning.MinutesPerDay));
+			sim.Catalog.Tuning.DayLengthScale = 1.5f;
+			Assert.That(sim.EffectiveMinutesPerDay, Is.EqualTo((int)(sim.Catalog.Tuning.MinutesPerDay * 1.5f)));
+		}
+
 		// ---- 집
 
 		[Test]
