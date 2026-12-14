@@ -432,6 +432,44 @@ namespace WitchMendokusai.Tests
 			Assert.That(full.Percent, Is.EqualTo(100f));
 		}
 
+		[Test]
+		public void Catch_up_discount_applies_only_to_earlier_town_hall_buildings()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			CostDef baseCost = sim.EffectiveBuildCost("workshop");
+			sim.State.TownHall = 2;
+			CostDef discounted = sim.EffectiveBuildCost("workshop");
+			Assert.That(discounted.Nyang, Is.LessThan(baseCost.Nyang));
+			Assert.That(discounted.Goods["wood"], Is.LessThan(baseCost.Goods["wood"]));
+			Assert.That(sim.TownHallRareBonus, Is.EqualTo(sim.Catalog.Tuning.TownHallRareBonusPerTier).Within(0.0001f));
+		}
+
+		[Test]
+		public void Hive_fills_after_configured_expedition_runs()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse purse);
+			HomesteadTestKit.Afford(sim, purse, sim.Catalog.Get<PlaceableDef>(HomesteadSim.HIVE).Cost);
+			Assert.That(sim.Put(HomesteadSim.HIVE, -22, -11, 0, out PlacedPiece hive).Ok, Is.True);
+			Assert.That(sim.IsHiveFull(hive), Is.False);
+			sim.NotifyExpedition();
+			Assert.That(sim.IsHiveFull(hive), Is.False);
+			sim.NotifyExpedition();
+			Assert.That(sim.IsHiveFull(hive), Is.True);
+		}
+
+		[Test]
+		public void Deliverable_request_count_reflects_inventory()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			sim.RefreshRequests();
+			Assert.That(sim.State.Requests.Count, Is.GreaterThan(0));
+			Assert.That(sim.DeliverableRequestCount(), Is.EqualTo(0));
+			RequestState first = sim.State.Requests[0];
+			sim.State.Store[first.Goods] = first.Amount;
+			Assert.That(sim.CanDeliver(first), Is.True);
+			Assert.That(sim.DeliverableRequestCount(), Is.GreaterThanOrEqualTo(1));
+		}
+
 		// ---- 집
 
 		[Test]

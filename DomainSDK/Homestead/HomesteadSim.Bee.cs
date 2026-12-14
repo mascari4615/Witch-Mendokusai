@@ -38,6 +38,21 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		public bool IsHiveFull(PlacedPiece hive) => HiveMinutesLeft(hive) == 0;
 
+		// 던전 귀환마다 벌통 진행을 판 수 비율만큼 앞당김 (시간 경과와 병행)
+		private void AdvanceHivesOnExpedition()
+		{
+			if (Tuning.HiveExpeditionRuns <= 0 || State.Hives.Count == 0)
+			{
+				return;
+			}
+			long step = (long)Math.Ceiling((double)Tuning.HiveFillMinutes / Tuning.HiveExpeditionRuns);
+			List<int> uids = new List<int>(State.Hives.Keys);
+			foreach (int uid in uids)
+			{
+				State.Hives[uid] -= step;
+			}
+		}
+
 		// 둘레의 꽃 수가 제일 많은 꿀. 같으면 자료에서 뒤의 것 (드문 꽃). 꽃이 없으면 기본 꿀
 		public HoneyDef HoneyOf(PlacedPiece hive)
 		{

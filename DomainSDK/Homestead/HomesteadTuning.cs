@@ -34,6 +34,12 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		// 낚시 희귀 천장: 연속 미당첨 횟수 문턱과 희귀 판정 가중치 상한
 		public int FishPityThreshold { get; set; } = 40;
 		public float FishRareWeightMax { get; set; } = 1.5f;
+		// 타운홀 단계당 던전 희귀 재료 확률 가산 (1단은 0)
+		public float TownHallRareBonusPerTier { get; set; } = 0.01f;
+		// 이전 타운홀 단계에서 미처 못 지은 건물의 건설 비용 할인율
+		public float CatchUpDiscountRate { get; set; } = 0.15f;
+		// 벌통이 던전 몇 판 귀환으로 가득 차는지 (0 이면 시간만 사용)
+		public int HiveExpeditionRuns { get; set; } = 2;
 
 		// 길드
 		public List<int> GuildSteps { get; set; } = new List<int>();

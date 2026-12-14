@@ -78,6 +78,33 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			return next != null;
 		}
 
+		// 이전 타운홀 단계에서 아직 못 지은 건물 단계는 구제 할인을 적용
+		public CostDef EffectiveBuildCost(string buildingId)
+		{
+			if (TryGetNextLevel(buildingId, out BuildingLevelDef next) == false)
+			{
+				return new CostDef();
+			}
+			int neededTier = Math.Max(next.TownHall, Catalog.Get<BuildingDef>(buildingId).TownHall);
+			if (State.TownHall <= neededTier || Tuning.CatchUpDiscountRate <= 0f)
+			{
+				return next.Cost;
+			}
+			float rate = Math.Max(0f, 1f - Tuning.CatchUpDiscountRate);
+			CostDef discounted = new CostDef
+			{
+				Nyang = next.Cost.Nyang > 0 ? Math.Max(1, (int)Math.Round(next.Cost.Nyang * rate, MidpointRounding.AwayFromZero)) : 0,
+			};
+			foreach (KeyValuePair<string, int> pair in next.Cost.Goods)
+			{
+				discounted.Goods[pair.Key] = pair.Value > 0 ? Math.Max(1, (int)Math.Round(pair.Value * rate, MidpointRounding.AwayFromZero)) : 0;
+			}
+			return discounted;
+		}
+
+		// 타운홀 단계당 던전 희귀 재료 확률 가산 (1단은 0)
+		public float TownHallRareBonus => Math.Max(0, State.TownHall - 1) * Tuning.TownHallRareBonusPerTier;
+
 		public HomesteadResult CanBuild(string buildingId)
 		{
 			if (TryGetNextLevel(buildingId, out BuildingLevelDef next) == false)
@@ -97,7 +124,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			{
 				return HomesteadResult.Fail(HomesteadFailure.Busy);
 			}
-			return CanPay(next.Cost);
+			return CanPay(EffectiveBuildCost(buildingId));
 		}
 
 		// 잠긴 이유에 필요한 회관 단을 실음. 화면이 "회관 3단 필요" 로 보임
@@ -111,7 +138,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				return result;
 			}
 			TryGetNextLevel(buildingId, out BuildingLevelDef next);
-			Pay(next.Cost);
+			Pay(EffectiveBuildCost(buildingId));
 			State.Works.Add(new WorkState { Building = buildingId, Level = BuildingLevel(buildingId) + 1, ReadyAt = State.Minutes + next.Minutes });
 			NotifyChanged();
 			return HomesteadResult.Success;
@@ -124,6 +151,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			{
 				work.ReadyAt = Math.Min(work.ReadyAt, State.Minutes);
 			}
+			AdvanceHivesOnExpedition();
 			MaybeBringExpeditionSeed();
 			// 다녀온 횟수. 사역마 알이 읽음. 영입 조건도 같은 길로 보게 사건으로 알림
 			NotifyEvent(EXPEDITION_EVENT);
@@ -267,6 +295,22 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			}
 			NotifyChanged();
 			return HomesteadResult.Success;
+		}
+
+		// 지금 가방과 창고로 즉시 납품 가능한 의뢰 여부와 개수
+		public bool CanDeliver(RequestState request) => request != null && Count(request.Goods) >= request.Amount;
+
+		public int DeliverableRequestCount()
+		{
+			int count = 0;
+			foreach (RequestState request in State.Requests)
+			{
+				if (CanDeliver(request))
+				{
+					count++;
+				}
+			}
+			return count;
 		}
 
 		// 마음에 안 드는 의뢰 떼기. 벌 없음, 빈 칸은 다음 날
