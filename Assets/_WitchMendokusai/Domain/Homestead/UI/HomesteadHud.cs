@@ -73,6 +73,7 @@ namespace WitchMendokusai
 			Sim.Arrived += OnArrived;
 			Sim.AffinityStepped += OnAffinityStepped;
 			Sim.GuildLeveled += OnGuildLeveled;
+			Sim.FirstExperienceReached += OnFirstExperience;
 		}
 
 		private void OnDestroy()
@@ -87,6 +88,7 @@ namespace WitchMendokusai
 			Sim.Arrived -= OnArrived;
 			Sim.AffinityStepped -= OnAffinityStepped;
 			Sim.GuildLeveled -= OnGuildLeveled;
+			Sim.FirstExperienceReached -= OnFirstExperience;
 		}
 
 		private static VisualElement Make(string element, VisualElement parent)
@@ -233,6 +235,21 @@ namespace WitchMendokusai
 		{
 			UiSfx.Play(UiSfxEvent.LevelUp);
 			Notice($"길드 레벨 {level}", "새 의뢰와 사람이 찾아옵니다.", Art.Icon("board"));
+		}
+
+		private void OnFirstExperience(string key)
+		{
+			(string title, string body, string icon) = key switch
+			{
+				HomesteadSim.FIRST_FISH => ("첫 낚시 성공", "물고기를 낚아 생활 기록이 열렸습니다.", "dock"),
+				HomesteadSim.FIRST_COOK => ("첫 요리 완성", "식탁에 올려 다음 던전에 힘을 보탤 수 있습니다.", "house"),
+				HomesteadSim.FIRST_REQUEST => ("첫 의뢰 완료", "마을 사람들과의 인연이 시작됐습니다.", "board"),
+				_ => (string.Empty, string.Empty, string.Empty),
+			};
+			if (title.Length == 0)
+				return;
+			UiSfx.Play(UiSfxEvent.LevelUp);
+			Notice(title, body, Art.Icon(icon));
 		}
 
 		// ---- 귀환 소식
