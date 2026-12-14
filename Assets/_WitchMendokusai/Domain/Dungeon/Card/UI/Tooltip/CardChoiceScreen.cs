@@ -8,16 +8,11 @@ namespace WitchMendokusai
 	// 레벨업 강화 고르기 화면. 무엇을 고를 수 있는지와 그 결과는 CardManager 가 정함
 	public sealed class CardChoiceScreen : IDisposable
 	{
-		private const string COUNT_COLOR = "#ecc470";
-
 		private readonly FullScreenFrame frame;
 		private readonly VisualElement badgeIcon;
 		private readonly Label title;
 		private readonly Label hint;
 		private readonly VisualElement cardRow;
-		private readonly VisualElement pickRow;
-		private readonly Button pickButton;
-		private readonly Label pickLabel;
 		private readonly Button rerollButton;
 		private readonly Button skipButton;
 		private readonly Button banButton;
@@ -31,7 +26,6 @@ namespace WitchMendokusai
 		private Action openTree;
 		private bool banning;
 		private float shownAt;
-		private int selected;
 		private StyleBackground equipmentImage;
 
 		public bool IsShown { get; private set; }
@@ -53,29 +47,14 @@ namespace WitchMendokusai
 			title = Add(head, new Label(), "title");
 			Add(head, new VisualElement(), "line");
 			cardRow = Add(frame.Content, new VisualElement(), "cards");
-			// 고른 카드 아래를 따라다니는 확정 버튼. 키보드는 카드에서 바로 확정하므로 포커스를 받지 않음
-			pickRow = Add(frame.Content, new VisualElement(), "pick-row");
-			pickButton = Add(pickRow, new Button(() => Choose(selected)), "pick");
-			pickButton.focusable = false;
-			Add(pickButton, new CardChoiceShape(false), "pick-shape").pickingMode = PickingMode.Ignore;
-			Add(pickButton, new VisualElement(), "pick-mark").pickingMode = PickingMode.Ignore;
-			pickLabel = Add(pickButton, new Label(), "pick-text");
-			pickLabel.pickingMode = PickingMode.Ignore;
-			Add(pickButton, new VisualElement(), "pick-mark").pickingMode = PickingMode.Ignore;
-			// 처음 초점을 줄 때는 카드 자리가 아직 정해지지 않았음. 배치가 끝날 때 다시 맞춤
-			pickRow.RegisterCallback<GeometryChangedEvent>(_ => PlacePick());
-			cardRow.RegisterCallback<GeometryChangedEvent>(_ => PlacePick());
 			VisualElement actionRow = Add(frame.Content, new VisualElement(), "actions");
-			rerollButton = AddAction(actionRow, Reroll);
-			skipButton = AddAction(actionRow, Skip);
-			banButton = AddAction(actionRow, ToggleBan);
+			// 버튼은 아이콘과 남은 횟수뿐. 이름은 올리거나 초점이 가면 아래 안내 줄
+			rerollButton = AddAction(actionRow, Reroll, () => texts.RerollName);
+			skipButton = AddAction(actionRow, Skip, () => texts.SkipName);
+			banButton = AddAction(actionRow, ToggleBan, () => texts.BanName);
 			banButton.AddToClassList("wm-cardchoice__button--ban");
-			// 덱 버튼만 글 없이 아이콘. 뜻은 아래 안내 줄
-			treeButton = AddAction(actionRow, OpenTree);
+			treeButton = AddAction(actionRow, OpenTree, () => texts.DeckTreeName);
 			treeButton.AddToClassList("wm-cardchoice__button--tree");
-			Add(treeButton, new VisualElement(), "button-icon").pickingMode = PickingMode.Ignore;
-			treeButton.RegisterCallback<PointerEnterEvent>(_ => ShowHint("덱 / 스킬트리"));
-			treeButton.RegisterCallback<FocusInEvent>(_ => ShowHint("덱 / 스킬트리"));
 			hint = Add(frame.Content, new Label(), "hint");
 
 			frame.Root.RegisterCallback<NavigationMoveEvent>(OnNavigationMove, TrickleDown.TrickleDown);
@@ -104,7 +83,7 @@ namespace WitchMendokusai
 				element.RegisterCallback<ClickEvent>(_ => Choose(index));
 				element.RegisterCallback<NavigationSubmitEvent>(_ => Choose(index));
 				element.RegisterCallback<PointerEnterEvent>(_ => element.Focus());
-				element.RegisterCallback<FocusInEvent>(_ => Select(index));
+				element.RegisterCallback<FocusInEvent>(_ => ShowHint(string.Empty));
 				element.AddToClassList(UIMotion.RISE);
 				cardElements.Add(element);
 				cardRow.Add(element);
@@ -161,39 +140,18 @@ namespace WitchMendokusai
 			}
 		}
 
-		private void Select(int index)
-		{
-			selected = index;
-			ShowHint(string.Empty);
-			PlacePick();
-		}
-
-		private void PlacePick()
-		{
-			if (selected >= cardElements.Count)
-				return;
-			float center = pickRow.WorldToLocal(cardElements[selected].worldBound.center).x;
-			if (float.IsNaN(center) == false)
-				pickButton.style.left = center;
-		}
-
 		// 차단 중에는 무엇을 고르는 중인지가 우선
 		private void ShowHint(string text) => hint.text = banning ? texts.BanTitle : text;
 
-		private Button AddAction(VisualElement parent, Action action)
+		private Button AddAction(VisualElement parent, Action action, Func<string> actionName)
 		{
 			Button button = Add(parent, new Button(action), "button");
 			Add(button, new CardChoiceShape(true), "button-shape").pickingMode = PickingMode.Ignore;
-			Add(button, new Label(), "button-text").pickingMode = PickingMode.Ignore;
-			button.RegisterCallback<FocusInEvent>(_ => ShowHint(string.Empty));
+			Add(button, new VisualElement(), "button-icon").pickingMode = PickingMode.Ignore;
+			Add(button, new Label(), "button-count").pickingMode = PickingMode.Ignore;
+			button.RegisterCallback<PointerEnterEvent>(_ => ShowHint(actionName()));
+			button.RegisterCallback<FocusInEvent>(_ => ShowHint(actionName()));
 			return button;
-		}
-
-		// 남은 횟수 (마지막 낱말) 만 금색
-		private static string HighlightCount(string text)
-		{
-			int split = text.LastIndexOf(' ') + 1;
-			return $"{text.Substring(0, split)}<color={COUNT_COLOR}>{text.Substring(split)}</color>";
 		}
 
 		private bool Blocked() => IsShown == false || Time.unscaledTime - shownAt < guardSeconds;
@@ -205,13 +163,18 @@ namespace WitchMendokusai
 			badgeIcon.style.backgroundImage = banning ? new StyleBackground(StyleKeyword.Null) : equipmentImage;
 			title.text = texts.CardChoiceTitle(banning);
 			hint.text = banning ? texts.BanTitle : string.Empty;
-			rerollButton.Q<Label>().text = HighlightCount(texts.RerollText);
-			skipButton.Q<Label>().text = HighlightCount(texts.SkipText);
-			banButton.Q<Label>().text = banning ? texts.BanText(banning) : HighlightCount(texts.BanText(banning));
-			pickLabel.text = texts.PickText(banning);
+			SetAction(rerollButton, SurvivalTerm.Reroll, cardManager.RerollsLeft);
+			SetAction(skipButton, SurvivalTerm.Skip, cardManager.SkipsLeft);
+			SetAction(banButton, SurvivalTerm.Ban, cardManager.BansLeft);
 			rerollButton.SetEnabled(cardManager.CanReroll);
 			skipButton.SetEnabled(cardManager.CanSkip);
 			banButton.SetEnabled(cardManager.BansLeft > 0);
+		}
+
+		private void SetAction(Button button, SurvivalTerm term, int left)
+		{
+			button.Q(className: "wm-cardchoice__button-icon").style.backgroundImage = new StyleBackground(texts.TermIcon(term));
+			button.Q<Label>().text = left.ToString();
 		}
 
 		private void Reroll()

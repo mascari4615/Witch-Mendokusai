@@ -73,24 +73,18 @@
 .wm-cardchoice__badge-icon { width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; }
 .wm-cardchoice__title { font-size: 42px; color: rgb(232, 235, 244); margin: 0; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
 .wm-cardchoice__cards { flex-direction: row; justify-content: center; }
-.wm-cardchoice__pick-row { width: 1047px; height: 58px; margin-top: 22px; }
-.wm-cardchoice__pick { position: absolute; top: 0; width: 262px; height: 58px; translate: -50% 0; margin: 0; padding: 0; border-width: 0;
-	background-color: rgba(0, 0, 0, 0); flex-direction: row; align-items: center; justify-content: center; transition: left 0.18s; }
-.wm-cardchoice__pick-shape { position: absolute; left: 0; right: 0; top: 0; bottom: 0;
-	--wm-shape-top: rgb(242, 200, 112); --wm-shape-bottom: rgb(168, 112, 40); --wm-shape-edge: rgb(255, 236, 190); }
-.wm-cardchoice__pick-text { font-size: 26px; color: rgb(34, 22, 6); margin: 0 18px; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
-.wm-cardchoice__pick-mark { width: 9px; height: 9px; rotate: 45deg; background-color: rgb(34, 22, 6); }
-.wm-cardchoice__actions { flex-direction: row; justify-content: center; margin-top: 16px; }
-.wm-cardchoice__button { width: 122px; height: 42px; margin: 0 15px; padding: 0; border-width: 0;
-	background-color: rgba(0, 0, 0, 0); align-items: center; justify-content: center; }
+.wm-cardchoice__actions { flex-direction: row; justify-content: center; margin-top: 34px; }
+.wm-cardchoice__button { width: 108px; height: 46px; margin: 0 14px; padding: 0; border-width: 0;
+	background-color: rgba(0, 0, 0, 0); flex-direction: row; align-items: center; justify-content: center; }
 .wm-cardchoice__button--tree { width: 62px; margin-left: 44px; }
 .wm-cardchoice__button-shape { position: absolute; left: 0; right: 0; top: 0; bottom: 0;
 	--wm-shape-top: rgb(35, 38, 52); --wm-shape-bottom: rgb(16, 18, 26); --wm-shape-slant: 12; }
 .wm-cardchoice__button:hover .wm-cardchoice__button-shape, .wm-cardchoice__button:focus .wm-cardchoice__button-shape {
 	--wm-shape-top: rgb(78, 62, 30); --wm-shape-bottom: rgb(44, 34, 16); --wm-shape-edge: rgb(236, 196, 112); }
-.wm-cardchoice__button-text { font-size: 20px; color: rgb(232, 234, 242); margin: 0; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
-.wm-cardchoice__button--tree .wm-cardchoice__button-text { display: none; }
-.wm-cardchoice__button-icon { width: 24px; height: 24px; -unity-background-image-tint-color: rgb(224, 226, 234); background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/suits.png"); }
+.wm-cardchoice__button-count { font-size: 20px; color: rgb(236, 196, 112); margin: 0 0 0 10px; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
+.wm-cardchoice__button--tree .wm-cardchoice__button-count { display: none; }
+.wm-cardchoice__button-icon { width: 26px; height: 26px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgb(224, 226, 234); }
+.wm-cardchoice__button--tree .wm-cardchoice__button-icon { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/suits.png"); }
 .wm-cardchoice__button:disabled { opacity: 0.35; }
 .wm-cardchoice__hint { height: 24px; margin: 2px 0 0; padding: 0; font-size: 17px; color: rgb(176, 180, 196); -unity-text-align: middle-center; }
 
@@ -100,7 +94,6 @@
 .wm-cardchoice--banning .wm-cardchoice__badge-diamond, .wm-cardchoice--banning .wm-cardchoice__line { border-color: rgb(232, 72, 48); background-color: rgb(96, 26, 20); }
 .wm-cardchoice--banning .wm-cardchoice__badge-icon { -unity-background-image-tint-color: rgb(255, 150, 120); background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/card-burn.png"); }
 .wm-cardchoice--banning .wm-cardchoice__title { color: rgb(255, 130, 104); }
-.wm-cardchoice--banning .wm-cardchoice__button--ban .wm-cardchoice__button-text { color: rgb(255, 130, 104); }
-.wm-cardchoice--banning .wm-cardchoice__pick-shape { --wm-shape-top: rgb(226, 92, 68); --wm-shape-bottom: rgb(132, 36, 26); --wm-shape-edge: rgb(255, 190, 170); }
-.wm-cardchoice--banning .wm-cardchoice__pick-text { color: rgb(255, 240, 236); }
-.wm-cardchoice--banning .wm-cardchoice__pick-mark { background-color: rgb(255, 240, 236); }
+.wm-cardchoice--banning .wm-cardchoice__button--ban .wm-cardchoice__button-icon { -unity-background-image-tint-color: rgb(255, 130, 104); }
+.wm-cardchoice--banning .wm-cardchoice__button--ban .wm-cardchoice__button-count { display: none; }
+.wm-cardchoice--banning .wm-cardchoice__button--ban .wm-cardchoice__button-shape { --wm-shape-top: rgb(86, 32, 24); --wm-shape-bottom: rgb(46, 14, 10); --wm-shape-edge: rgb(255, 104, 76); }

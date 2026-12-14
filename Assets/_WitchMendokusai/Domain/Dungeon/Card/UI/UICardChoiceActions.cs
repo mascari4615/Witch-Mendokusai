@@ -24,8 +24,10 @@ namespace WitchMendokusai
 		[SerializeField] private string banTitle = "차단할 카드를 고르세요";
 		[SerializeField] private string cardChoiceTitle = "강화";
 		[SerializeField] private string cardBanTitle = "차단";
-		[SerializeField] private string pickText = "선택 Enter";
-		[SerializeField] private string banPickText = "차단 Enter";
+		[SerializeField] private string rerollName = "리롤";
+		[SerializeField] private string skipName = "스킵";
+		[SerializeField] private string banName = "차단";
+		[SerializeField] private string deckTreeName = "덱 / 스킬트리";
 		[SerializeField] private Color enabledText = Color.white;
 		[SerializeField] private Color disabledText = Color.gray;
 
@@ -61,10 +63,11 @@ namespace WitchMendokusai
 		// UI Toolkit 고르기 화면이 읽는 표시 문구. 문구의 정본은 여기 직렬화 값 하나
 		public string BanTitle => banTitle;
 		public string CardChoiceTitle(bool banning) => banning ? cardBanTitle : cardChoiceTitle;
-		public string PickText(bool banning) => banning ? banPickText : pickText;
-		public string RerollText => string.Format(rerollFormat, cardManager.RerollsLeft);
-		public string SkipText => string.Format(skipFormat, cardManager.SkipsLeft);
-		public string BanText(bool banning) => banning ? banCancelText : string.Format(banFormat, cardManager.BansLeft);
+		public string RerollName => rerollName;
+		public string SkipName => skipName;
+		public string BanName => banName;
+		public string DeckTreeName => deckTreeName;
+		public Sprite TermIcon(SurvivalTerm term) => theme.TermIcon(term);
 
 		// 카드 선택 하단 줄(리롤·스킵·차단 옆)에 전체화면 덱/스킬트리 버튼 생성 및 연결
 		public void SetDeckTreeAction(Action openAction)
