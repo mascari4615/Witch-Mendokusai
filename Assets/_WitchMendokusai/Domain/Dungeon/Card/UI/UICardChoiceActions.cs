@@ -23,6 +23,7 @@ namespace WitchMendokusai
 		[SerializeField] private string banCancelText = "차단 취소";
 		[SerializeField] private string banTitle = "차단할 카드를 고르세요";
 		[SerializeField] private string cardChoiceTitle = "강화";
+		[SerializeField] private string cardBanTitle = "차단";
 		[SerializeField] private string pickText = "선택 Enter";
 		[SerializeField] private string banPickText = "차단 Enter";
 		[SerializeField] private Color enabledText = Color.white;
@@ -59,7 +60,7 @@ namespace WitchMendokusai
 
 		// UI Toolkit 고르기 화면이 읽는 표시 문구. 문구의 정본은 여기 직렬화 값 하나
 		public string BanTitle => banTitle;
-		public string CardChoiceTitle => cardChoiceTitle;
+		public string CardChoiceTitle(bool banning) => banning ? cardBanTitle : cardChoiceTitle;
 		public string PickText(bool banning) => banning ? banPickText : pickText;
 		public string RerollText => string.Format(rerollFormat, cardManager.RerollsLeft);
 		public string SkipText => string.Format(skipFormat, cardManager.SkipsLeft);

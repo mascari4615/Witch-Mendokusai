@@ -22,10 +22,11 @@ namespace WitchMendokusai
 		// 바깥 검은 선, 안쪽 선의 자리 (논리 픽셀)
 		private const float OUTLINE_WIDTH = 1.5f;
 		private const float INNER_INSET = 6f;
-		// 고른 카드 둘레의 번짐 겹 수와 한 겹 폭
-		private const int HALO_STEPS = 16;
-		private const float HALO_STEP = 1.5f;
-		private const float HALO_ALPHA = 0.45f;
+		// 고른 카드 둘레의 번짐: 겹 수, 한 겹 폭, 가장 안쪽 진하기, 모서리 호를 나누는 수
+		private const int HALO_STEPS = 12;
+		private const float HALO_STEP = 2.5f;
+		private const float HALO_ALPHA = 0.55f;
+		private const int HALO_CORNER = 6;
 
 		private Color glow;
 		private Color top;
@@ -61,17 +62,8 @@ namespace WitchMendokusai
 
 			Fill(context, rect);
 			Painter2D painter = context.painter2D;
-			// 번짐은 바깥 모서리를 둥글려 부드럽게
-			painter.lineJoin = LineJoin.Round;
 			if (halo.a > 0f)
-				for (int i = 0; i < HALO_STEPS; i++)
-				{
-					Color faded = halo;
-					float remain = 1f - (float)i / HALO_STEPS;
-					faded.a *= remain * remain * HALO_ALPHA;
-					Outline(painter, rect, -(OUTLINE_WIDTH + (i + 0.5f) * HALO_STEP), HALO_STEP, faded);
-				}
-			painter.lineJoin = LineJoin.Miter;
+				Halo(context, rect);
 			Outline(painter, rect, -OUTLINE_WIDTH * 0.5f, OUTLINE_WIDTH, new Color(0.01f, 0.01f, 0.02f));
 			Outline(painter, rect, frameWidth * 0.5f, frameWidth, frame);
 			Outline(painter, rect, INNER_INSET, 1f, inner);
@@ -98,6 +90,39 @@ namespace WitchMendokusai
 					int first = i * (COLUMNS + 1) + j;
 					int below = first + COLUMNS + 1;
 					foreach (int index in new[] { first, first + 1, below, below, first + 1, below + 1 })
+						mesh.SetNextIndex((ushort)index);
+				}
+			}
+		}
+
+		// 선을 겹쳐 긋는 대신 둥근 고리를 한 장의 면으로. 겹치는 자리가 없어 모서리에 이음새가 없음
+		private void Halo(MeshGenerationContext context, Rect rect)
+		{
+			int around = 4 * (HALO_CORNER + 1);
+			MeshWriteData mesh = context.Allocate((HALO_STEPS + 1) * around, HALO_STEPS * around * 6);
+			Vector2[] corners = { new(rect.xMax, rect.yMin), new(rect.xMax, rect.yMax), new(rect.xMin, rect.yMax), new(rect.xMin, rect.yMin) };
+			for (int ring = 0; ring <= HALO_STEPS; ring++)
+			{
+				float remain = 1f - (float)ring / HALO_STEPS;
+				Color color = halo;
+				color.a *= remain * remain * HALO_ALPHA;
+				for (int i = 0; i < 4; i++)
+				{
+					for (int j = 0; j <= HALO_CORNER; j++)
+					{
+						float angle = (-90f + 90f * i + 90f * j / HALO_CORNER) * Mathf.Deg2Rad;
+						Vector2 point = corners[i] + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ring * HALO_STEP);
+						mesh.SetNextVertex(new Vertex { position = new Vector3(point.x, point.y, Vertex.nearZ), tint = color });
+					}
+				}
+			}
+			for (int ring = 0; ring < HALO_STEPS; ring++)
+			{
+				for (int i = 0; i < around; i++)
+				{
+					int first = ring * around + i;
+					int next = ring * around + (i + 1) % around;
+					foreach (int index in new[] { first, first + around, next, next, first + around, next + around })
 						mesh.SetNextIndex((ushort)index);
 				}
 			}

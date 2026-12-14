@@ -47,6 +47,7 @@ namespace WitchMendokusai
 			VisualElement head = Add(frame.Content, new VisualElement(), "head");
 			Add(head, new VisualElement(), "line");
 			VisualElement badge = Add(head, new VisualElement(), "badge");
+			Add(badge, new VisualElement(), "badge-ring");
 			Add(badge, new VisualElement(), "badge-diamond");
 			badgeIcon = Add(badge, new VisualElement(), "badge-icon");
 			title = Add(head, new Label(), "title");
@@ -202,7 +203,7 @@ namespace WitchMendokusai
 			// 차단 중에는 장비 문장이 차단 표시로 바뀌고 안내 글을 남김
 			frame.Root.EnableInClassList("wm-cardchoice--banning", banning);
 			badgeIcon.style.backgroundImage = banning ? new StyleBackground(StyleKeyword.Null) : equipmentImage;
-			title.text = texts.CardChoiceTitle;
+			title.text = texts.CardChoiceTitle(banning);
 			hint.text = banning ? texts.BanTitle : string.Empty;
 			rerollButton.Q<Label>().text = HighlightCount(texts.RerollText);
 			skipButton.Q<Label>().text = HighlightCount(texts.SkipText);

@@ -51,7 +51,7 @@ namespace WitchMendokusai
 
 			Vector2 center = rect.center;
 			if (rays.a > 0f)
-				DrawRays(context, center, Mathf.Min(rect.width, rect.height) * 0.62f);
+				DrawRays(context, rect);
 
 			Rect frame = new(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
 			Metal(context, frame);
@@ -63,20 +63,31 @@ namespace WitchMendokusai
 			Square(painter, well, 2f, SHADE);
 		}
 
-		private void DrawRays(MeshGenerationContext context, Vector2 center, float radius)
+		// 빛살은 칸 양옆까지. 위아래로 넘치는 것은 칸 가장자리에서 자름
+		private void DrawRays(MeshGenerationContext context, Rect rect)
 		{
 			MeshWriteData mesh = context.Allocate(RAY_COUNT * 3, RAY_COUNT * 3);
-			Color tip = rays;
-			tip.a = 0f;
+			Vector2 center = rect.center;
+			float radius = rect.width * 0.55f;
 			for (int i = 0; i < RAY_COUNT; i++)
 			{
 				float angle = 360f * i / RAY_COUNT;
 				Vertex(mesh, center, rays);
-				Vertex(mesh, center + Direction(angle - RAY_DEGREES) * radius, tip);
-				Vertex(mesh, center + Direction(angle + RAY_DEGREES) * radius, tip);
+				Tip(mesh, rect, Direction(angle - RAY_DEGREES), radius);
+				Tip(mesh, rect, Direction(angle + RAY_DEGREES), radius);
 				for (int j = 0; j < 3; j++)
 					mesh.SetNextIndex((ushort)(i * 3 + j));
 			}
+		}
+
+		private void Tip(MeshWriteData mesh, Rect rect, Vector2 direction, float radius)
+		{
+			float length = Mathf.Min(radius,
+				rect.width * 0.5f / Mathf.Max(Mathf.Abs(direction.x), Mathf.Epsilon),
+				rect.height * 0.5f / Mathf.Max(Mathf.Abs(direction.y), Mathf.Epsilon));
+			Color color = rays;
+			color.a *= 1f - length / radius * 0.95f;
+			Vertex(mesh, rect.center + direction * length, color);
 		}
 
 		// 왼쪽 위 흰 빛에서 오른쪽 아래로 흐르는 금속 면. 모서리 넷의 색을 섞음

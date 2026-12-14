@@ -10,6 +10,7 @@ namespace WitchMendokusai
 		private const string ROOT = "wm-cardtip";
 		private const string EVOLUTION_TAG = "진화";
 		private const string CONDITION_HEAD = "진화 조건";
+		private static readonly CustomStyleProperty<float> NameSize = new("--wm-cardtip-name-size");
 		// 효과 문장에서 이 말까지가 때, 그 뒤가 하는 일. 하는 일만 줄을 바꿔 카드 색
 		private const string TRIGGER_END = "마다 ";
 		private static readonly CustomStyleProperty<Color> AccentColor = new("--wm-cardtip-accent");
@@ -57,6 +58,7 @@ namespace WitchMendokusai
 				ShowCondition();
 				ShowSpecial();
 			});
+			nameLabel.RegisterCallback<GeometryChangedEvent>(_ => FitName());
 			RegisterCallback<PointerMoveEvent>(OnPointerMove);
 			RegisterCallback<PointerLeaveEvent>(_ => Tilt(Vector2.zero));
 		}
@@ -72,6 +74,8 @@ namespace WitchMendokusai
 			EnableInClassList($"{ROOT}--evolution", model.IsEvolution);
 			tag.style.display = model.IsEvolution ? DisplayStyle.Flex : DisplayStyle.None;
 			nameLabel.text = model.Name;
+			// 칸 폭은 그대로라 크기 변화 알림이 다시 오지 않음. 다음 갱신 때 맞춤
+			nameLabel.schedule.Execute(FitName);
 
 			stats.Clear();
 			foreach (CardTooltipModel.StatLine line in model.Stats)
@@ -98,6 +102,19 @@ namespace WitchMendokusai
 			level.Clear();
 			for (int i = 0; i < model.MaxStack; i++)
 				Fill(AddMark(level, "segment"), "segment", i, model.Stack, model.NextStack);
+		}
+
+		// 긴 이름은 잘리지 않게 칸 폭까지 글자를 줄임. 짧은 이름은 원래 크기
+		private void FitName()
+		{
+			float available = nameLabel.contentRect.width;
+			if (customStyle.TryGetValue(NameSize, out float largest) == false || float.IsNaN(available) || available <= 0f)
+				return;
+			float width = nameLabel.MeasureTextSize(nameLabel.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+			if (width <= 0f)
+				return;
+			float fitted = Mathf.Floor(nameLabel.resolvedStyle.fontSize * available / width);
+			nameLabel.style.fontSize = Mathf.Min(largest, fitted);
 		}
 
 		private void ShowCondition()
