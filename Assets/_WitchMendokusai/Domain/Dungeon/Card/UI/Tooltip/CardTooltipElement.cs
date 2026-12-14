@@ -10,7 +10,6 @@ namespace WitchMendokusai
 
 		private readonly VisualElement face;
 		private readonly VisualElement icon;
-		private readonly Label tag;
 		private readonly Label rarity;
 		private readonly Label nameLabel;
 		private readonly VisualElement stats;
@@ -26,14 +25,16 @@ namespace WitchMendokusai
 
 			face = Add(this, new CardTooltipBackdrop(), "face");
 			VisualElement art = Add(face, new VisualElement(), "art");
-			VisualElement frame = Add(art, new VisualElement(), "frame");
+			VisualElement frame = Add(art, new CardTooltipFrame(), "frame");
 			icon = Add(frame, new VisualElement(), "icon");
-			tag = Add(face, new Label(), "tag");
+			Add(face, new VisualElement(), "inset");
 			rarity = Add(face, new Label(), "rarity");
 			Add(face, new VisualElement(), "rule");
 			nameLabel = Add(face, new Label(), "name");
-			stats = Add(face, new VisualElement(), "stats");
-			special = Add(face, new Label(), "special");
+			// 수치 줄과 글은 한 칸을 위에서부터 채움. 칸 높이가 고정이라 아래 자리는 카드마다 같음
+			VisualElement body = Add(face, new VisualElement(), "body");
+			stats = Add(body, new VisualElement(), "stats");
+			special = Add(body, new Label(), "special");
 			VisualElement foot = Add(face, new VisualElement(), "foot");
 			condition = Add(foot, new Label(), "cond");
 			VisualElement levelRow = Add(foot, new VisualElement(), "level-row");
@@ -54,7 +55,6 @@ namespace WitchMendokusai
 			EnableInClassList($"{ROOT}--epic", model.Rarity == CardRarity.Epic);
 
 			icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
-			tag.text = model.IsNew ? "새 강화" : "강화";
 			rarity.text = model.Rarity switch { CardRarity.Epic => "영웅", CardRarity.Rare => "희귀", _ => "일반" };
 			nameLabel.text = model.Name;
 
@@ -70,7 +70,7 @@ namespace WitchMendokusai
 
 			special.text = model.Special ?? string.Empty;
 			condition.text = model.Condition ?? string.Empty;
-			level.text = $"{model.Stack} → {model.NextStack}";
+			level.text = $"단계 {model.NextStack} / {model.MaxStack}";
 
 			pips.Clear();
 			for (int i = 0; i < model.MaxStack; i++)

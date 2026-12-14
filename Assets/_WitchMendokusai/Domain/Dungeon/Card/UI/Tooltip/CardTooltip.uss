@@ -1,5 +1,5 @@
 /* 강화 카드 툴팁. 1920x1080 시안의 값을 패널 논리 크기로 줄여 적음 */
-.wm-cardtip { width: 318px; height: 464px; margin: 0 20px; --wm-cardtip-tilt: 12;
+.wm-cardtip { width: 318px; height: 440px; margin: 0 20px; --wm-cardtip-tilt: 12;
 	-unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
 .wm-cardtip--common { --wm-cardtip-accent: rgb(190, 200, 214); }
 .wm-cardtip--common .wm-cardtip__face { --wm-cardtip-glow: rgb(46, 56, 72); }
@@ -9,37 +9,39 @@
 .wm-cardtip--epic .wm-cardtip__face { --wm-cardtip-glow: rgb(80, 36, 112); }
 .wm-cardtip__face { flex-grow: 1; --wm-cardtip-base: rgb(11, 21, 34); --wm-cardtip-floor: rgb(5, 8, 14);
 	border-width: 2px; border-color: var(--wm-cardtip-accent); transition: rotate 0.12s ease-out; }
-.wm-cardtip:hover .wm-cardtip__face, .wm-cardtip:focus .wm-cardtip__face { border-width: 4px; }
+.wm-cardtip:hover .wm-cardtip__inset, .wm-cardtip:focus .wm-cardtip__inset { opacity: 1; border-width: 3px; }
+.wm-cardtip__inset { position: absolute; left: 5px; right: 5px; top: 5px; bottom: 5px; border-width: 1px; border-color: var(--wm-cardtip-accent); opacity: 0.35; }
 .wm-cardtip__art { height: 172px; align-items: center; justify-content: center; }
-.wm-cardtip__frame { width: 130px; height: 130px; align-items: center; justify-content: center;
-	background-color: rgb(8, 12, 20); border-width: 4px; border-color: var(--wm-cardtip-accent); }
-.wm-cardtip__icon { width: 108px; height: 108px; -unity-background-scale-mode: scale-to-fit; }
-.wm-cardtip__tag, .wm-cardtip__rarity { position: absolute; top: 8px; padding: 2px 8px; font-size: 16px;
+.wm-cardtip__frame { width: 144px; height: 144px; align-items: center; justify-content: center; }
+.wm-cardtip__icon { width: 112px; height: 112px; -unity-background-scale-mode: scale-to-fit; }
+.wm-cardtip__rarity { position: absolute; top: 12px; right: 12px; padding: 2px 8px; font-size: 16px;
 	background-color: rgba(2, 3, 6, 0.9); color: var(--wm-cardtip-accent); }
-.wm-cardtip__tag { left: 8px; }
-.wm-cardtip__rarity { right: 8px; }
-.wm-cardtip__rule { height: 2px; margin: 0 22px; background-color: var(--wm-cardtip-accent); }
+.wm-cardtip__rule { height: 2px; margin: 0 20px; background-color: var(--wm-cardtip-accent); }
+.wm-cardtip--common .wm-cardtip__frame { --wm-frame-light: rgb(244, 248, 255); --wm-frame-mid: rgb(150, 164, 184); --wm-frame-dark: rgb(52, 60, 74); --wm-frame-well: rgb(44, 54, 70); }
+.wm-cardtip--rare .wm-cardtip__frame { --wm-frame-light: rgb(220, 244, 255); --wm-frame-mid: rgb(70, 168, 236); --wm-frame-dark: rgb(16, 52, 96); --wm-frame-well: rgb(20, 66, 112); }
+.wm-cardtip--epic .wm-cardtip__frame { --wm-frame-light: rgb(250, 232, 255); --wm-frame-mid: rgb(190, 108, 240); --wm-frame-dark: rgb(68, 24, 104); --wm-frame-well: rgb(80, 34, 116); }
 .wm-cardtip__name { height: 46px; margin: 4px 20px 0; padding: 0; font-size: 28px; color: var(--wm-cardtip-accent);
 	-unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wm-cardtip__stats { height: 114px; margin: 0 20px; }
-.wm-cardtip__stat { flex-direction: row; align-items: center; height: 38px; }
-.wm-cardtip__stat-icon { width: 28px; height: 28px; margin-right: 10px; -unity-background-image-tint-color: var(--wm-cardtip-accent); }
-.wm-cardtip__stat-value { font-size: 27px; color: rgb(245, 247, 252); margin: 0 10px 0 0; padding: 0; }
-.wm-cardtip__stat-label { font-size: 17px; color: rgb(154, 166, 184); margin: 0; padding: 0; }
-.wm-cardtip__special { height: 56px; margin: 0 20px; padding: 0; font-size: 17px; color: rgb(201, 209, 221);
-	white-space: normal; -unity-text-align: middle-left; }
-.wm-cardtip__foot { flex-grow: 1; justify-content: center; margin: 0 20px; border-top-width: 2px; border-top-color: rgba(255, 255, 255, 0.12); }
-.wm-cardtip__cond { font-size: 16px; color: rgb(170, 180, 196); white-space: normal; margin: 0 0 6px; padding: 0; }
-.wm-cardtip__level-row { flex-direction: row; align-items: center; }
-.wm-cardtip__level { font-size: 17px; color: rgb(245, 247, 252); margin: 0 12px 0 0; padding: 0; }
+.wm-cardtip__body { height: 152px; margin: 0 20px; overflow: hidden; }
+.wm-cardtip__stats { flex-shrink: 0; }
+.wm-cardtip__stat { flex-direction: row; align-items: center; height: 40px; }
+.wm-cardtip__stat-icon { width: 30px; height: 30px; margin-right: 10px; -unity-background-image-tint-color: var(--wm-cardtip-accent); }
+.wm-cardtip__stat-value { font-size: 28px; color: rgb(245, 247, 252); margin: 0 10px 0 0; padding: 0; }
+.wm-cardtip__stat-label { font-size: 18px; color: rgb(190, 200, 216); margin: 0; padding: 0; }
+.wm-cardtip__special { margin: 4px 0 0; padding: 0; font-size: 17px; color: rgb(222, 228, 238);
+	white-space: normal; -unity-text-align: upper-left; }
+.wm-cardtip__foot { flex-grow: 1; justify-content: center; margin: 0 6px 6px; padding: 0 14px; background-color: rgb(12, 18, 30); }
+.wm-cardtip__cond { height: 22px; font-size: 16px; color: rgb(186, 196, 212); white-space: normal; margin: 0 0 4px; padding: 0; }
+.wm-cardtip__level-row { flex-direction: row; align-items: center; justify-content: space-between; }
+.wm-cardtip__level { font-size: 17px; color: rgb(245, 247, 252); margin: 0; padding: 0; }
 .wm-cardtip__pips { flex-direction: row; }
-.wm-cardtip__pip { width: 10px; height: 10px; margin: 0 6px 0 0; rotate: 45deg; border-width: 2px; border-color: var(--wm-cardtip-accent); }
+.wm-cardtip__pip { width: 9px; height: 9px; margin: 0 0 0 6px; rotate: 45deg; border-width: 2px; border-color: var(--wm-cardtip-accent); }
 .wm-cardtip__pip--owned { background-color: var(--wm-cardtip-accent); }
 .wm-cardtip__pip--next { background-color: rgb(245, 247, 252); }
 .wm-cardtip__stat-icon--other { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/sparkles.png"); }
-.wm-cardtip__stat-icon--count { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/three-friends.png"); }
+.wm-cardtip__stat-icon--count { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/cubes.png"); }
 .wm-cardtip__stat-icon--damage { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/broadsword.png"); }
-.wm-cardtip__stat-icon--attackspeed { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/striking-arrows.png"); }
+.wm-cardtip__stat-icon--attackspeed { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/fast-forward-button.png"); }
 .wm-cardtip__stat-icon--scale { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/expanded-rays.png"); }
 .wm-cardtip__stat-icon--chain { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/ricochet.png"); }
 .wm-cardtip__stat-icon--health { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/shining-heart.png"); }
@@ -47,3 +49,15 @@
 .wm-cardtip__stat-icon--cooldown { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/anticlockwise-rotation.png"); }
 .wm-cardtip__stat-icon--critical { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/crosshair.png"); }
 .wm-cardtip__stat-icon--rotate { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/whirlwind.png"); }
+
+/* 레벨업 고르기 화면: 제목, 카드 줄, 조작 줄 */
+.wm-cardchoice { background-color: rgba(1, 2, 5, 0.95); align-items: center; justify-content: center;
+	-unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
+.wm-cardchoice__content { align-items: center; justify-content: center; }
+.wm-cardchoice__title { font-size: 36px; color: rgb(245, 247, 252); margin: 0 0 28px; padding: 0; -unity-text-align: middle-center; }
+.wm-cardchoice__cards { flex-direction: row; justify-content: center; }
+.wm-cardchoice__actions { flex-direction: row; justify-content: center; margin-top: 34px; }
+.wm-cardchoice__button { min-width: 170px; height: 46px; margin: 0 9px; padding: 0 16px; font-size: 19px; border-radius: 0;
+	background-color: rgb(11, 21, 34); color: rgb(220, 228, 240); border-width: 2px; border-color: rgb(92, 104, 128); }
+.wm-cardchoice__button:hover, .wm-cardchoice__button:focus { border-color: rgb(245, 247, 252); color: rgb(245, 247, 252); }
+.wm-cardchoice__button:disabled { color: rgb(96, 104, 120); border-color: rgb(44, 50, 62); }

@@ -75,7 +75,7 @@ namespace WitchMendokusai.Tests
 			CardTooltipModel first = CardTooltipModel.From(card, new List<CardData>(), null);
 			CardTooltipModel full = CardTooltipModel.From(card, new List<CardData> { card, card, card }, null);
 
-			Assert.IsTrue(first.IsNew);
+			Assert.AreEqual(0, first.Stack);
 			Assert.AreEqual(1, first.NextStack);
 			Assert.AreEqual(3, full.NextStack);
 		}

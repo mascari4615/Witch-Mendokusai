@@ -44,7 +44,6 @@ namespace WitchMendokusai
 		public int Stack { get; private set; }
 		public int NextStack { get; private set; }
 		public int MaxStack { get; private set; }
-		public bool IsNew => Stack == 0;
 
 		public static CardTooltipModel From(CardData card, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> deckCards)
 		{

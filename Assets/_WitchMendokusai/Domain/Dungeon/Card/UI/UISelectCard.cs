@@ -18,6 +18,8 @@ namespace WitchMendokusai
 		[SerializeField] private UIChestReward chestReward;
 		// 옆 패널 없이 가운데 정렬할 때의 확대 배율
 		[SerializeField] private float centeredScale = 1.1f;
+		// 화면이 열린 직후의 고르기 입력을 버리는 시간. 공격하던 클릭이 카드를 고르지 않게
+		[SerializeField] private float choiceGuardSeconds = 0.4f;
 
 		private UICardFocusSound focusSound;
 		private UICardRevealDirector reveal;
@@ -34,6 +36,8 @@ namespace WitchMendokusai
 		private IReadOnlyList<CardData> cachedSelectedCards;
 		private IReadOnlyList<CardData> cachedOfferedCards;
 		private SkillTreeCatalog cachedSkillTrees;
+		private IReadOnlyList<CardData> cachedDeckCards;
+		private CardChoiceScreen choiceScreen;
 
 		public override bool IsFullscreen => true;
 		public bool IsChestRevealing => chestReward.IsRevealing;
@@ -45,6 +49,8 @@ namespace WitchMendokusai
 			evolutionStrip.Set(cardManager.GetEvolutionProgress());
 			actions.ExitBanMode();
 			ApplyNavigation(cardManager.OfferedCardCount);
+			if (ShowChoiceScreen(cardManager))
+				return;
 
 			// 연출을 끈 설정이나 공개 스킨 없음이면 예전 튀어나오기
 			if (UIEffects.Enabled == false || PlayReveal() == false)
@@ -92,6 +98,12 @@ namespace WitchMendokusai
 
 		private void SelectCardByHotkeyIndex(int hotkeyIndex)
 		{
+			if (choiceScreen != null && choiceScreen.IsShown)
+			{
+				if (UIDeckTreeFullscreenOverlay.IsOpen == false)
+					choiceScreen.Choose(hotkeyIndex);
+				return;
+			}
 			if (IsShowing == false || UIDeckTreeFullscreenOverlay.IsOpen || (reveal != null && reveal.IsRevealing) || chestReward.IsOpen || actions.IsBanMode || ConsumeInput())
 				return;
 			CardManager cardManager = PanelGroup as CardManager;
@@ -101,6 +113,29 @@ namespace WitchMendokusai
 			if (targetSlot != null && targetSlot.gameObject.activeSelf && targetSlot.DataSO is CardData)
 				ReceiveCard(targetSlot, cardManager);
 		}
+
+		// 레벨업 강화 카드는 UI Toolkit 화면이 그림. 옛 uGUI 카드는 숨기고 판정 통로만 같이 씀
+		private bool ShowChoiceScreen(CardManager cardManager)
+		{
+			UIRoot root = UIRoot.Instance;
+			if (root == null || cachedOfferedCards == null || chestReward.IsOpen)
+				return false;
+			choiceScreen ??= new CardChoiceScreen(root, choiceGuardSeconds);
+			SetOldCardsVisible(false);
+			choiceScreen.Show(cardManager, actions, cachedOfferedCards, cachedSelectedCards, cachedDeckCards, cachedEquipment, OpenFullscreenDeckTree);
+			return true;
+		}
+
+		private void SetOldCardsVisible(bool visible)
+		{
+			for (int i = 0; i < cardSelectButtons.Count; i++)
+				CardHolder(i).gameObject.SetActive(visible);
+			actions.gameObject.SetActive(visible);
+			actions.SetTitleVisible(visible);
+			evolutionStrip.gameObject.SetActive(visible);
+		}
+
+		private void OnDestroy() => choiceScreen?.Dispose();
 
 		private bool PlayReveal()
 		{
@@ -269,7 +304,9 @@ namespace WitchMendokusai
 				cachedSkillTrees,
 				onClosed: () =>
 				{
-					if (IsShowing && cardSelectButtons.Count > 0 && cardSelectButtons[0] != null)
+					if (choiceScreen != null && choiceScreen.IsShown)
+						choiceScreen.FocusCards();
+					else if (IsShowing && cardSelectButtons.Count > 0 && cardSelectButtons[0] != null)
 						cardSelectButtons[0].Select();
 				});
 		}
@@ -342,6 +379,7 @@ namespace WitchMendokusai
 			UnregisterCardHotkeys();
 			RestoreChoice();
 			UIHideWhileChatting.Request(this, false);
+			choiceScreen?.Hide();
 		}
 
 		private void ApplyNavigation(int count)
@@ -383,6 +421,7 @@ namespace WitchMendokusai
 			cachedSelectedCards = selectedCards;
 			cachedOfferedCards = cardDataList;
 			cachedSkillTrees = skillTrees;
+			cachedDeckCards = deckCards;
 			shownCardCount = Mathf.Min(cardDataList.Count, cardSelectButtons.Count);
 			CenterCardSelectionLayout();
 			if (deckTabs != null && deckTabs.gameObject.activeInHierarchy)
