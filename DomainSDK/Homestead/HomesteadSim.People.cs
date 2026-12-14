@@ -223,10 +223,33 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				return HomesteadResult.Fail(HomesteadFailure.NotEnoughGoods, goodsId);
 			}
 			Take(goodsId, 1);
-			ResidentOf(residentId).GiftDay = Day;
+			ResidentState residentState = ResidentOf(residentId);
+			residentState.GiftDay = Day;
+			if (residentState.KnownGifts.Contains(goodsId) == false)
+			{
+				residentState.KnownGifts.Add(goodsId);
+			}
 			AddAffinity(residentId, GiftPoints(residentId, goodsId));
 			NotifyChanged();
 			return HomesteadResult.Success;
+		}
+
+		public bool KnowsGift(string residentId, string goodsId) => ResidentOf(residentId).KnownGifts.Contains(goodsId);
+
+		// 주민 일과표: 아침(6~11시) 자기 건물, 낮(12~17시) 광장, 저녁과 밤(18~5시) 집
+		public ResidentSpotKind ResidentSpot(string residentId, int hour)
+		{
+			Catalog.Get<ResidentDef>(residentId);
+			int normalized = ((hour % 24) + 24) % 24;
+			if (normalized >= 6 && normalized < 12)
+			{
+				return ResidentSpotKind.Building;
+			}
+			if (normalized >= 12 && normalized < 18)
+			{
+				return ResidentSpotKind.Plaza;
+			}
+			return ResidentSpotKind.Home;
 		}
 
 		// 시설 이용. 하루 한 번만 점수

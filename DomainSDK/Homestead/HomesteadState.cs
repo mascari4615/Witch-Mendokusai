@@ -26,6 +26,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public Dictionary<string, long> GatherReady { get; set; } = new Dictionary<string, long>();
 
 		public Dictionary<string, FishRecord> FishRecords { get; set; } = new Dictionary<string, FishRecord>();
+		// 연속으로 희귀 어종을 못 낚은 횟수. 문턱에 닿으면 희귀 확정 뒤 0
+		public int FishPity { get; set; }
 		public int MineDeepest { get; set; }
 
 		public int DirtyRelics { get; set; }
@@ -114,6 +116,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public long GiftDay { get; set; } = -1;
 		public long FacilityDay { get; set; } = -1;
 		public long MealDay { get; set; } = -1;
+		// 이미 선물해 취향을 확인한 물건 id 목록
+		public List<string> KnownGifts { get; set; } = new List<string>();
 	}
 
 	public sealed class PlotState

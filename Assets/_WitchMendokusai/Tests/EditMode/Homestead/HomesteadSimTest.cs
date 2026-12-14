@@ -387,6 +387,51 @@ namespace WitchMendokusai.Tests
 			}
 		}
 
+		[Test]
+		public void Fish_pity_guarantees_rare_fish_at_threshold_and_resets()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _, seed: 7);
+			sim.State.Tools[ToolKind.Rod] = 2;
+			sim.State.FishPity = sim.Catalog.Tuning.FishPityThreshold - 1;
+			FishDef picked = sim.PickFish("pond", 22, 0);
+			Assert.That(sim.IsRareFish(picked), Is.True, "천장 도달 시 희귀 어종 확정");
+			Assert.That(sim.State.FishPity, Is.EqualTo(0), "희귀 확정 뒤 천장 카운터 초기화");
+		}
+
+		[Test]
+		public void Completion_report_aggregates_five_axes_into_percent()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			HomesteadCompletion start = sim.GetCompletion();
+			Assert.That(start.Percent, Is.GreaterThan(0f).And.LessThan(20f));
+			sim.State.TownHall = sim.Catalog.TownHalls.Count;
+			sim.State.GuildExp = sim.Catalog.Tuning.GuildSteps[sim.Catalog.Tuning.GuildSteps.Count - 1];
+			foreach (WingDef wing in sim.Catalog.Wings)
+			{
+				foreach (GoodsDef exhibit in sim.ExhibitsOf(wing))
+				{
+					if (sim.State.Donated.Contains(exhibit.Id) == false)
+					{
+						sim.State.Donated.Add(exhibit.Id);
+					}
+				}
+			}
+			foreach (ResidentDef resident in sim.Catalog.Residents)
+			{
+				sim.State.Residents[resident.Id] = new ResidentState
+				{
+					Arrived = true,
+					Affinity = resident.AffinitySteps[resident.AffinitySteps.Count - 1],
+				};
+			}
+			foreach (CostumeDef costume in sim.Catalog.Costumes)
+			{
+				sim.State.OwnedCostumes.Add(costume.Id);
+			}
+			HomesteadCompletion full = sim.GetCompletion();
+			Assert.That(full.Percent, Is.EqualTo(100f));
+		}
+
 		// ---- 집
 
 		[Test]

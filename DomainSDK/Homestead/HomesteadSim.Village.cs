@@ -276,5 +276,30 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			NotifyChanged();
 			return removed > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.Unknown);
 		}
+
+		// ---- 통합 완성도 지표 (타운홀, 길드, 박물관, 주민 호감, 코스튬 5축 평균)
+
+		public HomesteadCompletion GetCompletion()
+		{
+			int museumTotal = 0;
+			foreach (WingDef wing in Catalog.Wings)
+			{
+				museumTotal += ExhibitsOf(wing).Count;
+			}
+			int residentsMaxed = 0;
+			foreach (ResidentDef resident in Catalog.Residents)
+			{
+				if (resident.AffinitySteps.Count > 0 && AffinityStep(resident.Id) >= resident.AffinitySteps.Count)
+				{
+					residentsMaxed++;
+				}
+			}
+			return new HomesteadCompletion(
+				new CompletionAxis("townhall", State.TownHall, Catalog.TownHalls.Count),
+				new CompletionAxis("guild", GuildLevel, Tuning.GuildSteps.Count),
+				new CompletionAxis("museum", State.Donated.Count, museumTotal),
+				new CompletionAxis("residents", residentsMaxed, Catalog.Residents.Count),
+				new CompletionAxis("costumes", State.OwnedCostumes.Count, Catalog.Costumes.Count));
+		}
 	}
 }

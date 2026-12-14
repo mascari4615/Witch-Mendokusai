@@ -57,6 +57,10 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			DropItems<ConstellationDef>(state.Constellations, catalog, dropped);
 			DropKeys<BuildingDef>(state.Buildings, catalog, dropped);
 			DropKeys<ResidentDef>(state.Residents, catalog, dropped);
+			foreach (ResidentState resident in state.Residents.Values)
+			{
+				DropItems<GoodsDef>(resident.KnownGifts, catalog, dropped);
+			}
 			DropKeys<FurnitureDef>(state.OwnedFurniture, catalog, dropped);
 			DropItems<CostumeDef>(state.OwnedCostumes, catalog, dropped);
 			DropKeys<JobDef>(state.Jobs, catalog, dropped);

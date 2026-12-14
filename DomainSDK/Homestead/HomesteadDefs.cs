@@ -190,6 +190,54 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int GuildExp { get; set; }
 	}
 
+	public enum ResidentSpotKind
+	{
+		Building = 0,
+		Plaza = 1,
+		Home = 2,
+	}
+
+	public readonly struct CompletionAxis
+	{
+		public string Id { get; }
+		public int Current { get; }
+		public int Total { get; }
+		public float Ratio => Total <= 0 ? 1f : (float)Current / Total;
+
+		public CompletionAxis(string id, int current, int total)
+		{
+			Id = id;
+			Current = current < 0 ? 0 : (total > 0 && current > total ? total : current);
+			Total = total < 0 ? 0 : total;
+		}
+	}
+
+	public sealed class HomesteadCompletion
+	{
+		public CompletionAxis TownHall { get; }
+		public CompletionAxis Guild { get; }
+		public CompletionAxis Museum { get; }
+		public CompletionAxis Residents { get; }
+		public CompletionAxis Costumes { get; }
+		public float Percent { get; }
+
+		public HomesteadCompletion(
+			CompletionAxis townHall,
+			CompletionAxis guild,
+			CompletionAxis museum,
+			CompletionAxis residents,
+			CompletionAxis costumes)
+		{
+			TownHall = townHall;
+			Guild = guild;
+			Museum = museum;
+			Residents = residents;
+			Costumes = costumes;
+			float avg = (townHall.Ratio + guild.Ratio + museum.Ratio + residents.Ratio + costumes.Ratio) / 5f;
+			Percent = (float)System.Math.Round(avg * 100f, 1);
+		}
+	}
+
 	public sealed class ResidentDef : HomesteadDef
 	{
 		public string Building { get; set; } = string.Empty;

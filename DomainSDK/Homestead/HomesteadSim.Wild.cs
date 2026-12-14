@@ -59,24 +59,42 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				: hour >= fish.HourFrom || hour < fish.HourTo;
 		}
 
+		public bool IsRareFish(FishDef fish) => fish.Weight <= Tuning.FishRareWeightMax;
+
 		public FishDef PickFish(string water, int hour, int season)
 		{
-			float total = 0f;
 			List<FishDef> open = new List<FishDef>();
+			List<FishDef> rare = new List<FishDef>();
 			foreach (FishDef fish in Catalog.Fishes)
 			{
 				if (CanBite(fish, water, hour, season))
 				{
 					open.Add(fish);
-					total += FishWeight(fish);
+					if (IsRareFish(fish))
+					{
+						rare.Add(fish);
+					}
 				}
 			}
 			if (open.Count == 0)
 			{
 				throw new InvalidOperationException($"물 {water} 에 {hour}시, 계절 {season} 에 무는 것이 없음");
 			}
+			bool hitPity = Tuning.FishPityThreshold > 0 && State.FishPity >= Tuning.FishPityThreshold - 1 && rare.Count > 0;
+			FishDef picked = RollFish(hitPity ? rare : open);
+			State.FishPity = IsRareFish(picked) ? 0 : State.FishPity + 1;
+			return picked;
+		}
+
+		private FishDef RollFish(List<FishDef> pool)
+		{
+			float total = 0f;
+			foreach (FishDef fish in pool)
+			{
+				total += FishWeight(fish);
+			}
 			float pick = (float)random.NextDouble() * total;
-			foreach (FishDef fish in open)
+			foreach (FishDef fish in pool)
 			{
 				pick -= FishWeight(fish);
 				if (pick < 0f)
@@ -84,7 +102,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 					return fish;
 				}
 			}
-			return open[open.Count - 1];
+			return pool[pool.Count - 1];
 		}
 
 		// 아직 모르는 종은 더 자주 묾. 마지막 칸이 순수 확률로 남지 않게 (유물과 같은 꼴)

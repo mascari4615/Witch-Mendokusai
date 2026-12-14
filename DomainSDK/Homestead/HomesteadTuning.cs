@@ -31,6 +31,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public int GiftReferenceMaxAffinity { get; set; } = 1300;
 		public int FacilityPoints { get; set; } = 6;
 		public int FavorPoints { get; set; } = 80;
+		// 낚시 희귀 천장: 연속 미당첨 횟수 문턱과 희귀 판정 가중치 상한
+		public int FishPityThreshold { get; set; } = 40;
+		public float FishRareWeightMax { get; set; } = 1.5f;
 
 		// 길드
 		public List<int> GuildSteps { get; set; } = new List<int>();

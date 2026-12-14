@@ -43,6 +43,32 @@ namespace WitchMendokusai.Tests
 			Assert.That(sim.GiftPoints("r_trial", "eel"), Is.EqualTo(25), "2단 주민은 끝 문턱 비례 축소");
 		}
 
+		[Test]
+		public void Resident_spot_follows_morning_building_afternoon_plaza_night_home()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out _);
+			Assert.That(sim.ResidentSpot("r_shop", 6), Is.EqualTo(ResidentSpotKind.Building));
+			Assert.That(sim.ResidentSpot("r_shop", 11), Is.EqualTo(ResidentSpotKind.Building));
+			Assert.That(sim.ResidentSpot("r_shop", 12), Is.EqualTo(ResidentSpotKind.Plaza));
+			Assert.That(sim.ResidentSpot("r_shop", 17), Is.EqualTo(ResidentSpotKind.Plaza));
+			Assert.That(sim.ResidentSpot("r_shop", 18), Is.EqualTo(ResidentSpotKind.Home));
+			Assert.That(sim.ResidentSpot("r_shop", 2), Is.EqualTo(ResidentSpotKind.Home));
+		}
+
+		[Test]
+		public void Gift_records_known_preference_without_duplicates()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out _);
+			sim.State.Residents["r_shop"] = new ResidentState { Arrived = true };
+			sim.State.Store["honey"] = 2;
+			Assert.That(sim.KnowsGift("r_shop", "honey"), Is.False);
+			Assert.That(sim.Gift("r_shop", "honey").Ok, Is.True);
+			Assert.That(sim.KnowsGift("r_shop", "honey"), Is.True);
+			sim.AdvanceMinutes(sim.Catalog.Tuning.MinutesPerDay);
+			Assert.That(sim.Gift("r_shop", "honey").Ok, Is.True);
+			Assert.That(sim.State.Residents["r_shop"].KnownGifts.Count, Is.EqualTo(1));
+		}
+
 		// 챙기는 손: 시설 하루 한 번과 가진 것 중 가장 반기는 선물 하루 한 번. 의뢰만: 둘 다 안 함
 		// 갇힌 사람은 판마다 이 확률로 구함
 		[TestCase(0.5)]
