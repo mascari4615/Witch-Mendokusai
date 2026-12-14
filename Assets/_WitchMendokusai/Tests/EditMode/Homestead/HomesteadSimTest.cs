@@ -535,6 +535,34 @@ namespace WitchMendokusai.Tests
 			Assert.That(sim.EffectiveMinutesPerDay, Is.EqualTo((int)(sim.Catalog.Tuning.MinutesPerDay * 1.5f)));
 		}
 
+		[Test]
+		public void First_experiences_trigger_once_for_fish_cook_and_request()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			List<string> fired = new List<string>();
+			sim.FirstExperienceReached += fired.Add;
+
+			FishDef fish = sim.Catalog.Fishes[0];
+			sim.Land(fish, false, out _);
+			sim.Land(fish, false, out _);
+			Assert.That(sim.HasFirstExperience(HomesteadSim.FIRST_FISH), Is.True);
+
+			CookDef cook = sim.Catalog.Cooks[0];
+			foreach (KeyValuePair<string, int> pair in cook.Inputs)
+			{
+				sim.State.Store[pair.Key] = pair.Value * 2;
+			}
+			Assert.That(sim.Cook(cook.Id, false).Ok, Is.True);
+			Assert.That(sim.HasFirstExperience(HomesteadSim.FIRST_COOK), Is.True);
+
+			sim.RefreshRequests();
+			RequestState request = sim.State.Requests[0];
+			sim.State.Store[request.Goods] = request.Amount;
+			Assert.That(sim.Deliver(request.Uid).Ok, Is.True);
+			Assert.That(sim.HasFirstExperience(HomesteadSim.FIRST_REQUEST), Is.True);
+			Assert.That(fired, Is.EqualTo(new[] { HomesteadSim.FIRST_FISH, HomesteadSim.FIRST_COOK, HomesteadSim.FIRST_REQUEST }));
+		}
+
 		// ---- 집
 
 		[Test]

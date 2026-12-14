@@ -101,6 +101,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		// 이미 알린 일. 귀환 소식과 첫 안내가 되풀이되지 않게
 		public List<string> Seen { get; set; } = new List<string>();
+		// 생활 첫 경험 열쇠 (첫 낚시, 첫 요리, 첫 의뢰 등 전투/보상 해금 연결점)
+		public List<string> FirstExperiences { get; set; } = new List<string>();
 	}
 
 	// 벌인 공사. 시간이 차거나 던전에 다녀오면 끝, 가림막은 직접 걷음

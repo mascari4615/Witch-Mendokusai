@@ -43,6 +43,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 				Take(pair.Key, pair.Value);
 			}
 			Give(cook.Output, wellDone ? 1 + Tuning.CookWellDoneBonus : 1);
+			RecordFirstExperience(FIRST_COOK);
 			NotifyChanged();
 			return HomesteadResult.Success;
 		}

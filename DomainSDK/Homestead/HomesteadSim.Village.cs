@@ -292,6 +292,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			State.Requests.Remove(request);
 			AddGuildExp(State.RequestsDone < Tuning.RequestBonusCount ? request.Exp * 2 : request.Exp);
 			State.RequestsDone++;
+			RecordFirstExperience(FIRST_REQUEST);
 			if (request.Resident.Length > 0)
 			{
 				AddAffinity(request.Resident, Tuning.FavorPoints);
@@ -322,6 +323,26 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			int removed = State.Requests.RemoveAll(request => request.Uid == uid);
 			NotifyChanged();
 			return removed > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.Unknown);
+		}
+
+		// ---- 생활 첫 경험 (전투 카드 등 외부 해금 연결점)
+
+		public const string FIRST_FISH = "first_fish";
+		public const string FIRST_COOK = "first_cook";
+		public const string FIRST_REQUEST = "first_request";
+
+		public event Action<string> FirstExperienceReached = delegate { };
+
+		public bool HasFirstExperience(string key) => State.FirstExperiences.Contains(key);
+
+		private void RecordFirstExperience(string key)
+		{
+			if (State.FirstExperiences.Contains(key))
+			{
+				return;
+			}
+			State.FirstExperiences.Add(key);
+			FirstExperienceReached(key);
 		}
 
 		// ---- 통합 완성도 지표 (타운홀, 길드, 박물관, 주민 호감, 코스튬 5축 평균)

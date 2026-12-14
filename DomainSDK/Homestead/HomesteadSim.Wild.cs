@@ -132,6 +132,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			}
 			Give(fish.Goods, 1);
 			MaybeFindRelic(fish.RelicChance);
+			RecordFirstExperience(FIRST_FISH);
 			NotifyChanged();
 			return size;
 		}
