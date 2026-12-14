@@ -19,7 +19,7 @@ namespace WitchMendokusai
 		public override string Title => "회관";
 		protected override string IconKey => HALL_ID;
 		public override IReadOnlyList<string> Tabs => TABS;
-		public override string Status => $"{Sim.TownHallDef(Sim.State.TownHall).Name}, 공사 {Sim.BusyWorks} / {Sim.WorkSlots}";
+		public override string Status => $"{Sim.TownHallDef(Sim.State.TownHall).Name}, 공사 {Sim.BusyWorks} / {Sim.WorkSlots}, 완성도 {Sim.GetCompletion().Percent:0.#}%";
 
 		public override List<HomesteadEntry> Entries(int tab)
 		{
@@ -49,6 +49,12 @@ namespace WitchMendokusai
 				Detail = () =>
 				{
 					HomesteadDetail detail = new() { Icon = Art.Icon(HALL_ID), Title = Sim.TownHallDef(Sim.State.TownHall).Name, Note = Sim.TownHallDef(Sim.State.TownHall).Note };
+					HomesteadCompletion completion = Sim.GetCompletion();
+					detail.Bar = completion.Percent / 100f;
+					detail.BarText = $"마을 완성도 {completion.Percent:0.#}%";
+					detail.Lines.Add($"회관 {completion.TownHall.Current}/{completion.TownHall.Total}, 길드 {completion.Guild.Current}/{completion.Guild.Total}, 박물관 {completion.Museum.Current}/{completion.Museum.Total}, 주민 {completion.Residents.Current}/{completion.Residents.Total}, 옷장 {completion.Costumes.Current}/{completion.Costumes.Total}");
+					if (Sim.TownHallRareBonus > 0f)
+						detail.Lines.Add($"던전 희귀 재료 보너스 +{Sim.TownHallRareBonus * 100f:0.#}%");
 					if (Sim.TryGetNextTownHall(out TownHallDef next) == false)
 					{
 						detail.Lines.Add("마을이 다 되살아났습니다.");
@@ -119,7 +125,9 @@ namespace WitchMendokusai
 			if (Sim.State.TownHall < needHall)
 				detail.Lines.Add($"회관 {needHall}단부터");
 			detail.Lines.Add($"공사 {HomesteadText.Minutes(next.Minutes)}. 던전에 다녀오면 바로");
-			AddCost(detail, next.Cost);
+			if (Sim.State.TownHall > needHall && Catalog.Tuning.CatchUpDiscountRate > 0f)
+				detail.Lines.Add($"이전 단계 건물 구제 할인 {Catalog.Tuning.CatchUpDiscountRate * 100f:0}% 적용");
+			AddCost(detail, Sim.EffectiveBuildCost(building.Id));
 			AddAction(detail, level == 0 ? "짓기" : "키우기", Sim.CanBuild(building.Id), () => Saved(Sim.StartBuild(building.Id)), UiSfxEvent.Purchase);
 			return detail;
 		}

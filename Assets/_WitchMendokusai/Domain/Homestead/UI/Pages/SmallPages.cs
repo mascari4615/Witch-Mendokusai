@@ -4,10 +4,11 @@ using WitchMendokusai.DomainSDK.Homestead;
 
 namespace WitchMendokusai
 {
-	// 옷장. 짓고 입기
+	// 옷장. 짓고 입기와 코디 묶음 저장
 	public sealed class WardrobePage : HomesteadPage
 	{
-		private static readonly string[] TABS = { "모자", "물들임" };
+		private const int TAB_PRESETS = 2;
+		private static readonly string[] TABS = { "모자", "물들임", "코디" };
 
 		public WardrobePage(HomesteadManager manager) : base(manager)
 		{
@@ -16,18 +17,60 @@ namespace WitchMendokusai
 		public override string Title => "옷장";
 		protected override string IconKey => HomesteadSim.TAILOR;
 		public override IReadOnlyList<string> Tabs => TABS;
-		public override bool IsGrid(int tab) => true;
+		public override bool IsGrid(int tab) => tab < TAB_PRESETS;
 		public override string Status => "겉모습만 바뀝니다";
 
 		public override List<HomesteadEntry> Entries(int tab)
 		{
 			List<HomesteadEntry> entries = new();
+			if (tab == TAB_PRESETS)
+			{
+				for (int slot = 0; slot < Catalog.Tuning.CostumePresetSlots; slot++)
+					entries.Add(PresetEntry(slot));
+				return entries;
+			}
 			foreach (CostumeDef costume in Catalog.Costumes)
 			{
 				if ((int)costume.Slot == tab)
 					entries.Add(Entry(costume));
 			}
 			return entries;
+		}
+
+		private HomesteadEntry PresetEntry(int slot)
+		{
+			bool saved = Sim.HasCostumePreset(slot);
+			return new HomesteadEntry
+			{
+				Id = $"preset_{slot}",
+				Icon = Art.Icon(HomesteadSim.TAILOR),
+				Name = $"코디 {slot + 1}",
+				Sub = saved ? PresetSummary(slot) : "비어 있음",
+				IsDim = saved == false,
+				IsMarked = saved,
+				Detail = () =>
+				{
+					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.TAILOR), Title = $"코디 {slot + 1}", Note = "한 번에 갈아입기" };
+					detail.Lines.Add(saved ? $"저장됨: {PresetSummary(slot)}" : "지금 입은 옷을 저장해 두고 한 번에 갈아입습니다.");
+					if (saved)
+						AddAction(detail, "입기", HomesteadResult.Success, () => Saved(Sim.ApplyCostumePreset(slot)));
+					AddAction(detail, "지금 옷 저장", HomesteadResult.Success, () => Saved(Sim.SaveCostumePreset(slot)), UiSfxEvent.Purchase);
+					return detail;
+				},
+			};
+		}
+
+		private string PresetSummary(int slot)
+		{
+			if (Sim.State.CostumePresets.TryGetValue(slot, out Dictionary<CostumeSlot, string> preset) == false || preset.Count == 0)
+				return "기본 옷";
+			List<string> names = new();
+			foreach (string costumeId in preset.Values)
+			{
+				if (Catalog.TryGet<CostumeDef>(costumeId, out CostumeDef def))
+					names.Add(def.Name);
+			}
+			return names.Count > 0 ? string.Join(", ", names) : "기본 옷";
 		}
 
 		private HomesteadEntry Entry(CostumeDef costume)
