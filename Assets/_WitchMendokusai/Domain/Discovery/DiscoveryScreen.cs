@@ -125,9 +125,10 @@ namespace WitchMendokusai
 
 		private void RegisterBuiltins()
 		{
-			// 해금 출처 꽂기 (호스트 몫). 블록과 아이템은 출처 없음 -> 전부 열림 (해금 기록 부재)
+			// 해금 출처 꽂기 (호스트 몫). 블록은 출처 없음 -> 전부 열림 (해금 기록 부재)
 			DiscoveryUnlocks.Register(new MonsterLogUnlockSource(monsterLog));
 			DiscoveryUnlocks.Register(new PlantSpecimenUnlockSource());
+			DiscoveryUnlocks.Register(new ItemRecipeUnlockSource());
 
 			Providers.Register(new MonsterDiscoveryCategory(monsterLog, settings));
 			SyncDevCategories();

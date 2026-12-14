@@ -10,10 +10,21 @@ namespace WitchMendokusai
 	/// </summary>
 	public class ItemDiscoveryCategory : IEntryProvider
 	{
-		public string Id => "item";
+		public const string CATALOG_ID = "item";
+		private const string ENTRY_PREFIX = "I_";
+
+		public string Id => CATALOG_ID;
 		public string DisplayName => "아이템";
 		public Sprite Icon => null;
 		public IReadOnlyList<string> SubGroups => SUB_GROUPS;
+
+		public static bool TryParseEntryId(string entryId, out int itemId)
+		{
+			itemId = 0;
+			return string.IsNullOrEmpty(entryId) == false
+				&& entryId.StartsWith(ENTRY_PREFIX, System.StringComparison.Ordinal)
+				&& int.TryParse(entryId.Substring(ENTRY_PREFIX.Length), out itemId);
+		}
 
 		private static readonly Dictionary<ItemType, string> ITEM_TYPE_LABELS = new()
 		{
@@ -85,6 +96,36 @@ namespace WitchMendokusai
 			}
 
 			return detail;
+		}
+	}
+
+	/// <summary>
+	/// 아이템 갈래의 부분 해금 출처. 레시피가 있는 아이템은 DataManager.IsItemUnlocked 로 판정,
+	/// 레시피가 없는 전리품과 장비는 별도 기록이 없어 열림 유지
+	/// </summary>
+	public class ItemRecipeUnlockSource : IDiscoveryUnlockSource
+	{
+		public string CatalogId => ItemDiscoveryCategory.CATALOG_ID;
+
+		public bool IsUnlocked(string entryId)
+		{
+			if (ItemDiscoveryCategory.TryParseEntryId(entryId, out int itemId) == false)
+			{
+				return false;
+			}
+			if (SOHelper.TryGet(itemId, out ItemData item) == false || item == null)
+			{
+				return false;
+			}
+			if (item.Recipes == null || item.Recipes.Count == 0)
+			{
+				return true;
+			}
+			if (DataManager.TryGetExistingInstance(out DataManager dataManager) == false)
+			{
+				return false;
+			}
+			return dataManager.IsItemUnlocked(itemId);
 		}
 	}
 }
