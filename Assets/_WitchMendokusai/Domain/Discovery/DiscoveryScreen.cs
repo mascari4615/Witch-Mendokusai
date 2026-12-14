@@ -37,9 +37,11 @@ namespace WitchMendokusai
 
 		private InputManager inputManager;
 		private UIRoot uiRoot;
+		private const int DUNGEON_KEEPER_NPC_ID = 1;
 		private TimeManager timeManager;
 		private MonsterLogManager monsterLog;
 		private WindowManager windowManager;
+		private UIManager uiManager;
 
 		private VisualElement container;
 		private VisualElement safeContent;
@@ -60,13 +62,14 @@ namespace WitchMendokusai
 		public EntryProviderRegistry Providers { get; } = new();
 
 		[Inject]
-		public void Construct(InputManager inputManager, UIRoot uiRoot, TimeManager timeManager, MonsterLogManager monsterLog, WindowManager windowManager)
+		public void Construct(InputManager inputManager, UIRoot uiRoot, TimeManager timeManager, MonsterLogManager monsterLog, WindowManager windowManager, UIManager uiManager)
 		{
 			this.inputManager = inputManager;
 			this.uiRoot = uiRoot;
 			this.timeManager = timeManager;
 			this.monsterLog = monsterLog;
 			this.windowManager = windowManager;
+			this.uiManager = uiManager;
 		}
 
 		private void Awake()
@@ -188,6 +191,7 @@ namespace WitchMendokusai
 			glowTexture = MenuStage.CreateGlowTexture(settings.Menu.GlowTextureSize, "DiscoveryGlow");
 			detailArea = AchievementElements.Part(body, "wm-discovery__detail");
 			monsterPage = new MonsterLogPage(monsterLog, stampBaker, glowTexture);
+			monsterPage.HabitatClicked += OpenDungeonFromHabitat;
 
 			// 손가락 조작에서는 KeyHint 규칙으로 숨음
 			VisualElement bottom = AchievementElements.Part(stage, "wm-ach__bottom");
@@ -271,6 +275,22 @@ namespace WitchMendokusai
 			UiSfx.Play(UiSfxEvent.WindowClose);
 			UIMotion.Hide(container, USS_ACTIVE);
 			timeManager.Resume(pauseKey);
+		}
+
+		// 도감 '사는 곳' 줄 클릭 시 도감을 닫고 던전 입장 창을 염
+		private void OpenDungeonFromHabitat(Dungeon dungeon)
+		{
+			if (uiManager == null || uiManager.NPC == null)
+			{
+				return;
+			}
+			NPC keeper = SOHelper.Get<NPC>(DUNGEON_KEEPER_NPC_ID);
+			if (keeper == null)
+			{
+				return;
+			}
+			Close();
+			uiManager.NPC.OpenDungeonEntrance(keeper);
 		}
 
 		/// <summary>뒤로 한 단계: 장, 목록 순. 목록에서는 닫힘. UIManager 의 취소 입력도 여기로</summary>

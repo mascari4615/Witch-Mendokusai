@@ -35,6 +35,8 @@ namespace WitchMendokusai
 		private readonly VisualElement slots;
 		private Sprite sprite2D;
 
+		public event Action<Dungeon> HabitatClicked;
+
 		public MonsterLogPage(MonsterLogManager manager, MonsterStampBaker stampBaker, Texture2D glowTexture)
 		{
 			this.manager = manager;
@@ -181,8 +183,11 @@ namespace WitchMendokusai
 			}
 			foreach (KeyValuePair<Dungeon, List<MonsterHabitat>> pair in byDungeon)
 			{
+				Dungeon targetDungeon = pair.Key;
 				VisualElement line = AchievementElements.Part(list, "wm-discovery-habitat");
-				AchievementElements.Text(line, pair.Key.Name, "wm-discovery-habitat__name");
+				line.tooltip = "누르면 던전 입장 창을 엽니다";
+				line.RegisterCallback<ClickEvent>(_ => HabitatClicked?.Invoke(targetDungeon));
+				AchievementElements.Text(line, targetDungeon.Name, "wm-discovery-habitat__name");
 				VisualElement track = AchievementElements.Part(line, "wm-discovery-habitat__track");
 				foreach (MonsterHabitat habitat in pair.Value)
 				{
