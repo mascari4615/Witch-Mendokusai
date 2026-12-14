@@ -128,7 +128,10 @@ namespace WitchMendokusai
 			if (Sim.State.TownHall > needHall && Catalog.Tuning.CatchUpDiscountRate > 0f)
 				detail.Lines.Add($"이전 단계 건물 구제 할인 {Catalog.Tuning.CatchUpDiscountRate * 100f:0}% 적용");
 			AddCost(detail, Sim.EffectiveBuildCost(building.Id));
-			AddAction(detail, level == 0 ? "짓기" : "키우기", Sim.CanBuild(building.Id), () => Saved(Sim.StartBuild(building.Id)), UiSfxEvent.Purchase);
+			HomesteadResult canBuild = Sim.CanBuild(building.Id);
+			AddAction(detail, level == 0 ? "짓기" : "키우기", canBuild, () => Saved(Sim.StartBuild(building.Id)), UiSfxEvent.Purchase);
+			if (canBuild.Ok == false && (canBuild.Failure == HomesteadFailure.NotEnoughGoods || canBuild.Failure == HomesteadFailure.NotEnoughNyang))
+				AddAction(detail, "재료 구하러 던전 가기", HomesteadResult.Success, () => Done(Manager.OpenDungeonEntrance));
 			return detail;
 		}
 

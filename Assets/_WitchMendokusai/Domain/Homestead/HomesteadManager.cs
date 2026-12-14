@@ -37,6 +37,8 @@ namespace WitchMendokusai
 		public UIHomestead Panels { get; private set; }
 		public HomesteadHud Hud { get; private set; }
 		public HomesteadCostumeDresser Dresser { get; private set; }
+		private UIManager uiManager;
+		private const int DUNGEON_KEEPER_NPC_ID = 1;
 
 		private long lastClockMinutes = -1;
 		// 다음 판에 둘 갇힌 사람. 주민이 오면 다시 셈
@@ -370,6 +372,7 @@ namespace WitchMendokusai
 		// 화면은 마을에 처음 들어설 때. 로비와 던전만 오가는 판에는 만들지 않음
 		public void EnsureScreens(UIManager uiManager, UIRoot uiRoot)
 		{
+			this.uiManager = uiManager;
 			if (Hud != null)
 				return;
 			Hud = uiRoot.gameObject.AddComponent<HomesteadHud>();
@@ -379,6 +382,19 @@ namespace WitchMendokusai
 			Panels = panelObject.AddComponent<UIHomestead>();
 			container.InjectGameObject(panelObject);
 			Panels.Open(this);
+		}
+
+		// 생활 UI 에서 재료가 부족할 때 바로 던전 입장 창을 염
+		public void OpenDungeonEntrance()
+		{
+			if (uiManager == null || uiManager.NPC == null)
+				return;
+			NPC keeper = SOHelper.Get<NPC>(DUNGEON_KEEPER_NPC_ID);
+			if (keeper == null)
+				return;
+			if (Panels != null)
+				Panels.Show(HomesteadPanelType.None);
+			uiManager.NPC.OpenDungeonEntrance(keeper);
 		}
 	}
 }

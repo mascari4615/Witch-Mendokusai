@@ -287,7 +287,9 @@ namespace WitchMendokusai
 				hintText.text = can.Ok ? $"{held.Name}" : $"{held.Name}  {HomesteadText.Reason(can, Sim.Catalog)}";
 				return;
 			}
-			hintText.text = focus == Focus.Palette ? "놓을 것을 고릅니다" : "옮길 것을 고릅니다";
+			RoomRecognition room = Sim.CurrentRoom;
+			string baseHint = focus == Focus.Palette ? "놓을 것을 고릅니다" : "옮길 것을 고릅니다";
+			hintText.text = room.IsRecognized ? $"{room.Name}: {room.Reason}" : $"{baseHint} ({room.Reason})";
 		}
 
 		private void RefreshComfort()
@@ -296,7 +298,9 @@ namespace WitchMendokusai
 			List<int> steps = Sim.Catalog.Tuning.ComfortSteps;
 			int from = steps[rank];
 			bool hasNext = rank + 1 < steps.Count;
-			comfortText.text = hasNext ? $"아늑함 {Sim.Comfort}, {rank}단, 다음 {steps[rank + 1]}" : $"아늑함 {Sim.Comfort}, {rank}단";
+			RoomRecognition room = Sim.CurrentRoom;
+			string roomTag = room.IsRecognized ? $", {room.Name}" : string.Empty;
+			comfortText.text = hasNext ? $"아늑함 {Sim.Comfort}, {rank}단{roomTag}, 다음 {steps[rank + 1]}" : $"아늑함 {Sim.Comfort}, {rank}단{roomTag}";
 			comfortFill.style.width = Length.Percent(hasNext ? Mathf.Clamp01((Sim.Comfort - from) / (float)(steps[rank + 1] - from)) * 100f : 100f);
 			pieceText.text = $"{Sim.HouseTier.Name}, 가구 {Sim.State.Placed.Count} / {Sim.HouseTier.PieceLimit}, 쉬면 하루 동안 두 배 얻을 확률 {Mathf.RoundToInt(rank * Sim.Catalog.Tuning.RestDoubleChancePerRank * 100f)}%";
 		}

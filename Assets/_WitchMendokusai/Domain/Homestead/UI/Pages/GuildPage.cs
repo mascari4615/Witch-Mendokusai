@@ -144,6 +144,7 @@ namespace WitchMendokusai
 				detail.Bar = 1f;
 				detail.BarText = "가장 가까운 사이";
 			}
+			detail.Lines.Add($"지금 있는 곳: {SpotName(Sim.ResidentSpot(resident.Id, Manager.Hour), Catalog.Get<BuildingDef>(resident.Building).Name)}");
 			detail.Lines.Add(Sim.CanGiftToday(resident.Id) ? "오늘 선물을 하나 건넬 수 있습니다." : "오늘은 선물을 건넸습니다.");
 			foreach (GoodsDef goods in GiftChoices(resident))
 			{
@@ -155,6 +156,13 @@ namespace WitchMendokusai
 			}
 			return detail;
 		}
+
+		private static string SpotName(ResidentSpotKind spot, string buildingName) => spot switch
+		{
+			ResidentSpotKind.Building => buildingName,
+			ResidentSpotKind.Plaza => "마을 광장",
+			_ => "집",
+		};
 
 		// 가진 것 중 점수가 높고 값이 싼 순. 귀한 것을 무심코 건네지 않게
 		private List<GoodsDef> GiftChoices(ResidentDef resident)
