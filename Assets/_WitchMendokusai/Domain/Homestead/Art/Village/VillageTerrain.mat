@@ -23,6 +23,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Accent:
+        m_Texture: {fileID: 2800000, guid: 3d599683dcf84db69cddf99a965496c1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Control:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -53,22 +57,24 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Far: 1
-    - _GrassDesat: 0.22
+    - _AccentOn: 1
+    - _AccentTile: 9
+    - _Far: 0
+    - _GrassDesat: 0
     - _HeightBlend: 0.45
     - _Hex: 1
     - _Linear: 0.5
-    - _Macro: 1
+    - _Macro: 0
     - _PatchScale: 0.085
-    - _PatchStrength: 0.7
+    - _PatchStrength: 0.5
     - _WallOn: 0
     - _WallTile: 3.2
     m_Colors:
-    - _GrassTint: {r: 0.8, g: 0.9, b: 0.56, a: 1}
-    - _PatchDark: {r: 0.7, g: 0.89, b: 0.91, a: 1}
-    - _PatchLight: {r: 1.25, g: 1.2, b: 0.82, a: 1}
+    - _GrassTint: {r: 1.17, g: 0.98, b: 0.78, a: 1}
+    - _PatchDark: {r: 0.9, g: 0.95, b: 0.9, a: 1}
+    - _PatchLight: {r: 1.12, g: 1.1, b: 0.85, a: 1}
     - _PathTint: {r: 1.05, g: 0.92, b: 0.88, a: 1}
-    - _ShadeTint: {r: 0.88, g: 0.99, b: 1.13, a: 1}
+    - _ShadeTint: {r: 0.96, g: 1, b: 1.02, a: 1}
     - _Tiles: {r: 2.6, g: 5, b: 3, a: 2.4}
     - _WorldSize: {r: 0, g: 0, b: 100, a: 100}
   m_BuildTextureStacks: []

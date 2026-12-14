@@ -30,6 +30,10 @@ Shader "WM/ForestTerrain"
         _PatchDark ("Grass patch dark tint", Color) = (1, 1, 1, 1)
         _GrassDesat ("Grass desaturation (0..1)", Float) = 0
         _ShadeTint ("Grass shade (ambient) tint", Color) = (1, 1, 1, 1)
+        // 풀 위에 덧칠하는 큰 무늬 (잎 무더기, 꽃). 칸 섞기 없이 깔아 외곽이 또렷하게 남음
+        _Accent ("Grass accent (rgb, a=coverage)", 2D) = "black" {}
+        _AccentTile ("Accent tile size (m)", Float) = 9
+        _AccentOn ("Accent on", Float) = 0
     }
     SubShader
     {
@@ -52,9 +56,11 @@ Shader "WM/ForestTerrain"
             TEXTURE2D(_L0); TEXTURE2D(_L1); TEXTURE2D(_L2); TEXTURE2D(_L3); SAMPLER(sampler_L0);
             TEXTURE2D(_Noise); SAMPLER(sampler_Noise);
             TEXTURE2D(_Wall);
+            TEXTURE2D(_Accent); SAMPLER(sampler_Accent);
             CBUFFER_START(UnityPerMaterial)
             float4 _Tiles; float4 _WorldSize; float _Hex; float _Macro; float _Far; float _HeightBlend; float _Linear; float _WallTile; float _WallOn; float4 _GrassTint; float4 _PathTint;
             float _PatchStrength; float _PatchScale; float4 _PatchLight; float4 _PatchDark; float _GrassDesat; float4 _ShadeTint;
+            float _AccentTile; float _AccentOn;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; float3 n : NORMAL; };
@@ -143,6 +149,11 @@ Shader "WM/ForestTerrain"
                     float p2 = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, xz * _PatchScale * 2.7 + 0.53).g;
                     float patch = smoothstep(0.3, 0.7, p1 * 0.7 + p2 * 0.3);
                     alb *= lerp(float3(1, 1, 1), lerp(_PatchDark.rgb, _PatchLight.rgb, patch), grassWeight * _PatchStrength);
+                }
+                if (_AccentOn > 0.5)
+                {
+                    float4 accent = SAMPLE_TEXTURE2D(_Accent, sampler_Accent, xz / _AccentTile);
+                    alb = lerp(alb, accent.rgb * _GrassTint.rgb, accent.a * grassWeight);
                 }
                 float3 n = normalize(i.n);
                 if (_WallOn > 0.5)

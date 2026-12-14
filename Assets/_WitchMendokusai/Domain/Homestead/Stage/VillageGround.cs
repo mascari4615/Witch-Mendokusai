@@ -48,6 +48,10 @@ namespace WitchMendokusai
 		[SerializeField] private float tuftRadius = 0.12f;
 		[Tooltip("1 이면 덩어리 노이즈에 비례, 클수록 높은 곳에만 포기가 모여 군데군데 보임")]
 		[SerializeField] private float tuftPatchSharpness = 2f;
+		[Tooltip("풀 포기와 꽃은 빈터 가장자리에서 이만큼 안쪽까지만 (m). 빈 땅은 그림만")]
+		[SerializeField] private float tuftEdgeReach = 4f;
+		[Tooltip("놓인 것 밑동 둘레에 풀 포기가 남는 거리 (m)")]
+		[SerializeField] private float tuftBlockReach = 0.6f;
 		[Tooltip("마을 안. 풀이 짧고 고르며 꽃 무더기가 적음")]
 		[SerializeField] private Rect settled = new(-24f, -12f, 42f, 38f);
 		[SerializeField] private float settledFade = 5f;
@@ -286,6 +290,8 @@ namespace WitchMendokusai
 				float earth = control.g / 255f;
 				if ((float)random.NextDouble() < path * 1.6f + earth * 0.5f + control.a / 255f * 2f || WaterDistance(x, z) < 0f || Nearest(blocks, x, z) < 0f)
 					continue;
+				if (EdgeDistance(x, z) < -tuftEdgeReach && Nearest(blocks, x, z) > tuftBlockReach)
+					continue;
 				float clump = ForestFloor.Fractal(x * grassClumpScale, z * grassClumpScale, grassSeed + 76, 3);
 				// 풀 포기는 큰 덩어리 노이즈가 높은 곳에만 모임. 지수로 낮은 곳을 더 비움
 				if ((float)random.NextDouble() > Mathf.Pow(Mathf.Clamp01(clump * 1.1f + 0.15f), tuftPatchSharpness))
@@ -341,7 +347,7 @@ namespace WitchMendokusai
 			{
 				float centerX = grassArea.xMin + (float)random.NextDouble() * grassArea.width;
 				float centerZ = grassArea.yMin + (float)random.NextDouble() * grassArea.height;
-				if (EdgeDistance(centerX, centerZ) > 2f || IsBlocked(centerX, centerZ, 1.5f) || (float)random.NextDouble() < Settled(centerX, centerZ) * 0.85f)
+				if (EdgeDistance(centerX, centerZ) > 2f || EdgeDistance(centerX, centerZ) < -tuftEdgeReach || IsBlocked(centerX, centerZ, 1.5f) || (float)random.NextDouble() < Settled(centerX, centerZ) * 0.85f)
 					continue;
 				int kind = random.Next(FLOWER_KIND_COUNT);
 				int count = random.Next(flowerCount.x, flowerCount.y);

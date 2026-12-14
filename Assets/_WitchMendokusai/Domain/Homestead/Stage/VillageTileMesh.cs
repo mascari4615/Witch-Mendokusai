@@ -8,8 +8,9 @@ namespace WitchMendokusai
 	public sealed class VillageTileMesh
 	{
 		private const float HALF = 0.5f;
-		private const float FRINGE_PIECE = 0.07f;
-		private const float FRINGE_WAVE = 7.3f;
+		private const float LEAF_SPACING = 0.085f;
+		private const float LEAF_WIDTH = 0.12f;
+		private const float LEAF_WAVE = 7.3f;
 
 		private readonly float cornerRadius;
 		private readonly float filletRadius;
@@ -39,12 +40,12 @@ namespace WitchMendokusai
 			return ToMesh(meshName);
 		}
 
-		// 윗면 끝에서 옆면 위로 흘러내린 풀 자락. 아랫단은 들쭉날쭉, 음영은 윗면과 같게 위를 향함
-		public Mesh BuildFringe(ICollection<(int X, int Z)> cells, float height, float depth, float overhang, float uvTile, string meshName)
+		// 윗면 끝에서 옆면 위로 늘어진 잎 한 겹. 음영은 윗면과 같게 위를 향함. 두 번 불러 두 겹을 만듦
+		public Mesh BuildFringe(ICollection<(int X, int Z)> cells, float height, float depth, float overhang, float phase, float uvTile, string meshName, float skirtTop = 0f)
 		{
 			Clear();
 			foreach (PathQuarter quarter in PathTiling.Build(cells))
-				AddFringe(quarter, height, depth, overhang, uvTile);
+				AddFringe(quarter, height, depth, overhang, phase, uvTile, skirtTop);
 			return ToMesh(meshName);
 		}
 
@@ -89,7 +90,7 @@ namespace WitchMendokusai
 			}
 		}
 
-		private void AddFringe(PathQuarter quarter, float height, float depth, float overhang, float uvTile)
+		private void AddFringe(PathQuarter quarter, float height, float depth, float overhang, float phase, float uvTile, float skirtTop)
 		{
 			Shape(quarter.Shape);
 			Vector2 center = new(quarter.X + HALF, quarter.Z + HALF);
@@ -100,26 +101,59 @@ namespace WitchMendokusai
 				Vector3 outward = new Vector3(quarter.SignX * along.y, 0f, quarter.SignZ * -along.x).normalized;
 				Vector3 start = At(outline[from], height);
 				Vector3 end = At(outline[to], height);
-				int pieces = Mathf.Max(1, Mathf.RoundToInt(along.magnitude / FRINGE_PIECE));
-				Vector3 lastTop = start;
-				Vector3 lastLow = FringeTip(start, outward, depth, overhang);
-				for (int i = 1; i <= pieces; i++)
-				{
-					Vector3 top = Vector3.Lerp(start, end, i / (float)pieces);
-					Vector3 low = FringeTip(top, outward, depth, overhang);
-					AddTriangle(lastTop, top, low, outward + Vector3.up, uvTile, Vector3.up);
-					AddTriangle(lastTop, low, lastLow, outward + Vector3.up, uvTile, Vector3.up);
-					lastTop = top;
-					lastLow = low;
-				}
+				if (skirtTop > 0f)
+					AddSkirt(start, end, outward, skirtTop - height, depth * 0.5f, uvTile);
+				int leaves = Mathf.Max(1, Mathf.RoundToInt(along.magnitude / LEAF_SPACING));
+				// phase 0 은 양 끝까지 놓아 귀퉁이 사이가 비지 않게
+				for (float position = phase; position <= leaves; position += 1f)
+					AddLeaf(Vector3.Lerp(start, end, position / leaves), outward, depth, overhang, phase, uvTile);
 			}
 		}
 
-		// 자락 끝. 흔들림은 마을 좌표로 정해서 이웃 귀퉁이와 이어지고 다시 지어도 같음
-		private static Vector3 FringeTip(Vector3 top, Vector3 outward, float depth, float overhang)
+		// 잎 사이로 흙이 비치지 않게 옆면 바로 앞을 막는 띠
+		private void AddSkirt(Vector3 start, Vector3 end, Vector3 outward, float rise, float drop, float uvTile)
 		{
-			float wave = Mathf.PerlinNoise(top.x * FRINGE_WAVE, top.z * FRINGE_WAVE);
-			return top + outward * (overhang * (0.6f + wave)) + Vector3.down * (depth * (0.25f + wave * wave * 1.8f));
+			Vector3 upper = outward * 0.004f + Vector3.up * (rise + 0.002f);
+			Vector3 lower = outward * 0.006f + Vector3.down * drop;
+			AddTriangle(start + upper, end + upper, end + lower, outward, uvTile, Vector3.up);
+			AddTriangle(start + upper, end + lower, start + lower, outward, uvTile, Vector3.up);
+		}
+
+		// 끝이 둥근 잎 하나. 밑동은 이웃 잎과 겹칠 만큼 넓혀 윗면과 옆면 사이를 덮음
+		private void AddLeaf(Vector3 top, Vector3 outward, float depth, float overhang, float phase, float uvTile)
+		{
+			float wave = Mathf.PerlinNoise(top.x * LEAF_WAVE + phase * 11f, top.z * LEAF_WAVE);
+			float lean = Mathf.PerlinNoise(top.x * LEAF_WAVE, top.z * LEAF_WAVE + phase * 5f + 3f) - 0.5f;
+			Vector3 along = Vector3.Cross(Vector3.up, outward);
+			float half = LEAF_WIDTH * (0.45f + wave * 0.2f);
+			float length = depth * (0.6f + wave * 0.7f);
+			Vector3 root = top - outward * 0.05f + Vector3.up * 0.008f;
+			// 윗면 끝보다 살짝 위로 넘어가야 옆면 윗선이 비치지 않음
+			Vector3 rim = top + outward * (overhang * (0.5f + wave)) + Vector3.up * 0.004f;
+			Vector3 end = top + outward * (overhang * 1.3f) + along * (lean * half) + Vector3.down * length;
+			Vector3 belly = Vector3.Lerp(rim, end, 0.55f);
+			Vector3 near = Vector3.Lerp(rim, end, 0.87f);
+			Vector3[] blade =
+			{
+				root - along * (LEAF_SPACING * 0.75f),
+				root + along * (LEAF_SPACING * 0.75f),
+				rim - along * half,
+				rim + along * half,
+				belly - along * (half * 0.95f),
+				belly + along * (half * 0.95f),
+				near - along * (half * 0.6f),
+				near + along * (half * 0.6f),
+				end,
+			};
+			// 좌우 짝을 위에서 아래로 이은 띠. 한 점에서 부챗살로 펴면 휘어진 잎에 구멍이 남
+			for (int i = 0; i < blade.Length / 2 - 1; i++)
+			{
+				int left = i * 2;
+				AddTriangle(blade[left], blade[left + 1], blade[left + 3], outward + Vector3.up, uvTile, Vector3.up);
+				AddTriangle(blade[left], blade[left + 3], blade[left + 2], outward + Vector3.up, uvTile, Vector3.up);
+			}
+			int last = blade.Length - 3;
+			AddTriangle(blade[last], blade[last + 1], blade[last + 2], outward + Vector3.up, uvTile, Vector3.up);
 		}
 
 		private void Shape(PathShape shape)

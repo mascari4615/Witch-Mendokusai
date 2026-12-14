@@ -63,7 +63,7 @@ MonoBehaviour:
   cellPathNoise: 0.22
   cellPathRange: {x: 0.02, y: 0.34}
   cellWornRange: {x: 0, y: 0.9}
-  cellWorn: 0.5
+  cellWorn: 0
   grassMargin: 0.06
   shaftSeed: 17
   shaftCount: 26
@@ -100,12 +100,12 @@ MonoBehaviour:
   forestRange: {x: -2, y: 4}
   forestEarth: 0.75
   wornRange: {x: 0, y: 1.8}
-  wornEarth: 0.55
+  wornEarth: 0
   edgeNoiseScale: 0.3
   edgeNoiseStrength: 1.6
   patchScale: 0.09
   patchRange: {x: 0.46, y: 0.64}
-  patchStrength: 0.6
+  patchStrength: 0
   noiseSeed: 73
   grassMaterial: {fileID: 2100000, guid: b8b2da9f990c49509f33de14d591e54b, type: 2}
   grassSeed: 9
@@ -133,22 +133,22 @@ MonoBehaviour:
   grassFlowerChance: 0
   grassRootA:
     serializedVersion: 2
-    rgba: 4281356330
+    rgba: 4280313926
   grassRootB:
     serializedVersion: 2
-    rgba: 4281489456
+    rgba: 4280447056
   grassTipA:
     serializedVersion: 2
-    rgba: 4283998316
+    rgba: 4280980080
   grassTipB:
     serializedVersion: 2
-    rgba: 4284132484
+    rgba: 4281244802
   grassDryRoot:
     serializedVersion: 2
-    rgba: 4283076212
+    rgba: 4280447588
   grassDryTip:
     serializedVersion: 2
-    rgba: 4284917912
+    rgba: 4281505420
   flowerMaterials:
   - {fileID: 2100000, guid: 9933c98ab90a21a42a7abc6a9bbdde43, type: 2}
   - {fileID: 2100000, guid: 897b16df68d0387488752e02e2993938, type: 2}

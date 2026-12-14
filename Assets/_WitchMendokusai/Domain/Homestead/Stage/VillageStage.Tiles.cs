@@ -20,10 +20,12 @@ namespace WitchMendokusai
 		[SerializeField] private float soilTile = 2f;
 		[Tooltip("언덕 윗면 풀 색에 곱하는 값. 위에서 봐도 바닥과 갈리게 밝힘")]
 		[SerializeField] private Color stepTopTint = new(1.14f, 1.12f, 1.0f);
-		[Tooltip("언덕 윗면에서 옆면으로 흘러내리는 풀 자락 길이 (m)")]
-		[SerializeField] private float fringeDepth = 0.11f;
-		[Tooltip("풀 자락이 옆면 밖으로 나오는 길이 (m)")]
+		[Tooltip("언덕 가장자리에 늘어지는 잎 길이 (m)")]
+		[SerializeField] private float fringeDepth = 0.13f;
+		[Tooltip("잎이 옆면 밖으로 나오는 길이 (m)")]
 		[SerializeField] private float fringeOverhang = 0.05f;
+		[Tooltip("아래 겹 잎 색에 곱하는 값. 윗 겹 그늘처럼 보이게 어둡게")]
+		[SerializeField] private Color fringeShadeTint = new(0.66f, 0.74f, 0.62f);
 
 		private readonly List<Mesh> tileMeshes = new();
 		private GameObject tileRoot;
@@ -56,8 +58,12 @@ namespace WitchMendokusai
 			floor.GetPropertyBlock(paint);
 			paint.SetColor("_GrassTint", floor.sharedMaterial.GetColor("_GrassTint") * stepTopTint);
 			top.SetPropertyBlock(paint);
-			MeshRenderer fringe = AddTile("StepFringe", builder.BuildFringe(steps, stepHeight, fringeDepth, fringeOverhang, soilTile, "VillageStepFringe"), floor.sharedMaterial);
+			MeshRenderer fringe = AddTile("StepFringe", builder.BuildFringe(steps, stepHeight, fringeDepth, fringeOverhang, 0.5f, soilTile, "VillageStepFringe"), floor.sharedMaterial);
 			fringe.SetPropertyBlock(paint);
+			// 아래 겹은 윗 겹 안쪽에서 더 낮고 어둡게, 반 칸 어긋나게
+			MeshRenderer shade = AddTile("StepFringeShade", builder.BuildFringe(steps, stepHeight - 0.07f, fringeDepth * 1.25f, fringeOverhang * 0.2f, 0f, soilTile, "VillageStepFringeShade", stepHeight), floor.sharedMaterial);
+			paint.SetColor("_GrassTint", floor.sharedMaterial.GetColor("_GrassTint") * fringeShadeTint);
+			shade.SetPropertyBlock(paint);
 			MeshRenderer sides = AddTile("StepSides", builder.Build(steps, stepHeight, stepHeight, soilTile, "VillageStepSides"), Art.TileCliff);
 			sides.shadowCastingMode = ShadowCastingMode.On;
 			foreach ((int X, int Z) cell in steps)
