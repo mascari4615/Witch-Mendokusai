@@ -53,8 +53,8 @@ namespace WitchMendokusai
 					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.TAILOR), Title = $"코디 {slot + 1}", Note = "한 번에 갈아입기" };
 					detail.Lines.Add(saved ? $"저장됨: {PresetSummary(slot)}" : "지금 입은 옷을 저장해 두고 한 번에 갈아입습니다.");
 					if (saved)
-						AddAction(detail, "입기", HomesteadResult.Success, () => Saved(Sim.ApplyCostumePreset(slot)));
-					AddAction(detail, "지금 옷 저장", HomesteadResult.Success, () => Saved(Sim.SaveCostumePreset(slot)), UiSfxEvent.Purchase);
+						AddAction(detail, "입기", HomesteadResult.Success, () => Sim.ApplyCostumePreset(slot));
+					AddAction(detail, "지금 옷 저장", HomesteadResult.Success, () => Sim.SaveCostumePreset(slot), UiSfxEvent.Purchase);
 					return detail;
 				},
 			};
