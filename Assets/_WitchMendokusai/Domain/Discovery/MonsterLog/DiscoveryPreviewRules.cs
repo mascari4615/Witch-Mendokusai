@@ -34,6 +34,17 @@ namespace WitchMendokusai
 			return bodyExtent * HALF / (Mathf.Tan(halfFieldOfView) * Mathf.Max(MIN_DIVISOR, fillRatio));
 		}
 
+		/// <summary>마우스 휠 입력에 따른 카메라 거리 배율 계산. 음수 휠은 확대(가까워짐), 양수 휠은 축소(멀어짐).</summary>
+		public static float ClampZoom(float currentScale, float wheelDeltaY, float step, float minScale, float maxScale)
+		{
+			if (Mathf.Approximately(wheelDeltaY, 0f))
+			{
+				return Mathf.Clamp(currentScale, minScale, maxScale);
+			}
+			float nextScale = currentScale + Mathf.Sign(wheelDeltaY) * step;
+			return Mathf.Clamp(nextScale, minScale, maxScale);
+		}
+
 		/// <summary>켜진 메시 렌더러 전체의 월드 범위. 입자, VFX, 선 같은 효과 렌더러는 범위가 몸보다 훨씬 부풀어 있어서 뺌. 잴 것이 없으면 false.</summary>
 		public static bool TryMeasure(GameObject root, out Bounds bounds)
 		{

@@ -28,6 +28,11 @@ namespace WitchMendokusai
 		private bool isDragging;
 		// 몬스터 몸 보기는 자동 회전 없이 끌어서만 돌림 (사용자 승인 설계). 기존 일러스트 미리보기는 자동 회전 유지.
 		private bool autoRotateEnabled = true;
+		private bool hasBodyFrame;
+		private Vector3 bodyFocusCenter;
+		private Vector3 bodyViewDirection;
+		private float bodyBaseDistance;
+		private float bodyZoomScale = 1f;
 
 		private const float HALF_TURN_DEGREES = 180f;
 
@@ -53,6 +58,9 @@ namespace WitchMendokusai
 		[SerializeField] private float bodyBaseFill = 0.88f;
 		[SerializeField] private float bodyMinFill = 0.7f;
 		[SerializeField] private float bodyMaxFill = 0.95f;
+		[SerializeField] private float zoomStep = 0.12f;
+		[SerializeField] private float zoomMinScale = 0.55f;
+		[SerializeField] private float zoomMaxScale = 1.6f;
 
 		public RenderTexture RenderTexture => renderTexture;
 
@@ -161,18 +169,27 @@ namespace WitchMendokusai
 
 			float extent = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
 			float fill = DiscoveryPreviewRules.FillRatio(extent, referenceBodyExtent, bodyBaseFill, bodyMinFill, bodyMaxFill);
-			float distance = DiscoveryPreviewRules.CameraDistance(extent, previewCamera.fieldOfView, fill);
+			bodyBaseDistance = DiscoveryPreviewRules.CameraDistance(extent, previewCamera.fieldOfView, fill);
 			float pitchRadians = bodyViewPitch * Mathf.Deg2Rad;
-			Vector3 direction = new Vector3(0f, Mathf.Sin(pitchRadians), -Mathf.Cos(pitchRadians));
+			bodyViewDirection = new Vector3(0f, Mathf.Sin(pitchRadians), -Mathf.Cos(pitchRadians));
+			bodyFocusCenter = bounds.center;
+			bodyZoomScale = 1f;
+			hasBodyFrame = true;
+			ApplyBodyCamera();
+		}
 
-			previewCamera.transform.localPosition = bounds.center - transform.position + direction * distance;
-			previewCamera.transform.LookAt(bounds.center);
+		private void ApplyBodyCamera()
+		{
+			previewCamera.transform.localPosition = bodyFocusCenter - transform.position + bodyViewDirection * (bodyBaseDistance * bodyZoomScale);
+			previewCamera.transform.LookAt(bodyFocusCenter);
 		}
 
 		// 일러스트 미리보기 기본 상태로 되돌림 (자동 회전, 배경색, 기본 카메라 자리).
 		private void RestoreDefaultView()
 		{
 			autoRotateEnabled = true;
+			hasBodyFrame = false;
+			bodyZoomScale = 1f;
 			previewCamera.backgroundColor = previewBackgroundColor;
 			previewCamera.transform.localPosition = cameraLocalPosition;
 			previewCamera.transform.LookAt(transform.position + Vector3.up * cameraLookHeight);
@@ -241,6 +258,15 @@ namespace WitchMendokusai
 			if (modelMount == null)
 				return;
 			modelMount.transform.Rotate(Vector3.up, -deltaPixelX * dragYawSensitivity, Space.World);
+		}
+
+		/// <summary>UI 마우스 휠 Y 변위 -> 카메라 거리 배율 조절 (확대/축소).</summary>
+		public void ZoomDelta(float wheelDeltaY)
+		{
+			if (hasBodyFrame == false || previewCamera == null)
+				return;
+			bodyZoomScale = DiscoveryPreviewRules.ClampZoom(bodyZoomScale, wheelDeltaY, zoomStep, zoomMinScale, zoomMaxScale);
+			ApplyBodyCamera();
 		}
 
 		private static void SetLayerRecursive(GameObject root, int layer)

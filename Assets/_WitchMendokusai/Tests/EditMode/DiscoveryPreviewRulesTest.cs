@@ -71,6 +71,16 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Clamp_zoom_steps_and_clamps_within_bounds()
+		{
+			Assert.That(DiscoveryPreviewRules.ClampZoom(1f, -1f, 0.12f, 0.55f, 1.6f), Is.EqualTo(0.88f).Within(TOLERANCE));
+			Assert.That(DiscoveryPreviewRules.ClampZoom(1f, 1f, 0.12f, 0.55f, 1.6f), Is.EqualTo(1.12f).Within(TOLERANCE));
+			Assert.That(DiscoveryPreviewRules.ClampZoom(0.6f, -1f, 0.12f, 0.55f, 1.6f), Is.EqualTo(0.55f).Within(TOLERANCE));
+			Assert.That(DiscoveryPreviewRules.ClampZoom(1.55f, 1f, 0.12f, 0.55f, 1.6f), Is.EqualTo(1.6f).Within(TOLERANCE));
+			Assert.That(DiscoveryPreviewRules.ClampZoom(1f, 0f, 0.12f, 0.55f, 1.6f), Is.EqualTo(1f).Within(TOLERANCE));
+		}
+
+		[Test]
 		public void Measure_returns_the_visible_renderer_bounds()
 		{
 			body = GameObject.CreatePrimitive(PrimitiveType.Cube);

@@ -58,6 +58,11 @@ namespace WitchMendokusai
 				}
 				previewController?.EndDrag();
 			});
+			image.RegisterCallback<WheelEvent>(evt =>
+			{
+				previewController?.ZoomDelta(evt.delta.y);
+				evt.StopPropagation();
+			});
 
 			// 기록 장은 종마다 다시 묶이고 칸이 비워질 때 떼어짐. 카메라는 붙은 동안만 켬
 			RegisterCallback<AttachToPanelEvent>(_ => Refresh());
