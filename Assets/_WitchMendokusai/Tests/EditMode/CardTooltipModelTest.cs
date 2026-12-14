@@ -40,7 +40,7 @@ namespace WitchMendokusai.Tests
 
 			Assert.AreEqual(2, model.Stats.Count);
 			Assert.AreEqual("+1", model.Stats[0].Value);
-			Assert.AreEqual("개수", model.Stats[0].Label);
+			Assert.AreEqual("검 수", model.Stats[0].Label);
 			Assert.AreEqual("+20%", model.Stats[1].Value);
 			Assert.AreEqual(CardStatIcon.Damage, model.Stats[1].Icon);
 			Assert.IsNull(model.Special);

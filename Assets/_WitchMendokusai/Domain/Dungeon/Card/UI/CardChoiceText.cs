@@ -73,7 +73,7 @@ namespace WitchMendokusai
 		}
 
 		// 이 카드를 고르면 가까워지는 진화 카드와 그 조건 칸 수
-		public static bool TryGetProgress(CardData card, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> deckCards,
+		private static bool TryGetProgress(CardData card, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> deckCards,
 			out CardData advancedCard, out int before, out int after, out int required)
 		{
 			advancedCard = null;

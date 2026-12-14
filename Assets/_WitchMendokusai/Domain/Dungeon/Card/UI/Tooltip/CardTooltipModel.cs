@@ -21,6 +21,9 @@ namespace WitchMendokusai
 	// 강화 카드 한 장에 보이는 값. 판정은 CardManager, 여기는 읽어서 모으기만 함
 	public sealed class CardTooltipModel
 	{
+		// 등장 조건 줄의 끝말
+		private const string CONDITION_END = "한 판에 1회.";
+
 		public readonly struct StatLine
 		{
 			public readonly CardStatIcon Icon;
@@ -37,14 +40,13 @@ namespace WitchMendokusai
 
 		public string Name { get; private set; }
 		public CardRarity Rarity { get; private set; }
+		// 다른 강화를 모아야 나오는 카드
+		public bool IsEvolution { get; private set; }
 		public IReadOnlyList<StatLine> Stats { get; private set; }
 		// 수치 줄로 다 못 보여 줄 때만 채움. 같은 내용을 두 번 쓰지 않음
 		public string Special { get; private set; }
-		// 진화 조건 칸. 가까워지는 진화 카드가 없으면 0
-		public int UnlockBefore { get; private set; }
-		public int UnlockAfter { get; private set; }
-		public int UnlockRequired { get; private set; }
-		public string UnlockName { get; private set; }
+		// 진화 카드가 나오는 조건 문장. 조건이 없는 카드는 null
+		public string Condition { get; private set; }
 		public int Stack { get; private set; }
 		public int NextStack { get; private set; }
 		public int MaxStack { get; private set; }
@@ -74,17 +76,14 @@ namespace WitchMendokusai
 				stats.Add(new StatLine(icon, Format(effect.ArithmeticOperator, effect.Value, percent), label));
 			}
 
-			CardChoiceText.TryGetProgress(card, selectedCards, deckCards, out CardData advanced, out int before, out int after, out int required);
 			return new CardTooltipModel
 			{
 				Name = card.Name,
 				Rarity = card.Rarity,
+				IsEvolution = card.Requirements.Count > 0,
 				Stats = stats,
 				Special = allShown ? ExtraLines(card.DescriptionText) : card.DescriptionText,
-				UnlockBefore = before,
-				UnlockAfter = after,
-				UnlockRequired = required,
-				UnlockName = advanced != null ? advanced.Name : null,
+				Condition = ConditionLines(card.DescriptionText),
 				Stack = stack,
 				NextStack = Math.Min(stack + 1, card.MaxStack),
 				MaxStack = card.MaxStack,
@@ -97,9 +96,18 @@ namespace WitchMendokusai
 			string[] lines = description.Split('\n');
 			List<string> extra = new();
 			for (int i = 1; i < lines.Length; i++)
-				if (lines[i].Trim().Length > 0 && lines[i].TrimEnd().EndsWith("한 판에 1회.") == false)
+				if (lines[i].Trim().Length > 0 && lines[i].TrimEnd().EndsWith(CONDITION_END) == false)
 					extra.Add(lines[i].Trim());
 			return extra.Count > 0 ? string.Join("\n", extra) : null;
+		}
+
+		private static string ConditionLines(string description)
+		{
+			List<string> conditions = new();
+			foreach (string line in description.Split('\n'))
+				if (line.TrimEnd().EndsWith(CONDITION_END))
+					conditions.Add(line.Trim());
+			return conditions.Count > 0 ? string.Join("\n", conditions) : null;
 		}
 
 		private static string Format(ArithmeticOperator op, int value, bool percent)
@@ -124,7 +132,7 @@ namespace WitchMendokusai
 				UnitStatType.MOVEMENT_SPEED_BONUS => (CardStatIcon.Move, "이동 속도"),
 				UnitStatType.COOLTIME_BONUS => (CardStatIcon.Cooldown, "재사용 대기"),
 				UnitStatType.ATTACK_SPEED_BONUS => (CardStatIcon.AttackSpeed, "공격 속도"),
-				UnitStatType.DAMAGE_BONUS => (CardStatIcon.Damage, "피해량"),
+				UnitStatType.DAMAGE_BONUS => (CardStatIcon.Damage, "데미지"),
 				UnitStatType.CRITICAL_CHANCE => (CardStatIcon.Critical, "치명타 확률"),
 				UnitStatType.CRITICAL_DAMAGE => (CardStatIcon.Critical, "치명타 피해"),
 				UnitStatType.EXP_COLLIDER_SCALE => (CardStatIcon.Scale, "경험치 획득 범위"),
@@ -141,11 +149,11 @@ namespace WitchMendokusai
 			if (name.EndsWith("_ATTACK_SPEED_BONUS"))
 				return (CardStatIcon.AttackSpeed, "공격 속도");
 			if (name.EndsWith("_DAMAGE_BONUS"))
-				return (CardStatIcon.Damage, "피해량");
+				return (CardStatIcon.Damage, "데미지");
 			if (name.EndsWith("_SCALE_BONUS"))
 				return (CardStatIcon.Scale, "크기");
 			if (name.EndsWith("_COUNT"))
-				return (CardStatIcon.Count, "개수");
+				return (CardStatIcon.Count, "검 수");
 			if (name.EndsWith("_CHAIN"))
 				return (CardStatIcon.Chain, "연쇄");
 			return (CardStatIcon.Other, null);

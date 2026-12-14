@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,21 +8,23 @@ namespace WitchMendokusai
 	public class CardTooltipElement : VisualElement
 	{
 		private const string ROOT = "wm-cardtip";
-		public const string HINT_GAP = "  |  ";
+		private const string EVOLUTION_TAG = "진화";
+		private const string CONDITION_HEAD = "진화 조건";
+		// 효과 문장에서 이 말까지가 때, 그 뒤가 하는 일. 하는 일만 줄을 바꿔 카드 색
+		private const string TRIGGER_END = "마다 ";
+		private static readonly CustomStyleProperty<Color> AccentColor = new("--wm-cardtip-accent");
 
 		private readonly VisualElement face;
 		private readonly VisualElement icon;
-		private readonly VisualElement gems;
+		private readonly VisualElement tag;
+		private readonly Label nameLabel;
 		private readonly VisualElement stats;
 		private readonly VisualElement effect;
-		private readonly Label effectName;
 		private readonly Label effectText;
-		private readonly VisualElement unlock;
-		private readonly VisualElement unlockPips;
+		private readonly Label condition;
+		private string conditionText;
+		private string special;
 		private readonly VisualElement level;
-
-		// 카드에서 뺀 이름과 수치 뜻. 화면이 초점 카드의 것을 아래 한 줄에 보임
-		public string Hint { get; private set; }
 
 		public CardTooltipElement()
 		{
@@ -30,25 +32,31 @@ namespace WitchMendokusai
 			focusable = true;
 
 			face = Add(this, new CardTooltipBackdrop(), "face");
-			gems = Add(face, new VisualElement(), "gems");
-			VisualElement art = Add(face, new VisualElement(), "art");
-			Add(art, new VisualElement(), "diamond");
+			VisualElement art = Add(face, new CardTooltipArtFrame(), "art");
 			icon = Add(art, new VisualElement(), "icon");
-			// 수치 줄과 효과 글은 높이가 고정된 칸을 위에서부터 채움. 아래 칸 자리는 카드마다 같음
+			tag = Add(face, new CardChoiceShape(false), "tag");
+			Add(tag, new Label(EVOLUTION_TAG), "tag-text");
+			Add(face, new VisualElement(), "rule");
+			// 이름, 수치, 효과 칸의 높이가 고정이라 아래 칸 자리는 카드마다 같음
 			VisualElement body = Add(face, new VisualElement(), "body");
+			nameLabel = Add(body, new Label(), "name");
 			stats = Add(body, new VisualElement(), "stats");
 			effect = Add(body, new VisualElement(), "effect");
-			effectName = Add(effect, new Label(), "effect-name");
+			Add(effect, new VisualElement(), "effect-icon");
 			effectText = Add(effect, new Label(), "effect-text");
 			VisualElement foot = Add(face, new VisualElement(), "foot");
-			unlock = Add(foot, new VisualElement(), "unlock");
-			Add(unlock, new VisualElement(), "unlock-icon");
-			unlockPips = Add(unlock, new VisualElement(), "pips");
+			condition = Add(foot, new Label(), "condition");
 			level = Add(foot, new VisualElement(), "level");
 
 			// 그림은 판정 대상이 아님. 눌림과 가리킴은 카드 뿌리 하나가 받음
 			this.Query<VisualElement>().ForEach(element => element.pickingMode = element == this ? PickingMode.Position : PickingMode.Ignore);
 
+			// 조건 머리말 색은 카드 색. USS 가 풀린 뒤에야 알 수 있음
+			RegisterCallback<CustomStyleResolvedEvent>(_ =>
+			{
+				ShowCondition();
+				ShowSpecial();
+			});
 			RegisterCallback<PointerMoveEvent>(OnPointerMove);
 			RegisterCallback<PointerLeaveEvent>(_ => Tilt(Vector2.zero));
 		}
@@ -61,40 +69,58 @@ namespace WitchMendokusai
 
 			icon.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
 
-			gems.Clear();
-			int gemCount = model.Rarity switch { CardRarity.Epic => 3, CardRarity.Rare => 2, _ => 1 };
-			for (int i = 0; i < gemCount; i++)
-				AddMark(gems, "gem");
+			EnableInClassList($"{ROOT}--evolution", model.IsEvolution);
+			tag.style.display = model.IsEvolution ? DisplayStyle.Flex : DisplayStyle.None;
+			nameLabel.text = model.Name;
 
 			stats.Clear();
-			List<string> hint = new() { model.Name };
 			foreach (CardTooltipModel.StatLine line in model.Stats)
 			{
 				VisualElement row = Add(stats, new VisualElement(), "stat");
 				AddMark(row, "stat-icon").AddToClassList($"{ROOT}__stat-icon--{line.Icon.ToString().ToLowerInvariant()}");
 				Add(row, new Label(line.Value), "stat-value");
+				Add(row, new Label(line.Label), "stat-name");
 				row.Query<VisualElement>().ForEach(element => element.pickingMode = PickingMode.Ignore);
-				hint.Add($"{line.Label} {line.Value}");
 			}
 
 			// 아이콘으로 못 적는 효과만 글. 그때는 그 효과의 이름도 같이
-			effect.style.display = string.IsNullOrEmpty(model.Special) ? DisplayStyle.None : DisplayStyle.Flex;
-			effectName.text = $"★ {model.Name}";
-			effectText.text = model.Special ?? string.Empty;
+			// 칸은 비어 있어도 남김. 아래 구분선과 점 줄 높이가 카드마다 같게
+			effect.style.visibility = string.IsNullOrEmpty(model.Special) ? Visibility.Hidden : Visibility.Visible;
+			special = model.Special;
+			ShowSpecial();
 
-			unlock.style.visibility = model.UnlockRequired > 0 ? Visibility.Visible : Visibility.Hidden;
-			unlockPips.Clear();
-			for (int i = 0; i < model.UnlockRequired; i++)
-				Fill(AddMark(unlockPips, "pip"), "pip", i, model.UnlockBefore, model.UnlockAfter);
-			if (model.UnlockRequired > 0)
-				hint.Add($"진화 {model.UnlockName} {model.UnlockAfter}/{model.UnlockRequired}");
+			// 조건 문장이 있는 카드는 단계 대신 그 문장
+			conditionText = model.Condition;
+			condition.style.display = conditionText == null ? DisplayStyle.None : DisplayStyle.Flex;
+			level.style.display = conditionText == null ? DisplayStyle.Flex : DisplayStyle.None;
+			ShowCondition();
 
 			level.Clear();
 			for (int i = 0; i < model.MaxStack; i++)
 				Fill(AddMark(level, "segment"), "segment", i, model.Stack, model.NextStack);
-
-			Hint = string.Join(HINT_GAP, hint);
 		}
+
+		private void ShowCondition()
+		{
+			if (conditionText == null)
+				return;
+			condition.text = $"{Accent(CONDITION_HEAD)} {conditionText}";
+		}
+
+		private void ShowSpecial()
+		{
+			if (string.IsNullOrEmpty(special))
+			{
+				effectText.text = string.Empty;
+				return;
+			}
+			int split = special.IndexOf(TRIGGER_END, StringComparison.Ordinal);
+			effectText.text = split < 0 ? special
+				: $"{special.Substring(0, split + TRIGGER_END.Length).TrimEnd()}\n{Accent(special.Substring(split + TRIGGER_END.Length))}";
+		}
+
+		private string Accent(string text)
+			=> customStyle.TryGetValue(AccentColor, out Color accent) ? $"<color=#{ColorUtility.ToHtmlStringRGB(accent)}>{text}</color>" : text;
 
 		private static void Fill(VisualElement mark, string part, int index, int owned, int next)
 		{
