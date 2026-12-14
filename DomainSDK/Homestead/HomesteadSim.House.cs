@@ -195,7 +195,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		// ---- 아늑함. 같은 가구를 거듭 놓으면 덜 오르고, 한 결로 여럿이면 덤
 
-		public int Comfort => RoomRules.Comfort(Catalog, State.Placed);
+		public int Comfort => RoomRules.Comfort(Catalog, State.Placed) + CurrentRoom.BonusComfort;
 
 		public int ComfortRank
 		{

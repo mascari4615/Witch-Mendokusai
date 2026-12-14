@@ -502,6 +502,7 @@ namespace WitchMendokusai.Tests
 			Assert.That(room.IsRecognized, Is.True);
 			Assert.That(room.Name, Is.EqualTo("따뜻한 거실"));
 			Assert.That(room.BonusComfort, Is.GreaterThan(0));
+			Assert.That(sim.Comfort, Is.EqualTo(RoomRules.Comfort(sim.Catalog, sim.State.Placed) + room.BonusComfort));
 		}
 
 		[Test]

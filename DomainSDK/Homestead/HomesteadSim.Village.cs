@@ -142,7 +142,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			}
 			TryGetNextLevel(buildingId, out BuildingLevelDef next);
 			Pay(EffectiveBuildCost(buildingId));
-			State.Works.Add(new WorkState { Building = buildingId, Level = BuildingLevel(buildingId) + 1, ReadyAt = State.Minutes + next.Minutes });
+			int buildMinutes = Math.Max(1, (int)Math.Round(next.Minutes * (1f - AffinitySpeedBonus), MidpointRounding.AwayFromZero));
+			State.Works.Add(new WorkState { Building = buildingId, Level = BuildingLevel(buildingId) + 1, ReadyAt = State.Minutes + buildMinutes });
 			NotifyChanged();
 			return HomesteadResult.Success;
 		}
