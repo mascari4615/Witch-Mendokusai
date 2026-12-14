@@ -55,7 +55,6 @@ namespace WitchMendokusai
 		public void SetInputGate(Func<bool> gate) => consumeBlocked = gate;
 
 		// UI Toolkit 고르기 화면이 읽는 표시 문구. 문구의 정본은 여기 직렬화 값 하나
-		public string NormalTitle => normalTitle;
 		public string BanTitle => banTitle;
 		public string RerollText => string.Format(rerollFormat, cardManager.RerollsLeft);
 		public string SkipText => string.Format(skipFormat, cardManager.SkipsLeft);

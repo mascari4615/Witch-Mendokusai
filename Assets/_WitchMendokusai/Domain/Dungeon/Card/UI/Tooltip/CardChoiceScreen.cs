@@ -9,7 +9,8 @@ namespace WitchMendokusai
 	public sealed class CardChoiceScreen : IDisposable
 	{
 		private readonly FullScreenFrame frame;
-		private readonly Label title;
+		private readonly VisualElement badgeIcon;
+		private readonly Label hint;
 		private readonly VisualElement cardRow;
 		private readonly Button rerollButton;
 		private readonly Button skipButton;
@@ -24,6 +25,7 @@ namespace WitchMendokusai
 		private Action openTree;
 		private bool banning;
 		private float shownAt;
+		private StyleBackground equipmentImage;
 
 		public bool IsShown { get; private set; }
 
@@ -35,13 +37,20 @@ namespace WitchMendokusai
 			// 안전 영역 칸은 절대 배치라 뿌리의 가운데 정렬을 안 받음
 			frame.Content.AddToClassList("wm-cardchoice__content");
 
-			title = Add(frame.Content, new Label(), "title");
+			VisualElement head = Add(frame.Content, new VisualElement(), "head");
+			Add(head, new VisualElement(), "line");
+			VisualElement badge = Add(head, new VisualElement(), "badge");
+			Add(badge, new VisualElement(), "badge-diamond");
+			badgeIcon = Add(badge, new VisualElement(), "badge-icon");
+			Add(head, new VisualElement(), "line");
 			cardRow = Add(frame.Content, new VisualElement(), "cards");
 			VisualElement actionRow = Add(frame.Content, new VisualElement(), "actions");
-			rerollButton = Add(actionRow, new Button(Reroll), "button");
-			skipButton = Add(actionRow, new Button(Skip), "button");
-			banButton = Add(actionRow, new Button(ToggleBan), "button");
-			treeButton = Add(actionRow, new Button(OpenTree) { text = "덱 / 스킬트리" }, "button");
+			rerollButton = AddAction(actionRow, Reroll, "reroll", () => texts.RerollText);
+			skipButton = AddAction(actionRow, Skip, "skip", () => texts.SkipText);
+			banButton = AddAction(actionRow, ToggleBan, "ban", () => texts.BanText(banning));
+			treeButton = AddAction(actionRow, OpenTree, "tree", () => "덱 / 스킬트리");
+			treeButton.AddToClassList("wm-cardchoice__button--tree");
+			hint = Add(frame.Content, new Label(), "hint");
 
 			frame.Root.RegisterCallback<NavigationMoveEvent>(OnNavigationMove, TrickleDown.TrickleDown);
 			frame.Root.style.display = DisplayStyle.None;
@@ -69,11 +78,15 @@ namespace WitchMendokusai
 				element.RegisterCallback<ClickEvent>(_ => Choose(index));
 				element.RegisterCallback<NavigationSubmitEvent>(_ => Choose(index));
 				element.RegisterCallback<PointerEnterEvent>(_ => element.Focus());
+				element.RegisterCallback<FocusInEvent>(_ => ShowHint(element.Hint));
 				element.AddToClassList(UIMotion.RISE);
 				cardElements.Add(element);
 				cardRow.Add(element);
 				UIMotion.Show(element);
 			}
+
+			equipmentImage = equipment != null && equipment.Sprite != null
+				? new StyleBackground(equipment.Sprite) : new StyleBackground(StyleKeyword.None);
 
 			shownAt = Time.unscaledTime;
 			IsShown = true;
@@ -118,18 +131,39 @@ namespace WitchMendokusai
 				UiSfx.Play(UiSfxEvent.PurchaseFail);
 				string denied = cardManager.BanDeniedText(card);
 				if (string.IsNullOrEmpty(denied) == false)
-					title.text = denied;
+					hint.text = denied;
 			}
 		}
+
+		// 차단 중에 카드를 옮겨 다녀도 무엇을 고르는 중인지는 남김
+		private void ShowHint(string text) => hint.text = banning ? $"{texts.BanTitle}{CardTooltipElement.HINT_GAP}{text}" : text;
+
+		private Button AddAction(VisualElement parent, Action action, string kind, Func<string> describe)
+		{
+			Button button = Add(parent, new Button(action), "button");
+			Add(button, new VisualElement(), "button-diamond").pickingMode = PickingMode.Ignore;
+			VisualElement icon = Add(button, new VisualElement(), "button-icon");
+			icon.AddToClassList($"wm-cardchoice__button-icon--{kind}");
+			icon.pickingMode = PickingMode.Ignore;
+			Add(button, new Label(), "button-count").pickingMode = PickingMode.Ignore;
+			button.RegisterCallback<PointerEnterEvent>(_ => ShowHint(describe()));
+			button.RegisterCallback<FocusInEvent>(_ => ShowHint(describe()));
+			return button;
+		}
+
+		private static void SetCount(Button button, int count) => button.Q<Label>().text = count.ToString();
 
 		private bool Blocked() => IsShown == false || Time.unscaledTime - shownAt < guardSeconds;
 
 		private void Refresh()
 		{
-			title.text = banning ? texts.BanTitle : texts.NormalTitle;
-			rerollButton.text = texts.RerollText;
-			skipButton.text = texts.SkipText;
-			banButton.text = texts.BanText(banning);
+			// 차단 중에는 장비 문장이 차단 표시로 바뀌고 안내 글을 남김
+			frame.Root.EnableInClassList("wm-cardchoice--banning", banning);
+			badgeIcon.style.backgroundImage = banning ? new StyleBackground(StyleKeyword.Null) : equipmentImage;
+			hint.text = banning ? texts.BanTitle : string.Empty;
+			SetCount(rerollButton, cardManager.RerollsLeft);
+			SetCount(skipButton, cardManager.SkipsLeft);
+			SetCount(banButton, cardManager.BansLeft);
 			rerollButton.SetEnabled(cardManager.CanReroll);
 			skipButton.SetEnabled(cardManager.CanSkip);
 			banButton.SetEnabled(cardManager.BansLeft > 0);

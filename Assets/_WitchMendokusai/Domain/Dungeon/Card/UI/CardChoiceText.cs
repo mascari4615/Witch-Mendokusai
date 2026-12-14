@@ -63,8 +63,23 @@ namespace WitchMendokusai
 
 		public static bool TryGetCondition(CardData card, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> deckCards, out CardData advancedCard, out string text)
 		{
-			advancedCard = null;
 			text = null;
+			if (TryGetProgress(card, selectedCards, deckCards, out advancedCard, out int before, out int after, out int required) == false)
+				return false;
+			text = after >= required
+				? $"{advancedCard.Name} 진화 해금! ({after} / {required}회)"
+				: $"{advancedCard.Name} 조건 {before} → {after} / {required}회";
+			return true;
+		}
+
+		// 이 카드를 고르면 가까워지는 진화 카드와 그 조건 칸 수
+		public static bool TryGetProgress(CardData card, IReadOnlyList<CardData> selectedCards, IReadOnlyList<CardData> deckCards,
+			out CardData advancedCard, out int before, out int after, out int required)
+		{
+			advancedCard = null;
+			before = 0;
+			after = 0;
+			required = 0;
 			if (card == null || deckCards == null)
 				return false;
 			foreach (CardData advanced in deckCards)
@@ -73,9 +88,9 @@ namespace WitchMendokusai
 					continue;
 				bool related = false;
 				bool valid = true;
-				int before = 0;
-				int after = 0;
-				int required = 0;
+				int owned = 0;
+				int next = 0;
+				int needed = 0;
 				foreach (CardData.Requirement requirement in advanced.Requirements)
 				{
 					if (requirement.Card == null || requirement.Stack < 1)
@@ -86,16 +101,16 @@ namespace WitchMendokusai
 					int count = Count(requirement.Card, selectedCards);
 					bool matches = requirement.Card.ID == card.ID;
 					related |= matches;
-					before += Math.Min(count, requirement.Stack);
-					after += Math.Min(count + (matches ? 1 : 0), requirement.Stack);
-					required += requirement.Stack;
+					owned += Math.Min(count, requirement.Stack);
+					next += Math.Min(count + (matches ? 1 : 0), requirement.Stack);
+					needed += requirement.Stack;
 				}
 				if (valid == false || related == false)
 					continue;
 				advancedCard = advanced;
-				text = after >= required
-					? $"{advanced.Name} 진화 해금! ({after} / {required}회)"
-					: $"{advanced.Name} 조건 {before} → {after} / {required}회";
+				before = owned;
+				after = next;
+				required = needed;
 				return true;
 			}
 			return false;

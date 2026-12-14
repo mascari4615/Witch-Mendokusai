@@ -40,7 +40,11 @@ namespace WitchMendokusai
 		public IReadOnlyList<StatLine> Stats { get; private set; }
 		// 수치 줄로 다 못 보여 줄 때만 채움. 같은 내용을 두 번 쓰지 않음
 		public string Special { get; private set; }
-		public string Condition { get; private set; }
+		// 진화 조건 칸. 가까워지는 진화 카드가 없으면 0
+		public int UnlockBefore { get; private set; }
+		public int UnlockAfter { get; private set; }
+		public int UnlockRequired { get; private set; }
+		public string UnlockName { get; private set; }
 		public int Stack { get; private set; }
 		public int NextStack { get; private set; }
 		public int MaxStack { get; private set; }
@@ -70,14 +74,17 @@ namespace WitchMendokusai
 				stats.Add(new StatLine(icon, Format(effect.ArithmeticOperator, effect.Value, percent), label));
 			}
 
-			CardChoiceText.TryGetCondition(card, selectedCards, deckCards, out _, out string condition);
+			CardChoiceText.TryGetProgress(card, selectedCards, deckCards, out CardData advanced, out int before, out int after, out int required);
 			return new CardTooltipModel
 			{
 				Name = card.Name,
 				Rarity = card.Rarity,
 				Stats = stats,
 				Special = allShown ? ExtraLines(card.DescriptionText) : card.DescriptionText,
-				Condition = condition,
+				UnlockBefore = before,
+				UnlockAfter = after,
+				UnlockRequired = required,
+				UnlockName = advanced != null ? advanced.Name : null,
 				Stack = stack,
 				NextStack = Math.Min(stack + 1, card.MaxStack),
 				MaxStack = card.MaxStack,
