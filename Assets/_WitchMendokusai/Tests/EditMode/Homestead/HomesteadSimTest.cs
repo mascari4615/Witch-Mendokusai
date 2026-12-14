@@ -563,6 +563,28 @@ namespace WitchMendokusai.Tests
 			Assert.That(fired, Is.EqualTo(new[] { HomesteadSim.FIRST_FISH, HomesteadSim.FIRST_COOK, HomesteadSim.FIRST_REQUEST }));
 		}
 
+		[Test]
+		public void Expedition_seed_grant_includes_guild_return_bonus()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _, seed: 5);
+			sim.Catalog.Tuning.ExpeditionSeedChance = 1f;
+			int targetIdx = sim.Catalog.Tuning.GuildReturnBonusLevel - 1;
+			sim.State.GuildExp = sim.Catalog.Tuning.GuildSteps[targetIdx];
+			int seedsBefore = TotalSeeds(sim);
+			sim.NotifyExpedition();
+			Assert.That(TotalSeeds(sim) - seedsBefore, Is.EqualTo(1 + sim.GuildReturnBonusMaterials));
+		}
+
+		private static int TotalSeeds(HomesteadSim sim)
+		{
+			int sum = 0;
+			foreach (CropDef crop in sim.Catalog.Crops)
+			{
+				sum += sim.Count(crop.Seed);
+			}
+			return sum;
+		}
+
 		// ---- 집
 
 		[Test]

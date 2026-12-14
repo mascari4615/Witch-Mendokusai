@@ -233,7 +233,7 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			List<CropDef> open = Catalog.Crops.FindAll(crop => crop.TownHall <= townHall);
 			if (open.Count > 0)
 			{
-				Give(open[random.Next(open.Count)].Seed, 1);
+				Give(open[random.Next(open.Count)].Seed, 1 + GuildReturnBonusMaterials);
 			}
 		}
 

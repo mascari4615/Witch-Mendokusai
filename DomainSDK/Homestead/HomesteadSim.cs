@@ -208,10 +208,20 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		private void MaybeFindRelic(float chance)
 		{
-			if (Chance(chance))
+			if (chance <= 0f)
+			{
+				return;
+			}
+			float effective = Math.Min(1f, chance + TownHallRareBonus);
+			double roll = random.NextDouble();
+			if (roll < effective)
 			{
 				State.DirtyRelics++;
 				RelicFound();
+			}
+			else if (roll < effective * 2f)
+			{
+				State.RelicFragments++;
 			}
 		}
 
