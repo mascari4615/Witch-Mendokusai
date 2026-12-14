@@ -63,6 +63,22 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			}
 			DropKeys<FurnitureDef>(state.OwnedFurniture, catalog, dropped);
 			DropItems<CostumeDef>(state.OwnedCostumes, catalog, dropped);
+			foreach (Dictionary<CostumeSlot, string> preset in state.CostumePresets.Values)
+			{
+				List<CostumeSlot> badSlots = new List<CostumeSlot>();
+				foreach (KeyValuePair<CostumeSlot, string> pair in preset)
+				{
+					if (catalog.TryGet<CostumeDef>(pair.Value, out CostumeDef _) == false)
+					{
+						badSlots.Add(pair.Key);
+						dropped.Add(pair.Value);
+					}
+				}
+				foreach (CostumeSlot slot in badSlots)
+				{
+					preset.Remove(slot);
+				}
+			}
 			DropKeys<JobDef>(state.Jobs, catalog, dropped);
 			DropKeys<FishDef>(state.FishRecords, catalog, dropped);
 			DropKeys<GoodsDef>(state.ExhibitSizes, catalog, dropped);

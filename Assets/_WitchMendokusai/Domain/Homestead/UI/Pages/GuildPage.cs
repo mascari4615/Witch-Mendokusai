@@ -64,13 +64,13 @@ namespace WitchMendokusai
 		{
 			RequestDef template = Catalog.Get<RequestDef>(request.Template);
 			GoodsDef goods = Catalog.Get<GoodsDef>(request.Goods);
-			bool ready = Sim.Count(request.Goods) >= request.Amount;
+			bool ready = Sim.CanDeliver(request);
 			return new HomesteadEntry
 			{
 				Id = request.Uid.ToString(),
 				Icon = Art.IconOf(goods),
 				Name = template.Name,
-				Sub = $"{goods.Name} {request.Amount}",
+				Sub = ready ? $"{goods.Name} {request.Amount} (지금 가능)" : $"{goods.Name} {request.Amount}",
 				Count = $"{Sim.Count(request.Goods)} / {request.Amount}",
 				IsMarked = ready,
 				Detail = () =>
@@ -148,7 +148,10 @@ namespace WitchMendokusai
 			foreach (GoodsDef goods in GiftChoices(resident))
 			{
 				HomesteadResult can = Sim.CanGiftToday(resident.Id) ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.DailyLimit);
-				AddAction(detail, $"{goods.Name} 건네기  +{Sim.GiftPoints(resident.Id, goods.Id)}", can, () => Sim.Gift(resident.Id, goods.Id), UiSfxEvent.Purchase);
+				string label = Sim.KnowsGift(resident.Id, goods.Id)
+					? $"{goods.Name} 건네기  +{Sim.GiftPoints(resident.Id, goods.Id)}"
+					: $"{goods.Name} 건네기  (미확인)";
+				AddAction(detail, label, can, () => Sim.Gift(resident.Id, goods.Id), UiSfxEvent.Purchase);
 			}
 			return detail;
 		}

@@ -40,6 +40,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 		public float CatchUpDiscountRate { get; set; } = 0.15f;
 		// 벌통이 던전 몇 판 귀환으로 가득 차는지 (0 이면 시간만 사용)
 		public int HiveExpeditionRuns { get; set; } = 2;
+		// 코디 묶음 저장 슬롯 수
+		public int CostumePresetSlots { get; set; } = 2;
 
 		// 길드
 		public List<int> GuildSteps { get; set; } = new List<int>();

@@ -315,5 +315,38 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			NotifyChanged();
 			return HomesteadResult.Success;
 		}
+
+		public bool HasCostumePreset(int slot) => State.CostumePresets.ContainsKey(slot);
+
+		// 현재 착용한 코디 묶음을 슬롯에 저장
+		public HomesteadResult SaveCostumePreset(int slot)
+		{
+			if (slot < 0 || slot >= Tuning.CostumePresetSlots)
+			{
+				return HomesteadResult.Fail(HomesteadFailure.NoRoom);
+			}
+			State.CostumePresets[slot] = new Dictionary<CostumeSlot, string>(State.Worn);
+			NotifyChanged();
+			return HomesteadResult.Success;
+		}
+
+		// 저장된 코디 묶음을 한 번에 착용 (미보유 항목은 건너뜀)
+		public HomesteadResult ApplyCostumePreset(int slot)
+		{
+			if (State.CostumePresets.TryGetValue(slot, out Dictionary<CostumeSlot, string> preset) == false)
+			{
+				return HomesteadResult.Fail(HomesteadFailure.Unknown);
+			}
+			State.Worn.Clear();
+			foreach (KeyValuePair<CostumeSlot, string> pair in preset)
+			{
+				if (OwnsCostume(pair.Value))
+				{
+					State.Worn[pair.Key] = pair.Value;
+				}
+			}
+			NotifyChanged();
+			return HomesteadResult.Success;
+		}
 	}
 }

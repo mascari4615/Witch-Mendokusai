@@ -470,6 +470,24 @@ namespace WitchMendokusai.Tests
 			Assert.That(sim.DeliverableRequestCount(), Is.GreaterThanOrEqualTo(1));
 		}
 
+		[Test]
+		public void Costume_preset_saves_and_restores_worn_outfit()
+		{
+			HomesteadSim sim = HomesteadTestKit.MakeSim(out HomesteadTestKit.FakePurse _);
+			sim.AddCostume("hat_ribbon");
+			sim.AddCostume("outfit_violet");
+			Assert.That(sim.Wear("hat_ribbon").Ok, Is.True);
+			Assert.That(sim.Wear("outfit_violet").Ok, Is.True);
+			Assert.That(sim.SaveCostumePreset(0).Ok, Is.True);
+			Assert.That(sim.HasCostumePreset(0), Is.True);
+			Assert.That(sim.Wear("hat_ribbon").Ok, Is.True);
+			Assert.That(sim.WornIn(CostumeSlot.Hat), Is.Empty);
+			Assert.That(sim.ApplyCostumePreset(0).Ok, Is.True);
+			Assert.That(sim.WornIn(CostumeSlot.Hat), Is.EqualTo("hat_ribbon"));
+			Assert.That(sim.WornIn(CostumeSlot.Outfit), Is.EqualTo("outfit_violet"));
+			Assert.That(sim.SaveCostumePreset(sim.Catalog.Tuning.CostumePresetSlots).Failure, Is.EqualTo(HomesteadFailure.NoRoom));
+		}
+
 		// ---- 집
 
 		[Test]

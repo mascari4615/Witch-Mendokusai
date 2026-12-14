@@ -56,6 +56,8 @@ namespace WitchMendokusai.DomainSDK.Homestead
 
 		public List<string> OwnedCostumes { get; set; } = new List<string>();
 		public Dictionary<CostumeSlot, string> Worn { get; set; } = new Dictionary<CostumeSlot, string>();
+		// 코디 묶음 프리셋. 슬롯 번호 -> (부위 -> 코스튬 id)
+		public Dictionary<int, Dictionary<CostumeSlot, string>> CostumePresets { get; set; } = new Dictionary<int, Dictionary<CostumeSlot, string>>();
 
 		public List<AnimalState> Animals { get; set; } = new List<AnimalState>();
 		public int NextAnimalUid { get; set; } = 1;
