@@ -8,7 +8,7 @@
     padding: 0 22px 0 8px;
     background-color: rgba(0, 0, 0, 0);
     opacity: 0;
-    -unity-font-definition: url("../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
     transition-property: opacity, translate;
     transition-duration: 0.15s;
     translate: -8px 0;

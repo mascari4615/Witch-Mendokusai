@@ -17,7 +17,7 @@
     font-size: 12px;
     color: rgb(244, 234, 140);
     background-color: rgba(34, 34, 38, 0.55);
-    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11.ttf");
+    -unity-font-definition: var(--wm-font);
     -unity-text-align: middle-center;
     white-space: nowrap;
 }

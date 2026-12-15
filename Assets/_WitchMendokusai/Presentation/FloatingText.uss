@@ -14,7 +14,7 @@
 
 .wm-floating-text Label {
 	-unity-text-align: middle-center;
-	-unity-font-definition: url("../Fonts/갈무리/Galmuri11-Bold.ttf");
+	-unity-font-definition: var(--wm-font-bold);
 	-unity-font-style: normal;
 	-unity-text-outline-color: rgb(20, 13, 26);
 	-unity-text-outline-width: 2px;

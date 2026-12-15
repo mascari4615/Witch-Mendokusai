@@ -21,7 +21,7 @@
     --wm-fullmenu-teal: rgb(43, 117, 115);
 
     color: var(--wm-fullmenu-ink);
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-fullmenu {

@@ -36,7 +36,7 @@
     transition-duration: 0.18s;
     transition-timing-function: ease-out;
     color: var(--wm-banner-title);
-    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-banner--in {

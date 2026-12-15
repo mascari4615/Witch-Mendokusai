@@ -10,7 +10,7 @@ namespace WitchMendokusai.Tests
 	public class CreditsInfoTest
 	{
 		private const string UI_ROOT_PATH = "Assets/_WitchMendokusai/Core/Assets/Singletons/UIRoot.prefab";
-		private static readonly string[] FONT_NAMES = { "Gowun Batang", "Black Han Sans", "Noto Sans KR", "Galmuri", "Barlow Condensed", "Liberation Sans" };
+		private static readonly string[] FONT_NAMES = { "Gowun Batang", "Black Han Sans", "Noto Sans KR", "Galmuri", "Pretendard", "Barlow Condensed", "Liberation Sans" };
 
 		private static CreditsInfo Credits => AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(UI_ROOT_PATH).GetComponent<UIRoot>().Credits;
 

@@ -612,7 +612,7 @@
     top: 0;
     right: 0;
     bottom: 0;
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
     color: rgb(241, 241, 243);
 }
 

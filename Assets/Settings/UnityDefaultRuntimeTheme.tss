@@ -1,2 +1,3 @@
 @import url("unity-theme://default");
+@import url("../_WitchMendokusai/Fonts/Pretendard/FontTokens.uss");
 VisualElement {}

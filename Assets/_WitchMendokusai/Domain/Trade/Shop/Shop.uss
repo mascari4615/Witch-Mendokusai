@@ -29,7 +29,7 @@
     right: 0;
     bottom: 0;
     color: var(--wm-shop-ink);
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
     font-size: 20px;
 }
 

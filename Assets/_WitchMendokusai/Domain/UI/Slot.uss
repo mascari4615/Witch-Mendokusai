@@ -36,7 +36,7 @@
     min-width: 200px;
     min-height: 100px;
     color: rgb(241, 241, 243);
-    -unity-font-definition: url("../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 /* === 열기와 닫기 움직임 (UIMotion.cs) ===
@@ -410,7 +410,7 @@
     transition-property: opacity;
     transition-duration: 0.08s;
     transition-timing-function: ease-out-cubic;
-    -unity-font-definition: url("../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-tooltip--visible {
@@ -826,7 +826,7 @@
     transition-duration: 0.15s;
     transition-timing-function: ease-out;
     display: none;
-    -unity-font-definition: url("../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-setting-view--active {
@@ -1696,7 +1696,7 @@
     background-color: rgba(23, 22, 26, 0.92);
     flex-direction: column;
     align-items: center;
-    -unity-font-definition: url("../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-popup-card--stage .wm-popup-card__icon {

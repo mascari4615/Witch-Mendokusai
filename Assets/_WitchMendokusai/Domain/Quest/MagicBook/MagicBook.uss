@@ -264,7 +264,7 @@
     font-size: 21px;
     white-space: nowrap;
     color: var(--wm-mb-ink-soft);
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11.ttf");
+    -unity-font-definition: var(--wm-font);
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(8, 6, 20);
 }
@@ -472,7 +472,7 @@
     font-size: 21px;
     white-space: normal;
     color: var(--wm-mb-ink-soft);
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11.ttf");
+    -unity-font-definition: var(--wm-font);
 }
 
 .wm-mb-popup .wm-quest-detail__state {
@@ -494,7 +494,7 @@
 .wm-mb-popup .wm-quest-detail__criterion {
     font-size: 20px;
     color: var(--wm-mb-ink-soft);
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11.ttf");
+    -unity-font-definition: var(--wm-font);
 }
 
 .wm-mb-popup .wm-quest-detail__criterion--done {

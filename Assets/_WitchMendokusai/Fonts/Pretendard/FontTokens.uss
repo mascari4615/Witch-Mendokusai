@@ -1,0 +1,5 @@
+/* UI 글꼴은 여기 두 줄만 정본. 화면 USS 는 var(--wm-font), var(--wm-font-bold) 사용 */
+:root {
+    --wm-font: url("Pretendard-Regular.ttf");
+    --wm-font-bold: url("Pretendard-Bold.ttf");
+}

@@ -1,6 +1,6 @@
 /* 레벨업 강화 카드 (D 툴팁). 칸 높이를 고정해 카드마다 글자와 아이콘 자리가 같게 */
 .wm-cardtip { width: 319px; height: 464px; margin: 0 15px; --wm-cardtip-tilt: 12; --wm-cardtip-name-size: 28;
-	-unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11.ttf"); }
+	-unity-font-definition: var(--wm-font); }
 .wm-cardtip__face { flex-grow: 1; align-items: stretch; transition: rotate 0.12s ease-out;
 	--wm-cardtip-base: rgb(11, 21, 34); --wm-cardtip-floor: rgb(5, 8, 14); --wm-cardtip-frame-width: 1.5; }
 .wm-cardtip:hover .wm-cardtip__face, .wm-cardtip:focus .wm-cardtip__face { --wm-cardtip-frame-width: 3; }
@@ -27,11 +27,11 @@
 .wm-cardtip__icon { width: 108px; height: 108px; -unity-background-scale-mode: scale-to-fit; }
 .wm-cardtip__tag { position: absolute; left: 8px; top: 8px; height: 30px; padding: 0 24px 0 12px; justify-content: center;
 	--wm-shape-top: rgba(2, 3, 6, 0.92); --wm-shape-bottom: rgba(2, 3, 6, 0.92); --wm-shape-slant: 12; }
-.wm-cardtip__tag-text { font-size: 17px; color: var(--wm-cardtip-accent); margin: 0; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
+.wm-cardtip__tag-text { font-size: 17px; color: var(--wm-cardtip-accent); margin: 0; padding: 0; -unity-font-definition: var(--wm-font-bold); }
 .wm-cardtip__rule { height: 1.5px; margin: 4px 19px 0; background-color: var(--wm-cardtip-accent); opacity: 0.6; }
 .wm-cardtip__body { padding: 6px 24px 0; }
 .wm-cardtip__name { height: 42px; font-size: 28px; overflow: hidden; color: var(--wm-cardtip-accent); margin: 0; padding: 0;
-	-unity-text-align: middle-left; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
+	-unity-text-align: middle-left; -unity-font-definition: var(--wm-font-bold); }
 .wm-cardtip__stats { height: 100px; }
 .wm-cardtip__stat { flex-direction: row; align-items: center; height: 35px; }
 .wm-cardtip__stat-icon { width: 24px; height: 24px; margin-right: 12px; }
@@ -61,7 +61,7 @@
 
 /* 레벨업 고르기 화면: 장비 문장과 제목, 카드 줄, 아이콘 버튼 줄, 안내 한 줄 */
 .wm-cardchoice { background-color: rgba(3, 4, 10, 0.94);
-	-unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11.ttf"); }
+	-unity-font-definition: var(--wm-font); }
 .wm-cardchoice__content { align-items: center; justify-content: center; }
 .wm-cardchoice__head { flex-direction: row; align-items: center; height: 72px; margin-top: 68px; margin-bottom: 28px; }
 .wm-cardchoice__line { width: 170px; height: 1.5px; margin: 0 19px; background-color: rgb(200, 204, 216); }
@@ -71,7 +71,7 @@
 .wm-cardchoice__badge-ring { position: absolute; width: 66px; height: 66px; rotate: 45deg; border-width: 1px;
 	border-color: rgba(232, 244, 246, 0.45); background-color: rgba(0, 0, 0, 0.4); }
 .wm-cardchoice__badge-icon { width: 48px; height: 48px; -unity-background-scale-mode: scale-to-fit; }
-.wm-cardchoice__title { font-size: 42px; color: rgb(232, 235, 244); margin: 0; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
+.wm-cardchoice__title { font-size: 42px; color: rgb(232, 235, 244); margin: 0; padding: 0; -unity-font-definition: var(--wm-font-bold); }
 .wm-cardchoice__cards { flex-direction: row; justify-content: center; }
 .wm-cardchoice__actions { flex-direction: row; justify-content: center; margin-top: 34px; }
 .wm-cardchoice__button { width: 108px; height: 46px; margin: 0 14px; padding: 0; border-width: 0;
@@ -81,7 +81,7 @@
 	--wm-shape-top: rgb(35, 38, 52); --wm-shape-bottom: rgb(16, 18, 26); --wm-shape-slant: 12; }
 .wm-cardchoice__button:hover .wm-cardchoice__button-shape, .wm-cardchoice__button:focus .wm-cardchoice__button-shape {
 	--wm-shape-top: rgb(78, 62, 30); --wm-shape-bottom: rgb(44, 34, 16); --wm-shape-edge: rgb(236, 196, 112); }
-.wm-cardchoice__button-count { font-size: 20px; color: rgb(236, 196, 112); margin: 0 0 0 10px; padding: 0; -unity-font-definition: url("../../../../../Fonts/갈무리/Galmuri11-Bold.ttf"); }
+.wm-cardchoice__button-count { font-size: 20px; color: rgb(236, 196, 112); margin: 0 0 0 10px; padding: 0; -unity-font-definition: var(--wm-font-bold); }
 .wm-cardchoice__button--tree .wm-cardchoice__button-count { display: none; }
 .wm-cardchoice__button-icon { width: 26px; height: 26px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgb(224, 226, 234); }
 .wm-cardchoice__button--tree .wm-cardchoice__button-icon { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/suits.png"); }

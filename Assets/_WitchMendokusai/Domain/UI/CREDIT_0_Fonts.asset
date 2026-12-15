@@ -73,9 +73,24 @@ MonoBehaviour:
     <AttributionRequired>k__BackingField: 1
     <Modified>k__BackingField: 0
     <ModificationNote>k__BackingField: ''
-    <UsedIn>k__BackingField: '대화창, 스킬창, 전투 띠, 상태이상 숫자 등 게임 기본 글꼴'
+    <UsedIn>k__BackingField: '이전 전인 일부 화면과 월드 글자'
     <AssetPaths>k__BackingField:
     - 'Assets/_WitchMendokusai/Fonts/갈무리'
+  - <Id>k__BackingField: pretendard
+    <Category>k__BackingField: 0
+    <Name>k__BackingField: 'Pretendard'
+    <Author>k__BackingField: 'Kil Hyung-jin'
+    <SourceUrl>k__BackingField: 'https://github.com/orioncactus/pretendard'
+    <LicenseName>k__BackingField: 'SIL Open Font License 1.1'
+    <LicenseUrl>k__BackingField: 'https://openfontlicense.org'
+    <License>k__BackingField: {fileID: 4900000, guid: 3ff3ea4fb04a4f3fba0d5f5e39fbd034, type: 3}
+    <CopyrightNotice>k__BackingField: ''
+    <AttributionRequired>k__BackingField: 1
+    <Modified>k__BackingField: 0
+    <ModificationNote>k__BackingField: ''
+    <UsedIn>k__BackingField: '메뉴, 카드, 대화창 등 UI 기본 글꼴'
+    <AssetPaths>k__BackingField:
+    - 'Assets/_WitchMendokusai/Fonts/Pretendard'
   - <Id>k__BackingField: barlow-condensed
     <Category>k__BackingField: 0
     <Name>k__BackingField: 'Barlow Condensed'

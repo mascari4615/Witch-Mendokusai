@@ -6,7 +6,7 @@
     flex-direction: column;
     transform-origin: 0 0;
     color: rgb(241, 241, 243);
-    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-skilltree__band {

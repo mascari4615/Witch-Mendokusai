@@ -15,7 +15,7 @@
     bottom: 0;
     overflow: hidden;
     color: var(--wm-dlg-ink);
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
     opacity: 0;
     transition-property: opacity;
     transition-duration: 0.2s;
@@ -364,7 +364,7 @@
     translate: 12px 0;
     transition-property: opacity, translate, background-color, border-color;
     transition-duration: 0.14s;
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-dlg-choice--in {
@@ -460,7 +460,7 @@
     border-width: 1px;
     border-color: var(--wm-dlg-line-soft);
     border-radius: 0;
-    -unity-font-definition: url("../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-dlg-tool:hover {

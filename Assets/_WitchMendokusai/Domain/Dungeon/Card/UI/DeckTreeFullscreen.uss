@@ -8,7 +8,7 @@
     top: 0;
     bottom: 0;
     flex-direction: column;
-    -unity-font-definition: url("../../../../Fonts/갈무리/Galmuri11-Bold.ttf");
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 /* 흐림 칸이 판 배경색 위에 그려짐. 어둡기는 판 배경색이 아니라 흐림 칸의 덮개 색으로 */
