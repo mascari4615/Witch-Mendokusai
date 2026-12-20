@@ -221,15 +221,16 @@
     bottom: 0;
 }
 
+/* 숫자는 띠 오른쪽 끝에. 가운데 두면 위험 눈금 (꺾인 줄) 과 겹침 */
 .wm-vitals__row {
     position: absolute;
     left: 46px;
-    right: 14px;
+    right: 30px;
     top: 0;
     bottom: 0;
     flex-direction: row;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
 }
 
 .wm-vitals__health,

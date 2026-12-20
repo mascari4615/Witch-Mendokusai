@@ -41,6 +41,8 @@ namespace WitchMendokusai
 		public const string USS_COOLDOWN_CHARGE = USS_COOLDOWN + "--charge";
 		public const string USS_REMAIN = USS_ROOT + "__remain";
 		public const string USS_REMAIN_EMPTY = USS_REMAIN + "--empty";
+		// 1초 아래 (소수 한 자리). 글자가 길어져 작게
+		public const string USS_REMAIN_SUBSECOND = USS_REMAIN + "--subsecond";
 		public const string USS_FLASH = USS_ROOT + "__flash";
 		public const string USS_FLASH_ON = USS_FLASH + "--on";
 
@@ -328,6 +330,7 @@ namespace WitchMendokusai
 					{
 						shownRemainText = text;
 						remain.text = text;
+						remain.EnableInClassList(USS_REMAIN_SUBSECOND, IsSubsecond(cooldownState.RemainingSeconds));
 					}
 				}
 
@@ -377,9 +380,11 @@ namespace WitchMendokusai
 				pressOff = Root.schedule.Execute(() => Root.RemoveFromClassList(USS_SLOT_PRESS)).StartingIn(holdMilliseconds);
 			}
 
-			// 1초 이상은 올림한 정수 (초 단위 표기), 1초 아래는 0.1 초로 올림해 USS 서식 (0.0 은 안 나옴)
+			// 0.9 초 넘게 남으면 올림한 정수 (초 단위 표기), 그 아래는 0.1 초로 올림해 USS 서식 (0.0 과 1.0 은 안 나옴)
+			private static bool IsSubsecond(float seconds) => seconds <= 0.9f;
+
 			private static string FormatSeconds(float seconds, string subsecondFormat)
-				=> seconds >= 1f
+				=> !IsSubsecond(seconds)
 					? UnityEngine.Mathf.CeilToInt(seconds).ToString(CultureInfo.InvariantCulture)
 					: (UnityEngine.Mathf.Ceil(seconds * 10f) / 10f).ToString(subsecondFormat, CultureInfo.InvariantCulture);
 

@@ -64,12 +64,13 @@
 
 /* 빈 칸은 장비가 들어올 자리의 옅은 윤곽 */
 .wm-run-equipment__outline {
-    --wm-diamond-outline: rgba(9, 13, 19, 0.4);
+    /* 어두운 바위 위에서도 자리가 보이게 테는 밝게, 속은 어둡게 깔아 대비를 만듦 */
+    --wm-diamond-outline: rgba(9, 13, 19, 0.6);
     --wm-diamond-outline-width: 1.5;
-    --wm-diamond-rim: rgba(190, 196, 198, 0.45);
-    --wm-diamond-rim-shade: rgba(96, 104, 110, 0.45);
+    --wm-diamond-rim: rgba(214, 220, 222, 0.75);
+    --wm-diamond-rim-shade: rgba(130, 138, 144, 0.75);
     --wm-diamond-rim-width: 1.5;
-    --wm-diamond-fill: rgba(9, 13, 19, 0.3);
+    --wm-diamond-fill: rgba(9, 13, 19, 0.5);
     position: absolute;
     left: 0;
     top: 0;
@@ -285,6 +286,15 @@
 
 .wm-run-equipment__slot--skill .wm-run-equipment__remain {
     font-size: 30px;
+}
+
+/* 1초 아래 "0.4" 는 글자가 셋이라 칸 안에 들어가게 줄임 */
+.wm-run-equipment__slot--skill .wm-run-equipment__remain--subsecond {
+    font-size: 20px;
+}
+
+.wm-run-equipment__remain--subsecond {
+    font-size: 13px;
 }
 
 .wm-run-equipment__remain--empty {
