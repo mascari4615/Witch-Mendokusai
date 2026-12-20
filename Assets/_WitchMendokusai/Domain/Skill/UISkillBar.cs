@@ -55,6 +55,8 @@ namespace WitchMendokusai
 			}
 
 			VillageHud.RefreshSkills(playerProvider);
+			// 던전 결과창이 떠 있는 동안에도 이 막대가 붙음. 아래 띠와 같은 조건으로 숨김
+			VillageHud.SetVisible(UIHideWhileChatting.IsHidden == false);
 		}
 
 		protected override void OnOpen()

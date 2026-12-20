@@ -11,6 +11,9 @@ namespace WitchMendokusai
 
 		[SerializeField] private CanvasGroup group;
 
+		// UI Toolkit 쪽 아래 HUD 도 같은 때 숨김
+		public static bool IsHidden => UIChat.IsChatting || requesters.Count > 0;
+
 		public static void Request(Object owner, bool isHidden)
 		{
 			if (isHidden)
@@ -22,7 +25,7 @@ namespace WitchMendokusai
 		private void LateUpdate()
 		{
 			requesters.RemoveWhere(owner => owner == null);
-			float alpha = UIChat.IsChatting || requesters.Count > 0 ? 0f : 1f;
+			float alpha = IsHidden ? 0f : 1f;
 			if (Mathf.Approximately(group.alpha, alpha) == false)
 				group.alpha = alpha;
 		}

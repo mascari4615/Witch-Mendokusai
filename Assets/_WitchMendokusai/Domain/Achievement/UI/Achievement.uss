@@ -763,7 +763,8 @@
 .wm-ach-toast {
     position: absolute;
     left: 50%;
-    bottom: 14%;
+    /* 아래 가운데에서 오른쪽 스킬 칸 (RunEquipmentHud) 윗줄보다 위 */
+    bottom: 20%;
     translate: -50% 0;
     flex-direction: row;
     align-items: center;

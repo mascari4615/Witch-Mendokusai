@@ -41,10 +41,10 @@ namespace WitchMendokusai.Tests
 
 			Assert.IsFalse(Remain(0).ClassListContains(RunEquipmentHud.USS_REMAIN_EMPTY));
 			Assert.AreEqual("3", Remain(0).text);
-			Assert.IsTrue(State(0).ClassListContains(RunEquipmentHud.USS_STATE_EMPTY));
+			Assert.IsFalse(hud.SlotRow[0].ClassListContains(RunEquipmentHud.USS_SLOT_ALWAYS));
 
 			Assert.IsTrue(Remain(1).ClassListContains(RunEquipmentHud.USS_REMAIN_EMPTY));
-			Assert.IsFalse(State(1).ClassListContains(RunEquipmentHud.USS_STATE_EMPTY));
+			Assert.IsTrue(hud.SlotRow[1].ClassListContains(RunEquipmentHud.USS_SLOT_ALWAYS));
 		}
 
 		[Test]
@@ -106,7 +106,6 @@ namespace WitchMendokusai.Tests
 		}
 
 		private Label Remain(int index) => hud.SlotRow[index].Q<Label>(className: RunEquipmentHud.USS_REMAIN);
-		private Label State(int index) => hud.SlotRow[index].Q<Label>(className: RunEquipmentHud.USS_STATE);
 		private bool IsFlashing(int index) => hud.SlotRow[index].Q(className: RunEquipmentHud.USS_FLASH).ClassListContains(RunEquipmentHud.USS_FLASH_ON);
 
 		private class FakeCooldown : IEquipmentCooldown

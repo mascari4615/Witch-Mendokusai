@@ -4,33 +4,42 @@ using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
-	// 아래 가운데 스킬창. 앞에 스킬 칸 (Shift 이동, 좌클릭, 우클릭. 2026-11-21 클릭 공격 복구), 던전에서는 뒤에 보유 장비와 레벨 (사용자 2026-11-18 "스킬창에는 장비들")
-	// 칸은 예전 uGUI 스킬 칸과 같은 마름모 (사용자 2026-11-18 "기존 마름모 디자인 처럼"). 마을은 UISkillBar, 던전은 UIDungeonRuntime 이 띄움. 스타일은 RunEquipmentHud.uss
-	// 모든 칸이 같은 대기 표시 (아래서 차는 덮개, 남은 초, 준비 순간 번쩍임). 대기 없는 장비는 위 꼭지에 상시 (사용자 2026-11-21)
+	// 오른쪽 아래 스킬창. 앞에 스킬 칸 (Shift 이동, 좌클릭, 우클릭. 2026-11-21 클릭 공격 복구), 던전에서는 뒤에 보유 장비와 레벨 (사용자 2026-11-18 "스킬창에는 장비들")
+	// 스킬은 큰 마름모, 장비는 작은 육각, 빈 칸은 작은 마름모. 한 칸씩 엇갈려 올려 빗변끼리 맞물림. 테는 쓸 수 있을 때만 밝음. 마을은 UISkillBar, 던전은 UIDungeonRuntime 이 띄움. 스타일은 RunEquipmentHud.uss
+	// 모든 칸이 같은 대기 표시 (아이콘을 덮은 어둠이 걷힘, 남은 초, 준비 순간 번쩍임). 대기 없는 장비는 테 색으로 구분 (사용자 2026-11-21)
 	public class RunEquipmentHud : VisualElement
 	{
 		public const string USS_ROOT = "wm-run-equipment";
 		public const string USS_SKILLS = USS_ROOT + "__skills";
 		public const string USS_SLOTS = USS_ROOT + "__slots";
+		public const string USS_SLOTS_SHOWN = USS_SLOTS + "--shown";
 		public const string USS_SLOT = USS_ROOT + "__slot";
 		public const string USS_SLOT_FILLED = USS_SLOT + "--filled";
 		public const string USS_SLOT_SIGNATURE = USS_SLOT + "--signature";
 		public const string USS_SLOT_SKILL = USS_SLOT + "--skill";
 		public const string USS_SLOT_POP = USS_SLOT + "--pop";
+		// 엇갈려 위로 올린 칸
+		public const string USS_SLOT_RAISED = USS_SLOT + "--raised";
+		// 대기 중인 스킬. 숫자가 없는 짧은 대기도 포함
+		public const string USS_SLOT_WAITING = USS_SLOT + "--waiting";
+		// 대기 없이 늘 작동하는 장비
+		public const string USS_SLOT_ALWAYS = USS_SLOT + "--always";
+		// 대기 중 (숫자가 보이는 긴 대기). 테가 어두워짐
+		public const string USS_SLOT_COOLING = USS_SLOT + "--cooling";
+		// 스킬을 쓴 순간 눌림
+		public const string USS_SLOT_PRESS = USS_SLOT + "--press";
 		public const string USS_FRAME = USS_ROOT + "__frame";
 		public const string USS_OUTLINE = USS_ROOT + "__outline";
 		public const string USS_ICON = USS_ROOT + "__icon";
 		public const string USS_LEVEL = USS_ROOT + "__level";
-		public const string USS_LEVEL_EMPTY = USS_LEVEL + "--empty";
+		public const string USS_LEVEL_PLATE = USS_ROOT + "__level-plate";
+		public const string USS_LEVEL_EMPTY = USS_LEVEL_PLATE + "--empty";
 		public const string USS_COOLDOWN = USS_ROOT + "__cooldown";
 		public const string USS_COOLDOWN_CHARGE = USS_COOLDOWN + "--charge";
 		public const string USS_REMAIN = USS_ROOT + "__remain";
 		public const string USS_REMAIN_EMPTY = USS_REMAIN + "--empty";
 		public const string USS_FLASH = USS_ROOT + "__flash";
 		public const string USS_FLASH_ON = USS_FLASH + "--on";
-		public const string USS_STATE = USS_ROOT + "__state";
-		public const string USS_STATE_EMPTY = USS_STATE + "--empty";
-		private const string ALWAYS_TEXT = "상시";
 
 		// 이 주기보다 짧은 대기는 덮개만. 숫자와 번쩍임이 1초마다 깜박여 시끄러워서 (USS --wm-run-equipment-number-min-interval)
 		private static readonly CustomStyleProperty<float> NUMBER_MIN_INTERVAL_PROPERTY = new("--wm-run-equipment-number-min-interval");
@@ -93,6 +102,7 @@ namespace WitchMendokusai
 		public void RefreshEquipments(IReadOnlyList<EquipmentData> equipments, IReadOnlyList<int> levels, int slotCount)
 		{
 			EnsureCount(slots, slotRow, slotCount, isSkill: false);
+			slotRow.EnableInClassList(USS_SLOTS_SHOWN, slotCount > 0);
 
 			for (int i = 0; i < slots.Count; i++)
 			{
@@ -182,6 +192,7 @@ namespace WitchMendokusai
 			while (list.Count < count)
 			{
 				HudSlot slot = new(isSkill);
+				slot.Root.EnableInClassList(USS_SLOT_RAISED, list.Count % 2 == 1);
 				list.Add(slot);
 				parent.Add(slot.Root);
 			}
@@ -210,21 +221,22 @@ namespace WitchMendokusai
 		private class HudSlot
 		{
 			public readonly VisualElement Root = new() { pickingMode = PickingMode.Ignore };
-			// 45도 돌린 마름모 바탕. 쿨다운 덮개를 마름모 모양으로 자르고, 아이콘은 안에서 되돌려 바로 세움
+			// 테 안쪽. 덮개와 번쩍임이 이 칸의 모양을 따라 그려짐
 			private readonly VisualElement frame = new() { pickingMode = PickingMode.Ignore };
-			private readonly VisualElement outline = new() { pickingMode = PickingMode.Ignore };
+			private readonly VisualElement outline = new DiamondPlate();
 			private readonly VisualElement icon = new() { pickingMode = PickingMode.Ignore };
-			private readonly VisualElement cooldown = new() { pickingMode = PickingMode.Ignore };
+			private readonly VisualElement cooldown = new DiamondPlate(isCover: true);
+			private readonly VisualElement levelPlate = new DiamondPlate();
 			private readonly Label level = new() { pickingMode = PickingMode.Ignore };
 			private readonly Label remain = new() { pickingMode = PickingMode.Ignore };
-			private readonly VisualElement flash = new() { pickingMode = PickingMode.Ignore };
-			private readonly Label state = new() { pickingMode = PickingMode.Ignore };
+			private readonly VisualElement flash = new DiamondPlate();
 			// 지난 갱신의 남은 비율. 준비 순간 판정과 같은 값 다시 쓰기 생략
 			private float previousRatio = -1f;
 			private string shownRemainText = string.Empty;
 			private UnityEngine.Sprite shownSkillSprite;
 			private readonly bool isSkill;
 			private IVisualElementScheduledItem flashOff;
+			private IVisualElementScheduledItem pressOff;
 
 			public HudSlot(bool isSkill)
 			{
@@ -236,19 +248,18 @@ namespace WitchMendokusai
 				icon.AddToClassList(USS_ICON);
 				cooldown.AddToClassList(USS_COOLDOWN);
 				level.AddToClassList(USS_LEVEL);
+				levelPlate.AddToClassList(USS_LEVEL_PLATE);
+				levelPlate.Add(level);
 				remain.AddToClassList(USS_REMAIN);
 				flash.AddToClassList(USS_FLASH);
-				state.AddToClassList(USS_STATE);
-				state.text = ALWAYS_TEXT;
 				// 예전 칸과 같은 순서: 아이콘 위에 쿨다운 덮개
 				frame.Add(icon);
 				frame.Add(cooldown);
 				frame.Add(flash);
-				Root.Add(frame);
 				Root.Add(outline);
+				Root.Add(frame);
 				Root.Add(remain);
-				Root.Add(level);
-				Root.Add(state);
+				Root.Add(levelPlate);
 				ClearCooldown();
 				// 튀는 연출은 USS 전환. 커진 뒤 전환이 끝나면 원래 크기로 돌아감
 				Root.RegisterCallback<TransitionEndEvent>(_ => Root.RemoveFromClassList(USS_SLOT_POP));
@@ -280,7 +291,7 @@ namespace WitchMendokusai
 			// 덮개 높이, 남은 초, 준비 순간 번쩍임. 충전형은 숫자 없이 덮개만 줄어듦
 			public void ApplyCooldown(CooldownState cooldownState, CooldownDisplay display)
 			{
-				state.EnableInClassList(USS_STATE_EMPTY, true);
+				Root.EnableInClassList(USS_SLOT_ALWAYS, false);
 				cooldown.EnableInClassList(USS_COOLDOWN_CHARGE, cooldownState.IsCharge);
 				float ratio = cooldownState.RemainingRatio;
 				if (ratio != previousRatio)
@@ -288,6 +299,11 @@ namespace WitchMendokusai
 
 				bool isLong = cooldownState.IsCharge == false && cooldownState.Interval >= display.NumberMinInterval;
 				bool showNumber = isLong && ratio > 0f;
+				Root.EnableInClassList(USS_SLOT_COOLING, showNumber);
+				Root.EnableInClassList(USS_SLOT_WAITING, isSkill && ratio > 0f);
+				// 쓴 순간: 대기가 새로 시작됨. 준비되자마자 다시 쓴 것도 포함
+				if (isSkill && previousRatio >= 0f && ratio > previousRatio)
+					Press(display.FlashHoldMilliseconds);
 				remain.EnableInClassList(USS_REMAIN_EMPTY, showNumber == false);
 				if (showNumber)
 				{
@@ -301,7 +317,8 @@ namespace WitchMendokusai
 
 				// 준비 순간: 0 에 닿았거나, 갱신 간격 사이에 0 을 지나 다음 주기가 시작됨 (비율이 다시 커짐)
 				// 주기형 무기는 준비된 그 프레임에 다음 주기를 잡아서 0 을 거의 못 봄. 짧은 주기는 번쩍임 생략 (덮개만)
-				bool becameReady = previousRatio > 0f && (ratio == 0f || ratio > previousRatio);
+				// 스킬은 다시 쓴 것이라 준비 번쩍임 대신 눌림
+				bool becameReady = previousRatio > 0f && (ratio == 0f || (isSkill == false && ratio > previousRatio));
 				if (becameReady && (isLong || cooldownState.IsCharge))
 				{
 					Flash(display.FlashHoldMilliseconds);
@@ -311,18 +328,20 @@ namespace WitchMendokusai
 				previousRatio = ratio;
 			}
 
-			// 대기 없이 늘 붙어 있는 장비. 위 꼭지에 상시
+			// 대기 없이 늘 붙어 있는 장비. 테 색으로 구분
 			public void SetAlways()
 			{
 				ClearCooldown();
-				state.EnableInClassList(USS_STATE_EMPTY, false);
+				Root.EnableInClassList(USS_SLOT_ALWAYS, true);
 			}
 
 			public void ClearCooldown()
 			{
 				cooldown.style.height = Length.Percent(0f);
 				remain.EnableInClassList(USS_REMAIN_EMPTY, true);
-				state.EnableInClassList(USS_STATE_EMPTY, true);
+				Root.EnableInClassList(USS_SLOT_ALWAYS, false);
+				Root.EnableInClassList(USS_SLOT_COOLING, false);
+				Root.EnableInClassList(USS_SLOT_WAITING, false);
 				previousRatio = -1f;
 			}
 
@@ -334,18 +353,26 @@ namespace WitchMendokusai
 				flashOff = flash.schedule.Execute(() => flash.RemoveFromClassList(USS_FLASH_ON)).StartingIn(holdMilliseconds);
 			}
 
-			// 1초 이상은 올림한 정수 (초 단위 표기), 1초 아래는 USS 서식
+			// 작아졌다가 USS transition 으로 돌아옴
+			private void Press(int holdMilliseconds)
+			{
+				pressOff?.Pause();
+				Root.AddToClassList(USS_SLOT_PRESS);
+				pressOff = Root.schedule.Execute(() => Root.RemoveFromClassList(USS_SLOT_PRESS)).StartingIn(holdMilliseconds);
+			}
+
+			// 1초 이상은 올림한 정수 (초 단위 표기), 1초 아래는 0.1 초로 올림해 USS 서식 (0.0 은 안 나옴)
 			private static string FormatSeconds(float seconds, string subsecondFormat)
 				=> seconds >= 1f
 					? UnityEngine.Mathf.CeilToInt(seconds).ToString(CultureInfo.InvariantCulture)
-					: seconds.ToString(subsecondFormat, CultureInfo.InvariantCulture);
+					: (UnityEngine.Mathf.Ceil(seconds * 10f) / 10f).ToString(subsecondFormat, CultureInfo.InvariantCulture);
 
 			public void Pop() => Root.AddToClassList(USS_SLOT_POP);
 
 			private void SetLevel(string text)
 			{
 				level.text = text;
-				level.EnableInClassList(USS_LEVEL_EMPTY, string.IsNullOrEmpty(text));
+				levelPlate.EnableInClassList(USS_LEVEL_EMPTY, string.IsNullOrEmpty(text));
 			}
 		}
 	}
