@@ -8,6 +8,8 @@ namespace WitchMendokusai
 	/// <summary>판을 멈추고 묻는 창들. 증강 선택, 보상, 메뉴, 결과. 어느 창이 떠야 하는지는 판의 단계가 정함</summary>
 	public sealed class AugmentDefenseDialogs
 	{
+		private const float FOOTPRINT_CELL = 10f;
+
 		private enum Kind
 		{
 			None = 0,
@@ -127,6 +129,8 @@ namespace WitchMendokusai
 				}
 				VisualElement portrait = AugmentDefenseHudKit.Box(card, "ad-choice__portrait");
 				portrait.style.backgroundImage = new StyleBackground(context.Settings.UnitSprite(unit.Id));
+				// 받으면 바로 놓아야 하니 고르기 전에 자리 모양이 보여야 함
+				AugmentDefenseHudKit.DrawFootprint(AugmentDefenseHudKit.Box(card, "ad-choice__footprint"), unit.Cells, context.Settings.Family(unit.Family), FOOTPRINT_CELL);
 				VisualElement name = AugmentDefenseHudKit.Box(card, "ad-choice__row");
 				VisualElement family = AugmentDefenseHudKit.Icon(name, AugmentDefenseHudKit.FamilyIcon(unit.Family));
 				family.AddToClassList("ad-icon--small");

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace WitchMendokusai
@@ -82,6 +84,29 @@ namespace WitchMendokusai
 			VisualElement art = Box(parent, "ad-augment-art");
 			art.AddToClassList($"ad-skill--{unitId}");
 			return art;
+		}
+
+		/// <summary>바닥에서 차지하는 모양을 점 네모로</summary>
+		public static void DrawFootprint(VisualElement parent, IReadOnlyList<AugmentDefenseCell> cells, Color color, float cellSize)
+		{
+			const float GAP = 1f;
+			float step = cellSize + GAP;
+			parent.Clear();
+			int columns = 0;
+			int rows = 0;
+			foreach (AugmentDefenseCell cell in cells)
+			{
+				VisualElement dot = Box(parent, "ad-footprint__cell");
+				dot.style.left = cell.Column * step;
+				dot.style.top = cell.Row * step;
+				dot.style.width = cellSize;
+				dot.style.height = cellSize;
+				dot.style.backgroundColor = color;
+				columns = Mathf.Max(columns, cell.Column + 1);
+				rows = Mathf.Max(rows, cell.Row + 1);
+			}
+			parent.style.width = columns * step;
+			parent.style.height = rows * step;
 		}
 
 		public static string Stars(int level) => new('★', level);

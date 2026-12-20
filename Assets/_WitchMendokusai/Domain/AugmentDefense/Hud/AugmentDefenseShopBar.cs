@@ -7,6 +7,8 @@ namespace WitchMendokusai
 	/// <summary>아래쪽 줄. 영입 다섯 칸, 지형 조각, 배속과 시작</summary>
 	public sealed class AugmentDefenseShopBar
 	{
+		private const float FOOTPRINT_CELL = 7f;
+
 		private sealed class Offer
 		{
 			public Button Root;
@@ -29,6 +31,7 @@ namespace WitchMendokusai
 		private readonly Label speed;
 		private readonly Button start;
 		private readonly VisualElement startIcon;
+		private readonly Label startNote;
 
 		public AugmentDefenseShopBar(VisualElement parent, AugmentDefenseHudContext context)
 		{
@@ -37,7 +40,7 @@ namespace WitchMendokusai
 			shop = AugmentDefenseHudKit.Panel(root, "ad-shop");
 
 			VisualElement tools = AugmentDefenseHudKit.Box(shop, "ad-shop__tools");
-			reroll = AugmentDefenseHudKit.IconButton(tools, "refresh", () => context.Session.TryReroll());
+			reroll = AugmentDefenseHudKit.IconButton(tools, "dice", () => context.Session.TryReroll());
 			AugmentDefenseHudKit.Text(reroll, "ad-button__cost", context.Run.Content.Rules.RerollCost.ToString());
 			context.Card.Attach(reroll, () => Tool("새로고침", $"{context.Run.Content.Rules.RerollCost} 골드로 다섯 명을 새로 부름"));
 			lockButton = AugmentDefenseHudKit.Button(tools, "ad-button--icon", () => context.Run.ToggleShopLock());
@@ -48,6 +51,7 @@ namespace WitchMendokusai
 				offers.Add(AddOffer(i));
 
 			VisualElement side = AugmentDefenseHudKit.Panel(root, "ad-actions");
+			startNote = AugmentDefenseHudKit.Text(side, "ad-start-note");
 			terrainRow = AugmentDefenseHudKit.Box(side, "ad-actions__row");
 			foreach (AugmentDefenseTerrainDefinition terrain in context.Run.Content.Terrains)
 				AddTerrain(terrain);
@@ -89,11 +93,14 @@ namespace WitchMendokusai
 			startIcon.EnableInClassList("ad-icon--play", isRunning == false);
 			start.EnableInClassList("ad-button--running", isRunning);
 			start.EnableInClassList("ad-button--off", isWave == false && run.CanStart == false);
+			// 꺼진 버튼만 두면 왜 안 눌리는지 모름. 올리지 않아도 보이게 바로 위에
+			startNote.text = StartNote();
+			AugmentDefenseHudKit.Show(startNote, startNote.text.Length > 0);
 		}
 
 		private static AugmentDefenseInfoCard.Content Tool(string title, string description) => new() { Title = title, Description = description };
 
-		private string StartNote() => context.Run.Board.Units.Count == 0 ? "유닛을 하나 이상 배치해야 시작함" : "";
+		private string StartNote() => context.Run.Phase == AugmentDefensePhase.Build && context.Run.Board.Units.Count == 0 ? "유닛을 배치하면 시작 가능" : "";
 
 		private Offer AddOffer(int index)
 		{
@@ -140,38 +147,19 @@ namespace WitchMendokusai
 			offer.Root.style.borderBottomColor = family;
 			offer.Family.Clear();
 			AugmentDefenseHudKit.Icon(offer.Family, AugmentDefenseHudKit.FamilyIcon(unit.Family)).style.unityBackgroundImageTintColor = family;
-			DrawFootprint(offer.Footprint, unit.Cells, family);
+			AugmentDefenseHudKit.DrawFootprint(offer.Footprint, unit.Cells, family, FOOTPRINT_CELL);
 		}
 
 		private void AddTerrain(AugmentDefenseTerrainDefinition terrain)
 		{
-			Button button = AugmentDefenseHudKit.Button(terrainRow, "ad-button--icon", () => context.Session.ToggleTerrain(terrain));
-			DrawFootprint(AugmentDefenseHudKit.Box(button, "ad-terrain"), terrain.Cells, context.Settings.Terrain(terrain.Id));
+			Button button = AugmentDefenseHudKit.Button(terrainRow, "ad-terrain", () => context.Session.ToggleTerrain(terrain));
+			VisualElement shape = AugmentDefenseHudKit.Box(AugmentDefenseHudKit.Box(button, "ad-terrain__shape"), "ad-terrain__cells");
+			AugmentDefenseHudKit.DrawFootprint(shape, terrain.Cells, context.Settings.Terrain(terrain.Id), FOOTPRINT_CELL);
+			VisualElement words = AugmentDefenseHudKit.Box(button, "ad-terrain__words");
+			AugmentDefenseHudKit.Text(words, "ad-terrain__name", terrain.Name);
+			AugmentDefenseHudKit.Text(words, "ad-terrain__cost", "무료");
 			context.Card.Attach(button, () => Tool(terrain.Name, terrain.BlocksUnits ? "유닛을 세울 수 없음. 길 옆 장식" : "위에 유닛을 세울 수 있음"));
 			terrains.Add(terrain, button);
-		}
-
-		// 바닥에서 차지하는 모양을 점 네모로
-		private static void DrawFootprint(VisualElement parent, IReadOnlyList<AugmentDefenseCell> cells, Color color)
-		{
-			const float SIZE = 7f;
-			const float STEP = 8f;
-			parent.Clear();
-			int columns = 0;
-			int rows = 0;
-			foreach (AugmentDefenseCell cell in cells)
-			{
-				VisualElement dot = AugmentDefenseHudKit.Box(parent, "ad-footprint__cell");
-				dot.style.left = cell.Column * STEP;
-				dot.style.top = cell.Row * STEP;
-				dot.style.width = SIZE;
-				dot.style.height = SIZE;
-				dot.style.backgroundColor = color;
-				columns = Mathf.Max(columns, cell.Column + 1);
-				rows = Mathf.Max(rows, cell.Row + 1);
-			}
-			parent.style.width = columns * STEP;
-			parent.style.height = rows * STEP;
 		}
 	}
 }

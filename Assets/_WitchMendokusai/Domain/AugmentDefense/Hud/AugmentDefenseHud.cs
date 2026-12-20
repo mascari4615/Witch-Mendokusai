@@ -64,11 +64,24 @@ namespace WitchMendokusai
 
 		private void OnNoticed(AugmentDefenseNotice notice)
 		{
-			UiSfx.Play(SoundOf(notice));
+			PlaySound(notice);
 			if (notice == AugmentDefenseNotice.RoundStarted)
 				ShowToast($"{context.Run.Wave} 라운드");
 			else if (notice == AugmentDefenseNotice.Merged)
 				ShowToast("2성");
+		}
+
+		private void PlaySound(AugmentDefenseNotice notice)
+		{
+			AugmentDefenseRun run = context.Run;
+			if (notice == AugmentDefenseNotice.Won)
+				CombatSfx.Play(CombatSfxEvent.Victory);
+			else if (notice == AugmentDefenseNotice.Lost)
+				CombatSfx.Play(CombatSfxEvent.Defeat);
+			else if (notice == AugmentDefenseNotice.RoundStarted && run.Battle.KindAt(run.Wave, run.Battle.Total - 1) == AugmentDefenseEnemyKind.Boss)
+				CombatSfx.Play(CombatSfxEvent.BossWarning);
+			else
+				UiSfx.Play(SoundOf(notice));
 		}
 
 		private void ShowToast(string text)
@@ -84,12 +97,10 @@ namespace WitchMendokusai
 			AugmentDefenseNotice.Sold => UiSfxEvent.Purchase,
 			AugmentDefenseNotice.Rerolled => UiSfxEvent.Reroll,
 			AugmentDefenseNotice.Merged => UiSfxEvent.LevelUp,
-			AugmentDefenseNotice.Won => UiSfxEvent.LevelUp,
 			AugmentDefenseNotice.Chosen => UiSfxEvent.CardSelect,
 			AugmentDefenseNotice.Refused => UiSfxEvent.Blocked,
 			AugmentDefenseNotice.Returned => UiSfxEvent.Cancel,
 			AugmentDefenseNotice.TerrainRemoved => UiSfxEvent.Cancel,
-			AugmentDefenseNotice.Lost => UiSfxEvent.WindowOpen,
 			AugmentDefenseNotice.RoundCleared => UiSfxEvent.WindowOpen,
 			_ => UiSfxEvent.Confirm,
 		};

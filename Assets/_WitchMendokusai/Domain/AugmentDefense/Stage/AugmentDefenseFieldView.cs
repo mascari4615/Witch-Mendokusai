@@ -19,6 +19,7 @@ namespace WitchMendokusai
 			shadow = new AugmentDefenseMeshLayer(root, "CourtyardShadow", settings.Shadow, 0);
 			DrawGround();
 			DrawRoad();
+			DrawEntry();
 			DrawObstacles();
 			DrawGate();
 			foreach (AugmentDefenseCourtyardBlock block in AugmentDefenseContentLoader.LoadCourtyard(settings.Courtyard))
@@ -87,6 +88,29 @@ namespace WitchMendokusai
 				DrawRoadEdge(right, new Rect(area.xMax, area.yMin - front, edge, size + front + back));
 				DrawRoadEdge(back, new Rect(area.xMin - left, area.yMax, size + left + right, edge));
 				DrawRoadEdge(front, new Rect(area.xMin - left, area.yMin - edge, size + left + right, edge));
+			}
+		}
+
+		// 적이 들어오는 쪽. 길 첫머리에 나아가는 방향으로 누운 화살표, 안으로 갈수록 작아짐
+		private void DrawEntry()
+		{
+			Vector3 start = settings.ToStage(field, field.Path[0]);
+			Vector3 forward = (settings.ToStage(field, field.Path[1]) - start).normalized;
+			Vector3 side = Vector3.Cross(Vector3.up, forward);
+			float height = (settings.FloorLevels.y + settings.FloorLevels.z) / 2f;
+			// 길의 첫 점은 전장 밖이라 화살표는 길이 보이기 시작하는 자리부터
+			float edge = (-(float)field.Width / 2f / settings.UnitsPerMeter) - start.x;
+			float stride = settings.EntryMarkSize.y;
+			for (int i = 0; i < settings.EntryMarkCount; i++)
+			{
+				float size = settings.EntryMarkSize.x * (1f - (0.2f * i));
+				Vector3 tip = start + (forward * (Mathf.Abs(edge) + (stride * (i + 1)))) + (Vector3.up * height);
+				Vector3 thickness = forward * size * 0.45f;
+				foreach (float direction in new[] { -1f, 1f })
+				{
+					Vector3 wing = tip - (forward * size * 0.6f) + (side * size * 0.75f * direction);
+					solid.Pen.Quad(tip, wing, wing - thickness, tip - thickness, settings.EntryMark);
+				}
 			}
 		}
 

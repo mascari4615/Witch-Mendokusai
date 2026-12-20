@@ -455,6 +455,50 @@
     margin-bottom: 8px;
 }
 
+.ad-actions__row > .ad-button--start {
+    flex-grow: 1;
+}
+
+/* 시작 버튼이 꺼진 이유. 판 위로 걸쳐 앉음 */
+.ad-start-note {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    margin-bottom: 6px;
+    padding: 5px 12px;
+    border-radius: 5px;
+    background-color: var(--ad-panel);
+    color: var(--ad-gold);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.ad-terrain {
+    height: 42px;
+    padding: 0 9px 0 7px;
+}
+
+.ad-terrain__shape {
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+.ad-terrain__words {
+    margin-left: 6px;
+}
+
+.ad-terrain__name {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.ad-terrain__cost {
+    font-size: 11px;
+    color: var(--ad-gold);
+}
+
 /* 자리를 고르는 줄 */
 .ad-placing {
     flex-direction: row;
@@ -766,6 +810,12 @@
     background-repeat: no-repeat;
 }
 
+.ad-choice__footprint {
+    position: absolute;
+    right: 9px;
+    top: 9px;
+}
+
 .ad-choice__row {
     flex-direction: row;
     align-items: center;
@@ -868,7 +918,7 @@
 .ad-icon--people { background-image: url("Art/Icon/people.png"); }
 .ad-icon--play { background-image: url("Art/Icon/play.png"); }
 .ad-icon--plus { background-image: url("Art/Icon/plus.png"); }
-.ad-icon--refresh { background-image: url("Art/Icon/refresh.png"); }
+.ad-icon--dice { background-image: url("Art/Icon/dice.png"); }
 .ad-icon--rotate { background-image: url("Art/Icon/rotate.png"); }
 .ad-icon--sell { background-image: url("Art/Icon/sell.png"); }
 .ad-icon--shop { background-image: url("Art/Icon/shop.png"); }

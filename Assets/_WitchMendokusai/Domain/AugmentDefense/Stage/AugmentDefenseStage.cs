@@ -11,6 +11,7 @@ namespace WitchMendokusai
 		private readonly AugmentDefensePieceView pieces;
 		private readonly AugmentDefenseActorView actors;
 		private readonly AugmentDefenseEffectView effects;
+		private readonly AugmentDefenseCombatSound sound = new();
 
 		public AugmentDefenseStage(Transform root, AugmentDefenseSettings settings, AugmentDefenseField layout)
 		{
@@ -32,6 +33,7 @@ namespace WitchMendokusai
 			pieces.Draw(session);
 			actors.Draw(session, deltaTime, facing, pieces.ShadowPen, effects.Pen);
 			effects.Draw(session.Run, pieces.FloorPen, facing * Vector3.forward);
+			sound.Play(session.Run, camera.transform.position);
 			pieces.Apply();
 			effects.Apply();
 		}

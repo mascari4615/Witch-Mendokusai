@@ -85,6 +85,9 @@ namespace WitchMendokusai
 		[field: SerializeField] public Color Road { get; private set; } = new(0.86f, 0.8f, 0.64f);
 		[field: SerializeField] public Color RoadEdge { get; private set; } = new(0.35f, 0.23f, 0.2f);
 		[field: SerializeField] public float RoadEdgeWidth { get; private set; } = 0.06f;
+		[field: SerializeField, Tooltip("적이 들어오는 쪽 화살표")] public Color EntryMark { get; private set; } = new(0.78f, 0.36f, 0.3f);
+		[field: SerializeField, Min(0)] public int EntryMarkCount { get; private set; } = 3;
+		[field: SerializeField, Tooltip("화살표 크기와 사이 간격 (m)")] public Vector2 EntryMarkSize { get; private set; } = new(0.5f, 0.6f);
 		[field: SerializeField, Tooltip("겹친 바닥 면의 높이 (m). 바닥돌, 길, 그림자 순")] public Vector3 FloorLevels { get; private set; } = new(0.01f, 0.04f, 0.065f);
 		[field: SerializeField] public Color Ink { get; private set; } = new(0.19f, 0.2f, 0.26f);
 		[field: SerializeField] public Color ShadowColor { get; private set; } = new(0.2f, 0.28f, 0.3f, 0.5f);
