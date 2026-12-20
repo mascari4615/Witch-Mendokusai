@@ -249,8 +249,9 @@ namespace WitchMendokusai
 				frame.Add(icon);
 				frame.Add(cooldown);
 				frame.Add(flash);
-				Root.Add(frame);
+				// 초승달은 판 뒤의 원이라 판보다 먼저
 				Root.Add(outline);
+				Root.Add(frame);
 				Root.Add(remain);
 				Root.Add(level);
 				Root.Add(state);

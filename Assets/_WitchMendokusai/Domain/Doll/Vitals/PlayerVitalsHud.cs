@@ -57,9 +57,9 @@ namespace WitchMendokusai
 			mask.Add(face);
 			mask.Add(MakePart(USS_HURT));
 			VisualElement portrait = MakePart(USS_PORTRAIT);
-			portrait.Add(mask);
+			// 초승달은 초상 뒤의 원이라 초상보다 먼저
 			portrait.Add(MakePart(USS_CRESCENT));
-			Add(portrait);
+			portrait.Add(mask);
 
 			Label levelMark = MakeLabel(USS_LEVEL_MARK);
 			levelMark.text = LEVEL_MARK;
@@ -79,7 +79,9 @@ namespace WitchMendokusai
 			body.Add(row);
 			body.Add(healthTrack);
 			body.Add(expTrack);
+			// 띠의 왼쪽 끝이 초상 밑으로 들어가서 초상이 나중
 			Add(body);
+			Add(portrait);
 
 			RegisterCallback<CustomStyleResolvedEvent>(OnCustomStyleResolved);
 		}

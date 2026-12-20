@@ -4,15 +4,19 @@
    구조: .wm-run-equipment (자리)
            __skills (스킬 칸: Shift 이동, 좌클릭, 우클릭)
            __slots (고유 장비 + 보유 장비 칸)
-             __slot > __frame (둥근 판, 넘친 것 자름) > __icon, __cooldown (위에서 덮은 어둠. 아래부터 걷힘), __flash (준비 순간 번쩍임)
-                    > __outline (초승달. 한쪽 테두리만 두꺼운 원), __level (오른쪽 위 숫자)
+             __slot > __outline (초승달. 판 뒤에서 비껴 놓은 원. 빈 칸에서는 작은 점)
+                    > __frame (둥근 판, 넘친 것 자름) > __icon, __cooldown (위에서 덮은 어둠. 아래부터 걷힘), __flash (준비 순간 번쩍임)
+                    > __level (오른쪽 아래 배지)
                     > __remain (남은 초, 칸 아래), __state (상시, 칸 아래)
    숫자와 글자는 아이콘 위에 겹치지 않음
    대기 표시는 스킬 칸과 장비 칸이 같은 부품 (사용자 2026-11-21 "얻은 장비들 스킬 칸에서 쿨타임 표시가 없잖아요") */
 
 .wm-run-equipment {
-    --wm-run-equipment-frame: rgba(13, 12, 20, 0.82);
-    --wm-run-equipment-empty-line: rgba(255, 255, 255, 0.3);
+    --wm-run-equipment-frame: rgb(24, 22, 32);
+    --wm-run-equipment-empty: rgba(14, 12, 22, 0.5);
+    --wm-run-equipment-empty-line: rgba(255, 255, 255, 0.28);
+    --wm-run-equipment-equipment: rgb(196, 192, 208);
+    --wm-run-equipment-text-edge: rgb(10, 9, 16);
     --wm-run-equipment-skill: rgb(255, 226, 160);
     --wm-run-equipment-signature: rgb(170, 206, 255);
     --wm-run-equipment-cooldown: rgba(8, 7, 14, 0.86);
@@ -28,8 +32,9 @@
     --wm-run-equipment-subsecond-format: "0.0";
 
     position: absolute;
-    right: 32px;
-    bottom: 62px;
+    /* 오른쪽 끝의 재화 띠 (uGUI) 왼쪽 옆 */
+    right: 270px;
+    bottom: 46px;
     flex-direction: row;
     align-items: center;
 }
@@ -41,18 +46,25 @@
 }
 
 .wm-run-equipment__slots {
-    margin-left: 14px;
+    margin-left: 18px;
 }
 
 .wm-run-equipment__slot {
-    width: 42px;
-    height: 42px;
-    margin-left: 5px;
-    margin-right: 5px;
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+    margin-right: 4px;
     scale: 1 1;
     transition-property: scale;
     transition-duration: 0.18s;
     transition-timing-function: ease-out-back;
+}
+
+.wm-run-equipment__slot--filled {
+    width: 42px;
+    height: 42px;
+    margin-left: 6px;
+    margin-right: 6px;
 }
 
 .wm-run-equipment__slot--skill {
@@ -98,7 +110,7 @@
     border-bottom-color: var(--wm-run-equipment-cooldown-edge);
 }
 
-/* 빈 칸은 얇은 원 하나 */
+/* 빈 칸은 작은 원. 남은 칸 수만 알림 */
 .wm-run-equipment__outline {
     position: absolute;
     left: 0;
@@ -106,38 +118,42 @@
     right: 0;
     bottom: 0;
     border-radius: 50%;
+    background-color: var(--wm-run-equipment-empty);
     border-width: 1px;
     border-color: var(--wm-run-equipment-empty-line);
-    rotate: -38deg;
     transition-property: opacity;
     transition-duration: 0.16s;
 }
 
+/* 얻은 장비는 조용한 회색 초승달 */
 .wm-run-equipment__slot--filled .wm-run-equipment__outline {
+    left: -3px;
+    top: 1px;
+    right: 2px;
+    bottom: -2px;
     border-width: 0;
+    background-color: var(--wm-run-equipment-equipment);
 }
 
-/* 초승달: 왼쪽 테두리만 두꺼운 원은 양 끝이 가늘어짐. 판 밖으로 조금 나가 감쌈 */
+/* 초승달: 판 뒤에서 왼쪽 아래로 비껴 놓은 원. 판이 가리고 남은 조각이 끝이 가는 초승달이 됨 */
 .wm-run-equipment__slot--skill .wm-run-equipment__outline {
-    left: -4px;
-    top: -2px;
-    right: 0;
-    bottom: -2px;
-    border-left-width: 6px;
-    border-left-color: var(--wm-run-equipment-skill);
+    left: -5.5px;
+    top: 1px;
+    right: 2.5px;
+    bottom: -4px;
+    background-color: var(--wm-run-equipment-skill);
 }
 
 .wm-run-equipment__slot--signature .wm-run-equipment__outline {
-    left: -3px;
-    top: -1.5px;
-    right: 0;
-    bottom: -1.5px;
-    border-left-width: 4px;
-    border-left-color: var(--wm-run-equipment-signature);
+    left: -4px;
+    top: 1px;
+    right: 2px;
+    bottom: -3px;
+    background-color: var(--wm-run-equipment-signature);
 }
 
 .wm-run-equipment__slot--cooling .wm-run-equipment__outline {
-    opacity: 0;
+    opacity: 0.3;
 }
 
 /* 새 장비 등장. 커졌다가 전환이 끝나면 클래스가 빠져 원래 크기로 */
@@ -153,15 +169,18 @@
 
 .wm-run-equipment__level {
     position: absolute;
-    right: -3px;
-    top: -6px;
+    right: -4px;
+    bottom: -4px;
+    min-width: 17px;
+    height: 17px;
     margin: 0;
-    padding: 0;
+    padding: 0 3px;
+    border-radius: 9px;
+    background-color: var(--wm-run-equipment-text-edge);
     -unity-text-align: middle-center;
-    font-size: 13px;
+    font-size: 12px;
     -unity-font-definition: var(--wm-font-bold);
     color: var(--wm-run-equipment-text);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 /* 빈 칸과 스킬 칸은 레벨 없음 */
@@ -197,20 +216,24 @@
 .wm-run-equipment__remain,
 .wm-run-equipment__state {
     position: absolute;
-    left: -8px;
-    right: -8px;
+    left: 2px;
+    right: 2px;
     top: 100%;
+    height: 18px;
     margin: 3px 0 0 0;
     padding: 0;
-    -unity-text-align: upper-center;
-    font-size: 14px;
+    border-radius: 9px;
+    background-color: rgba(10, 9, 16, 0.72);
+    -unity-text-align: middle-center;
+    font-size: 13px;
     -unity-font-definition: var(--wm-font-bold);
     color: var(--wm-run-equipment-text);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .wm-run-equipment__slot--skill .wm-run-equipment__remain {
-    font-size: 17px;
+    left: 8px;
+    right: 8px;
+    font-size: 15px;
 }
 
 /* 상시 장비 (대기 없음). 남은 초와 같은 자리에 조용히 */
