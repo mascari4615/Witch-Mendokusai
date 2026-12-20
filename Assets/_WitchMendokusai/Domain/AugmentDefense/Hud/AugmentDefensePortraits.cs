@@ -155,18 +155,41 @@ namespace WitchMendokusai
 		// 모델은 앞 (z) 을 보고 서 있음. 캐릭터는 얼굴이 크게, 몬스터는 온몸
 		private void Aim(Camera studioCamera, Bounds bounds, bool isCharacter)
 		{
-			float span = Mathf.Max(bounds.size.x, bounds.size.y);
-			Vector3 target = bounds.center;
+			Vector3 toCamera = Quaternion.Euler(-settings.Portrait.CameraPitch, settings.Portrait.CameraYaw, 0f) * Vector3.forward;
+			Quaternion look = Quaternion.LookRotation(-toCamera, Vector3.up);
+			float span;
+			Vector3 target;
 			if (isCharacter)
 			{
 				span = bounds.size.y * settings.Portrait.CharacterCrop;
+				target = bounds.center;
 				target.y = bounds.max.y - (span / 2f);
 			}
+			else
+				// 카메라가 비스듬해 앞뒤로 긴 몸 (빗자루) 은 정면 크기보다 크게 비침. 화면에 비친 크기로 잼
+				(span, target) = SeenSpan(bounds, look);
 			float distance = span * settings.Portrait.Slack / (2f * Mathf.Tan(settings.Portrait.FieldOfView * Mathf.Deg2Rad / 2f));
-			Vector3 toCamera = Quaternion.Euler(-settings.Portrait.CameraPitch, settings.Portrait.CameraYaw, 0f) * Vector3.forward;
 			studioCamera.nearClipPlane = distance * NEAR_RATIO;
 			studioCamera.farClipPlane = distance * FAR_RATIO;
-			studioCamera.transform.SetPositionAndRotation(target + (toCamera * distance), Quaternion.LookRotation(-toCamera, Vector3.up));
+			studioCamera.transform.SetPositionAndRotation(target + (toCamera * distance), look);
+		}
+
+		// 상자 꼭짓점 여덟을 카메라 면에 눕혀 잰 가로세로 중 큰 쪽과 그 가운데
+		private static (float Span, Vector3 Center) SeenSpan(Bounds bounds, Quaternion look)
+		{
+			Quaternion toView = Quaternion.Inverse(look);
+			Vector2 min = Vector2.positiveInfinity;
+			Vector2 max = Vector2.negativeInfinity;
+			for (int corner = 0; corner < 8; corner++)
+			{
+				Vector3 offset = Vector3.Scale(bounds.extents, new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f, (corner & 4) == 0 ? -1f : 1f));
+				Vector2 seen = toView * offset;
+				min = Vector2.Min(min, seen);
+				max = Vector2.Max(max, seen);
+			}
+			Vector2 middle = (min + max) / 2f;
+			Vector3 center = bounds.center + (look * new Vector3(middle.x, middle.y, 0f));
+			return (Mathf.Max(max.x - min.x, max.y - min.y), center);
 		}
 
 		private void OnDestroy()
