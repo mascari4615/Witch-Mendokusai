@@ -21,11 +21,11 @@ namespace WitchMendokusai
 		[SerializeField] private Transform stageRoot;
 
 		private readonly ModeControllerEdgeTrigger modeEdge = new();
-		private readonly BaseHudHider baseHudHider = new();
 		private GameModeManager gameModeManager;
 		private InputManager inputManager;
 		private InputStrategySelector inputStrategySelector;
 		private UIRoot uiRoot;
+		private BaseGameUIVeil baseGameUI;
 
 		private AugmentDefenseContent content;
 		private AugmentDefenseStage stage;
@@ -43,6 +43,7 @@ namespace WitchMendokusai
 			this.inputManager = inputManager;
 			this.inputStrategySelector = inputStrategySelector;
 			this.uiRoot = uiRoot;
+			baseGameUI = new BaseGameUIVeil(uiRoot);
 		}
 
 		private void Awake()
@@ -85,7 +86,7 @@ namespace WitchMendokusai
 			BeginRun();
 			stage = new AugmentDefenseStage(stageRoot, settings, Session.Run.Field);
 			view = new AugmentDefenseView(settings, Session.Run.Field, stageRoot.position);
-			baseHudHider.Hide(uiRoot);
+			baseGameUI.Hide();
 			inputManager.SetInputStrategy(new InputStrategyAugmentDefense(this, inputManager));
 		}
 
@@ -95,7 +96,7 @@ namespace WitchMendokusai
 			EndRun();
 			view.Release();
 			stage.Dispose();
-			baseHudHider.Restore();
+			baseGameUI.Restore();
 		}
 
 		private void BeginRun()
