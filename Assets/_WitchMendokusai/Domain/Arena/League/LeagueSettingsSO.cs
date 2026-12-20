@@ -69,7 +69,6 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("상대 편 발밑 원")] public GameObject AwayMarker { get; private set; }
 		[field: SerializeField] public GameObject HitEffect { get; private set; }
 		[field: SerializeField] public GameObject SupportEffect { get; private set; }
-		[field: SerializeField, Min(0.1f)] public float EffectSeconds { get; private set; } = 2f;
 		[field: SerializeField, Tooltip("효과가 터지는 높이")] public float EffectHeight { get; private set; } = 0.8f;
 
 		[field: Header("자리")]

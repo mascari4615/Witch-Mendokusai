@@ -11,6 +11,7 @@ namespace WitchMendokusai
 		private const float HOME_YAW = 90f;
 
 		private readonly List<LeagueActor> actors = new();
+		private ObjectPoolManager objectPoolManager;
 		private LeagueStageSettings settings;
 		private LeagueMatchRecord record;
 		// 아직 시작 전이면 -1
@@ -48,6 +49,8 @@ namespace WitchMendokusai
 		/// <summary>행동의 결과가 나타남 (맞음, 회복). 체력 표시는 이때 바꿈</summary>
 		public event Action<LeagueMatchEvent> EventLanded = delegate { };
 		public event Action Finished = delegate { };
+
+		public void Construct(ObjectPoolManager pool) => objectPoolManager = pool;
 
 		public void Begin(LeagueMatchRecord matchRecord, IReadOnlyList<LeagueFighterSO> sources, LeagueStageSettings stageSettings)
 		{
@@ -234,8 +237,8 @@ namespace WitchMendokusai
 
 		private void PlayEffect(GameObject prefab, LeagueActor target)
 		{
-			GameObject effect = Instantiate(prefab, target.Position + Vector3.up * settings.EffectHeight, Quaternion.identity, transform);
-			Destroy(effect, settings.EffectSeconds);
+			// 효과 프리팹은 끝나면 스스로 풀로 돌아감
+			objectPoolManager.Spawn(prefab, target.Position + Vector3.up * settings.EffectHeight, Quaternion.identity).SetActive(true);
 		}
 
 		private void ApplyPlaybackSpeed()

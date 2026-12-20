@@ -39,10 +39,11 @@ namespace WitchMendokusai
 
 		public event Action LeaveRequested = delegate { };
 
-		public void Construct(UIRoot root, DataManager data)
+		public void Construct(UIRoot root, DataManager data, ObjectPoolManager pool)
 		{
 			uiRoot = root;
 			dataManager = data;
+			stage.Construct(pool);
 			baseGameUI = new BaseGameUIVeil(root);
 		}
 

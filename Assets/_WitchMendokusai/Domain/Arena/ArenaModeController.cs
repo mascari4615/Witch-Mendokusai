@@ -34,14 +34,14 @@ namespace WitchMendokusai
 		private InputStrategySelector inputStrategySelector;
 
 		[Inject]
-		public void Construct(GameModeManager gameModeManager, InputManager inputManager, UIRoot uiRoot, DataManager dataManager, IObjectResolver resolver, InputStrategySelector inputStrategySelector)
+		public void Construct(GameModeManager gameModeManager, InputManager inputManager, UIRoot uiRoot, DataManager dataManager, ObjectPoolManager objectPoolManager, IObjectResolver resolver, InputStrategySelector inputStrategySelector)
 		{
 			this.gameModeManager = gameModeManager;
 			this.inputManager = inputManager;
 			this.resolver = resolver;
 			this.inputStrategySelector = inputStrategySelector;
 			// 리그는 이 프리팹의 부품이라 스코프가 직접 못 줌. 여기서 전달
-			leagueDirector.Construct(uiRoot, dataManager);
+			leagueDirector.Construct(uiRoot, dataManager, objectPoolManager);
 		}
 
 		private void Awake()
