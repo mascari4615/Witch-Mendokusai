@@ -131,7 +131,7 @@ namespace WitchMendokusai
 
 			Blob(shadow, position, actor.Model.Width * 0.45f);
 			// 튀며 늘어난 몸이 막대를 덮지 않게 가장 높았던 곳 위에. 내려오지 않아 막대가 흔들리지 않음
-			actor.BarHeight = Mathf.Max(actor.BarHeight, actor.Model.Measure().max.y - actor.Model.Feet.y);
+			actor.BarHeight = Mathf.Max(actor.BarHeight, actor.Model.CurrentHeight);
 			Vector3 above = position + (Vector3.up * (actor.BarHeight + 0.16f));
 			Bar(air, above, enemy, facing);
 		}
