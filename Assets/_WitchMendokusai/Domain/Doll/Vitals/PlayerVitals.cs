@@ -32,6 +32,6 @@ namespace WitchMendokusai
 
 		public override bool Equals(object other) => other is PlayerVitals vitals && Equals(vitals);
 
-		public override int GetHashCode() => HashCode.Combine(Health, HealthMax, Level, Exp, ExpMax);
+		public override int GetHashCode() => (Health, HealthMax, Level, Exp, ExpMax).GetHashCode();
 	}
 }
