@@ -915,39 +915,40 @@
 .ad-icon--unlock { background-image: url("Art/Icon/unlock.png"); }
 .ad-icon--wave { background-image: url("Art/Icon/wave.png"); }
 
-.ad-augment-art--chain { background-image: url("Art/Augment/chain.png"); }
-.ad-augment-art--conduct { background-image: url("Art/Augment/conduct.png"); }
-.ad-augment-art--echo { background-image: url("Art/Augment/echo.png"); }
-.ad-augment-art--embers { background-image: url("Art/Augment/embers.png"); }
-.ad-augment-art--execute { background-image: url("Art/Augment/execute.png"); }
-.ad-augment-art--greed { background-image: url("Art/Augment/greed.png"); }
-.ad-augment-art--haste { background-image: url("Art/Augment/haste.png"); }
-.ad-augment-art--interest { background-image: url("Art/Augment/interest.png"); }
-.ad-augment-art--meteor { background-image: url("Art/Augment/meteor.png"); }
-.ad-augment-art--overload { background-image: url("Art/Augment/overload.png"); }
-.ad-augment-art--permafrost { background-image: url("Art/Augment/permafrost.png"); }
-.ad-augment-art--reach { background-image: url("Art/Augment/reach.png"); }
-.ad-augment-art--reserve { background-image: url("Art/Augment/reserve.png"); }
-.ad-augment-art--shatter { background-image: url("Art/Augment/shatter.png"); }
-.ad-augment-art--wildfire { background-image: url("Art/Augment/wildfire.png"); }
+/* 증강 그림은 본편 아이콘을 물들여 씀 */
+.ad-augment-art--chain { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/electric.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
+.ad-augment-art--conduct { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/eclipse-flare.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-augment-art--echo { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/double-ringed-orb.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
+.ad-augment-art--embers { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/small-fire.png"); -unity-background-image-tint-color: rgb(244, 119, 98); }
+.ad-augment-art--execute { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/diving-dagger.png"); -unity-background-image-tint-color: var(--ad-danger); }
+.ad-augment-art--greed { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/swap-bag.png"); -unity-background-image-tint-color: var(--ad-gold); }
+.ad-augment-art--haste { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/fast-forward-button.png"); -unity-background-image-tint-color: var(--ad-ink); }
+.ad-augment-art--interest { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/two-coins.png"); -unity-background-image-tint-color: var(--ad-gold); }
+.ad-augment-art--meteor { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/ringed-beam.png"); -unity-background-image-tint-color: rgb(244, 119, 98); }
+.ad-augment-art--overload { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/warlock-eye.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
+.ad-augment-art--permafrost { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/tension-snowflake.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-augment-art--reach { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/crosshair.png"); -unity-background-image-tint-color: var(--ad-ink); }
+.ad-augment-art--reserve { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/magic-shield.png"); -unity-background-image-tint-color: var(--ad-life); }
+.ad-augment-art--shatter { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/squib.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-augment-art--wildfire { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/fire-dash.png"); -unity-background-image-tint-color: rgb(244, 119, 98); }
 
 /* 유닛 기술 그림은 증강 그림을 같이 씀 */
-.ad-skill--fire { background-image: url("Art/Augment/embers.png"); }
-.ad-skill--flare { background-image: url("Art/Augment/execute.png"); }
-.ad-skill--ice { background-image: url("Art/Augment/permafrost.png"); }
-.ad-skill--frost { background-image: url("Art/Augment/shatter.png"); }
-.ad-skill--storm { background-image: url("Art/Augment/chain.png"); }
-.ad-skill--spark { background-image: url("Art/Augment/overload.png"); }
-.ad-skill--potion { background-image: url("Art/Augment/wildfire.png"); }
-.ad-skill--archive { background-image: url("Art/Augment/conduct.png"); }
-.ad-skill--gauntlet { background-image: url("Art/Augment/overload.png"); }
-.ad-skill--knight { background-image: url("Art/Augment/reserve.png"); }
-.ad-skill--witch { background-image: url("Art/Augment/permafrost.png"); }
-.ad-skill--ranger { background-image: url("Art/Augment/execute.png"); }
-.ad-skill--dancer { background-image: url("Art/Augment/meteor.png"); }
-.ad-skill--devil { background-image: url("Art/Augment/haste.png"); }
-.ad-skill--nyx { background-image: url("Art/Augment/greed.png"); }
-.ad-skill--vesper { background-image: url("Art/Augment/reserve.png"); }
-.ad-skill--neria { background-image: url("Art/Augment/conduct.png"); }
-.ad-skill--anuket { background-image: url("Art/Augment/execute.png"); }
-.ad-skill--silka { background-image: url("Art/Augment/echo.png"); }
+.ad-skill--fire { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/small-fire.png"); -unity-background-image-tint-color: rgb(244, 119, 98); }
+.ad-skill--flare { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/diving-dagger.png"); -unity-background-image-tint-color: var(--ad-danger); }
+.ad-skill--ice { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/tension-snowflake.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-skill--frost { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/squib.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-skill--storm { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/electric.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
+.ad-skill--spark { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/warlock-eye.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
+.ad-skill--potion { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/fire-dash.png"); -unity-background-image-tint-color: rgb(244, 119, 98); }
+.ad-skill--archive { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/eclipse-flare.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-skill--gauntlet { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/warlock-eye.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
+.ad-skill--knight { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/magic-shield.png"); -unity-background-image-tint-color: var(--ad-life); }
+.ad-skill--witch { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/tension-snowflake.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-skill--ranger { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/diving-dagger.png"); -unity-background-image-tint-color: var(--ad-danger); }
+.ad-skill--dancer { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/ringed-beam.png"); -unity-background-image-tint-color: rgb(244, 119, 98); }
+.ad-skill--devil { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/fast-forward-button.png"); -unity-background-image-tint-color: var(--ad-ink); }
+.ad-skill--nyx { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/swap-bag.png"); -unity-background-image-tint-color: var(--ad-gold); }
+.ad-skill--vesper { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/magic-shield.png"); -unity-background-image-tint-color: var(--ad-life); }
+.ad-skill--neria { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/eclipse-flare.png"); -unity-background-image-tint-color: rgb(147, 217, 236); }
+.ad-skill--anuket { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/diving-dagger.png"); -unity-background-image-tint-color: var(--ad-danger); }
+.ad-skill--silka { background-image: url("../Item/Assets/_Common/Sprite/game-icons.net/double-ringed-orb.png"); -unity-background-image-tint-color: rgb(195, 163, 255); }
