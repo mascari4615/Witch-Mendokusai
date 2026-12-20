@@ -75,7 +75,7 @@ namespace WitchMendokusai
 			lives.text = run.Lives.ToString();
 			lives.EnableInClassList("ad-chip__number--danger", run.Lives * 4 <= run.Content.Rules.MaxLives);
 			gold.text = run.Gold.ToString();
-			round.text = $"{Mathf.Max(1, isWave || run.IsOver ? run.Wave : run.Wave + 1)} / {run.FinalWave}";
+			round.text = $"{(run.Phase == AugmentDefensePhase.Build ? run.Wave + 1 : run.Wave)} / {run.FinalWave}";
 
 			int left = battle.Total - battle.Spawned + battle.Enemies.Count;
 			float ratio = isWave && battle.Total > 0 ? 1f - (left / (float)battle.Total) : 0f;

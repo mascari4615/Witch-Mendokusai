@@ -11,7 +11,7 @@ namespace WitchMendokusai
 		{
 			public Button Root;
 			public VisualElement Portrait;
-			public VisualElement Role;
+			public VisualElement Family;
 			public VisualElement Footprint;
 			public Label Cost;
 			public AugmentDefenseUnitDefinition Shown;
@@ -105,7 +105,7 @@ namespace WitchMendokusai
 					context.Session.TryBuy(index);
 			});
 			offer.Portrait = AugmentDefenseHudKit.Box(offer.Root, "ad-offer__portrait");
-			offer.Role = AugmentDefenseHudKit.Box(offer.Root, "ad-offer__role");
+			offer.Family = AugmentDefenseHudKit.Box(offer.Root, "ad-offer__family");
 			offer.Footprint = AugmentDefenseHudKit.Box(offer.Root, "ad-offer__footprint");
 			VisualElement price = AugmentDefenseHudKit.Box(offer.Root, "ad-offer__price");
 			AugmentDefenseHudKit.Icon(price, "coin").AddToClassList("ad-icon--small");
@@ -138,8 +138,8 @@ namespace WitchMendokusai
 			offer.Portrait.style.backgroundImage = new StyleBackground(context.Settings.UnitSprite(unit.Id));
 			offer.Cost.text = unit.Cost.ToString();
 			offer.Root.style.borderBottomColor = family;
-			offer.Role.Clear();
-			AugmentDefenseHudKit.Icon(offer.Role, AugmentDefenseHudKit.RoleIcon(unit.Attack)).style.unityBackgroundImageTintColor = family;
+			offer.Family.Clear();
+			AugmentDefenseHudKit.Icon(offer.Family, AugmentDefenseHudKit.FamilyIcon(unit.Family)).style.unityBackgroundImageTintColor = family;
 			DrawFootprint(offer.Footprint, unit.Cells, family);
 		}
 

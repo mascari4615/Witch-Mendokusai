@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
-	/// <summary>유닛 머리 위 표시. 별과 다음 기술까지 남은 공격 수</summary>
+	/// <summary>유닛 머리 위 표시. 별과 다음 기술까지 남은 공격 수. 합성한 유닛과 고른 유닛만, 다 띄우면 모인 유닛의 얼굴을 덮음</summary>
 	public sealed class AugmentDefenseActorLabels
 	{
 		private sealed class Tag
@@ -33,7 +33,8 @@ namespace WitchMendokusai
 				tag.IsSeen = false;
 			foreach (AugmentDefenseUnit unit in context.Run.Board.Units)
 			{
-				if (actors.TryGetUnitTop(unit.Id, out Vector3 _, out Vector3 head))
+				bool isWorthShowing = unit.Level > 1 || unit == context.Session.SelectedUnit;
+				if (isWorthShowing && actors.TryGetUnitTop(unit.Id, out Vector3 _, out Vector3 head))
 					Draw(unit, head, camera);
 			}
 
@@ -70,9 +71,9 @@ namespace WitchMendokusai
 		{
 			Tag tag = new() { Root = AugmentDefenseHudKit.Box(layer, "ad-label") };
 			VisualElement body = AugmentDefenseHudKit.Box(tag.Root, "ad-label__body");
-			VisualElement role = AugmentDefenseHudKit.Icon(body, AugmentDefenseHudKit.RoleIcon(unit.Definition.Attack));
-			role.AddToClassList("ad-icon--small");
-			role.style.unityBackgroundImageTintColor = context.Settings.Family(unit.Definition.Family);
+			VisualElement family = AugmentDefenseHudKit.Icon(body, AugmentDefenseHudKit.FamilyIcon(unit.Definition.Family));
+			family.AddToClassList("ad-icon--small");
+			family.style.unityBackgroundImageTintColor = context.Settings.Family(unit.Definition.Family);
 			tag.Stars = AugmentDefenseHudKit.Text(body, "ad-label__stars");
 			for (int i = 0; i < unit.Definition.Skill.Every; i++)
 				tag.Pips.Add(AugmentDefenseHudKit.Box(body, "ad-label__pip"));

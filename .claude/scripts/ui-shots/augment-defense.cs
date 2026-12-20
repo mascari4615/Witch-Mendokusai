@@ -3,12 +3,36 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UIElements;
 using WitchMendokusai;
-// Scenario: one step of an augment defense run. Args: enter, buy (hold a unit over a valid cell), step (do what the phase asks), state, menu, exit
+// Scenario: one step of an augment defense run. Args: hub (open the entry window at its NPC), hub-enter (pick this game and press start there), enter, buy (hold a unit over a valid cell), step (do what the phase asks), state, menu, exit
 if (EditorApplication.isPlaying == false) return "not playing";
 if (GameModeManager.TryGetExistingInstance(out GameModeManager modes) == false) return "no world";
 string arg = "__ARG__";
 if (arg == "enter") { modes.SetMode(GameMode.AugmentDefense); return "SHOWN entered"; }
+MinigameEntrySO entry = null;
+NPCObject host = null;
+foreach (NPCObject npc in UnityEngine.Object.FindObjectsByType<NPCObject>(FindObjectsInactive.Exclude))
+{
+	MinigameEntrySO found = npc.Data == null ? null : NPCUtil.GetMinigameEntries(npc.Data).Find(candidate => candidate.TargetGameMode == GameMode.AugmentDefense);
+	if (found != null) { entry = found; host = npc; }
+}
+if (arg == "hub")
+{
+	if (host == null) return "NO HOST NPC";
+	UnityEngine.Object.FindAnyObjectByType<UIManager>().NPC.SetPanel(NPCPanelType.Hub, host);
+	return "SHOWN hub at " + host.Data.Name;
+}
+if (arg == "hub-enter")
+{
+	VisualElement hub = UnityEngine.Object.FindAnyObjectByType<UIRoot>().ScreenLayer.Q(nameof(UIMinigameHubToolkit));
+	void Press(Button button) { using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled()) { submit.target = button; button.SendEvent(submit); } }
+	Button entryButton = hub.Query<Button>().ToList().Find(button => button.text == entry.Name);
+	if (entryButton == null) return "NO ENTRY BUTTON";
+	Press(entryButton);
+	Press(hub.Q<Button>("EnterButton"));
+	return "SHOWN pressed start, mode=" + modes.CurrentMode;
+}
 if (arg == "exit") { modes.SetMode(GameMode.Default); return "SHOWN left"; }
 AugmentDefenseModeController controller = AugmentDefenseModeController.Instance;
 AugmentDefenseSession session = controller.Session;

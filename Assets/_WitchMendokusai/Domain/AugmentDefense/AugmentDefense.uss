@@ -264,9 +264,11 @@
 }
 
 .ad-augments > .ad-augment-art {
-    width: 40px;
-    height: 40px;
-    margin: 1px 0 4px 6px;
+    width: 42px;
+    height: 42px;
+    margin: 0 0 6px 6px;
+    border-radius: 5px;
+    background-color: var(--ad-panel);
 }
 
 /* 왼쪽 줄 */
@@ -378,7 +380,7 @@
     background-repeat: no-repeat;
 }
 
-.ad-offer__role {
+.ad-offer__family {
     position: absolute;
     left: 3px;
     top: 3px;
@@ -390,7 +392,7 @@
     background-color: rgba(51, 45, 55, 0.86);
 }
 
-.ad-offer__role > .ad-icon {
+.ad-offer__family > .ad-icon {
     width: 15px;
     height: 15px;
 }

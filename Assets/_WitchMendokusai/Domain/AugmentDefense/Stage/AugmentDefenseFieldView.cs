@@ -78,18 +78,28 @@ namespace WitchMendokusai
 				Vector3 center = settings.ToStage(field, field.CenterOf(cell));
 				Rect area = new(center.x - (size / 2f), center.z - (size / 2f), size, size);
 				solid.Pen.Floor(area, settings.FloorLevels.y, settings.Road);
-				DrawRoadEdge(cell, -1, 0, new Rect(area.xMin - edge, area.yMin - edge, edge, size + (edge * 2f)));
-				DrawRoadEdge(cell, 1, 0, new Rect(area.xMax, area.yMin - edge, edge, size + (edge * 2f)));
-				DrawRoadEdge(cell, 0, -1, new Rect(area.xMin - edge, area.yMax, size + (edge * 2f), edge));
-				DrawRoadEdge(cell, 0, 1, new Rect(area.xMin - edge, area.yMin - edge, size + (edge * 2f), edge));
+				// 바깥으로 꺾이는 모서리에서만 선을 테두리 굵기만큼 늘림. 다 늘리면 안으로 꺾이는 곳에서 길 위로 삐져나옴
+				float left = IsCurb(cell, -1, 0) ? edge : 0f;
+				float right = IsCurb(cell, 1, 0) ? edge : 0f;
+				float back = IsCurb(cell, 0, -1) ? edge : 0f;
+				float front = IsCurb(cell, 0, 1) ? edge : 0f;
+				DrawRoadEdge(left, new Rect(area.xMin - edge, area.yMin - front, edge, size + front + back));
+				DrawRoadEdge(right, new Rect(area.xMax, area.yMin - front, edge, size + front + back));
+				DrawRoadEdge(back, new Rect(area.xMin - left, area.yMax, size + left + right, edge));
+				DrawRoadEdge(front, new Rect(area.xMin - left, area.yMin - edge, size + left + right, edge));
 			}
 		}
 
-		private void DrawRoadEdge(AugmentDefenseCell cell, int columnStep, int rowStep, Rect area)
+		// 전장 밖으로 이어지는 쪽 (들어오는 길, 결계) 은 트여 있음
+		private bool IsCurb(AugmentDefenseCell cell, int columnStep, int rowStep)
 		{
-			// 전장 밖으로 이어지는 쪽 (들어오는 길, 결계) 은 트여 있음
 			AugmentDefenseCell beside = new(cell.Column + columnStep, cell.Row + rowStep);
-			if (field.Contains(beside) == false || field.IsRoad(beside))
+			return field.Contains(beside) && field.IsRoad(beside) == false;
+		}
+
+		private void DrawRoadEdge(float width, Rect area)
+		{
+			if (width <= 0f)
 				return;
 			Bounds bounds = new();
 			bounds.SetMinMax(new Vector3(area.xMin, 0f, area.yMin), new Vector3(area.xMax, settings.FloorLevels.y * 2f, area.yMax));
@@ -108,7 +118,7 @@ namespace WitchMendokusai
 			}
 		}
 
-		// 길 끝의 결계 문. 여덟모 받침, 세운 고리, 가운데 보석
+		// 길 끝의 결계. 여덟모 받침 위에 눕힌 고리와 가운데 보석. 배치할 때 바로 위에서 보므로 어느 각도에서든 같은 모양이게 눕힘
 		private void DrawGate()
 		{
 			const int SIDES = 28;
@@ -116,27 +126,22 @@ namespace WitchMendokusai
 			Vector3 center = settings.ToStage(field, field.Exit) + (Vector3.forward * settings.GateInset);
 			float radius = settings.GateRadius;
 			solid.Pen.Prism(center, radius * 1.3f, radius * 1.05f, radius * 0.45f, 8, settings.Shade(settings.GateStone));
-			CastShadow(shadow.Pen, settings, new Bounds(center + (Vector3.up * radius), new Vector3(radius * 1.6f, radius * 2f, radius * 0.4f)));
+			CastShadow(shadow.Pen, settings, new Bounds(center + (Vector3.up * radius * 0.4f), new Vector3(radius * 1.8f, radius * 0.8f, radius * 1.8f)));
 
-			Vector3 middle = center + (Vector3.up * radius * 1.35f);
-			Vector3 depth = Vector3.forward * radius * 0.12f;
+			Vector3 rim = center + (Vector3.up * radius * 0.8f);
+			Vector3 depth = Vector3.up * radius * 0.35f;
 			Func<Vector3, Color> shade = settings.Shade(settings.GateRing);
 			for (int i = 0; i < SIDES; i++)
 			{
-				Vector3 here = Upright(i, SIDES) * radius;
-				Vector3 next = Upright(i + 1, SIDES) * radius;
-				solid.Pen.Quad(middle + here - depth, middle + next - depth, middle + (next * INNER) - depth, middle + (here * INNER) - depth, shade(Vector3.up));
-				solid.Pen.Quad(middle + here - depth, middle + here + depth, middle + next + depth, middle + next - depth, shade(here.normalized));
-				solid.Pen.Quad(middle + (here * INNER) - depth, middle + (here * INNER) + depth, middle + (next * INNER) + depth, middle + (next * INNER) - depth, shade(-here.normalized));
-				solid.Pen.Line(middle + here - depth, middle + next - depth, settings.Ink);
+				Vector3 here = AugmentDefenseMeshPen.Direction(Mathf.PI * 2f * i / SIDES) * radius;
+				Vector3 next = AugmentDefenseMeshPen.Direction(Mathf.PI * 2f * (i + 1) / SIDES) * radius;
+				solid.Pen.Quad(rim + here, rim + next, rim + (next * INNER), rim + (here * INNER), shade(Vector3.up));
+				solid.Pen.Quad(rim + here, rim + here - depth, rim + next - depth, rim + next, shade(here.normalized));
+				solid.Pen.Quad(rim + (here * INNER), rim + (here * INNER) - depth, rim + (next * INNER) - depth, rim + (next * INNER), shade(-here.normalized));
+				solid.Pen.Line(rim + here, rim + next, settings.Ink);
+				solid.Pen.Line(rim + (here * INNER), rim + (next * INNER), settings.Ink);
 			}
-			solid.Pen.Gem(middle, radius * 0.3f, radius * 0.42f, settings.Shade(settings.GateCore));
-		}
-
-		private static Vector3 Upright(int index, int sides)
-		{
-			float angle = Mathf.PI * 2f * index / sides;
-			return new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+			solid.Pen.Gem(rim + (Vector3.up * radius * 0.2f), radius * 0.36f, radius * 0.5f, settings.Shade(settings.GateCore));
 		}
 
 		private void DrawBlock(AugmentDefenseCourtyardBlock block)

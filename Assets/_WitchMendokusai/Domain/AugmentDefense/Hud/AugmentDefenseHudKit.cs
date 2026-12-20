@@ -70,16 +70,6 @@ namespace WitchMendokusai
 
 		public static string FamilyIcon(AugmentDefenseFamily family) => family.ToString().ToLowerInvariant();
 
-		/// <summary>공격 방식을 알리는 작은 그림</summary>
-		public static string RoleIcon(AugmentDefenseAttackKind attack) => attack switch
-		{
-			AugmentDefenseAttackKind.Fire => "fire",
-			AugmentDefenseAttackKind.Ice => "ice",
-			AugmentDefenseAttackKind.Frost => "wave",
-			AugmentDefenseAttackKind.Storm => "storm",
-			_ => "target",
-		};
-
 		public static VisualElement AugmentArt(VisualElement parent, AugmentDefenseAugmentKind kind)
 		{
 			VisualElement art = Box(parent, "ad-augment-art");
