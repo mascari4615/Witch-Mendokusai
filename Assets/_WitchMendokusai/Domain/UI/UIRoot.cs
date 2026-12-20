@@ -148,8 +148,6 @@ namespace WitchMendokusai
 			gameObject.AddComponent<QuickMenuView>().Style = quickMenuStyle;
 			// 마을 NPC 머리 위 퀘스트 표식과 발밑 이름표 (옛 SpriteRenderer 표식 대체, 2026-11-23)
 			gameObject.AddComponent<NPCNameplateView>().Settings = npcNameplateSettings;
-			// 왼쪽 아래 체력 묶음 (옛 uGUI 막대 대체)
-			gameObject.AddComponent<PlayerVitalsHudBinder>();
 			CapturePermanentComponents();
 		}
 

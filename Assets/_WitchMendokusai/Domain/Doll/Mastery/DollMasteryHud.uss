@@ -1,6 +1,6 @@
 /* 던전 숙련 막대 HUD (DollMasteryHud). 왼쪽 아래 인물 체력 띠 위, 인물 이름 바로 위 한 줄 (사용자 2026-11-23 00:26 '하단바 너무 시야를 잡아먹어')
    크기: 자리는 그대로, 아이콘과 보석을 키우고 어두운 바탕판 (사용자 06:55 '방향은 OK, 이것보다는 잘 보여야')
-   자리: 체력 묶음 (PlayerVitalsHud) 의 왼쪽 끝과 맞추고 초상 바로 위
+   자리: 1920x1080 실측으로 체력 띠 왼쪽 끝 (인물 얼굴 칸) 과 맞춤. 체력 띠는 uGUI 라 해상도마다 다시 볼 것
    구조: .wm-mastery > __side (막대 하나) > __icon (막대 색으로 물든 흰 아이콘), __pip x 문턱 (45도 작은 마름모)
                      > __separator (막대 사이 점)
    상태: __side--ready (찼음) + --pulse (맥박 켜짐), --dim (확정 반대쪽). __pip--filled, --pop (먹은 칸 튐), __icon--flash */
@@ -16,8 +16,8 @@
     --wm-mastery-pulse-milliseconds: 420;
 
     position: absolute;
-    left: 28px;
-    bottom: 132px;
+    left: 88px;
+    bottom: 98px;
     flex-direction: row;
     align-items: center;
     padding: 4px 10px 4px 6px;

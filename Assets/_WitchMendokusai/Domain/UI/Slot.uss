@@ -9,7 +9,6 @@
 @import url("../Dungeon/Card/SkillTree/SkillTree.uss");
 @import url("../Dungeon/Card/UI/DeckTreeFullscreen.uss");
 @import url("../Doll/Mastery/DollMasteryHud.uss");
-@import url("../Doll/Vitals/PlayerVitalsHud.uss");
 
 .wm-item-grid {
     flex-direction: row;
