@@ -8,17 +8,18 @@ namespace WitchMendokusai
 	/// <summary>편성과 작전. 왼쪽에서 선수를 고르고, 가운데 자리에 놓고, 오른쪽에서 작전을 짬</summary>
 	public sealed class LeagueSquadPage : ILeagueClubPage
 	{
-		private const int THRESHOLD_STEP = 5;
 		private const int MAX_PERCENT = 100;
 
 		private readonly LeagueClubView view;
 		private readonly LeagueClub club;
+		private readonly int thresholdStep;
 		private string selectedKey;
 
-		public LeagueSquadPage(LeagueClubView view, LeagueClub club)
+		public LeagueSquadPage(LeagueClubView view, LeagueClub club, int thresholdStep)
 		{
 			this.view = view;
 			this.club = club;
+			this.thresholdStep = thresholdStep;
 			selectedKey = club.State.Lineup[0].FighterKey;
 		}
 
@@ -137,9 +138,9 @@ namespace WitchMendokusai
 			bool usesThreshold = LeagueText.UsesThreshold(row.Condition);
 			VisualElement threshold = LeagueUI.Part(line, "wm-league-plan__threshold");
 			threshold.style.visibility = usesThreshold ? Visibility.Visible : Visibility.Hidden;
-			view.AddAction(threshold, $"less-{index}", "-", () => row.Threshold = Math.Max(0, row.Threshold - THRESHOLD_STEP), usesThreshold, "wm-league-button--small");
+			view.AddAction(threshold, $"less-{index}", "-", () => row.Threshold = Math.Max(0, row.Threshold - thresholdStep), usesThreshold, "wm-league-button--small");
 			LeagueUI.Text(threshold, $"{row.Threshold}%", "wm-league-plan__percent");
-			view.AddAction(threshold, $"more-{index}", "+", () => row.Threshold = Math.Min(MAX_PERCENT, row.Threshold + THRESHOLD_STEP), usesThreshold, "wm-league-button--small");
+			view.AddAction(threshold, $"more-{index}", "+", () => row.Threshold = Math.Min(MAX_PERCENT, row.Threshold + thresholdStep), usesThreshold, "wm-league-button--small");
 
 			AddCycle(line, $"skill-{index}", fighter.Skills[row.SkillIndex].Name, () => row.SkillIndex = (row.SkillIndex + 1) % fighter.Skills.Count, "wm-league-plan__skill");
 			AddCycle(line, $"target-{index}", LeagueText.Of(row.Target, fighter.Skills[row.SkillIndex]), () => row.Target = Next(row.Target), "wm-league-plan__target");

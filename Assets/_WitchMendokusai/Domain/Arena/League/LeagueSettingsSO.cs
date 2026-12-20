@@ -102,6 +102,7 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("발에서 피해 숫자까지")] public float NumberHeight { get; private set; } = 1.1f;
 		[field: SerializeField, Min(1)] public int NumberMilliseconds { get; private set; } = 900;
 		[field: SerializeField, Tooltip("속도 단추가 도는 배속")] public List<float> Speeds { get; private set; } = new() { 1f, 2f, 4f };
+		[field: SerializeField, Range(1, 100), Tooltip("작전 조건의 체력 기준을 한 번에 바꾸는 폭 (%)")] public int PlanThresholdStep { get; private set; } = 5;
 		[field: SerializeField, Min(0f)] public float FocusOverlapTolerance { get; private set; } = 6f;
 		[field: SerializeField, Min(0f)] public float FocusAcrossWeight { get; private set; } = 2f;
 	}

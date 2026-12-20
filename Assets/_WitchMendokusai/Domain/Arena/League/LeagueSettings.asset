@@ -203,5 +203,6 @@ MonoBehaviour:
     - 1
     - 2
     - 4
+    <PlanThresholdStep>k__BackingField: 5
     <FocusOverlapTolerance>k__BackingField: 6
     <FocusAcrossWeight>k__BackingField: 2

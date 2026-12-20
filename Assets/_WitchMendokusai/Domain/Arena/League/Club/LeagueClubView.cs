@@ -34,7 +34,7 @@ namespace WitchMendokusai
 			pages = new Dictionary<LeagueClubTab, ILeagueClubPage>
 			{
 				[LeagueClubTab.Home] = new LeagueHomePage(this, club),
-				[LeagueClubTab.Squad] = new LeagueSquadPage(this, club),
+				[LeagueClubTab.Squad] = new LeagueSquadPage(this, club, settings.PlanThresholdStep),
 				[LeagueClubTab.Training] = new LeagueTrainingPage(this, club),
 				[LeagueClubTab.Scout] = new LeagueScoutPage(this, club),
 				[LeagueClubTab.Season] = new LeagueSeasonPage(club),
