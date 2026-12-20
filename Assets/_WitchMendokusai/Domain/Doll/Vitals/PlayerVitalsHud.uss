@@ -1,0 +1,202 @@
+/* 왼쪽 아래 체력 묶음 (PlayerVitalsHud). 마을과 던전 공용
+   마감: 얇은 선. 테를 두른 판 없이 초승달이 초상을 감싸고 띠 두 줄만
+   값은 패널 기준 세로 800 (1080 값 x 0.7407)
+   구조: .wm-vitals
+           __portrait > __mask (원) > __face, __hurt (맞은 순간 붉은 덮개)
+                      > __crescent (한쪽 테두리만 두꺼운 원)
+           __body > __row (__level-mark, __level, __health, __health-max)
+                  > __track--health > __trail (늦게 줄어듦), __fill
+                  > __track--exp > __fill
+   상태: --hit (맞은 순간), --low (체력 낮음) */
+
+.wm-vitals {
+    --wm-vitals-health: rgb(255, 92, 108);
+    --wm-vitals-health-low: rgb(255, 62, 48);
+    --wm-vitals-trail: rgb(255, 232, 214);
+    --wm-vitals-exp: rgb(255, 208, 112);
+    --wm-vitals-moon: rgb(255, 226, 160);
+    --wm-vitals-track: rgba(13, 12, 20, 0.82);
+    --wm-vitals-text: rgb(255, 255, 255);
+    --wm-vitals-text-quiet: rgba(255, 255, 255, 0.78);
+    /* 코드가 읽는 값: 맞은 표시를 켜 둔 시간, 체력 낮음 비율 */
+    --wm-vitals-hit-milliseconds: 70;
+    --wm-vitals-low-ratio: 0.3;
+
+    position: absolute;
+    left: 28px;
+    bottom: 30px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.wm-vitals__portrait {
+    width: 92px;
+    height: 92px;
+    margin-right: 14px;
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.4s;
+    transition-timing-function: ease-out-elastic;
+}
+
+.wm-vitals--hit .wm-vitals__portrait {
+    translate: -7px 3px;
+    transition-duration: 0s;
+}
+
+.wm-vitals__mask {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    right: 4px;
+    bottom: 4px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: rgb(44, 36, 56);
+}
+
+.wm-vitals__face {
+    position: absolute;
+    left: -4%;
+    top: -2%;
+    width: 108%;
+    height: 108%;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.wm-vitals__hurt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(255, 48, 56);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.35s;
+}
+
+.wm-vitals--hit .wm-vitals__hurt {
+    opacity: 0.6;
+    transition-duration: 0s;
+}
+
+/* 왼쪽 테두리만 두꺼운 원은 양 끝이 가늘어져 초승달이 됨 */
+.wm-vitals__crescent {
+    position: absolute;
+    left: -3px;
+    top: 0;
+    right: 3px;
+    bottom: 0;
+    border-radius: 50%;
+    border-left-width: 8px;
+    border-left-color: var(--wm-vitals-moon);
+    rotate: -38deg;
+    transition-property: border-left-color;
+    transition-duration: 0.25s;
+}
+
+.wm-vitals--low .wm-vitals__crescent {
+    border-left-color: var(--wm-vitals-health-low);
+}
+
+.wm-vitals__body {
+    width: 252px;
+    padding-bottom: 10px;
+}
+
+.wm-vitals__row {
+    flex-direction: row;
+    align-items: flex-end;
+    margin-bottom: 5px;
+}
+
+.wm-vitals__level-mark,
+.wm-vitals__level,
+.wm-vitals__health,
+.wm-vitals__health-max {
+    margin: 0;
+    padding: 0;
+    color: var(--wm-vitals-text);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    -unity-text-align: lower-left;
+}
+
+.wm-vitals__level-mark {
+    font-size: 13px;
+    color: var(--wm-vitals-text-quiet);
+    -unity-font-definition: var(--wm-font);
+    margin: 0 4px 1px 0;
+}
+
+.wm-vitals__level {
+    font-size: 17px;
+    flex-grow: 1;
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-vitals__health {
+    font-size: 23px;
+    -unity-font-definition: var(--wm-font-bold);
+    margin-bottom: -2px;
+}
+
+.wm-vitals__health-max {
+    font-size: 14px;
+    color: var(--wm-vitals-text-quiet);
+    -unity-font-definition: var(--wm-font);
+    margin: 0 0 1px 5px;
+}
+
+.wm-vitals--low .wm-vitals__health {
+    color: rgb(255, 150, 136);
+}
+
+.wm-vitals__track {
+    background-color: var(--wm-vitals-track);
+    overflow: hidden;
+}
+
+.wm-vitals__track--health {
+    height: 8px;
+}
+
+.wm-vitals__track--exp {
+    height: 3px;
+    margin-top: 4px;
+}
+
+.wm-vitals__trail,
+.wm-vitals__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transition-property: width;
+}
+
+.wm-vitals__fill {
+    background-color: var(--wm-vitals-health);
+    transition-duration: 0.08s;
+}
+
+/* 잃은 만큼 잠깐 남았다가 줄어듦 */
+.wm-vitals__trail {
+    background-color: var(--wm-vitals-trail);
+    transition-delay: 0.3s;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-in-out;
+}
+
+.wm-vitals--low .wm-vitals__fill {
+    background-color: var(--wm-vitals-health-low);
+}
+
+.wm-vitals .wm-vitals__track--exp .wm-vitals__fill {
+    background-color: var(--wm-vitals-exp);
+    transition-duration: 0.2s;
+}
+
+.wm-vitals .wm-vitals__track--exp .wm-vitals__fill--reset {
+    transition-duration: 0s;
+}
