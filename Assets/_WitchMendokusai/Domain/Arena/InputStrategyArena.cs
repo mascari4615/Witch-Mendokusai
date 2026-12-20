@@ -4,14 +4,8 @@ using System.Collections.Generic;
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 투기장 관전 입력 전략 (TASK-WM-165 item9). InputStrategyWorld 미러지만 *교체* 의미:
-	/// 플레이어 전투/이동 이벤트를 전부 제거(관전자는 조작 X) + 카메라 조작만 유지.
-	/// ArenaModeController 가 GameMode.Arena 진입 시 SetInputStrategy(new InputStrategyArena()),
-	/// 이탈 시 new InputStrategyWorld() 로 복귀. 씬 단위(InputStrategySelector)가 아닌 모드 단위 스왑.
-	/// v1 관전 = **고정 카메라뷰** — Move / CameraRotate / Look **전 축**을 IsSpectating 으로 차단한다
-	/// (사유는 AxisReturnConditions 주석: 플레이어 카메라 리그 결합 회피). 남는 조작은 줌·모드토글·시점토글·나가기뿐.
-	/// ⚠ 예전 이 줄은 「시점(CameraRotate/Look)은 유지」라고 적혀 있었다 — 설계가 바뀐 뒤에도 요약만 남아
-	///   코드와 반대말을 하고 있었다. 여기 룰은 「주석이 계약처럼 읽히는 곳부터 의심하라」다.
+	/// 투기장 입력. 플레이어의 이동과 전투와 본편 창 단축키를 막고, 카메라 줌과 시점 전환, 취소만 남김.
+	/// 들어갈 때와 나갈 때 <see cref="ArenaModeController"/> 가 바꿔 끼움
 	/// </summary>
 	public class InputStrategyArena : InputStrategyBase
 	{
@@ -24,6 +18,18 @@ namespace WitchMendokusai
 			this.cameraManager = cameraManager;
 			this.back = back;
 		}
+
+		// 본편 창은 투기장이 여는 동안 가려져 있어, 열리면 보이지 않는 채로 취소 키를 가져감
+		private static readonly HashSet<InputEventType> BLOCKED_WINDOW_KEYS = new()
+		{
+			InputEventType.Status,
+			InputEventType.Inventory,
+			InputEventType.QuestToggle,
+			InputEventType.DollToggle,
+			InputEventType.MagicBookToggle,
+		};
+
+		public override bool BlocksComponentEvent(InputEventType eventType) => BLOCKED_WINDOW_KEYS.Contains(eventType);
 
 		private List<InputRegisterData> _inputRegisterDataList;
 		public override List<InputRegisterData> InputRegisterDataList
@@ -47,7 +53,7 @@ namespace WitchMendokusai
 						),
 						#endregion
 
-						#region UI (취소 = 열린 창 닫기, 없으면 투기장 나가기)
+						#region UI
 						// 뜻은 LeagueDirector.Back 이 정함
 						new(
 							InputEventType.Cancel,

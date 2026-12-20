@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,13 +9,11 @@ namespace WitchMendokusai
 	/// <summary>관전 화면. 이름표, 행동 순서, 사건 한 줄, 재생 단추, 결과 판. 판을 열 때 만들고 닫을 때 Dispose</summary>
 	public sealed class LeagueHudView : IDisposable
 	{
-		private const string NAV_CLASS = "wm-league-nav";
-
 		private readonly LeagueHudSettings settings;
 		private readonly LeagueStage stage;
 		private readonly LeagueMatchRecord record;
-		private readonly VisualElement root;
-		private readonly VisualElement canvas;
+		private readonly LeagueScreen screen;
+		private readonly string resultNote;
 		private readonly VisualElement world;
 		private readonly List<LeagueFighterPlate> plates = new();
 		private readonly VisualElement turnOrder;
@@ -24,32 +23,22 @@ namespace WitchMendokusai
 		private readonly Button pauseButton;
 		private readonly Button speedButton;
 		private readonly VisualElement result;
-		private readonly MenuFocus focus;
 		private int speedIndex;
 
 		public event Action ReplayRequested = delegate { };
+		public event Action ReviewRequested = delegate { };
 		public event Action LeaveRequested = delegate { };
 
-		public LeagueHudView(UIRoot uiRoot, LeagueHudSettings settings, LeagueStage stage, LeagueMatchRecord record, string homeName, string awayName)
+		/// <param name="resultNote">결과 판에서 승패 아래에 붙는 한 줄 (보상이나 연습 경기 표시)</param>
+		public LeagueHudView(FullScreenFrame frame, LeagueHudSettings settings, LeagueStage stage, LeagueMatchRecord record, string homeName, string awayName, string resultNote)
 		{
 			this.settings = settings;
 			this.stage = stage;
 			this.record = record;
+			this.resultNote = resultNote;
 
-			root = new VisualElement { name = nameof(LeagueHudView), pickingMode = PickingMode.Ignore };
-			root.AddToClassList("wm-fullmenu-palette");
-			root.AddToClassList("wm-league");
-			foreach (StyleSheet style in settings.Styles)
-			{
-				root.styleSheets.Add(style);
-			}
-			canvas = LeagueUI.Part(root, "wm-league__canvas");
-			root.RegisterCallback<GeometryChangedEvent>(_ => MenuStage.Fit(root, canvas, settings.ReferenceHeight, settings.MinimumWidth));
-			focus = new MenuFocus(root, NAV_CLASS, () => root.panel != null, () => settings.FocusOverlapTolerance, () => settings.FocusAcrossWeight)
-			{
-				FocusFirst = FocusFirst,
-			};
-
+			screen = new LeagueScreen(frame, settings, nameof(LeagueHudView), false);
+			VisualElement canvas = screen.Canvas;
 			world = LeagueUI.Part(canvas, "wm-league__world");
 			VisualElement header = LeagueUI.Part(canvas, "wm-league-header");
 			LeagueUI.Text(header, homeName, "wm-league-header__team", "wm-league--home");
@@ -60,10 +49,10 @@ namespace WitchMendokusai
 			VisualElement footer = LeagueUI.Part(canvas, "wm-league-footer");
 			caption = LeagueUI.Text(footer, "경기 준비", "wm-league-caption");
 			controls = LeagueUI.Part(footer, "wm-league-controls");
-			pauseButton = AddButton(controls, string.Empty, TogglePause);
-			speedButton = AddButton(controls, string.Empty, CycleSpeed);
-			AddButton(controls, "결과 보기", stage.SkipToEnd);
-			AddButton(controls, "나가기", () => LeaveRequested());
+			pauseButton = screen.AddButton(controls, "pause", string.Empty, TogglePause);
+			speedButton = screen.AddButton(controls, "speed", string.Empty, CycleSpeed);
+			screen.AddButton(controls, "skip", "결과로 건너뛰기", SkipToEnd);
+			screen.AddButton(controls, "leave", "팀으로", () => LeaveRequested());
 
 			result = LeagueUI.Part(canvas, "wm-league-result");
 			result.style.display = DisplayStyle.None;
@@ -81,7 +70,7 @@ namespace WitchMendokusai
 			stage.EventStarted += OnEventStarted;
 			stage.EventLanded += OnEventLanded;
 			stage.Finished += ShowResult;
-			uiRoot.ModeHudLayer.Add(root);
+			screen.Focus.FocusLater(pauseButton);
 		}
 
 		public void Dispose()
@@ -89,13 +78,13 @@ namespace WitchMendokusai
 			stage.EventStarted -= OnEventStarted;
 			stage.EventLanded -= OnEventLanded;
 			stage.Finished -= ShowResult;
-			root.RemoveFromHierarchy();
+			screen.Dispose();
 		}
 
 		/// <summary>카메라가 움직인 뒤 이름표를 선수 머리 위로</summary>
 		public void FollowFighters(Camera camera)
 		{
-			if (root.panel == null)
+			if (screen.Panel == null)
 			{
 				return;
 			}
@@ -107,17 +96,10 @@ namespace WitchMendokusai
 
 		private void PlaceAt(VisualElement element, Vector3 worldPosition, Camera camera)
 		{
-			Vector2 panelPosition = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, worldPosition, camera);
-			Vector2 local = canvas.WorldToLocal(panelPosition);
+			Vector2 panelPosition = RuntimePanelUtils.CameraTransformWorldToPanel(screen.Panel, worldPosition, camera);
+			Vector2 local = screen.Canvas.WorldToLocal(panelPosition);
 			element.style.left = local.x;
 			element.style.top = local.y;
-		}
-
-		private Button AddButton(VisualElement parent, string text, Action clicked)
-		{
-			Button button = LeagueUI.Button(parent, text, clicked);
-			focus.Register(button);
-			return button;
 		}
 
 		private void OnEventStarted(LeagueMatchEvent matchEvent)
@@ -150,10 +132,12 @@ namespace WitchMendokusai
 				plates[i].Show(fighters[i]);
 			}
 			turnOrder.Clear();
-			foreach (int fighterId in order)
+			LeagueUI.Text(turnOrder, "다음 차례", "wm-league-order__title");
+			for (int i = 0; i < order.Count; i++)
 			{
-				LeagueUI.Text(turnOrder, record.EntryOf(fighterId).Fighter.Name, "wm-league-order__chip",
-					record.IsHome(fighterId) ? "wm-league--home" : "wm-league--away");
+				Label chip = LeagueUI.Text(turnOrder, record.EntryOf(order[i]).Fighter.Name, "wm-league-order__chip",
+					record.IsHome(order[i]) ? "wm-league--home" : "wm-league--away");
+				chip.EnableInClassList("wm-league-order__chip--next", i == 0);
 			}
 		}
 
@@ -172,6 +156,13 @@ namespace WitchMendokusai
 			RefreshControls();
 		}
 
+		// 멈춰 둔 채 건너뛰면 정지도 풀림
+		private void SkipToEnd()
+		{
+			stage.SkipToEnd();
+			RefreshControls();
+		}
+
 		private void CycleSpeed()
 		{
 			speedIndex = (speedIndex + 1) % settings.Speeds.Count;
@@ -182,7 +173,7 @@ namespace WitchMendokusai
 		private void RefreshControls()
 		{
 			pauseButton.text = stage.IsPaused ? "계속" : "일시 정지";
-			speedButton.text = $"{settings.Speeds[speedIndex]:0.#}배속";
+			speedButton.text = $"속도 {settings.Speeds[speedIndex]:0.#}배";
 		}
 
 		private void ShowResult()
@@ -194,7 +185,7 @@ namespace WitchMendokusai
 			result.style.display = DisplayStyle.Flex;
 
 			LeagueUI.Text(result, LeagueText.OutcomeTitle(record.Outcome), "wm-league-result__title");
-			LeagueUI.Text(result, $"행동 {record.ActionCount}번", "wm-league-result__sub");
+			LeagueUI.Text(result, $"행동 {record.ActionCount}번, {resultNote}", "wm-league-result__sub");
 			VisualElement table = LeagueUI.Part(result, "wm-league-result__table");
 			AddRow(table, "wm-league-result__head", "선수", "준 피해", "받은 피해", "회복", "기술", "남은 체력");
 			foreach (LeagueFighterResult fighter in LeagueMatchSummary.Summarize(record))
@@ -205,30 +196,25 @@ namespace WitchMendokusai
 					$"{fighter.SkillsUsed}번", fighter.RemainingHealth.ToString());
 			}
 
+			if (record.Events.Any(matchEvent => matchEvent.Kind == LeagueEventKind.StatusDamage))
+			{
+				LeagueUI.Text(result, "화상과 중독으로 준 피해는 받은 피해에만 셈", "wm-league-hint");
+			}
+
 			VisualElement buttons = LeagueUI.Part(result, "wm-league-result__buttons");
-			AddButton(buttons, "다시 보기", () => ReplayRequested());
-			AddButton(buttons, "나가기", () => LeaveRequested());
-			focus.FocusWhenReady();
+			Button review = screen.AddButton(buttons, "review", "복기", () => ReviewRequested());
+			screen.AddButton(buttons, "replay", "다시 보기", () => ReplayRequested());
+			screen.AddButton(buttons, "back", "팀으로", () => LeaveRequested());
+			screen.Focus.FocusLater(review);
 		}
 
 		private static void AddRow(VisualElement table, string rowClass, params string[] cells)
 		{
 			VisualElement row = LeagueUI.Part(table, "wm-league-result__row", rowClass);
-			foreach (string cell in cells)
+			for (int i = 0; i < cells.Length; i++)
 			{
-				LeagueUI.Text(row, cell, "wm-league-result__cell");
+				LeagueUI.Text(row, cells[i], "wm-league-result__cell").EnableInClassList("wm-league-result__cell--name", i == 0);
 			}
-		}
-
-		private bool FocusFirst()
-		{
-			List<VisualElement> candidates = focus.Collect();
-			if (candidates.Count == 0)
-			{
-				return false;
-			}
-			candidates[0].Focus();
-			return true;
 		}
 	}
 }

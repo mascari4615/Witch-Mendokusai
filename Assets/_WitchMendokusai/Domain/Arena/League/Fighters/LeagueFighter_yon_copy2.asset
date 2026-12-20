@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8b1b6adb8044e993d549c602d1fdaf, type: 3}
+  m_Name: LeagueFighter_yon_copy2
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.LeagueFighterSO
+  <Key>k__BackingField: yon_copy2
+  <Fighter>k__BackingField:
+    Name: "복제 욘 2호"
+    Element: 0
+    Role: 2
+    MaxHealth: 112
+    Attack: 16
+    Defense: 18
+    Speed: 14
+    Status: 0
+    Skills:
+    - Name: "따뜻한 약차"
+      Effect: 4
+      Cost: 1
+      Multiplier: 1
+      Amount: 34
+      SelfAmount: 17
+      ShieldsSelf: 0
+    - Name: "땀 빼기"
+      Effect: 5
+      Cost: 1
+      Multiplier: 1
+      Amount: 0
+      SelfAmount: 0
+      ShieldsSelf: 0
+  <DefaultPlan>k__BackingField:
+    Rows:
+    - SkillIndex: 0
+      Condition: 1
+      Threshold: 65
+      Target: 0
+    - SkillIndex: 1
+      Condition: 5
+      Threshold: 50
+      Target: 0
+    BasicTarget: 0
+  <RecruitCost>k__BackingField: 35
+  <AvatarModelId>k__BackingField: yon_chibi

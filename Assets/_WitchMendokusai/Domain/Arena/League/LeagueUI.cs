@@ -31,6 +31,16 @@ namespace WitchMendokusai
 			return button;
 		}
 
+		/// <summary>세로 스크롤. 포커스가 옮겨 가면 그 칸이 보이게 따라 움직임</summary>
+		public static ScrollView Scroll(VisualElement parent, params string[] classes)
+		{
+			ScrollView scroll = new(ScrollViewMode.Vertical) { focusable = false };
+			scroll.RegisterCallback<FocusInEvent>(evt => scroll.ScrollTo((VisualElement)evt.target));
+			AddClasses(scroll, classes);
+			parent.Add(scroll);
+			return scroll;
+		}
+
 		public static string ElementClass(LeagueElement element) => element switch
 		{
 			LeagueElement.Fire => "wm-league-element--fire",

@@ -83,7 +83,8 @@ namespace WitchMendokusai
 		/// <summary>남은 사건을 건너뛰고 마지막 장면으로</summary>
 		public void SkipToEnd()
 		{
-			if (IsRunning == false)
+			int lastIndex = record.Events.Count - 1;
+			if (IsRunning == false || eventIndex == lastIndex)
 			{
 				return;
 			}
@@ -92,7 +93,7 @@ namespace WitchMendokusai
 			{
 				actor.ReturnHome();
 			}
-			eventIndex = record.Events.Count - 2;
+			eventIndex = lastIndex - 1;
 			StartNextEvent();
 		}
 
@@ -192,20 +193,28 @@ namespace WitchMendokusai
 					actors[current.ActorId].Strike();
 					actors[current.TargetId].ReactToHit(settings.ActionSeconds);
 					PlayEffect(settings.HitEffect, actors[current.TargetId]);
+					CombatSfx.Play(current.HasAdvantage ? CombatSfxEvent.CriticalHit : CombatSfxEvent.MonsterHit);
 					break;
 				case LeagueEventKind.StatusDamage:
 					actors[current.TargetId].ReactToHit(settings.StatusSeconds);
 					break;
 				case LeagueEventKind.Support:
 					PlayEffect(settings.SupportEffect, actors[current.TargetId]);
+					CombatSfx.Play(CombatSfxEvent.Heal);
 					break;
 				case LeagueEventKind.End:
 					CelebrateWinners(current);
+					CombatSfx.Play(record.Outcome == LeagueOutcome.HomeWin ? CombatSfxEvent.Victory : CombatSfxEvent.Defeat);
 					break;
 			}
 			for (int i = 0; i < actors.Count; i++)
 			{
-				actors[i].SetDown(current.Fighters[i].Health <= 0);
+				bool isDown = current.Fighters[i].Health <= 0;
+				if (isDown && actors[i].IsDown == false)
+				{
+					CombatSfx.Play(CombatSfxEvent.MonsterDie);
+				}
+				actors[i].SetDown(isDown);
 			}
 			EventLanded(current);
 		}

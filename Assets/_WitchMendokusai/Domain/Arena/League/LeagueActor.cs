@@ -134,11 +134,18 @@ namespace WitchMendokusai
 		public void Tick(float deltaTime)
 		{
 			Quaternion facing = idleRotation;
+			float smoothTime = settings.TurnSmoothTime;
 			if (isDashing)
 			{
 				facing = TickDash(deltaTime);
 			}
-			float blend = 1f - Mathf.Exp(-deltaTime / settings.TurnSmoothTime);
+			else if (IsDown)
+			{
+				// 쓰러짐 동작은 고개만 숙여 서 있는 것처럼 보임. 몸을 뒤로 눕힘
+				facing = idleRotation * Quaternion.Euler(-settings.DownAngle, 0f, 0f);
+				smoothTime = settings.DownSmoothTime;
+			}
+			float blend = 1f - Mathf.Exp(-deltaTime / smoothTime);
 			model.rotation = Quaternion.Slerp(model.rotation, facing, blend);
 		}
 

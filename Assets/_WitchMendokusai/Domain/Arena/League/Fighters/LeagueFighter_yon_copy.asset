@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8b1b6adb8044e993d549c602d1fdaf, type: 3}
+  m_Name: LeagueFighter_yon_copy
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.LeagueFighterSO
+  <Key>k__BackingField: yon_copy
+  <Fighter>k__BackingField:
+    Name: "복제 욘"
+    Element: 1
+    Role: 1
+    MaxHealth: 88
+    Attack: 29
+    Defense: 8
+    Speed: 18
+    Status: 1
+    Skills:
+    - Name: "독초 파열"
+      Effect: 2
+      Cost: 2
+      Multiplier: 1.6
+      Amount: 0
+      SelfAmount: 0
+      ShieldsSelf: 0
+    - Name: "독초 던지기"
+      Effect: 1
+      Cost: 1
+      Multiplier: 0.75
+      Amount: 0
+      SelfAmount: 0
+      ShieldsSelf: 0
+  <DefaultPlan>k__BackingField:
+    Rows:
+    - SkillIndex: 0
+      Condition: 3
+      Threshold: 50
+      Target: 0
+    - SkillIndex: 1
+      Condition: 0
+      Threshold: 50
+      Target: 0
+    BasicTarget: 0
+  <RecruitCost>k__BackingField: 45
+  <AvatarModelId>k__BackingField: yon_chibi

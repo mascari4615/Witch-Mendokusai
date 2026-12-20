@@ -55,7 +55,8 @@ namespace WitchMendokusai
 			VisualElement scope = Scope != null ? Scope() : root;
 			scope.Query<VisualElement>(className: navClass).ForEach(element =>
 			{
-				if (element.resolvedStyle.display == DisplayStyle.None || element.worldBound.width <= 0f || IsShown(element) == false)
+				// 꺼진 칸은 포커스를 못 받아, 후보에 두면 그 너머로 못 감
+				if (element.enabledInHierarchy == false || element.resolvedStyle.display == DisplayStyle.None || element.worldBound.width <= 0f || IsShown(element) == false)
 				{
 					return;
 				}

@@ -26,7 +26,48 @@ MonoBehaviour:
     SlowSpeedLoss: 10
     ShieldReduction: 0.5
     AdvantageMultiplier: 1.5
-  <Home>k__BackingField:
+  <ClubRules>k__BackingField:
+    RosterLimit: 5
+    StartingFunds: 100
+    WinReward: 30
+    EntryReward: 20
+    DeployedExperience: 10
+    BenchExperience: 5
+    ExperiencePerLevel: 20
+    AttackPerLevel: 1
+    HealthPerLevel: 3
+    Training:
+      Attack: 3
+      Defense: 4
+      MaxHealth: 10
+      Speed: 1
+    GrowthLimit:
+      Attack: 100
+      Defense: 100
+      MaxHealth: 300
+      Speed: 100
+    ReportLifetimeWeeks: 1
+    MinScouted: 2
+    ScoutedVariation: 3
+    WinPoints: 3
+    DrawPoints: 1
+    QualifyingRank: 2
+    SavedPlanLimit: 6
+  <Fighters>k__BackingField:
+  - {fileID: 11400000, guid: ae4494fc2ce3460dae37e5966d8d5807, type: 2}
+  - {fileID: 11400000, guid: 67512858c0cc4854ad035ffdf089201c, type: 2}
+  - {fileID: 11400000, guid: 50f5419f110c4e51ab8f47ac596d0023, type: 2}
+  - {fileID: 11400000, guid: 8266d6f34b3240bc8a1aeba6486fb48f, type: 2}
+  - {fileID: 11400000, guid: c6c473a5b4ea49f5a596931002742e3c, type: 2}
+  - {fileID: 11400000, guid: 209486675c654663b252cfaf526dc5eb, type: 2}
+  - {fileID: 11400000, guid: d2a2c2bdf2414c2792b3d2b7783b9776, type: 2}
+  - {fileID: 11400000, guid: a225668c2b4c44e69e6f5f5b6b644468, type: 2}
+  - {fileID: 11400000, guid: 544421e2f3ad4a408db63380994cbfc4, type: 2}
+  - {fileID: 11400000, guid: eb01bfce54e74fc89135620ff038f81c, type: 2}
+  - {fileID: 11400000, guid: f7057b8657104795882c63401a0d8d3a, type: 2}
+  - {fileID: 11400000, guid: 3260af3427224e63a4148e9701b938d9, type: 2}
+  - {fileID: 11400000, guid: 30fd96409e7646fab9cfbe0939ab1397, type: 2}
+  <StartingTeam>k__BackingField:
     <TeamName>k__BackingField: "우리 팀"
     <Members>k__BackingField:
     - <Source>k__BackingField: {fileID: 11400000, guid: 67512858c0cc4854ad035ffdf089201c, type: 2}
@@ -41,8 +82,8 @@ MonoBehaviour:
       <Slot>k__BackingField:
         IsFront: 0
         Column: 2
-  <Away>k__BackingField:
-    <TeamName>k__BackingField: "티메토 연구소"
+  <RegionalTeams>k__BackingField:
+  - <TeamName>k__BackingField: "티메토 연구소"
     <Members>k__BackingField:
     - <Source>k__BackingField: {fileID: 11400000, guid: 8266d6f34b3240bc8a1aeba6486fb48f, type: 2}
       <Slot>k__BackingField:
@@ -56,16 +97,87 @@ MonoBehaviour:
       <Slot>k__BackingField:
         IsFront: 0
         Column: 2
+  - <TeamName>k__BackingField: "복제 공방"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: c6c473a5b4ea49f5a596931002742e3c, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: 544421e2f3ad4a408db63380994cbfc4, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: 3260af3427224e63a4148e9701b938d9, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
+  - <TeamName>k__BackingField: "지하 온실"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: 209486675c654663b252cfaf526dc5eb, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: a225668c2b4c44e69e6f5f5b6b644468, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: f7057b8657104795882c63401a0d8d3a, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
+  <UpperTeams>k__BackingField:
+  - <TeamName>k__BackingField: "검댕 굴뚝"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: 8266d6f34b3240bc8a1aeba6486fb48f, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: a225668c2b4c44e69e6f5f5b6b644468, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: 30fd96409e7646fab9cfbe0939ab1397, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
+  - <TeamName>k__BackingField: "과열 회로"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: c6c473a5b4ea49f5a596931002742e3c, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: 544421e2f3ad4a408db63380994cbfc4, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: eb01bfce54e74fc89135620ff038f81c, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
+  - <TeamName>k__BackingField: "얼음 창고"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: 209486675c654663b252cfaf526dc5eb, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: d2a2c2bdf2414c2792b3d2b7783b9776, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: 3260af3427224e63a4148e9701b938d9, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
   <Stage>k__BackingField:
     <FloorPrefab>k__BackingField: {fileID: 4100000000000000001, guid: 2f4f87508d3e4927b7d3bc1d07aaa787, type: 3}
     <HitEffect>k__BackingField: {fileID: 6817792255399347352, guid: 1a54101517e94169a5b41119e7040bcf, type: 3}
     <SupportEffect>k__BackingField: {fileID: 6817792255399347352, guid: b4e77c8703f74ba48a909b319734d083, type: 3}
     <EffectSeconds>k__BackingField: 2
     <EffectHeight>k__BackingField: 0.8
-    <FrontRowDistance>k__BackingField: 1.7
-    <BackRowDistance>k__BackingField: 3.9
-    <ColumnSpacing>k__BackingField: 2.1
-    <ColumnStagger>k__BackingField: 0.5
+    <FrontRowDistance>k__BackingField: 2
+    <BackRowDistance>k__BackingField: 4.2
+    <ColumnSpacing>k__BackingField: 2.4
+    <ColumnStagger>k__BackingField: 0.9
     <IdleTurnToCamera>k__BackingField: 35
     <OpeningSeconds>k__BackingField: 1.2
     <ActionSeconds>k__BackingField: 1.1
@@ -76,13 +188,15 @@ MonoBehaviour:
     <ApproachSeconds>k__BackingField: 0.3
     <ReturnSeconds>k__BackingField: 0.3
     <TurnSmoothTime>k__BackingField: 0.08
+    <DownAngle>k__BackingField: 80
+    <DownSmoothTime>k__BackingField: 0.12
   <Hud>k__BackingField:
     <Styles>k__BackingField:
     - {fileID: 7433441132597879392, guid: 191d3549f4e64c78ac11e40352cd2020, type: 3}
     - {fileID: 7433441132597879392, guid: 88628a34537843be891fd0872f5bd069, type: 3}
     <ReferenceHeight>k__BackingField: 1080
-    <MinimumWidth>k__BackingField: 1440
-    <PlateHeight>k__BackingField: 1.75
+    <MinimumWidth>k__BackingField: 1720
+    <PlateHeight>k__BackingField: 1.95
     <NumberHeight>k__BackingField: 1.1
     <NumberMilliseconds>k__BackingField: 900
     <Speeds>k__BackingField:

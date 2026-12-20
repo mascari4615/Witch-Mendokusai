@@ -21,8 +21,8 @@ namespace WitchMendokusai
 			return controller != null;
 		}
 
-		/// <summary>지금 경기가 재생 중인지. 검증 하네스가 읽음</summary>
-		public bool IsMatchRunning => leagueDirector.IsMatchRunning;
+		/// <summary>리그 화면이 떠 있는지. 검증 하네스가 읽음</summary>
+		public bool IsLeagueOpen => leagueDirector.IsOpen;
 
 		[SerializeField] private LeagueDirector leagueDirector;
 
@@ -34,14 +34,14 @@ namespace WitchMendokusai
 		private InputStrategySelector inputStrategySelector;
 
 		[Inject]
-		public void Construct(GameModeManager gameModeManager, InputManager inputManager, UIRoot uiRoot, IObjectResolver resolver, InputStrategySelector inputStrategySelector)
+		public void Construct(GameModeManager gameModeManager, InputManager inputManager, UIRoot uiRoot, DataManager dataManager, IObjectResolver resolver, InputStrategySelector inputStrategySelector)
 		{
 			this.gameModeManager = gameModeManager;
 			this.inputManager = inputManager;
 			this.resolver = resolver;
 			this.inputStrategySelector = inputStrategySelector;
 			// 리그는 이 프리팹의 부품이라 스코프가 직접 못 줌. 여기서 전달
-			leagueDirector.Construct(uiRoot);
+			leagueDirector.Construct(uiRoot, dataManager);
 		}
 
 		private void Awake()

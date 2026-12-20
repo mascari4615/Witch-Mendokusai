@@ -75,6 +75,16 @@ namespace WitchMendokusai
 		public List<LeaguePlan> Plans = new();
 	}
 
+	/// <summary>세이브 파일에 남는 리그 전체</summary>
+	[Serializable]
+	public class LeagueSave
+	{
+		// 아직 리그에 들어간 적이 없으면 null
+		public LeagueClubState Club;
+		// 명부가 바뀌어 이어서 할 수 없게 된 팀. 지우지 않고 남겨 둠
+		public List<LeagueClubState> SetAsideClubs = new();
+	}
+
 	/// <summary>팀 하나의 세이브. 바꾸는 일은 <see cref="LeagueClub"/> 만 함</summary>
 	[Serializable]
 	public class LeagueClubState

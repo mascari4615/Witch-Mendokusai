@@ -258,6 +258,9 @@ namespace WitchMendokusai
 			foreach ((Action action, Func<bool> condition) in strategyEvents[key])
 				if (condition == null || condition()) action();
 
+			if (CurrentInputStrategy != null && CurrentInputStrategy.BlocksComponentEvent(inputEventType))
+				return;
+
 			componentEventsWithContext[key]?.Invoke(ctx);
 
 			foreach ((Action action, Func<bool> condition) in componentEvents[key])

@@ -20,36 +20,44 @@ namespace WitchMendokusai
 		[field: SerializeField] public List<Member> Members { get; private set; } = new();
 	}
 
-	/// <summary>마계 투기장 리그의 규칙 수치, 무대, 화면 모양을 한데 묶음</summary>
+	/// <summary>마계 투기장 리그의 규칙 수치, 명부와 대진, 무대, 화면 모양을 한데 묶음</summary>
 	[CreateAssetMenu(fileName = nameof(LeagueSettingsSO), menuName = "WM/Arena/League Settings")]
 	public class LeagueSettingsSO : ScriptableObject
 	{
 		[field: SerializeField] public LeagueRuleSettings Rules { get; private set; } = new();
-		[field: SerializeField] public LeagueTeamData Home { get; private set; } = new();
-		[field: SerializeField] public LeagueTeamData Away { get; private set; } = new();
+		[field: SerializeField] public LeagueClubRules ClubRules { get; private set; } = new();
+		[field: SerializeField, Tooltip("모든 선수. 순서가 스카우트가 후보를 도는 순서")] public List<LeagueFighterSO> Fighters { get; private set; } = new();
+		[field: SerializeField, Tooltip("처음 받는 팀")] public LeagueTeamData StartingTeam { get; private set; } = new();
+		[field: SerializeField, Tooltip("지역 리그 상대. 라운드 순서")] public List<LeagueTeamData> RegionalTeams { get; private set; } = new();
+		[field: SerializeField, Tooltip("상위 결선의 남는 자리를 채우는 팀")] public List<LeagueTeamData> UpperTeams { get; private set; } = new();
 		[field: SerializeField] public LeagueStageSettings Stage { get; private set; } = new();
 		[field: SerializeField] public LeagueHudSettings Hud { get; private set; } = new();
 
-		/// <summary>명단에서 경기 입력을 만듦. 경기 중 원본 자산이 바뀌지 않게 작전은 복사</summary>
-		public LeagueMatchSetup CreateSetup()
+		/// <summary>순수 규칙이 읽는 명부와 대진으로 옮김</summary>
+		public LeagueCatalog CreateCatalog() => new()
 		{
-			return new LeagueMatchSetup
+			MatchRules = Rules,
+			ClubRules = ClubRules,
+			Fighters = Fighters.ConvertAll(source => new LeagueCatalogFighter
 			{
-				Rules = Rules,
-				Home = CreateEntries(Home),
-				Away = CreateEntries(Away),
-			};
-		}
+				Key = source.Key,
+				Fighter = source.Fighter,
+				DefaultPlan = source.DefaultPlan,
+				RecruitCost = source.RecruitCost,
+			}),
+			StartingLineup = CreateLineup(StartingTeam),
+			RegionalOpponents = RegionalTeams.ConvertAll(CreateOpponent),
+			UpperOpponents = UpperTeams.ConvertAll(CreateOpponent),
+		};
 
-		private static List<LeagueEntry> CreateEntries(LeagueTeamData team)
-		{
-			return team.Members.ConvertAll(member => new LeagueEntry
-			{
-				Fighter = member.Source.Fighter,
-				Slot = member.Slot,
-				Plan = member.Source.DefaultPlan.Clone(),
-			});
-		}
+		public LeagueFighterSO FindFighter(string fighterKey) =>
+			Fighters.Find(source => source.Key == fighterKey)
+			?? throw new InvalidOperationException($"{name} 명부에 없는 선수 '{fighterKey}'");
+
+		private static LeagueOpponent CreateOpponent(LeagueTeamData team) => new() { Name = team.TeamName, Lineup = CreateLineup(team) };
+
+		private static List<LeagueLineupSlot> CreateLineup(LeagueTeamData team) =>
+			team.Members.ConvertAll(member => new LeagueLineupSlot { FighterKey = member.Source.Key, Slot = member.Slot });
 	}
 
 	[Serializable]
@@ -80,6 +88,8 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0.01f)] public float ApproachSeconds { get; private set; } = 0.3f;
 		[field: SerializeField, Min(0.01f)] public float ReturnSeconds { get; private set; } = 0.3f;
 		[field: SerializeField, Min(0.01f)] public float TurnSmoothTime { get; private set; } = 0.08f;
+		[field: SerializeField, Range(0f, 90f), Tooltip("쓰러졌을 때 뒤로 넘어간 각도")] public float DownAngle { get; private set; } = 80f;
+		[field: SerializeField, Min(0.01f)] public float DownSmoothTime { get; private set; } = 0.12f;
 	}
 
 	[Serializable]

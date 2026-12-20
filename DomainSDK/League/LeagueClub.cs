@@ -41,9 +41,17 @@ namespace WitchMendokusai
 			return knowsEveryone
 				&& state.Lineup.Count == catalog.MatchRules.TeamSize
 				&& state.Lineup.All(slot => state.Roster.Exists(member => member.FighterKey == slot.FighterKey))
-				&& state.Roster.All(member => member.Plan.Rows.All(row => row.SkillIndex < catalog.Find(member.FighterKey).Fighter.Skills.Count))
+				&& state.Roster.All(member => IsPlanUsable(catalog, member.FighterKey, member.Plan))
+				&& state.SavedPlans.All(saved => IsSavedPlanUsable(catalog, saved))
 				&& state.Round <= catalog.RegionalOpponents.Count;
 		}
+
+		private static bool IsSavedPlanUsable(LeagueCatalog catalog, LeagueSavedPlan saved) =>
+			saved.Lineup.Count == saved.Plans.Count
+			&& saved.Lineup.Zip(saved.Plans, (slot, plan) => catalog.Contains(slot.FighterKey) && IsPlanUsable(catalog, slot.FighterKey, plan)).All(isUsable => isUsable);
+
+		private static bool IsPlanUsable(LeagueCatalog catalog, string fighterKey, LeaguePlan plan) =>
+			plan.Rows.All(row => row.SkillIndex < catalog.Find(fighterKey).Fighter.Skills.Count);
 
 		// 선수
 

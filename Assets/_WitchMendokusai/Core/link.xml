@@ -40,6 +40,7 @@
     <type fullname="WitchMendokusai.AchievementSaveSlice" preserve="all" />
     <type fullname="WitchMendokusai.AchievementRecord" preserve="all" />
     <type fullname="WitchMendokusai.ScrollSaveSlice" preserve="all" />
+    <type fullname="WitchMendokusai.ArenaSaveSlice" preserve="all" />
     <type fullname="WitchMendokusai.MonsterLogSaveSlice" preserve="all" />
     <type fullname="WitchMendokusai.UGCTargetRef" preserve="all" />
     <type fullname="WitchMendokusai.UGCConditionData" preserve="all" />
@@ -125,6 +126,8 @@
   </assembly>
   <!-- 생활 카탈로그 정의(*Def)와 세이브(*State) 전체를 Json.NET 반사로 적재 -->
   <assembly fullname="WitchMendokusai.DomainSDK.Homestead" preserve="all" ignoreIfMissing="1" />
+  <!-- 투기장 리그 세이브 (LeagueClubState) 를 Json.NET 반사로 적재 -->
+  <assembly fullname="WitchMendokusai.DomainSDK.League" preserve="all" ignoreIfMissing="1" />
   <!-- 런타임 장면, 외형, 동작, 리깅, 의상, 시퀀스 로컬 패키지 JSON 문서 모델 보존 -->
   <assembly fullname="Appearance.Core" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="Motion.Core" preserve="all" ignoreIfMissing="1" />

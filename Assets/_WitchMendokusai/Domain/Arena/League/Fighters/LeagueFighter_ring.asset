@@ -48,4 +48,5 @@ MonoBehaviour:
       Threshold: 50
       Target: 0
     BasicTarget: 0
+  <RecruitCost>k__BackingField: 40
   <AvatarModelId>k__BackingField: ring_chibi

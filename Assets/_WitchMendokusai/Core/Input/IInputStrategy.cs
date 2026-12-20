@@ -37,6 +37,9 @@ namespace WitchMendokusai
 	
 		// bool TryGetEventReturnConditions(InputEventType eventType, out GameConditionType[] conditions);
 		bool TryGetAxisReturnConditions(InputAxisType axisType, out GameConditionType[] conditions);
+
+		/// <summary>이 전략이 도는 동안 컴포넌트가 직접 등록한 동작 (본편 창 단축키 등) 을 막을 입력인지</summary>
+		bool BlocksComponentEvent(InputEventType eventType);
 	}
 
 	public abstract class InputStrategyBase : IInputStrategy
@@ -56,6 +59,8 @@ namespace WitchMendokusai
 			return TryGetEventReturnConditions(eventType, out GameConditionType[] conditions) == false || GameConditionBridge.IsGameConditionAny(conditions) == false;
 		}
 	
+		public virtual bool BlocksComponentEvent(InputEventType eventType) => false;
+
 		public bool TryGetAxisReturnConditions(InputAxisType axisType, out GameConditionType[] conditions)
 		{
 			return AxisReturnConditions.TryGetValue(axisType, out conditions);

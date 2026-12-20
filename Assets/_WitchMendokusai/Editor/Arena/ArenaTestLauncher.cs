@@ -357,6 +357,9 @@ namespace WitchMendokusai
 			EditorApplication.update += ModeVerifyTick;
 		}
 
+		private static bool IsLeagueOpen() =>
+			ArenaModeController.TryGetExistingInstance(out ArenaModeController controller) && controller.IsLeagueOpen;
+
 		private static void ModeVerifyTick()
 		{
 			if (Application.isPlaying == false)
@@ -372,13 +375,7 @@ namespace WitchMendokusai
 				if (modeVerifyFrames < MODEVERIFY_ENTER_FRAMES)
 					return;
 
-				bool spectatorActive = UnityEngine.GameObject.Find("ArenaSpectatorCamera") != null;
-				bool isSpectating = GameConditionBridge.Get(GameConditionType.IsSpectating);
-				// 매치 구동 여부를 *있는 신호*로 찍는다 — 예전엔 「별도 MATCH-START 로그가 있나」를
-				// 읽는 쪽이 알아채야 했다(없는 줄을 알아채는 건 사람이 제일 못 하는 일).
-				bool matchRunning = ArenaModeController.TryGetExistingInstance(out ArenaModeController arenaController)
-					&& arenaController.IsMatchRunning;
-				Debug.Log($"[Arena-Mode-Verify] ENTER-STATE mode={GameModeManager.Instance.CurrentMode} spectatorCamActive={spectatorActive} isSpectating={isSpectating} matchRunning={matchRunning} (셋 다 True = 관전화면+입력잠금+매치 구동)");
+				Debug.Log($"[Arena-Mode-Verify] ENTER-STATE mode={GameModeManager.Instance.CurrentMode} isSpectating={GameConditionBridge.Get(GameConditionType.IsSpectating)} leagueOpen={IsLeagueOpen()} (둘 다 True = 입력 잠금과 리그 화면)");
 
 				GameModeManager.Instance.SetMode(GameMode.Default);
 				modeVerifyPhase = 1;
@@ -389,9 +386,7 @@ namespace WitchMendokusai
 			if (modeVerifyFrames < MODEVERIFY_EXIT_FRAMES)
 				return;
 
-			bool spectatorActiveAfter = UnityEngine.GameObject.Find("ArenaSpectatorCamera") != null;
-			bool isSpectatingAfter = GameConditionBridge.Get(GameConditionType.IsSpectating);
-			Debug.Log($"[Arena-Mode-Verify] EXIT-STATE mode={GameModeManager.Instance.CurrentMode} spectatorCamActive={spectatorActiveAfter} isSpectating={isSpectatingAfter} (mode=Default+spectating=false+spectatorCamActive=false = 복귀 OK)");
+			Debug.Log($"[Arena-Mode-Verify] EXIT-STATE mode={GameModeManager.Instance.CurrentMode} isSpectating={GameConditionBridge.Get(GameConditionType.IsSpectating)} leagueOpen={IsLeagueOpen()} (mode=Default 이고 둘 다 False = 복귀 OK)");
 
 			EditorApplication.update -= ModeVerifyTick;
 			Debug.Log("[Arena-Mode-Verify] DONE — Play 자동 종료. Editor.log 의 ENTER-STATE/EXIT-STATE 로 판정.");

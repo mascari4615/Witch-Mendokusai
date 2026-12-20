@@ -7,7 +7,7 @@ using VContainer;
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 마도서 전체 화면. 화면 전체가 밤하늘 (MagicBookSky) 이고, 위 줄은 장 이름과 투기장과 닫기, 아래 줄은 키 안내와 진행.
+	/// 마도서 전체 화면. 화면 전체가 밤하늘 (MagicBookSky) 이고, 위 줄은 장 이름과 닫기, 아래 줄은 키 안내와 진행.
 	/// 별을 고르면 옆에 팝업 (MagicBookView.Popup.cs, 안은 QuestDetail). 게임 화면을 비치지 않는 불투명 하늘.
 	/// 글꼴과 색 토큰과 무대 배율은 ESC 메뉴 (FullMenu.uss, MenuStage) 를 같이 씀. 모양은 MagicBook.uss.
 	/// 장 자료는 SOManager.DataSOs 에서 모음. 시안과 결정: memo wm/design/magic-book-20261122
