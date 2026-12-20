@@ -210,8 +210,9 @@
     margin-right: 16px;
 }
 
-.ad-chip:last-child {
-    margin-right: 0;
+/* USS 에는 :last-child 가 없음. 마지막 칸의 여백만큼 판의 안쪽 여백을 뺌 */
+.ad-resources {
+    padding-right: 0;
 }
 
 .ad-chip__number {
@@ -341,8 +342,8 @@
     margin-bottom: 8px;
 }
 
-.ad-shop__tools > .ad-button:last-child {
-    margin-bottom: 0;
+.ad-shop__tools {
+    margin-bottom: -8px;
 }
 
 .ad-offer {
@@ -431,28 +432,17 @@
 }
 
 .ad-actions {
-    padding: 8px;
+    padding: 8px 0 0 8px;
 }
 
 .ad-actions__row {
     flex-direction: row;
     justify-content: space-between;
-}
-
-.ad-actions__row:last-child {
-    margin-top: 0;
+    margin-bottom: 8px;
 }
 
 .ad-actions__row > .ad-button {
     margin-right: 8px;
-}
-
-.ad-actions__row > .ad-button:last-child {
-    margin-right: 0;
-}
-
-.ad-actions__row:first-child {
-    margin-bottom: 8px;
 }
 
 .ad-actions__row > .ad-button--start {
@@ -531,17 +521,13 @@
     position: absolute;
     right: 14px;
     bottom: 14px;
-    padding: 6px;
+    padding: 6px 6px 0 6px;
 }
 
 .ad-view > .ad-button {
     width: 34px;
     height: 34px;
     margin-bottom: 6px;
-}
-
-.ad-view > .ad-button:last-child {
-    margin-bottom: 0;
 }
 
 /* 고른 유닛 */
@@ -624,7 +610,7 @@
 
 .ad-card__head {
     flex-direction: row;
-    align-items: baseline;
+    align-items: flex-end;
 }
 
 .ad-card__title {
