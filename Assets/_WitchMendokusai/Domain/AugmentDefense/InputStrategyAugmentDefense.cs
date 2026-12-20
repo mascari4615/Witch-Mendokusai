@@ -33,6 +33,32 @@ namespace WitchMendokusai
 			On(InputEventType.HotbarSlot5, () => controller.Buy(4)),
 		};
 
+		// 본편 창과 핫바가 컴포넌트로 직접 받는 입력. 판이 열린 동안 가려져 있어, 열리면 안 보이는 채로 취소 키를 가져가고 손의 물건이 바뀜
+		private static readonly HashSet<InputEventType> BLOCKED_BASE_GAME_EVENTS = new()
+		{
+			InputEventType.Scroll,
+			InputEventType.HotbarSlot1,
+			InputEventType.HotbarSlot2,
+			InputEventType.HotbarSlot3,
+			InputEventType.HotbarSlot4,
+			InputEventType.HotbarSlot5,
+			InputEventType.HotbarSlot6,
+			InputEventType.HotbarSlot7,
+			InputEventType.HotbarSlot8,
+			InputEventType.HotbarSlot9,
+			InputEventType.Status,
+			InputEventType.Inventory,
+			InputEventType.DiscoveryToggle,
+			InputEventType.QuestToggle,
+			InputEventType.DollToggle,
+			InputEventType.KeybindHelpToggle,
+			InputEventType.MagicBookToggle,
+			InputEventType.CauldronMapToggle,
+			InputEventType.AchievementToggle,
+		};
+
+		public override bool BlocksComponentEvent(InputEventType eventType) => BLOCKED_BASE_GAME_EVENTS.Contains(eventType);
+
 		protected override Dictionary<InputEventType, GameConditionType[]> EventReturnConditions { get; } = new()
 		{
 			{ InputEventType.Click0, new[] { GameConditionType.IsMouseOnUI, GameConditionType.IsTyping } },
