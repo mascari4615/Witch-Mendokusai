@@ -18,7 +18,6 @@ namespace WitchMendokusai
 		[Tooltip("부감 시점(개척·도시)에서 뜨는 한 줄 — 두 손가락 조작은 화면에 안 보여서 말해 줘야 한다.")]
 		[SerializeField] private string overheadHintText = "두 손가락으로 밀면 시점 이동 · 비틀면 회전 · 오므리면 확대";
 		private Label overheadHint;
-		private Label arenaExitButton;
 
 		/// <summary>
 		/// 말 걸 상대가 있을 때만 뜨는 버튼 (TASK-WM-200).
@@ -99,41 +98,6 @@ namespace WitchMendokusai
 			overheadHint.style.display = DisplayStyle.None;
 			uiRoot.HudLayer.Add(overheadHint);
 			uiRoot.MarkPersistent(overheadHint);
-		}
-
-		/// <summary>
-		/// 투기장(관전)에서 나가는 버튼 — 폰에는 이 길이 **아예 없었다** (TASK-WM-200).
-		///
-		/// ★ 투기장은 나가는 방법이 키 하나(X)뿐이다. 그런데 그 모드에선 손가락 조작 장치가 통째로
-		///   숨고, 투기장은 자기 화면 메뉴를 안 가졌다(개척은 가졌다). 그래서 폰에서 투기장에 들어가면
-		///   **앱을 죽이는 것 말고 나갈 방법이 0** 이었다.
-		/// ★ 개척에는 이미 자기 메뉴가 있으니 여기서는 투기장일 때만 띄운다 — 나가는 문이 둘이면
-		///   어느 쪽이 진짜인지 헷갈린다.
-		/// </summary>
-		private void BuildArenaExitButton(UIRoot uiRoot)
-		{
-			arenaExitButton = MakeTapButton("나가기", InputEventType.Cancel);
-			arenaExitButton.name = "MobileArenaExit";
-			arenaExitButton.style.position = Position.Absolute;
-			arenaExitButton.style.left = edgeMargin;
-			arenaExitButton.style.top = edgeMargin;
-			arenaExitButton.style.display = DisplayStyle.None;
-			uiRoot.HudLayer.Add(arenaExitButton);
-			uiRoot.MarkPersistent(arenaExitButton);
-		}
-
-		private void UpdateArenaExitButton(InputManager inputManager)
-		{
-			if (arenaExitButton == null)
-				return;
-
-			bool inArena = GameModeManager.TryGetExistingInstance(out GameModeManager gameModeManager)
-				&& gameModeManager.CurrentMode == GameMode.Arena;
-			DisplayStyle display = inArena && inputManager != null && inputManager.IsTouchMode
-				? DisplayStyle.Flex
-				: DisplayStyle.None;
-			if (arenaExitButton.style.display != display)
-				arenaExitButton.style.display = display;
 		}
 
 		private static bool OverheadHintSeen => PlayerPrefs.GetInt(OVERHEAD_HINT_SEEN_KEY, 0) == 1;

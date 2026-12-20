@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0afb9b1f89db48dcbc5de249449ef61a, type: 3}
+  m_Name: LeagueSettings
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.LeagueSettingsSO
+  <Rules>k__BackingField:
+    TeamSize: 3
+    MaxPlanRows: 8
+    MaxCharge: 3
+    BasicAttackCharge: 1
+    ActionLimit: 180
+    ActionsPerRound: 6
+    TurnLength: 100
+    StatusTurns: 2
+    BurnDamage: 9
+    PoisonDamage: 7
+    SlowSpeedLoss: 10
+    ShieldReduction: 0.5
+    AdvantageMultiplier: 1.5
+  <Home>k__BackingField:
+    <TeamName>k__BackingField: "우리 팀"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: 67512858c0cc4854ad035ffdf089201c, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: ae4494fc2ce3460dae37e5966d8d5807, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: 50f5419f110c4e51ab8f47ac596d0023, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
+  <Away>k__BackingField:
+    <TeamName>k__BackingField: "티메토 연구소"
+    <Members>k__BackingField:
+    - <Source>k__BackingField: {fileID: 11400000, guid: 8266d6f34b3240bc8a1aeba6486fb48f, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 1
+        Column: 1
+    - <Source>k__BackingField: {fileID: 11400000, guid: d2a2c2bdf2414c2792b3d2b7783b9776, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 0
+    - <Source>k__BackingField: {fileID: 11400000, guid: eb01bfce54e74fc89135620ff038f81c, type: 2}
+      <Slot>k__BackingField:
+        IsFront: 0
+        Column: 2
+  <Stage>k__BackingField:
+    <FloorPrefab>k__BackingField: {fileID: 4100000000000000001, guid: 2f4f87508d3e4927b7d3bc1d07aaa787, type: 3}
+    <HitEffect>k__BackingField: {fileID: 6817792255399347352, guid: 1a54101517e94169a5b41119e7040bcf, type: 3}
+    <SupportEffect>k__BackingField: {fileID: 6817792255399347352, guid: b4e77c8703f74ba48a909b319734d083, type: 3}
+    <EffectSeconds>k__BackingField: 2
+    <EffectHeight>k__BackingField: 0.8
+    <FrontRowDistance>k__BackingField: 1.7
+    <BackRowDistance>k__BackingField: 3.9
+    <ColumnSpacing>k__BackingField: 2.1
+    <ColumnStagger>k__BackingField: 0.5
+    <IdleTurnToCamera>k__BackingField: 35
+    <OpeningSeconds>k__BackingField: 1.2
+    <ActionSeconds>k__BackingField: 1.1
+    <LandingSeconds>k__BackingField: 0.45
+    <StatusSeconds>k__BackingField: 0.6
+    <EndingSeconds>k__BackingField: 1.8
+    <AttackReach>k__BackingField: 1.1
+    <ApproachSeconds>k__BackingField: 0.3
+    <ReturnSeconds>k__BackingField: 0.3
+    <TurnSmoothTime>k__BackingField: 0.08
+  <Hud>k__BackingField:
+    <Styles>k__BackingField:
+    - {fileID: 7433441132597879392, guid: 191d3549f4e64c78ac11e40352cd2020, type: 3}
+    - {fileID: 7433441132597879392, guid: 88628a34537843be891fd0872f5bd069, type: 3}
+    <ReferenceHeight>k__BackingField: 1080
+    <MinimumWidth>k__BackingField: 1440
+    <PlateHeight>k__BackingField: 1.75
+    <NumberHeight>k__BackingField: 1.1
+    <NumberMilliseconds>k__BackingField: 900
+    <Speeds>k__BackingField:
+    - 1
+    - 2
+    - 4
+    <FocusOverlapTolerance>k__BackingField: 6
+    <FocusAcrossWeight>k__BackingField: 2

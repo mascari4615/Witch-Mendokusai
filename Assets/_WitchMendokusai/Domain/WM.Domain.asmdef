@@ -40,6 +40,7 @@
         "WitchMendokusai.DomainSDK.GameEvent",
         "WitchMendokusai.DomainSDK.Homestead",
         "WitchMendokusai.DomainSDK.Item",
+        "WitchMendokusai.DomainSDK.League",
         "WitchMendokusai.DomainSDK.Life",
         "WitchMendokusai.DomainSDK.Logistics",
         "WitchMendokusai.DomainSDK.Mods",

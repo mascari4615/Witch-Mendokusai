@@ -115,6 +115,7 @@ namespace WitchMendokusai
 		public TowerDefenseHudView(UIRoot uiRoot)
 		{
 			this.uiRoot = uiRoot;
+			baseGameUI = new BaseGameUIVeil(uiRoot);
 
 			container = new VisualElement { name = nameof(TowerDefenseHudView) };
 			container.style.position = Position.Absolute;

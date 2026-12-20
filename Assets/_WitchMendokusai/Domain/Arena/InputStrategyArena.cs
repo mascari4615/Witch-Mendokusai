@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace WitchMendokusai
@@ -16,12 +17,12 @@ namespace WitchMendokusai
 	{
 		// ArenaModeController 가 자기 스코프에서 받아 넘김. 카메라는 씬에 없기도 해서 null 허용 (그때 카메라 조작만 무시)
 		private readonly CameraManager cameraManager;
-		private readonly GameModeManager gameModeManager;
+		private readonly Action back;
 
-		public InputStrategyArena(CameraManager cameraManager, GameModeManager gameModeManager)
+		public InputStrategyArena(CameraManager cameraManager, Action back)
 		{
 			this.cameraManager = cameraManager;
-			this.gameModeManager = gameModeManager;
+			this.back = back;
 		}
 
 		private List<InputRegisterData> _inputRegisterDataList;
@@ -46,13 +47,12 @@ namespace WitchMendokusai
 						),
 						#endregion
 
-						#region UI (X = 투기장 나가기 → 일반 모드 복귀)
-						// 관전 이탈 = SetMode(Default) → ArenaModeController.ApplyMode 가 매치 정리+카메라/입력 복귀.
-						// 입력 이벤트라 매치 Tick 밖에서 실행 → mid-Tick teardown 타이밍 안전.
+						#region UI (취소 = 열린 창 닫기, 없으면 투기장 나가기)
+						// 뜻은 LeagueDirector.Back 이 정함
 						new(
 							InputEventType.Cancel,
 							InputEventResponseType.Performed,
-							() => gameModeManager.SetMode(GameMode.Default),
+							() => back(),
 							() => CanExecute(InputEventType.Cancel)
 						),
 						#endregion

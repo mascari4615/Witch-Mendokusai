@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace WitchMendokusai
+{
+	/// <summary>팀 하나의 출전 명단</summary>
+	[Serializable]
+	public class LeagueTeamData
+	{
+		[Serializable]
+		public class Member
+		{
+			[field: SerializeField] public LeagueFighterSO Source { get; private set; }
+			[field: SerializeField] public LeagueSlot Slot { get; private set; }
+		}
+
+		[field: SerializeField] public string TeamName { get; private set; } = string.Empty;
+		[field: SerializeField] public List<Member> Members { get; private set; } = new();
+	}
+
+	/// <summary>마계 투기장 리그의 규칙 수치, 무대, 화면 모양을 한데 묶음</summary>
+	[CreateAssetMenu(fileName = nameof(LeagueSettingsSO), menuName = "WM/Arena/League Settings")]
+	public class LeagueSettingsSO : ScriptableObject
+	{
+		[field: SerializeField] public LeagueRuleSettings Rules { get; private set; } = new();
+		[field: SerializeField] public LeagueTeamData Home { get; private set; } = new();
+		[field: SerializeField] public LeagueTeamData Away { get; private set; } = new();
+		[field: SerializeField] public LeagueStageSettings Stage { get; private set; } = new();
+		[field: SerializeField] public LeagueHudSettings Hud { get; private set; } = new();
+
+		/// <summary>명단에서 경기 입력을 만듦. 경기 중 원본 자산이 바뀌지 않게 작전은 복사</summary>
+		public LeagueMatchSetup CreateSetup()
+		{
+			return new LeagueMatchSetup
+			{
+				Rules = Rules,
+				Home = CreateEntries(Home),
+				Away = CreateEntries(Away),
+			};
+		}
+
+		private static List<LeagueEntry> CreateEntries(LeagueTeamData team)
+		{
+			return team.Members.ConvertAll(member => new LeagueEntry
+			{
+				Fighter = member.Source.Fighter,
+				Slot = member.Slot,
+				Plan = member.Source.DefaultPlan.Clone(),
+			});
+		}
+	}
+
+	[Serializable]
+	public class LeagueStageSettings
+	{
+		[field: SerializeField, Tooltip("바닥. 무대 가운데가 원점")] public GameObject FloorPrefab { get; private set; }
+		[field: SerializeField] public GameObject HitEffect { get; private set; }
+		[field: SerializeField] public GameObject SupportEffect { get; private set; }
+		[field: SerializeField, Min(0.1f)] public float EffectSeconds { get; private set; } = 2f;
+		[field: SerializeField, Tooltip("효과가 터지는 높이")] public float EffectHeight { get; private set; } = 0.8f;
+
+		[field: Header("자리")]
+		[field: SerializeField, Min(0f), Tooltip("가운데에서 앞줄까지")] public float FrontRowDistance { get; private set; } = 2.1f;
+		[field: SerializeField, Min(0f), Tooltip("가운데에서 뒷줄까지")] public float BackRowDistance { get; private set; } = 4.1f;
+		[field: SerializeField, Min(0f), Tooltip("세로 칸 사이")] public float ColumnSpacing { get; private set; } = 2f;
+		[field: SerializeField, Tooltip("안쪽 칸일수록 옆으로 밀어 서로 가리지 않게")] public float ColumnStagger { get; private set; } = 0.6f;
+		[field: SerializeField, Range(0f, 90f), Tooltip("서 있을 때 상대보다 카메라 쪽으로 튼 각도")] public float IdleTurnToCamera { get; private set; } = 35f;
+
+		[field: Header("시간 (1배속, 초)")]
+		[field: SerializeField, Min(0f)] public float OpeningSeconds { get; private set; } = 1.2f;
+		[field: SerializeField, Min(0.1f)] public float ActionSeconds { get; private set; } = 1.1f;
+		[field: SerializeField, Min(0f), Tooltip("행동 시작부터 맞는 순간까지")] public float LandingSeconds { get; private set; } = 0.5f;
+		[field: SerializeField, Min(0.1f)] public float StatusSeconds { get; private set; } = 0.6f;
+		[field: SerializeField, Min(0f), Tooltip("마지막 공격 뒤 결과 화면까지")] public float EndingSeconds { get; private set; } = 1.6f;
+
+		[field: Header("움직임")]
+		[field: SerializeField, Min(0f), Tooltip("때릴 때 상대 앞에 멈추는 거리")] public float AttackReach { get; private set; } = 1.1f;
+		[field: SerializeField, Min(0.01f)] public float ApproachSeconds { get; private set; } = 0.3f;
+		[field: SerializeField, Min(0.01f)] public float ReturnSeconds { get; private set; } = 0.3f;
+		[field: SerializeField, Min(0.01f)] public float TurnSmoothTime { get; private set; } = 0.08f;
+	}
+
+	[Serializable]
+	public class LeagueHudSettings
+	{
+		[field: SerializeField, Tooltip("앞에서부터 차례로 입힘")] public List<StyleSheet> Styles { get; private set; } = new();
+		[field: SerializeField, Min(1f)] public float ReferenceHeight { get; private set; } = 1080f;
+		[field: SerializeField, Min(1f)] public float MinimumWidth { get; private set; } = 1440f;
+		[field: SerializeField, Tooltip("발에서 이름표까지")] public float PlateHeight { get; private set; } = 1.75f;
+		[field: SerializeField, Tooltip("발에서 피해 숫자까지")] public float NumberHeight { get; private set; } = 1.1f;
+		[field: SerializeField, Min(1)] public int NumberMilliseconds { get; private set; } = 900;
+		[field: SerializeField, Tooltip("속도 단추가 도는 배속")] public List<float> Speeds { get; private set; } = new() { 1f, 2f, 4f };
+		[field: SerializeField, Min(0f)] public float FocusOverlapTolerance { get; private set; } = 6f;
+		[field: SerializeField, Min(0f)] public float FocusAcrossWeight { get; private set; } = 2f;
+	}
+}

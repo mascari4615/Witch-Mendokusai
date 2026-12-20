@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8b1b6adb8044e993d549c602d1fdaf, type: 3}
+  m_Name: LeagueFighter_alisa
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.LeagueFighterSO
+  <Key>k__BackingField: alisa
+  <Fighter>k__BackingField:
+    Name: "알리사"
+    Element: 2
+    Role: 0
+    MaxHealth: 128
+    Attack: 27
+    Defense: 22
+    Speed: 15
+    Status: 2
+    Skills:
+    - Name: "칼날 호위"
+      Effect: 3
+      Cost: 1
+      Multiplier: 1
+      Amount: 0
+      SelfAmount: 0
+      ShieldsSelf: 0
+    - Name: "서리 강타"
+      Effect: 0
+      Cost: 2
+      Multiplier: 1.5
+      Amount: 0
+      SelfAmount: 0
+      ShieldsSelf: 0
+  <DefaultPlan>k__BackingField:
+    Rows:
+    - SkillIndex: 0
+      Condition: 1
+      Threshold: 60
+      Target: 0
+    - SkillIndex: 1
+      Condition: 4
+      Threshold: 50
+      Target: 0
+    BasicTarget: 0
+  <AvatarModelId>k__BackingField: alisa_chibi

@@ -1,0 +1,353 @@
+/* 마계 투기장 리그. 기준 화면 높이 1080. 색과 글꼴 토큰은 FullMenu.uss 의 wm-fullmenu-palette */
+
+.wm-league {
+    --wm-league-home: rgb(120, 196, 255);
+    --wm-league-away: rgb(255, 138, 150);
+
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.wm-league__canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+
+.wm-league__world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.wm-league Label {
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== 위: 팀과 라운드, 행동 순서 ===== */
+
+.wm-league-header {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 36px;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-league-header__team {
+    width: 360px;
+    height: 64px;
+    font-size: 30px;
+    -unity-text-align: middle-center;
+    background-image: url("../../../Art/Texture/UI/Vector.png");
+    -unity-slice-left: 30;
+    -unity-slice-right: 30;
+    -unity-slice-scale: 0.77px;
+    -unity-background-image-tint-color: var(--wm-fullmenu-panel);
+}
+
+.wm-league-header__round {
+    width: 200px;
+    font-size: 28px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.wm-league--home {
+    color: var(--wm-league-home);
+}
+
+.wm-league--away {
+    color: var(--wm-league-away);
+}
+
+.wm-league-order {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 112px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.wm-league-order__chip {
+    min-width: 120px;
+    height: 40px;
+    margin: 0 4px;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    background-color: rgba(22, 21, 26, 0.82);
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(255, 255, 255, 0.28);
+}
+
+.wm-league-order__chip:first-child {
+    background-color: var(--wm-fullmenu-panel-current);
+    border-bottom-color: var(--wm-fullmenu-glow);
+}
+
+/* ===== 선수 머리 위 이름표 ===== */
+
+.wm-league-plate {
+    position: absolute;
+    width: 220px;
+    translate: -50% -100%;
+}
+
+.wm-league-plate--down {
+    opacity: 0.35;
+}
+
+.wm-league-plate__top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.wm-league-plate__name {
+    font-size: 24px;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.wm-league-plate__bar {
+    height: 24px;
+    background-color: rgba(12, 11, 16, 0.85);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.wm-league-plate--acting .wm-league-plate__bar {
+    border-color: var(--wm-fullmenu-value);
+}
+
+.wm-league-plate__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transition-property: width;
+    transition-duration: 0.2s;
+}
+
+.wm-league-plate.wm-league--home .wm-league-plate__fill {
+    background-color: rgb(52, 124, 178);
+}
+
+.wm-league-plate.wm-league--away .wm-league-plate__fill {
+    background-color: rgb(184, 66, 84);
+}
+
+.wm-league-plate__health {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+}
+
+.wm-league-plate__bottom {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+    margin-top: 4px;
+}
+
+.wm-league-charge {
+    width: 13px;
+    height: 13px;
+    margin: 0 4px;
+    rotate: 45deg;
+    background-color: rgba(12, 11, 16, 0.85);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.wm-league-charge--on {
+    background-color: var(--wm-fullmenu-value);
+    border-color: rgb(255, 255, 255);
+}
+
+.wm-league-plate__statuses {
+    flex-direction: row;
+    margin-left: 8px;
+}
+
+.wm-league-status {
+    height: 26px;
+    margin-right: 4px;
+    font-size: 17px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+}
+
+.wm-league Label.wm-league-status {
+    padding: 0 7px;
+}
+
+.wm-league-status--shield { background-color: rgb(62, 104, 168); }
+.wm-league-status--burn { background-color: rgb(176, 72, 32); }
+.wm-league-status--poison { background-color: rgb(104, 62, 150); }
+.wm-league-status--slow { background-color: rgb(40, 116, 140); }
+
+.wm-league-element {
+    font-size: 18px;
+    color: rgb(255, 255, 255);
+}
+
+.wm-league Label.wm-league-element {
+    padding: 1px 8px;
+}
+
+.wm-league-element--fire { background-color: rgb(176, 72, 32); }
+.wm-league-element--nature { background-color: rgb(58, 120, 62); }
+.wm-league-element--ice { background-color: rgb(40, 116, 140); }
+
+/* ===== 피해와 회복 숫자 ===== */
+
+.wm-league-number {
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 48px;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(16, 12, 20);
+    transition-property: translate, opacity;
+    transition-duration: 0.8s;
+    transition-timing-function: ease-out;
+}
+
+.wm-league-number--rise {
+    translate: -50% -190%;
+    opacity: 0;
+}
+
+.wm-league-number--damage { color: rgb(255, 255, 255); }
+.wm-league-number--strong { color: rgb(255, 196, 84); font-size: 60px; }
+.wm-league-number--heal { color: rgb(142, 232, 148); }
+
+/* ===== 아래: 사건 한 줄, 재생 단추 ===== */
+
+.wm-league-footer {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    bottom: 40px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.wm-league-caption {
+    flex-shrink: 1;
+    min-height: 60px;
+    font-size: 26px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    color: var(--wm-fullmenu-ink);
+    background-color: rgba(22, 21, 26, 0.86);
+}
+
+.wm-league Label.wm-league-caption {
+    padding: 8px 28px;
+    margin-right: 32px;
+}
+
+.wm-league-controls {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.wm-league-button {
+    min-width: 150px;
+    height: 60px;
+    margin: 0 0 0 12px;
+    padding: 0 24px;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(20, 20, 24);
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.6);
+    border-radius: 0;
+}
+
+.wm-league-button:focus,
+.wm-league-button:hover {
+    color: var(--wm-fullmenu-ink-dark);
+    background-color: var(--wm-fullmenu-select);
+}
+
+/* ===== 결과 ===== */
+
+.wm-league-result {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1160px;
+    translate: -50% -50%;
+    padding: 40px 56px;
+    align-items: center;
+    background-color: rgba(22, 21, 26, 0.94);
+    border-width: 2px;
+    border-color: var(--wm-fullmenu-line);
+}
+
+.wm-league-result__title {
+    font-size: 64px;
+    color: rgb(255, 255, 255);
+}
+
+.wm-league-result__sub {
+    font-size: 24px;
+    color: var(--wm-fullmenu-ink-soft);
+}
+
+.wm-league-result__table {
+    align-self: stretch;
+    margin-top: 28px;
+}
+
+.wm-league-result__row {
+    flex-direction: row;
+    height: 54px;
+    align-items: center;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.wm-league-result__head {
+    color: var(--wm-fullmenu-ink-soft);
+}
+
+.wm-league-result__cell {
+    flex-basis: 0;
+    flex-grow: 1;
+    font-size: 24px;
+    -unity-text-align: middle-right;
+}
+
+.wm-league-result__cell:first-child {
+    flex-grow: 1.6;
+    -unity-text-align: middle-left;
+}
+
+.wm-league-result__buttons {
+    flex-direction: row;
+    margin-top: 32px;
+}

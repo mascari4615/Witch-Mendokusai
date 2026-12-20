@@ -56,8 +56,6 @@ namespace WitchMendokusai
 			// 안내는 층에 따로 붙어 있어서 같이 안 걷으면 조작 장치가 사라진 화면에 글자만 남는다.
 			if (overheadHint != null)
 				overheadHint.RemoveFromHierarchy();
-			if (arenaExitButton != null)
-				arenaExitButton.RemoveFromHierarchy();
 			built = false;
 		}
 
@@ -118,7 +116,6 @@ namespace WitchMendokusai
 			PushStickValue();
 			InputManager touch = InputManager.TryGetExistingInstance(out InputManager held) ? held : null;
 			UpdateOverheadHint(show, touch);
-			UpdateArenaExitButton(touch);
 			UpdateInteractButton(show, playerProvider);
 			UpdateDungeonButtons();
 			UpdateLookBackdropBlocking();
@@ -146,7 +143,6 @@ namespace WitchMendokusai
 			lookBackdrop?.RemoveFromHierarchy();
 			controlsRoot?.RemoveFromHierarchy();
 			overheadHint?.RemoveFromHierarchy();
-			arenaExitButton?.RemoveFromHierarchy();
 
 			// ★ 잡고 있던 손가락 번호도 같이 버린다. 새 스틱은 그 손가락을 붙잡은 적이 없는데
 			//   번호만 남아 있으면 「이미 누가 잡고 있다」고 오해해 *새 스틱이 죽은 채로 시작한다*
@@ -170,7 +166,6 @@ namespace WitchMendokusai
 			BuildLookBackdrop(uiRoot);
 			BuildControls(uiRoot);
 			BuildOverheadHint(uiRoot);
-			BuildArenaExitButton(uiRoot);
 			built = true;
 		}
 

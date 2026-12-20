@@ -141,10 +141,6 @@ namespace WitchMendokusai
 			tabRow = Part(top, "wm-mb-tabs");
 			Part(top, "wm-fullmenu__spacer");
 			BuildSpellButton(top);
-			Button arenaButton = new(EnterArena) { text = "투기장" };
-			arenaButton.AddToClassList("wm-mb-arena");
-			focus.Register(arenaButton);
-			top.Add(arenaButton);
 			closeButton = KeyHint.KeyButton("닫기", "ESC", Close);
 			closeButton.AddToClassList("wm-fullmenu-close");
 			focus.Register(closeButton);
@@ -277,16 +273,6 @@ namespace WitchMendokusai
 			}
 			target.Focus();
 			return true;
-		}
-
-		// TASK-WM-165 item9. 마도서에서 투기장 (관전 모드) 으로 (사용자 확정 진입점). 카메라, 입력, 매치는 ArenaModeController
-		private void EnterArena()
-		{
-			Close();
-			if (GameModeManager.TryGetExistingInstance(out GameModeManager gameModeManager))
-			{
-				gameModeManager.SetMode(GameMode.Arena);
-			}
 		}
 
 		public void Toggle()

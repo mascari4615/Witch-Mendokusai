@@ -18,6 +18,7 @@
         "WitchMendokusai.DomainSDK.EventBus",
         "WitchMendokusai.DomainSDK.Farming",
         "WitchMendokusai.DomainSDK.Homestead",
+        "WitchMendokusai.DomainSDK.League",
         "WitchMendokusai.DomainSDK.Idle",
         "WitchMendokusai.DomainSDK.Input",
         "WitchMendokusai.DomainSDK.Life",
