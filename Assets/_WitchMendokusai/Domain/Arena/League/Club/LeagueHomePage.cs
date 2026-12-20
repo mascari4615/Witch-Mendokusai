@@ -39,9 +39,12 @@ namespace WitchMendokusai
 		{
 			LeagueOpponent opponent = club.NextOpponent;
 			VisualElement panel = LeagueClubParts.Panel(parent, $"다음 상대: {opponent.Name} ({club.State.Round + 1} / {club.Opponents.Count}차전)");
-			foreach (LeagueEntry entry in club.Catalog.EntriesOf(opponent))
+			foreach (LeagueLineupSlot member in opponent.Lineup)
 			{
-				LeagueClubParts.FighterLine(panel, entry.Fighter, $"{LeagueText.Of(entry.Slot)}, 체력 {entry.Fighter.MaxHealth}, 공격 {entry.Fighter.Attack}");
+				LeagueFighter fighter = club.Catalog.Find(member.FighterKey).Fighter;
+				VisualElement row = LeagueUI.Part(panel, "wm-league-opponent");
+				view.AddPortrait(row, member.FighterKey);
+				LeagueClubParts.FighterLine(row, fighter, $"{LeagueText.Of(member.Slot)}, 체력 {fighter.MaxHealth}, 공격 {fighter.Attack}");
 			}
 			VisualElement buttons = LeagueUI.Part(panel, "wm-league-buttons");
 			view.AddLink(buttons, "match", "공식 경기 시작", view.RequestMatch, "wm-league-button--main");

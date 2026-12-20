@@ -43,6 +43,7 @@ namespace WitchMendokusai
 				string key = member.FighterKey;
 				LeagueFighter fighter = club.Catalog.Find(key).Fighter;
 				Button button = view.AddAction(panel, $"pick-{key}", $"{fighter.Name}  {LeagueText.Of(fighter.Element)} {LeagueText.Of(fighter.Role)}", () => selectedKey = key, true, "wm-league-pick");
+				view.AddPortrait(button, key, "wm-league-pick__face");
 				button.EnableInClassList("wm-league-button--current", key == selectedKey);
 				button.EnableInClassList("wm-league-pick--deployed", club.IsDeployed(key));
 			}
@@ -91,15 +92,23 @@ namespace WitchMendokusai
 			LeagueLineupSlot occupant = club.State.Lineup.Find(candidate => candidate.Slot.Equals(slot));
 			string text = occupant == null ? "빈 자리" : club.Catalog.Find(occupant.FighterKey).Fighter.Name;
 			Button button = view.AddAction(row, $"slot-{slot.IsFront}-{slot.Column}", text, () => club.Place(selectedKey, slot), club.CanPlace(selectedKey, slot), "wm-league-formation__slot");
-			button.EnableInClassList("wm-league-button--current", occupant != null && occupant.FighterKey == selectedKey);
+			if (occupant != null)
+			{
+				view.AddPortrait(button, occupant.FighterKey);
+				button.AddToClassList("wm-league-formation__slot--taken");
+				button.EnableInClassList("wm-league-button--current", occupant.FighterKey == selectedKey);
+			}
 		}
 
 		private void BuildPlan(VisualElement panel, LeagueMember member, LeagueFighter fighter)
 		{
-			LeagueUI.Text(panel, LeagueText.Stats(fighter), "wm-league-line");
+			VisualElement profile = LeagueUI.Part(panel, "wm-league-profile");
+			view.AddPortrait(profile, member.FighterKey, "wm-league-portrait--large");
+			VisualElement about = LeagueUI.Part(profile, "wm-league-training__about");
+			LeagueUI.Text(about, LeagueText.Stats(fighter), "wm-league-line");
 			foreach (LeagueSkill skill in fighter.Skills)
 			{
-				LeagueUI.Text(panel, $"{skill.Name}: {LeagueText.Describe(skill, fighter)}", "wm-league-hint");
+				LeagueUI.Text(about, $"{skill.Name}: {LeagueText.Describe(skill, fighter)}", "wm-league-hint");
 			}
 
 			LeagueUI.Text(panel, "위 줄부터 살펴 조건이 맞는 첫 줄을 씁니다. 칸을 누르면 다음 값으로 바뀝니다", "wm-league-plan__guide");

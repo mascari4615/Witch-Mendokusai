@@ -43,6 +43,7 @@ namespace WitchMendokusai
 		{
 			LeagueCatalogFighter source = club.Catalog.Find(report.FighterKey);
 			VisualElement row = LeagueUI.Part(panel, "wm-league-training");
+			view.AddPortrait(row, report.FighterKey);
 			VisualElement about = LeagueUI.Part(row, "wm-league-training__about");
 			LeagueClubParts.FighterLine(about, source.Fighter, report.ExpiresWeek > club.State.Week ? "다음 주까지" : "이번 주까지");
 			LeagueUI.Text(about, LeagueText.Stats(source.Fighter), "wm-league-hint");

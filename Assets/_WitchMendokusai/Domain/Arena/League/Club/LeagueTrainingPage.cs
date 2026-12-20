@@ -31,6 +31,7 @@ namespace WitchMendokusai
 		{
 			LeagueFighter fighter = club.FighterOf(member);
 			VisualElement row = LeagueUI.Part(panel, "wm-league-training");
+			view.AddPortrait(row, member.FighterKey);
 			VisualElement about = LeagueUI.Part(row, "wm-league-training__about");
 			LeagueClubParts.FighterLine(about, fighter, $"레벨 {club.LevelOf(member) + 1}, {(club.IsDeployed(member.FighterKey) ? "선발" : "후보")}");
 			LeagueUI.Text(about, LeagueText.Stats(fighter), "wm-league-hint");

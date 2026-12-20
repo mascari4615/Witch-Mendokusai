@@ -32,6 +32,7 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("상위 결선의 남는 자리를 채우는 팀")] public List<LeagueTeamData> UpperTeams { get; private set; } = new();
 		[field: SerializeField] public LeagueStageSettings Stage { get; private set; } = new();
 		[field: SerializeField] public LeagueHudSettings Hud { get; private set; } = new();
+		[field: SerializeField] public LeaguePortraitSettings Portrait { get; private set; } = new();
 
 		/// <summary>순수 규칙이 읽는 명부와 대진으로 옮김</summary>
 		public LeagueCatalog CreateCatalog() => new()
@@ -64,6 +65,8 @@ namespace WitchMendokusai
 	public class LeagueStageSettings
 	{
 		[field: SerializeField, Tooltip("바닥. 무대 가운데가 원점")] public GameObject FloorPrefab { get; private set; }
+		[field: SerializeField, Tooltip("우리 편 발밑 원. 프리팹의 높이가 바닥에서 뜬 높이")] public GameObject HomeMarker { get; private set; }
+		[field: SerializeField, Tooltip("상대 편 발밑 원")] public GameObject AwayMarker { get; private set; }
 		[field: SerializeField] public GameObject HitEffect { get; private set; }
 		[field: SerializeField] public GameObject SupportEffect { get; private set; }
 		[field: SerializeField, Min(0.1f)] public float EffectSeconds { get; private set; } = 2f;
@@ -90,6 +93,22 @@ namespace WitchMendokusai
 		[field: SerializeField, Min(0.01f)] public float TurnSmoothTime { get; private set; } = 0.08f;
 		[field: SerializeField, Range(0f, 90f), Tooltip("쓰러졌을 때 뒤로 넘어간 각도")] public float DownAngle { get; private set; } = 80f;
 		[field: SerializeField, Min(0.01f)] public float DownSmoothTime { get; private set; } = 0.12f;
+	}
+
+	/// <summary>관리 화면 얼굴을 찍는 카메라</summary>
+	[Serializable]
+	public class LeaguePortraitSettings
+	{
+		[field: SerializeField, Min(16)] public int TextureSize { get; private set; } = 256;
+		[field: SerializeField, Range(1f, 90f)] public float FieldOfView { get; private set; } = 20f;
+		[field: SerializeField, Min(0.1f), Tooltip("머리에서 카메라까지")] public float Distance { get; private set; } = 3f;
+		[field: SerializeField, Tooltip("머리 뼈보다 얼마나 위를 보는지")] public float LookHeight { get; private set; } = 0.25f;
+		[field: SerializeField, Range(-90f, 90f), Tooltip("정면에서 옆으로 돈 각도")] public float CameraYaw { get; private set; } = 18f;
+		[field: SerializeField] public Color Background { get; private set; } = new(0.2f, 0.17f, 0.29f);
+		[field: SerializeField, Tooltip("카메라가 보는 쪽에서 아래로, 옆으로 돌린 빛의 각도")] public Vector3 LightAngles { get; private set; } = new(30f, -30f, 0f);
+		[field: SerializeField] public Color LightColor { get; private set; } = Color.white;
+		[field: SerializeField, Min(0f)] public float LightIntensity { get; private set; } = 1f;
+		[field: SerializeField, Tooltip("그늘에도 고르게 드는 빛")] public Color AmbientColor { get; private set; } = new(0.55f, 0.55f, 0.6f);
 	}
 
 	[Serializable]

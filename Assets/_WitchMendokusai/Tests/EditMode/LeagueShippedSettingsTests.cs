@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace WitchMendokusai.Tests
 {
@@ -74,6 +75,19 @@ namespace WitchMendokusai.Tests
 			Assert.That(settings.Fighters.Select(fighter => fighter.AvatarModelId).Distinct(), Is.SubsetOf(models));
 		}
 
+		/// <summary>얼굴 촬영이 머리 뼈를 보고 자리를 잡음</summary>
+		[Test]
+		public void Every_fighter_model_has_a_head_to_photograph()
+		{
+			foreach (string modelId in LoadSettings().Fighters.Select(fighter => fighter.AvatarModelId).Distinct())
+			{
+				PlayerAvatarModels.Entry entry = LeagueFighterModel.Find(modelId);
+				Transform model = entry.Prefab.transform;
+
+				Assert.That(AvatarHeadSocket.Find(model, model.GetComponent<Animator>(), entry.HeadBoneName, out string reason), Is.Not.Null, $"{modelId}: {reason}");
+			}
+		}
+
 		[Test]
 		public void Club_survives_a_save_round_trip()
 		{
@@ -102,6 +116,8 @@ namespace WitchMendokusai.Tests
 			LeagueSettingsSO settings = LoadSettings();
 
 			Assert.That(settings.Stage.FloorPrefab, Is.Not.Null);
+			Assert.That(settings.Stage.HomeMarker, Is.Not.Null);
+			Assert.That(settings.Stage.AwayMarker, Is.Not.Null.And.Not.EqualTo(settings.Stage.HomeMarker));
 			Assert.That(settings.Stage.HitEffect, Is.Not.Null);
 			Assert.That(settings.Stage.SupportEffect, Is.Not.Null);
 			Assert.That(settings.Hud.Styles, Is.Not.Empty.And.All.Not.Null);

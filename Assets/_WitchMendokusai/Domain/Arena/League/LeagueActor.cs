@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -15,6 +14,9 @@ namespace WitchMendokusai
 
 		private LeagueStageSettings settings;
 		private Transform model;
+		// 발밑에서 편을 알리는 원. 돌진할 때 같이 감
+		private Transform marker;
+		private Vector3 markerOffset;
 		private Animator animator;
 		private AvatarFace face;
 		private Vector3 home;
@@ -28,45 +30,26 @@ namespace WitchMendokusai
 		public bool IsDown { get; private set; }
 		public Vector3 Position => model.position;
 
-		public static LeagueActor Create(Transform parent, LeagueFighterSO source, Vector3 localPosition, float idleYaw, LeagueStageSettings settings)
+		public static LeagueActor Create(Transform parent, LeagueFighterSO source, Vector3 localPosition, float idleYaw, GameObject markerPrefab, LeagueStageSettings settings)
 		{
-			PlayerAvatarModels.Entry entry = FindModel(source);
 			GameObject holder = new($"Fighter_{source.Key}");
 			holder.transform.SetParent(parent, false);
 			holder.transform.localPosition = localPosition;
 			holder.SetActive(false);
 
-			Transform model = Instantiate(entry.Prefab, holder.transform).transform;
-			// 플레이어 체력을 따라가는 반응은 떼고 경기 기록이 직접 움직임. 꺼진 자리에서 만들어 켜지기 전에 뗌
-			if (model.TryGetComponent(out AvatarReactionDriver reactionDriver))
-			{
-				DestroyImmediate(reactionDriver);
-			}
-			model.localPosition = entry.Offset;
-			model.localScale = Vector3.one * entry.Scale;
-
+			Transform model = LeagueFighterModel.Create(holder.transform, source.AvatarModelId);
 			LeagueActor actor = holder.AddComponent<LeagueActor>();
-			actor.Initialize(model, idleYaw, settings);
+			actor.Initialize(model, idleYaw, Instantiate(markerPrefab, holder.transform).transform, settings);
 			holder.SetActive(true);
 			return actor;
 		}
 
-		private static PlayerAvatarModels.Entry FindModel(LeagueFighterSO source)
-		{
-			foreach (PlayerAvatarModels.Entry entry in PlayerAvatarModels.Load().Entries)
-			{
-				if (entry.Id == source.AvatarModelId && entry.Prefab != null)
-				{
-					return entry;
-				}
-			}
-			throw new InvalidOperationException($"선수 '{source.Key}' 의 3D 모델 '{source.AvatarModelId}' 이 목록에 없음");
-		}
-
-		private void Initialize(Transform avatar, float idleYaw, LeagueStageSettings stageSettings)
+		private void Initialize(Transform avatar, float idleYaw, Transform teamMarker, LeagueStageSettings stageSettings)
 		{
 			settings = stageSettings;
 			model = avatar;
+			marker = teamMarker;
+			markerOffset = teamMarker.localPosition;
 			animator = avatar.GetComponent<Animator>();
 			// 얼굴 부품이 없는 모델도 있음
 			face = avatar.GetComponentInChildren<AvatarFace>(true);
@@ -147,6 +130,7 @@ namespace WitchMendokusai
 			}
 			float blend = 1f - Mathf.Exp(-deltaTime / smoothTime);
 			model.rotation = Quaternion.Slerp(model.rotation, facing, blend);
+			marker.position = model.position + markerOffset;
 		}
 
 		private Quaternion TickDash(float deltaTime)

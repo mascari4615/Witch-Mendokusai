@@ -20,6 +20,7 @@ namespace WitchMendokusai
 		private readonly Dictionary<LeagueClubTab, Button> tabs = new();
 		private readonly LeagueScreen screen;
 		private readonly LeagueClub club;
+		private readonly LeaguePortraitStudio portraits;
 		private readonly Label status;
 		private readonly ScrollView body;
 		private LeagueClubTab current;
@@ -28,9 +29,10 @@ namespace WitchMendokusai
 		public event Action PracticeRequested = delegate { };
 		public event Action LeaveRequested = delegate { };
 
-		public LeagueClubView(FullScreenFrame frame, LeagueHudSettings settings, LeagueClub club, LeagueClubTab firstTab, string notice)
+		public LeagueClubView(FullScreenFrame frame, LeagueHudSettings settings, LeagueClub club, LeaguePortraitStudio portraits, LeagueClubTab firstTab, string notice)
 		{
 			this.club = club;
+			this.portraits = portraits;
 			pages = new Dictionary<LeagueClubTab, ILeagueClubPage>
 			{
 				[LeagueClubTab.Home] = new LeagueHomePage(this, club),
@@ -90,6 +92,19 @@ namespace WitchMendokusai
 			Button button = screen.AddButton(parent, id, text, () => Apply(change), classes);
 			button.SetEnabled(isEnabled);
 			return button;
+		}
+
+		/// <summary>선수의 얼굴 한 칸</summary>
+		public Image AddPortrait(VisualElement parent, string fighterKey, params string[] classes)
+		{
+			Image portrait = new() { image = portraits.Of(fighterKey), pickingMode = PickingMode.Ignore };
+			portrait.AddToClassList("wm-league-portrait");
+			foreach (string className in classes)
+			{
+				portrait.AddToClassList(className);
+			}
+			parent.Add(portrait);
+			return portrait;
 		}
 
 		public void RequestMatch() => MatchRequested();

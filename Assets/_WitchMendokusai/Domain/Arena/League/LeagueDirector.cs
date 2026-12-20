@@ -30,6 +30,7 @@ namespace WitchMendokusai
 		private BaseGameUIVeil baseGameUI;
 		private LeagueClub club;
 		private Broadcast broadcast;
+		private LeaguePortraitStudio portraits;
 		private LeagueClubView clubView;
 		private LeagueHudView hud;
 		private LeagueReviewView review;
@@ -49,6 +50,7 @@ namespace WitchMendokusai
 		{
 			frame ??= LeagueScreen.CreateFrame(uiRoot, settings.Hud);
 			baseGameUI.Hide();
+			portraits = LeaguePortraitStudio.Create(transform, settings.Fighters, settings.Portrait);
 			club = LoadClub(out string notice);
 			ShowClub(LeagueClubTab.Home, notice);
 		}
@@ -57,6 +59,7 @@ namespace WitchMendokusai
 		{
 			CloseScreens();
 			stage.Clear();
+			Destroy(portraits.gameObject);
 			baseGameUI.Restore();
 			AudioManager.RequestMusic(MusicState.World);
 			dataManager.SaveManager.SaveData();
@@ -95,7 +98,7 @@ namespace WitchMendokusai
 			CloseScreens();
 			stage.Clear();
 			AudioManager.RequestMusic(MusicState.World);
-			clubView = new LeagueClubView(frame.Value, settings.Hud, club, tab, notice);
+			clubView = new LeagueClubView(frame.Value, settings.Hud, club, portraits, tab, notice);
 			clubView.MatchRequested += PlayOfficialMatch;
 			clubView.PracticeRequested += PlayPractice;
 			clubView.LeaveRequested += Back;

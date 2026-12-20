@@ -59,7 +59,8 @@ namespace WitchMendokusai
 			{
 				bool isHome = record.IsHome(i);
 				float yaw = isHome ? HOME_YAW + settings.IdleTurnToCamera : -HOME_YAW - settings.IdleTurnToCamera;
-				actors.Add(LeagueActor.Create(transform, sources[i], PositionOf(record.EntryOf(i).Slot, isHome), yaw, settings));
+				GameObject marker = isHome ? settings.HomeMarker : settings.AwayMarker;
+				actors.Add(LeagueActor.Create(transform, sources[i], PositionOf(record.EntryOf(i).Slot, isHome), yaw, marker, settings));
 			}
 
 			eventIndex = -1;

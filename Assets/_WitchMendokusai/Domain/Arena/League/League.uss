@@ -638,12 +638,48 @@
     -unity-text-align: middle-left;
 }
 
+/* 얼굴. 3D 모델을 찍은 그림 */
+
+.wm-league-portrait {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    margin-right: 18px;
+    border-width: 2px;
+    border-color: var(--wm-fullmenu-line);
+}
+
+.wm-league-portrait--large {
+    width: 112px;
+    height: 112px;
+}
+
+.wm-league-opponent {
+    flex-direction: row;
+    align-items: center;
+    height: 88px;
+}
+
+.wm-league-profile {
+    flex-direction: row;
+    align-items: center;
+}
+
 /* 편성과 작전 */
 
-.wm-league-pick {
-    height: 54px;
+.wm-league-button.wm-league-pick {
+    height: 64px;
+    padding-left: 76px;
     font-size: 22px;
     -unity-text-align: middle-left;
+}
+
+.wm-league-portrait.wm-league-pick__face {
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    width: 52px;
+    height: 52px;
 }
 
 .wm-league-pick--deployed {
@@ -672,6 +708,19 @@
     padding: 0 4px;
     font-size: 21px;
     white-space: normal;
+}
+
+.wm-league-button.wm-league-formation__slot--taken {
+    align-items: center;
+    padding: 8px 2px;
+    font-size: 19px;
+    -unity-text-align: lower-center;
+}
+
+.wm-league-formation__slot--taken > .wm-league-portrait {
+    width: 58px;
+    height: 58px;
+    margin-right: 0;
 }
 
 .wm-league-plan {
