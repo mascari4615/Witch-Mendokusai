@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 459307333845950d8f83821a045e4353, type: 3}
+  m_Name: AugmentDefenseSettings
+  m_EditorClassIdentifier: WM.Domain.AugmentDefense::WitchMendokusai.AugmentDefenseSettings
+  <Content>k__BackingField: {fileID: 4900000, guid: b6e4121adff281639ec26ae36597895e, type: 3}
+  <Courtyard>k__BackingField: {fileID: 4900000, guid: dfabe2d590e92751b50f668143eb2f79, type: 3}
+  <Style>k__BackingField: {fileID: 7433441132597879392, guid: 2a250cd50492352d1a213c5daf58f946, type: 3}
+  <Solid>k__BackingField: {fileID: 2100000, guid: 2135294f1341ff6e8f31412e09d3dc5f, type: 2}
+  <Shadow>k__BackingField: {fileID: 2100000, guid: 7ecf6869ae7122554af2711f96fd2f1e, type: 2}
+  <Overlay>k__BackingField: {fileID: 2100000, guid: 42296fd9354af103dee536b74dc7cf3f, type: 2}
+  <Units>k__BackingField:
+  - Id: fire
+    Sprite: {fileID: 21300000, guid: 4bf3cd280dc89689849feb835b1ef12b, type: 3}
+  - Id: ice
+    Sprite: {fileID: 21300000, guid: 562e81d3cf4e3a042a79bd86cccbc5f8, type: 3}
+  - Id: storm
+    Sprite: {fileID: 21300000, guid: a2b9f0072276935c95f80b171c0be677, type: 3}
+  - Id: flare
+    Sprite: {fileID: 21300000, guid: 7e0053b18efb6eaa385a2ddb29443747, type: 3}
+  - Id: frost
+    Sprite: {fileID: 21300000, guid: 9e6e23aba1e1625b49b1c7c03f13cacb, type: 3}
+  - Id: spark
+    Sprite: {fileID: 21300000, guid: a466d426091a46f92d2c32e66a2756a6, type: 3}
+  - Id: potion
+    Sprite: {fileID: 21300000, guid: 4874e96c0500b20efe32f2378fa103eb, type: 3}
+  - Id: archive
+    Sprite: {fileID: 21300000, guid: cbe915eed5978ebb1ca398e9b7b40cc9, type: 3}
+  - Id: gauntlet
+    Sprite: {fileID: 21300000, guid: a8c32c2a7140e920a6159dfa3a83856e, type: 3}
+  - Id: knight
+    Sprite: {fileID: 21300000, guid: c167ebdc15fc9083f72ebc5f8d406f22, type: 3}
+  - Id: ranger
+    Sprite: {fileID: 21300000, guid: d34be3abf88afd847587256f6a1ceab1, type: 3}
+  - Id: dancer
+    Sprite: {fileID: 21300000, guid: 9d5c648c0e9e6d7ef977bb11ca75b835, type: 3}
+  - Id: anuket
+    Sprite: {fileID: 21300000, guid: aabe5df5ba1b37c709cc02869d2f45c1, type: 3}
+  - Id: devil
+    Sprite: {fileID: 21300000, guid: 1bb085d8cb0942bbd1b0a56ceaa40549, type: 3}
+  - Id: neria
+    Sprite: {fileID: 21300000, guid: 61503f98541416d1cc5d1923765ef618, type: 3}
+  - Id: nyx
+    Sprite: {fileID: 21300000, guid: 012521fc7796c95748bf2945913f8512, type: 3}
+  - Id: silka
+    Sprite: {fileID: 21300000, guid: 5fbb847f4c6a93ad14cd2db06ed95bb1, type: 3}
+  - Id: vesper
+    Sprite: {fileID: 21300000, guid: dc637537eebadd449d30b894e9e7ee61, type: 3}
+  - Id: witch
+    Sprite: {fileID: 21300000, guid: f1313e239adf43d9c8dab93b5afd5b08, type: 3}
+  <Enemies>k__BackingField:
+  - Kind: 0
+    Sprite: {fileID: 21300000, guid: e4b006a0d340da85308853ca94eb3d4d, type: 3}
+    Scale: 0.85
+  - Kind: 1
+    Sprite: {fileID: 21300000, guid: e891af03080ab684415c3faa62f7553f, type: 3}
+    Scale: 0.65
+  - Kind: 2
+    Sprite: {fileID: 21300000, guid: 0e2f339a6361acfbdd81b291fded308a, type: 3}
+    Scale: 0.72
+  - Kind: 3
+    Sprite: {fileID: 21300000, guid: 23053059ff6cdf86e55cc54dc78c9037, type: 3}
+    Scale: 1
+  <Tones>k__BackingField:
+  - Tone: 0
+    Color: {r: 0.8510, g: 0.7922, b: 0.6392, a: 1}
+  - Tone: 1
+    Color: {r: 0.8627, g: 0.8039, b: 0.6431, a: 1}
+  - Tone: 2
+    Color: {r: 0.7020, g: 0.6588, b: 0.5137, a: 1}
+  - Tone: 3
+    Color: {r: 0.4980, g: 0.5686, b: 0.4118, a: 1}
+  - Tone: 4
+    Color: {r: 0.5490, g: 0.2078, b: 0.2235, a: 1}
+  - Tone: 5
+    Color: {r: 0.6510, g: 0.2902, b: 0.2902, a: 1}
+  - Tone: 6
+    Color: {r: 0.4353, g: 0.4157, b: 0.3608, a: 1}
+  - Tone: 7
+    Color: {r: 0.8118, g: 0.6549, b: 0.3608, a: 1}
+  <Families>k__BackingField:
+  - Family: 0
+    Color: {r: 0.9569, g: 0.4667, b: 0.3843, a: 1}
+  - Family: 1
+    Color: {r: 0.5765, g: 0.8510, b: 0.9255, a: 1}
+  - Family: 2
+    Color: {r: 0.7647, g: 0.6392, b: 1.0000, a: 1}
+  <Terrains>k__BackingField:
+  - Id: meadow
+    Color: {r: 0.4706, g: 0.6000, b: 0.3451, a: 1}
+  - Id: stone
+    Color: {r: 0.5569, g: 0.6118, b: 0.6667, a: 1}
+  - Id: pond
+    Color: {r: 0.2588, g: 0.5608, b: 0.6431, a: 1}
+  <Pavers>k__BackingField:
+  - {r: 0.6902, g: 0.6902, b: 0.5647, a: 1}
+  - {r: 0.7059, g: 0.7020, b: 0.5804, a: 1}
+  - {r: 0.6824, g: 0.6902, b: 0.5608, a: 1}
+  - {r: 0.6980, g: 0.6863, b: 0.5569, a: 1}
+  - {r: 0.6745, g: 0.6745, b: 0.5451, a: 1}
+  <Grout>k__BackingField: {r: 0.6118, g: 0.6196, b: 0.5098, a: 1}
+  <Road>k__BackingField: {r: 0.8627, g: 0.8039, b: 0.6431, a: 1}
+  <RoadEdge>k__BackingField: {r: 0.3529, g: 0.2275, b: 0.1961, a: 1}
+  <Ink>k__BackingField: {r: 0.1882, g: 0.2078, b: 0.2667, a: 1}

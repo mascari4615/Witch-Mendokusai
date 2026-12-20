@@ -3,6 +3,7 @@
     "rootNamespace": "WitchMendokusai.Tests",
     "references": [
         "WitchMendokusai.DomainSDK.Aspect",
+        "WitchMendokusai.DomainSDK.AugmentDefense",
         "WitchMendokusai.DomainSDK.Building",
         "WitchMendokusai.DomainSDK.Care",
         "WitchMendokusai.DomainSDK.City",

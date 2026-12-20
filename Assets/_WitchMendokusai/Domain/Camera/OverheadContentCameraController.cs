@@ -120,10 +120,47 @@ namespace WitchMendokusai
 			zoomSpeed = perNotch;
 		}
 
+		public Vector3 Focus => rig.Focus;
+		public float Yaw => rig.Yaw;
+		public float Height => rig.Height;
+		public float Pitch => fixedPitch;
+		public float FieldOfView => Camera.CinemachineCamera.Lens.FieldOfView;
+
+		private float overrideAmount;
+		private Vector3 overrideFocus;
+		private float overrideHeight;
+		private float overridePitch;
+
+		/// <summary>
+		/// 잠시 다른 시점을 얹음. amount 0 이면 원래 시점, 1 이면 넘긴 시점, 사이는 섞음.
+		/// 리그의 자리와 확대는 건드리지 않아 되돌리면 보던 화면 그대로. 얹은 동안 조작은 받지 않음
+		/// </summary>
+		public void SetOverride(float amount, Vector3 focus, float height, float pitch)
+		{
+			overrideAmount = amount;
+			overrideFocus = focus;
+			overrideHeight = height;
+			overridePitch = pitch;
+		}
+
+		private void ApplyOverride()
+		{
+			Quaternion rotation = Quaternion.Euler(Mathf.Lerp(fixedPitch, overridePitch, overrideAmount), Mathf.LerpAngle(rig.Yaw, 0f, overrideAmount), 0f);
+			Vector3 focus = Vector3.Lerp(rig.Focus, overrideFocus, overrideAmount);
+			float height = Mathf.Lerp(rig.Height, overrideHeight, overrideAmount);
+			transform.SetPositionAndRotation(focus - (rotation * Vector3.forward * height), rotation);
+		}
+
 		protected override void Drive()
 		{
 			if (rig.IsInitialized == false)
 				rig.Reset(initialFocus, 0f, Mathf.Clamp(initialHeight, minHeight, maxHeight));
+
+			if (overrideAmount > 0f)
+			{
+				ApplyOverride();
+				return;
+			}
 
 			OverheadCameraRig.DriveInput input = new()
 			{

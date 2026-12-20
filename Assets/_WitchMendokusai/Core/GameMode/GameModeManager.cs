@@ -21,6 +21,9 @@ namespace WitchMendokusai
 
 		// 특수시공 개척(TASK-WM-194): 실시간 타워디펜스 + 전초기지 건설 모드. append-only.
 		TowerDefense = 6,
+
+		// 증강 타워 디펜스: 유닛을 사서 세우고 라운드마다 증강을 고르는 여섯 라운드 놀이
+		AugmentDefense = 7,
 	}
 
 	public class GameModeManager : MonoBehaviour
@@ -60,6 +63,8 @@ namespace WitchMendokusai
 
 		// TASK-WM-194 — 특수시공 개척(TD) 모드 게이트 (IsArenaMode 대칭). IsTowerDefenseMode 조건이 이 값 파생.
 		public bool IsTowerDefenseMode => CurrentMode == GameMode.TowerDefense;
+
+		public bool IsAugmentDefenseMode => CurrentMode == GameMode.AugmentDefense;
 
 		public void SetMode(GameMode newMode)
 		{

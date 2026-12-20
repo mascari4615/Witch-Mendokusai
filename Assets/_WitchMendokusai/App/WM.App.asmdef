@@ -5,6 +5,7 @@
         "WM.Core",
         "WM.Domain",
         "WM.Domain.TowerDefense",
+        "WM.Domain.AugmentDefense",
         "VContainer"
     ],
     "includePlatforms": [],

@@ -17,6 +17,7 @@ namespace WitchMendokusai
 		private static readonly List<IFeatureInstaller> installers = new()
 		{
 			new TowerDefenseFeature(),
+			new AugmentDefenseFeature(),
 			new ArenaFeature(),
 			new AlchemyMapFeature(),
 			new AchievementFeature(),

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 882aa489341ccbb4986d8ade6774ca92, type: 3}
+  m_Name: "MGE_2_\uC99D\uAC15\uD0C0\uC6CC\uB514\uD39C\uC2A4"
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.MinigameEntrySO
+  <ID>k__BackingField: 2
+  <Name>k__BackingField: "\uC99D\uAC15 \uD0C0\uC6CC \uB514\uD39C\uC2A4"
+  <Description>k__BackingField: "\uC548\uB730\uC758 \uACB0\uACC4\uB97C \uC5EC\uC12F \uB77C\uC6B4\uB4DC \uB3D9\uC548 \uC9C0\uD0A8\uB2E4.\n\n\uC0C1\uC810\uC5D0\uC11C \uC720\uB2DB\uC744 \uC601\uC785\uD574 \uAE38\uAC00\uC5D0 \uC138\uC6B4\uB2E4. \uC790\uB9AC\uB9C8\uB2E4 \uCC28\uC9C0\uD558\uB294 \uBAA8\uC591\uC774 \uB2E4\uB974\uACE0, \uAC19\uC740 \uC720\uB2DB \uB458\uC744 \uD569\uCE58\uBA74 2\uC131\uC774 \uB41C\uB2E4.\n\n\uB77C\uC6B4\uB4DC\uAC00 \uB05D\uB098\uBA74 \uC99D\uAC15\uC774\uB098 \uBCF4\uC0C1\uC744 \uD558\uB098 \uACE0\uB978\uB2E4. \uBB34\uC5C7\uC744 \uACE8\uB790\uB294\uC9C0\uAC00 \uB2E4\uC74C \uC2F8\uC6C0\uC744 \uBC14\uAFBC\uB2E4."
+  <Sprite>k__BackingField: {fileID: 0}
+  <Sprites>k__BackingField: []
+  <TargetGameMode>k__BackingField: 7
+  <Tagline>k__BackingField: "\uC720\uB2DB\uC744 \uC138\uC6B0\uACE0 \uC99D\uAC15\uC744 \uACE8\uB77C \uACB0\uACC4\uB97C \uC9C0\uCF1C\uB77C."

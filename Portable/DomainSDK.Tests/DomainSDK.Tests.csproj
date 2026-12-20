@@ -36,6 +36,10 @@
 
   <!-- 진짜 시험 파일 (복사 X) -->
   <ItemGroup>
+    <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseContentFile.cs" />
+    <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseReplayTests.cs" />
+    <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseRunTests.cs" />
+    <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseSessionTests.cs" />
     <Compile Include="$(TestsRoot)Aspect/AspectPuzzleBookFile.cs" />
     <Compile Include="$(TestsRoot)Aspect/BoardArrowsTests.cs" />
     <Compile Include="$(TestsRoot)Aspect/HexPaperTests.cs" />

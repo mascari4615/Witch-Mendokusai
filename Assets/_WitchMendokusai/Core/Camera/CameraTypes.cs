@@ -22,6 +22,9 @@ namespace WitchMendokusai
 		//   "밑에서 본편이 계속 돌고 있는" 상태라 화면·좌표 기준이 두 개로 갈라진다(데미지 숫자가
 		//   숨은 본편 카메라로 투영되던 버그가 그 증상). 그래서 개척도 투기장도 *정식 content 카메라*다.
 		TowerDefense = 5,
+
+		// 증강 타워 디펜스. 안뜰 한 판을 비스듬히 내려다봄
+		AugmentDefense = 6,
 	}
 
 	/// <summary>
@@ -41,6 +44,7 @@ namespace WitchMendokusai
 			{
 				GameMode.Arena => ContentCameraMode.Arena,
 				GameMode.TowerDefense => ContentCameraMode.TowerDefense,
+				GameMode.AugmentDefense => ContentCameraMode.AugmentDefense,
 				// 건설/지대/도로/발전소 = 본편 위에서 하는 작업이라 평소 시점 유지.
 				_ => ContentCameraMode.Normal,
 			};

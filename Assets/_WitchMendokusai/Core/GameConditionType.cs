@@ -32,5 +32,8 @@ namespace WitchMendokusai
 
 		// 포인터로 조작하는 UI 가 열려 있음 (UIManager.IsPointerUIOpen). 커서 잠금과 시선 입력을 푸는 단일 조건
 		IsPointerUIOpen = 1 << 13,
+
+		// 증강 타워 디펜스 중. 걸어 다니는 인물이 없어 이동과 시점 축을 막음 (IsTowerDefenseMode 와 같은 꼴)
+		IsAugmentDefenseMode = 1 << 14,
 	}
 }

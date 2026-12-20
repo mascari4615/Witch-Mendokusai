@@ -1,0 +1,23 @@
+{
+    "name": "WM.Domain.AugmentDefense",
+    "rootNamespace": "WitchMendokusai",
+    "references": [
+        "Unity.InputSystem",
+        "VContainer",
+        "WM.Core",
+        "WM.Domain",
+        "WM.Foundation",
+        "WitchMendokusai.DomainSDK.AugmentDefense"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "!WM_IDLE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

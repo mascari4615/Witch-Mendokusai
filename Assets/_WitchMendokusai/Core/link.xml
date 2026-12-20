@@ -59,6 +59,28 @@
     <!-- 개척 세이브 조각 JSON DTO -->
     <type fullname="WitchMendokusai.TowerDefenseSaveSlice" preserve="all" />
   </assembly>
+  <assembly fullname="WM.Domain.AugmentDefense" ignoreIfMissing="1">
+    <!-- 증강 타워 디펜스 세이브 조각과 배경 자료 JSON DTO -->
+    <type fullname="WitchMendokusai.AugmentDefenseSaveSlice" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseCourtyardBlock" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.AugmentDefense" ignoreIfMissing="1">
+    <!-- 증강 타워 디펜스 규칙 자료 JSON DTO -->
+    <type fullname="WitchMendokusai.AugmentDefenseContent" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseRules" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseWaveDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseFieldDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefensePoint" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseObstacle" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseCell" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseAttackDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseEnemyDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseSynergyDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseAugmentDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseSkillDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseUnitDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.AugmentDefenseTerrainDefinition" preserve="all" />
+  </assembly>
   <assembly fullname="WitchMendokusai.DomainSDK.Aspect" ignoreIfMissing="1">
     <!-- 성질 놀이 자료와 두루마리 세이브 JSON DTO -->
     <type fullname="WitchMendokusai.DomainSDK.Aspect.AspectPuzzleBook" preserve="all" />
