@@ -60,7 +60,7 @@ namespace WitchMendokusai
 			Color family = context.Settings.Family(definition.Family);
 			VisualElement head = AugmentDefenseHudKit.Box(root, "ad-inspect__head");
 			VisualElement portrait = AugmentDefenseHudKit.Box(head, "ad-inspect__portrait");
-			portrait.style.backgroundImage = new StyleBackground(context.Settings.UnitSprite(definition.Id));
+			portrait.style.backgroundImage = context.Portraits.Of(context.Settings.Unit(definition.Id));
 			portrait.style.borderBottomColor = family;
 			VisualElement names = AugmentDefenseHudKit.Box(head, "ad-inspect__names");
 			AugmentDefenseHudKit.Text(names, "ad-inspect__name", definition.Name);

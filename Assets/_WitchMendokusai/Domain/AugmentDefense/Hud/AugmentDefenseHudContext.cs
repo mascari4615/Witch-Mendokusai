@@ -7,6 +7,7 @@ namespace WitchMendokusai
 	{
 		public AugmentDefenseSettings Settings { get; set; }
 		public AugmentDefenseSession Session { get; set; }
+		public AugmentDefensePortraits Portraits { get; set; }
 		public AugmentDefenseInfoCard Card { get; set; }
 		public Func<bool> IsTouch { get; set; }
 		public Action Restart { get; set; }

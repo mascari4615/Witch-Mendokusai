@@ -19,57 +19,99 @@ MonoBehaviour:
   <Shadow>k__BackingField: {fileID: 2100000, guid: 7ecf6869ae7122554af2711f96fd2f1e, type: 2}
   <Overlay>k__BackingField: {fileID: 2100000, guid: 42296fd9354af103dee536b74dc7cf3f, type: 2}
   <Units>k__BackingField:
-  - Id: fire
-    Sprite: {fileID: 21300000, guid: 4bf3cd280dc89689849feb835b1ef12b, type: 3}
-  - Id: ice
-    Sprite: {fileID: 21300000, guid: 562e81d3cf4e3a042a79bd86cccbc5f8, type: 3}
-  - Id: storm
-    Sprite: {fileID: 21300000, guid: a2b9f0072276935c95f80b171c0be677, type: 3}
-  - Id: flare
-    Sprite: {fileID: 21300000, guid: 7e0053b18efb6eaa385a2ddb29443747, type: 3}
-  - Id: frost
-    Sprite: {fileID: 21300000, guid: 9e6e23aba1e1625b49b1c7c03f13cacb, type: 3}
-  - Id: spark
-    Sprite: {fileID: 21300000, guid: a466d426091a46f92d2c32e66a2756a6, type: 3}
-  - Id: potion
-    Sprite: {fileID: 21300000, guid: 4874e96c0500b20efe32f2378fa103eb, type: 3}
-  - Id: archive
-    Sprite: {fileID: 21300000, guid: cbe915eed5978ebb1ca398e9b7b40cc9, type: 3}
-  - Id: gauntlet
-    Sprite: {fileID: 21300000, guid: a8c32c2a7140e920a6159dfa3a83856e, type: 3}
-  - Id: knight
-    Sprite: {fileID: 21300000, guid: c167ebdc15fc9083f72ebc5f8d406f22, type: 3}
-  - Id: ranger
-    Sprite: {fileID: 21300000, guid: d34be3abf88afd847587256f6a1ceab1, type: 3}
-  - Id: dancer
-    Sprite: {fileID: 21300000, guid: 9d5c648c0e9e6d7ef977bb11ca75b835, type: 3}
-  - Id: anuket
-    Sprite: {fileID: 21300000, guid: aabe5df5ba1b37c709cc02869d2f45c1, type: 3}
-  - Id: devil
-    Sprite: {fileID: 21300000, guid: 1bb085d8cb0942bbd1b0a56ceaa40549, type: 3}
-  - Id: neria
-    Sprite: {fileID: 21300000, guid: 61503f98541416d1cc5d1923765ef618, type: 3}
-  - Id: nyx
-    Sprite: {fileID: 21300000, guid: 012521fc7796c95748bf2945913f8512, type: 3}
-  - Id: silka
-    Sprite: {fileID: 21300000, guid: 5fbb847f4c6a93ad14cd2db06ed95bb1, type: 3}
-  - Id: vesper
-    Sprite: {fileID: 21300000, guid: dc637537eebadd449d30b894e9e7ee61, type: 3}
-  - Id: witch
-    Sprite: {fileID: 21300000, guid: f1313e239adf43d9c8dab93b5afd5b08, type: 3}
+  - <AvatarModelId>k__BackingField: yon_chibi
+    <MonsterBody>k__BackingField: {fileID: 0}
+    <Height>k__BackingField: 1.35
+    Id: fire
+  - <AvatarModelId>k__BackingField: geomdaengi_chibi
+    <MonsterBody>k__BackingField: {fileID: 0}
+    <Height>k__BackingField: 1.35
+    Id: ice
+  - <AvatarModelId>k__BackingField: timeto_face_chibi
+    <MonsterBody>k__BackingField: {fileID: 0}
+    <Height>k__BackingField: 1.35
+    Id: storm
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 8271227470729734175, guid: 56face01228d90f4b850e0c38138912b, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: flare
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 3540922864183728144, guid: a8d00349aa24d6e48994d666c39840d3, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: frost
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 116359023107270277, guid: 0d87b3a68b71c9e4ca422abac3834460, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: spark
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 6092885727386242464, guid: 486d9ecc004621d45b8d248975609968, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: potion
+  - <AvatarModelId>k__BackingField: alisa_face_chibi
+    <MonsterBody>k__BackingField: {fileID: 0}
+    <Height>k__BackingField: 1.35
+    Id: archive
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 6030237253838611135, guid: 1b86dee3812c62d4bbc0bc700922dae0, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: gauntlet
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 552518911009531665, guid: c956e96718849e94ea8041d3f401eac7, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: knight
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 2625687531367115065, guid: ee8c5402b4f43e9468504281d4869359, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: ranger
+  - <AvatarModelId>k__BackingField: ring_chibi
+    <MonsterBody>k__BackingField: {fileID: 0}
+    <Height>k__BackingField: 1.35
+    Id: dancer
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 2861781519924485742, guid: a87357780a66b1049ad7d639f2923924, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: anuket
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 3053904787616996086, guid: 007e9e88a21742946b5ee3cbccfab252, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: devil
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 3067356029529681095, guid: 17f7ae5b1963fc84081d5499c919ccab, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: neria
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 5672375721476360817, guid: e8c43291e70b3694e8d298bb77db9830, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: nyx
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 8505794284956136138, guid: 491102c084b309249a60535bb9b139d0, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: silka
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 7830274037716020688, guid: f191211d166176e4f8d5ef80e3b4172b, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: vesper
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 701088840051730369, guid: 25d472291b6f3574084bed8c8c1cb962, type: 3}
+    <Height>k__BackingField: 1.1
+    Id: witch
   <Enemies>k__BackingField:
-  - Kind: 0
-    Sprite: {fileID: 21300000, guid: e4b006a0d340da85308853ca94eb3d4d, type: 3}
-    Scale: 0.85
-  - Kind: 1
-    Sprite: {fileID: 21300000, guid: e891af03080ab684415c3faa62f7553f, type: 3}
-    Scale: 0.65
-  - Kind: 2
-    Sprite: {fileID: 21300000, guid: 0e2f339a6361acfbdd81b291fded308a, type: 3}
-    Scale: 0.72
-  - Kind: 3
-    Sprite: {fileID: 21300000, guid: 23053059ff6cdf86e55cc54dc78c9037, type: 3}
-    Scale: 1
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 5258784626306955419, guid: 87fd98efdec3bd14485cc6eeb9c8ab47, type: 3}
+    <Height>k__BackingField: 0.75
+    Kind: 0
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 1405803275961579146, guid: e0ff3991d5680e6499f8f3d75519b7c9, type: 3}
+    <Height>k__BackingField: 0.7
+    Kind: 1
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 8596208458074139013, guid: ac22c4df89c58bc439ddb64fab0caee1, type: 3}
+    <Height>k__BackingField: 1.1
+    Kind: 2
+  - <AvatarModelId>k__BackingField: 
+    <MonsterBody>k__BackingField: {fileID: 6983077551330168129, guid: 6992310a25836f54b98f8be8fd4b0cef, type: 3}
+    <Height>k__BackingField: 1.7
+    Kind: 3
   <Tones>k__BackingField:
   - Tone: 0
     Color: {r: 0.8510, g: 0.7922, b: 0.6392, a: 1}

@@ -3,17 +3,17 @@ using UnityEngine;
 
 namespace WitchMendokusai
 {
-	/// <summary>세워 둔 그림. 유닛과 적. 판에 있는 것만큼 만들고 사라진 것은 지움</summary>
+	/// <summary>세워 둔 몸. 유닛과 적. 판에 있는 것만큼 만들고 사라진 것은 지움</summary>
 	public sealed class AugmentDefenseActorView
 	{
 		private sealed class Actor
 		{
-			public SpriteRenderer Renderer;
+			public AugmentDefenseModel Model;
 			public int Shots;
 			public float PunchLeft;
 			public double Health;
 			public float HitLeft;
-			public float LastX;
+			public float Yaw;
 			public bool IsSeen;
 		}
 
@@ -28,23 +28,22 @@ namespace WitchMendokusai
 			this.settings = settings;
 		}
 
-		/// <summary>화면에 보이는 유닛의 네모. 누르기 판정과 이름표 자리가 같이 봄</summary>
+		/// <summary>보이는 유닛의 발과 머리. 누르기 판정과 이름표 자리가 같이 봄</summary>
 		public bool TryGetUnitTop(int unitId, out Vector3 feet, out Vector3 head)
 		{
 			feet = Vector3.zero;
 			head = Vector3.zero;
-			if (actors.TryGetValue(unitId, out Actor actor) == false || actor.Renderer.enabled == false)
+			if (actors.TryGetValue(unitId, out Actor actor) == false || actor.Model.IsShown == false)
 				return false;
-			Transform transform = actor.Renderer.transform;
-			feet = transform.position;
-			head = feet + (transform.up * settings.UnitHeight);
+			feet = actor.Model.Feet;
+			head = feet + (Vector3.up * actor.Model.Height);
 			return true;
 		}
 
 		public void Clear()
 		{
 			foreach (Actor actor in actors.Values)
-				Object.Destroy(actor.Renderer.gameObject);
+				actor.Model.Destroy();
 			actors.Clear();
 		}
 
@@ -53,7 +52,7 @@ namespace WitchMendokusai
 			foreach (Actor actor in actors.Values)
 				actor.IsSeen = false;
 			foreach (AugmentDefenseUnit unit in session.Run.Board.Units)
-				DrawUnit(session, unit, deltaTime, facing, shadow);
+				DrawUnit(session, unit, deltaTime, shadow);
 			foreach (AugmentDefenseEnemy enemy in session.Run.Battle.Enemies)
 				DrawEnemy(session, enemy, deltaTime, facing, shadow, air);
 
@@ -65,57 +64,66 @@ namespace WitchMendokusai
 			}
 			foreach (int id in gone)
 			{
-				Object.Destroy(actors[id].Renderer.gameObject);
+				actors[id].Model.Destroy();
 				actors.Remove(id);
 			}
 		}
 
-		private void DrawUnit(AugmentDefenseSession session, AugmentDefenseUnit unit, float deltaTime, Quaternion facing, AugmentDefenseMeshPen shadow)
+		private void DrawUnit(AugmentDefenseSession session, AugmentDefenseUnit unit, float deltaTime, AugmentDefenseMeshPen shadow)
 		{
-			Actor actor = Find(unit.Id, settings.UnitSprite(unit.Definition.Id));
+			float ground = AugmentDefensePieceView.GroundHeight(session.Run, unit.Plan) + settings.UnitBaseHeight;
+			Vector3 position = settings.ToStage(session.Run.Field, unit.Position, ground);
+			Actor actor = Find(unit.Id, settings.Unit(unit.Definition.Id), position);
 			if (unit.Shots > actor.Shots)
+			{
 				actor.PunchLeft = settings.AttackSeconds;
+				actor.Model.Attack();
+			}
 			actor.Shots = unit.Shots;
 			actor.PunchLeft = Mathf.Max(0f, actor.PunchLeft - deltaTime);
 
-			float ground = AugmentDefensePieceView.GroundHeight(session.Run, unit.Plan) + settings.UnitBaseHeight;
-			float bob = Mathf.Sin((Time.time * settings.BobSpeed) + unit.Id) * settings.BobHeight;
-			float punch = 1f + (settings.AttackPunch * actor.PunchLeft / settings.AttackSeconds);
-			Vector3 position = settings.ToStage(session.Run.Field, unit.Position, ground);
-			Transform transform = actor.Renderer.transform;
-			transform.localPosition = position + (Vector3.up * (settings.BobHeight + bob));
-			transform.rotation = facing;
-			// 그림은 높이 3m 로 자름 (가져오기 값)
-			transform.localScale = Vector3.one * (settings.UnitHeight / actor.Renderer.sprite.bounds.size.y * punch);
-			actor.Renderer.enabled = session.IsPlacing == false;
-			if (actor.Renderer.enabled)
-				Blob(shadow, position, settings.UnitHeight * 0.26f);
+			actor.Yaw = Mathf.MoveTowardsAngle(actor.Yaw, YawToNearest(session.Run, unit.Position), settings.UnitTurnSpeed * deltaTime);
+			actor.Model.Face(actor.Yaw);
+			actor.Model.Punch(1f + (settings.AttackPunch * actor.PunchLeft / settings.AttackSeconds));
+			actor.Model.Place(position);
+			actor.Model.Show(session.IsPlacing == false);
+			if (actor.Model.IsShown)
+				Blob(shadow, position, actor.Model.Width * 0.45f);
+		}
+
+		// 공격한 대상은 판이 따로 알려 주지 않으므로 가장 가까운 적을 봄
+		private float YawToNearest(AugmentDefenseRun run, AugmentDefensePoint from)
+		{
+			float yaw = settings.UnitIdleYaw;
+			double nearest = double.MaxValue;
+			foreach (AugmentDefenseEnemy enemy in run.Battle.Enemies)
+			{
+				double right = enemy.Position.X - from.X;
+				// 전장의 y 는 화면 아래로 자람
+				double forward = from.Y - enemy.Position.Y;
+				double distance = (right * right) + (forward * forward);
+				if (distance >= nearest)
+					continue;
+				nearest = distance;
+				yaw = Mathf.Atan2((float)right, (float)forward) * Mathf.Rad2Deg;
+			}
+			return yaw;
 		}
 
 		private void DrawEnemy(AugmentDefenseSession session, AugmentDefenseEnemy enemy, float deltaTime, Quaternion facing, AugmentDefenseMeshPen shadow, AugmentDefenseMeshPen air)
 		{
 			AugmentDefenseSettings.EnemyArt art = settings.Enemy(enemy.Definition.Kind);
-			Actor actor = Find(enemy.Id, art.Sprite);
 			Vector3 position = settings.ToStage(session.Run.Field, enemy.Position, settings.FloorLevels.y);
+			Actor actor = Find(enemy.Id, art, position);
 			if (enemy.Health < actor.Health)
 				actor.HitLeft = settings.HitSeconds;
 			actor.Health = enemy.Health;
 			actor.HitLeft = Mathf.Max(0f, actor.HitLeft - deltaTime);
-			if (Mathf.Approximately(position.x, actor.LastX) == false)
-				actor.Renderer.flipX = position.x < actor.LastX;
-			actor.LastX = position.x;
+			actor.Model.Place(position);
+			actor.Model.Tint(actor.HitLeft > 0f ? settings.HitColor : StatusColor(enemy, session.Run.Battle.Time));
 
-			bool isMoving = enemy.Freeze <= 0 && session.IsPaused == false;
-			float hop = isMoving ? Mathf.Abs(Mathf.Sin((Time.time * settings.HopSpeed) + enemy.Id)) * settings.HopHeight : 0f;
-			Transform transform = actor.Renderer.transform;
-			transform.localPosition = position + (Vector3.up * hop);
-			transform.rotation = facing;
-			transform.localScale = Vector3.one * art.Scale;
-			actor.Renderer.color = actor.HitLeft > 0f ? settings.HitColor : StatusColor(enemy, session.Run.Battle.Time);
-
-			Vector3 size = actor.Renderer.sprite.bounds.size * art.Scale;
-			Blob(shadow, position, size.x * 0.36f);
-			Vector3 above = position + (facing * Vector3.up * (size.y + 0.16f));
+			Blob(shadow, position, actor.Model.Width * 0.45f);
+			Vector3 above = position + (Vector3.up * (actor.Model.Height + 0.16f));
 			Bar(air, above, enemy, facing);
 		}
 
@@ -150,14 +158,11 @@ namespace WitchMendokusai
 			pen.Disk(position + lift, radius, 16, settings.ShadowColor, settings.ShadowColor);
 		}
 
-		private Actor Find(int id, Sprite sprite)
+		private Actor Find(int id, AugmentDefenseModelArt art, Vector3 position)
 		{
 			if (actors.TryGetValue(id, out Actor actor) == false)
 			{
-				GameObject holder = new($"Actor_{sprite.name}");
-				holder.transform.SetParent(root, false);
-				actor = new Actor { Renderer = holder.AddComponent<SpriteRenderer>() };
-				actor.Renderer.sprite = sprite;
+				actor = new Actor { Model = new AugmentDefenseModel(root, position, art, settings.UnitMaxWidth), Yaw = settings.UnitIdleYaw };
 				actors[id] = actor;
 			}
 			actor.IsSeen = true;

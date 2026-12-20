@@ -142,7 +142,7 @@ namespace WitchMendokusai
 				return;
 
 			Color family = context.Settings.Family(unit.Family);
-			offer.Portrait.style.backgroundImage = new StyleBackground(context.Settings.UnitSprite(unit.Id));
+			offer.Portrait.style.backgroundImage = context.Portraits.Of(context.Settings.Unit(unit.Id));
 			offer.Cost.text = unit.Cost.ToString();
 			offer.Root.style.borderBottomColor = family;
 			offer.Family.Clear();

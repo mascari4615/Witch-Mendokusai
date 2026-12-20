@@ -81,7 +81,7 @@ namespace WitchMendokusai
 			}
 		}
 
-		private Vector3 Hand(Vector3 ground) => ground + (Vector3.up * settings.UnitHeight * 0.62f);
+		private Vector3 Hand(Vector3 ground) => ground + (Vector3.up * settings.UnitHandHeight);
 
 		private static Vector3 Body(Vector3 ground) => ground + (Vector3.up * 0.42f);
 

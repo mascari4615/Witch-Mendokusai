@@ -50,7 +50,7 @@ namespace WitchMendokusai
 			return true;
 		}
 
-		/// <summary>세워 둔 그림을 눌렀을 때의 유닛. 겹치면 앞에 선 쪽</summary>
+		/// <summary>세워 둔 몸을 눌렀을 때의 유닛. 겹치면 앞에 선 쪽</summary>
 		public AugmentDefenseUnit UnitUnder(AugmentDefenseRun run, Camera camera, Vector2 screen)
 		{
 			AugmentDefenseUnit nearest = null;
@@ -61,7 +61,7 @@ namespace WitchMendokusai
 					continue;
 				Vector3 low = camera.WorldToScreenPoint(feet);
 				Vector3 high = camera.WorldToScreenPoint(head);
-				float half = (high.y - low.y) * 0.32f;
+				float half = (high.y - low.y) * 0.45f;
 				bool isInside = Mathf.Abs(screen.x - low.x) <= half && screen.y >= low.y && screen.y <= high.y;
 				if (isInside == false || low.z >= nearestDepth)
 					continue;

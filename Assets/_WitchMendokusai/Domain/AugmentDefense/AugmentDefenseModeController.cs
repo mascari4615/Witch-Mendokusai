@@ -31,6 +31,7 @@ namespace WitchMendokusai
 		private AugmentDefenseStage stage;
 		private AugmentDefenseView view;
 		private AugmentDefenseHud hud;
+		private AugmentDefensePortraits portraits;
 		private AugmentDefenseHudContext hudContext;
 
 		/// <summary>지금 판. 모드 밖이면 null</summary>
@@ -83,6 +84,7 @@ namespace WitchMendokusai
 		private void Enter()
 		{
 			content ??= AugmentDefenseContentLoader.LoadContent(settings.Content);
+			portraits = AugmentDefensePortraits.Create(transform, settings);
 			BeginRun();
 			stage = new AugmentDefenseStage(stageRoot, settings, Session.Run.Field);
 			view = new AugmentDefenseView(settings, Session.Run.Field, stageRoot.position);
@@ -96,6 +98,7 @@ namespace WitchMendokusai
 			EndRun();
 			view.Release();
 			stage.Dispose();
+			Destroy(portraits.gameObject);
 			baseGameUI.Restore();
 		}
 
@@ -107,6 +110,7 @@ namespace WitchMendokusai
 			{
 				Settings = settings,
 				Session = Session,
+				Portraits = portraits,
 				IsTouch = () => inputManager.IsTouchMode,
 				Restart = Restart,
 				Exit = () => gameModeManager.SetMode(GameMode.Default),

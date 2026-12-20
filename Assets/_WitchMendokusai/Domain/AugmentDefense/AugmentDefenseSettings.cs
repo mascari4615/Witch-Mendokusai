@@ -10,19 +10,31 @@ namespace WitchMendokusai
 	public sealed class AugmentDefenseSettings : ScriptableObject
 	{
 		[Serializable]
-		public sealed class UnitArt
+		public sealed class UnitArt : AugmentDefenseModelArt
 		{
 			public string Id;
-			public Sprite Sprite;
 		}
 
 		[Serializable]
-		public sealed class EnemyArt
+		public sealed class EnemyArt : AugmentDefenseModelArt
 		{
 			public AugmentDefenseEnemyKind Kind;
-			public Sprite Sprite;
-			[Tooltip("원본 그림판 한 장을 3m 로 본 크기에 곱하는 값")]
-			public float Scale = 1f;
+		}
+
+		/// <summary>초상을 찍는 카메라와 조명</summary>
+		[Serializable]
+		public sealed class PortraitStudio
+		{
+			[field: SerializeField, Min(16)] public int TextureSize { get; private set; } = 256;
+			[field: SerializeField, Range(1f, 90f)] public float FieldOfView { get; private set; } = 20f;
+			[field: SerializeField, Range(-90f, 90f), Tooltip("정면에서 옆으로 돈 각도")] public float CameraYaw { get; private set; } = 18f;
+			[field: SerializeField, Range(-30f, 60f), Tooltip("위에서 내려다보는 각도")] public float CameraPitch { get; private set; } = 8f;
+			[field: SerializeField, Range(0.2f, 1f), Tooltip("캐릭터는 머리부터 키의 이만큼만 담음")] public float CharacterCrop { get; private set; } = 0.72f;
+			[field: SerializeField, Min(1f), Tooltip("둘레에 두는 숨 (배율)")] public float Slack { get; private set; } = 1.08f;
+			[field: SerializeField, Tooltip("카메라가 보는 쪽에서 아래로, 옆으로 돌린 빛의 각도")] public Vector3 LightAngles { get; private set; } = new(30f, -30f, 0f);
+			[field: SerializeField] public Color LightColor { get; private set; } = Color.white;
+			[field: SerializeField, Min(0f)] public float LightIntensity { get; private set; } = 1f;
+			[field: SerializeField, Tooltip("그늘에도 고르게 드는 빛")] public Color AmbientColor { get; private set; } = new(0.55f, 0.55f, 0.6f);
 		}
 
 		[Serializable]
@@ -70,6 +82,7 @@ namespace WitchMendokusai
 		[field: SerializeField] public Material Overlay { get; private set; }
 		[field: SerializeField] public List<UnitArt> Units { get; private set; } = new();
 		[field: SerializeField] public List<EnemyArt> Enemies { get; private set; } = new();
+		[field: SerializeField] public PortraitStudio Portrait { get; private set; } = new();
 		[field: SerializeField] public List<ToneColor> Tones { get; private set; } = new();
 		[field: SerializeField] public List<FamilyColor> Families { get; private set; } = new();
 		[field: SerializeField] public List<TerrainColor> Terrains { get; private set; } = new();
@@ -104,15 +117,14 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("길 끝에서 전장 안쪽으로 들인 거리")] public float GateInset { get; private set; } = 0.5f;
 
 		[field: Header("Pieces")]
-		[field: SerializeField] public float UnitHeight { get; private set; } = 1.5f;
+		[field: SerializeField, Tooltip("몸이 이보다 넓으면 키 대신 폭에 맞춤 (m)")] public float UnitMaxWidth { get; private set; } = 1.5f;
+		[field: SerializeField, Tooltip("적이 없을 때 보는 쪽 (y 도). 카메라 쪽이 180")] public float UnitIdleYaw { get; private set; } = 165f;
+		[field: SerializeField, Tooltip("초당 도는 각도")] public float UnitTurnSpeed { get; private set; } = 540f;
+		[field: SerializeField, Tooltip("공격이 나가는 높이 (m)")] public float UnitHandHeight { get; private set; } = 0.75f;
 		[field: SerializeField] public Color UnitBase { get; private set; } = new(0.5f, 0.43f, 0.42f);
 		[field: SerializeField] public float UnitBaseHeight { get; private set; } = 0.12f;
-		[field: SerializeField] public float BobHeight { get; private set; } = 0.025f;
-		[field: SerializeField] public float BobSpeed { get; private set; } = 1.8f;
 		[field: SerializeField, Tooltip("공격 순간 커지는 비율")] public float AttackPunch { get; private set; } = 0.12f;
 		[field: SerializeField] public float AttackSeconds { get; private set; } = 0.16f;
-		[field: SerializeField] public float HopHeight { get; private set; } = 0.07f;
-		[field: SerializeField] public float HopSpeed { get; private set; } = 9f;
 		[field: SerializeField] public float HitSeconds { get; private set; } = 0.1f;
 		[field: SerializeField] public Color HitColor { get; private set; } = new(1f, 0.66f, 0.6f);
 		[field: SerializeField] public Vector2 HealthBarSize { get; private set; } = new(0.62f, 0.07f);
@@ -141,7 +153,7 @@ namespace WitchMendokusai
 		[field: SerializeField] public float ZoomPerNotch { get; private set; } = 2.4f;
 		[field: SerializeField] public float PanLimit { get; private set; } = 10f;
 
-		public Sprite UnitSprite(string id) => Units.Find(art => art.Id == id).Sprite;
+		public UnitArt Unit(string id) => Units.Find(art => art.Id == id);
 		public EnemyArt Enemy(AugmentDefenseEnemyKind kind) => Enemies.Find(art => art.Kind == kind);
 		public Color Tone(AugmentDefenseTone tone) => Tones.Find(look => look.Tone == tone).Color;
 		public Color Family(AugmentDefenseFamily family) => Families.Find(look => look.Family == family).Color;

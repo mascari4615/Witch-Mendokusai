@@ -136,7 +136,7 @@ namespace WitchMendokusai
 			foreach (AugmentDefenseEnemyKind kind in KindsIn(run, shownNextWave).Keys)
 			{
 				VisualElement portrait = AugmentDefenseHudKit.Box(nextPortraits, "ad-next__portrait");
-				portrait.style.backgroundImage = new StyleBackground(context.Settings.Enemy(kind).Sprite);
+				portrait.style.backgroundImage = context.Portraits.Of(context.Settings.Enemy(kind));
 			}
 		}
 

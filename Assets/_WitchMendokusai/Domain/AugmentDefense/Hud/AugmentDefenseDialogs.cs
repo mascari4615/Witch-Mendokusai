@@ -128,7 +128,7 @@ namespace WitchMendokusai
 					return;
 				}
 				VisualElement portrait = AugmentDefenseHudKit.Box(card, "ad-choice__portrait");
-				portrait.style.backgroundImage = new StyleBackground(context.Settings.UnitSprite(unit.Id));
+				portrait.style.backgroundImage = context.Portraits.Of(context.Settings.Unit(unit.Id));
 				// 받으면 바로 놓아야 하니 고르기 전에 자리 모양이 보여야 함
 				AugmentDefenseHudKit.DrawFootprint(AugmentDefenseHudKit.Box(card, "ad-choice__footprint"), unit.Cells, context.Settings.Family(unit.Family), FOOTPRINT_CELL);
 				VisualElement name = AugmentDefenseHudKit.Box(card, "ad-choice__row");
@@ -221,7 +221,7 @@ namespace WitchMendokusai
 			foreach (AugmentDefenseUnit unit in run.Board.Units)
 			{
 				VisualElement portrait = AugmentDefenseHudKit.Box(units, "ad-result__unit");
-				portrait.style.backgroundImage = new StyleBackground(context.Settings.UnitSprite(unit.Definition.Id));
+				portrait.style.backgroundImage = context.Portraits.Of(context.Settings.Unit(unit.Definition.Id));
 				portrait.style.borderBottomColor = context.Settings.Family(unit.Definition.Family);
 			}
 			VisualElement augments = AugmentDefenseHudKit.Box(window, "ad-result__augments");

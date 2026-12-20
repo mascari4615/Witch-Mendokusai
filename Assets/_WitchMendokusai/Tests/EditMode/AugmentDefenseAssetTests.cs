@@ -16,15 +16,26 @@ namespace WitchMendokusai.Tests
 		private static AugmentDefenseSettings Settings() => AssetDatabase.LoadAssetAtPath<AugmentDefenseSettings>(SETTINGS_PATH);
 
 		[Test]
-		public void Every_unit_and_enemy_in_the_rules_has_a_picture()
+		public void Every_unit_and_enemy_in_the_rules_stands_as_one_model()
 		{
 			AugmentDefenseSettings settings = Settings();
 			AugmentDefenseContent content = AugmentDefenseContentLoader.LoadContent(settings.Content);
 
 			foreach (AugmentDefenseUnitDefinition unit in content.Units)
-				Assert.IsTrue(settings.UnitSprite(unit.Id) != null, unit.Id);
+				AssertStands(settings.Unit(unit.Id), unit.Id);
 			foreach (AugmentDefenseEnemyKind kind in Enum.GetValues(typeof(AugmentDefenseEnemyKind)))
-				Assert.IsTrue(settings.Enemy(kind).Sprite != null, kind.ToString());
+				AssertStands(settings.Enemy(kind), kind.ToString());
+		}
+
+		// 캐릭터와 몬스터 중 꼭 한 쪽. 캐릭터는 목록에 있어야 하고 몬스터 프리팹에는 본편 몸이 있어야 함
+		private static void AssertStands(AugmentDefenseModelArt art, string label)
+		{
+			Assert.That(art, Is.Not.Null, label);
+			Assert.AreNotEqual(string.IsNullOrEmpty(art.AvatarModelId), art.MonsterBody == null, label);
+			if (art.MonsterBody == null)
+				Assert.That(LeagueFighterModel.Find(art.AvatarModelId).Prefab.GetComponent<Animator>() != null, label);
+			else
+				Assert.That(art.MonsterBody.GetComponent<MonsterMeshBody>() != null, label);
 		}
 
 		[Test]
