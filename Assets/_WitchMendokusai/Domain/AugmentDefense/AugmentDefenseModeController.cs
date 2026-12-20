@@ -113,6 +113,8 @@ namespace WitchMendokusai
 				Zoom = notches => view.Zoom(notches),
 				Fit = () => view.Fit(),
 			};
+			if (DataManager.TryGetExistingInstance(out DataManager dataManager))
+				hudContext.BestWave = dataManager.FeatureSave<AugmentDefenseSaveSlice>().BestWave;
 			hud = new AugmentDefenseHud(uiRoot, hudContext);
 		}
 
@@ -127,6 +129,8 @@ namespace WitchMendokusai
 		private void Restart()
 		{
 			EndRun();
+			// 유닛 번호가 판마다 처음부터라, 안 비우면 새 유닛이 지난 판의 그림을 물려받음
+			stage.Actors.Clear();
 			BeginRun();
 			view.Fit();
 		}
