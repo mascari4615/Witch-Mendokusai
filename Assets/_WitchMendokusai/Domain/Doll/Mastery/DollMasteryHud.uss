@@ -13,6 +13,8 @@
     /* 코드가 읽는 값 */
     --wm-mastery-pop-milliseconds: 200;
     --wm-mastery-pulse-milliseconds: 420;
+    /* 아이콘을 흰색 쪽으로 밝히는 정도 (0 막대 색 그대로, 1 흰색). 코드가 읽음 */
+    --wm-mastery-icon-lift: 0.45;
 
     position: absolute;
     left: 94px;

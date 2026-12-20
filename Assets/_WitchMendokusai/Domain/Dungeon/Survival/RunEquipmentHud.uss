@@ -7,7 +7,7 @@
            __slots (고유 장비 + 보유 장비 칸)
              __slot > __outline (윤곽, 테, 바탕)
                     > __frame (테 안쪽) > __icon, __cooldown (위에서 덮은 어둠. 아래부터 걷힘), __flash (준비 순간 번쩍임)
-                    > __remain (남은 초, 가운데), __level-plate > __level
+                    > __remain (남은 초, 가운데), __level-plate > __level, __key-plate > __key (스킬 칸의 누르는 키)
    대기 표시는 스킬 칸과 장비 칸이 같은 부품 (사용자 2026-11-21 "얻은 장비들 스킬 칸에서 쿨타임 표시가 없잖아요") */
 
 .wm-run-equipment {
@@ -32,8 +32,8 @@
     align-items: flex-end;
 }
 
-/* 폭은 일곱 칸이 다 찼을 때. 장비가 늘어도 스킬 칸이 안 움직임. 마을에는 장비 칸이 없어 자리도 없음 */
-.wm-run-equipment__slots--shown {
+/* 폭은 일곱 칸이 다 찼을 때. 장비가 늘어도 스킬 칸이 안 움직이고, 장비가 없는 마을에서도 자리를 비워 둬 스킬 칸이 던전과 같은 자리 */
+.wm-run-equipment__slots {
     margin-left: 55px;
     width: 175px;
 }
@@ -205,6 +205,40 @@
     font-size: 12px;
     -unity-font-definition: var(--wm-font-bold);
     color: rgb(255, 255, 255);
+}
+
+/* 스킬 칸 아래 꼭지의 누르는 키. 가로로 긴 띠 */
+.wm-run-equipment__key-plate {
+    --wm-diamond-outline: rgb(9, 13, 19);
+    --wm-diamond-outline-width: 1.5;
+    --wm-diamond-rim: rgb(190, 196, 198);
+    --wm-diamond-rim-shade: rgb(96, 104, 110);
+    --wm-diamond-rim-width: 1;
+    --wm-diamond-fill: rgb(30, 60, 70);
+    --wm-diamond-fill-shade: rgb(15, 38, 47);
+    position: absolute;
+    left: 19px;
+    bottom: -7px;
+    width: 42px;
+    height: 16px;
+}
+
+.wm-run-equipment__key {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
+    font-size: 10px;
+    -unity-font-definition: var(--wm-font-bold);
+    color: rgb(255, 255, 255);
+}
+
+.wm-run-equipment__key-plate--empty {
+    display: none;
 }
 
 /* 빈 칸과 스킬 칸은 레벨 없음 */

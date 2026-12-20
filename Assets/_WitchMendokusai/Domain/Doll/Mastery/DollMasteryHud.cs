@@ -25,6 +25,7 @@ namespace WitchMendokusai
 
 		private static readonly CustomStyleProperty<int> POP_MILLISECONDS_PROPERTY = new("--wm-mastery-pop-milliseconds");
 		private static readonly CustomStyleProperty<int> PULSE_MILLISECONDS_PROPERTY = new("--wm-mastery-pulse-milliseconds");
+		private static readonly CustomStyleProperty<float> ICON_LIFT_PROPERTY = new("--wm-mastery-icon-lift");
 
 		private readonly List<Side> sides = new();
 		private DollMasteryData shownData;
@@ -32,6 +33,7 @@ namespace WitchMendokusai
 		private int[] shownProgress = new int[0];
 		private int popMilliseconds;
 		private int pulseMilliseconds;
+		private float iconLift;
 		private IVisualElementScheduledItem pulseItem;
 		private bool pulseOn;
 
@@ -53,6 +55,10 @@ namespace WitchMendokusai
 				throw new System.InvalidOperationException("DollMasteryHud.uss 에 --wm-mastery-pop-milliseconds 없음");
 			if (styleEvent.customStyle.TryGetValue(PULSE_MILLISECONDS_PROPERTY, out pulseMilliseconds) == false)
 				throw new System.InvalidOperationException("DollMasteryHud.uss 에 --wm-mastery-pulse-milliseconds 없음");
+			if (styleEvent.customStyle.TryGetValue(ICON_LIFT_PROPERTY, out iconLift) == false)
+				throw new System.InvalidOperationException("DollMasteryHud.uss 에 --wm-mastery-icon-lift 없음");
+			foreach (Side side in sides)
+				side.LiftIcon(iconLift);
 		}
 
 		public void SetVisible(bool isVisible) => EnableInClassList(USS_HIDDEN, isVisible == false);
@@ -129,6 +135,7 @@ namespace WitchMendokusai
 					Add(separator);
 				}
 				Side side = new(data.Tracks[track], mastery.Threshold(track));
+				side.LiftIcon(iconLift);
 				sides.Add(side);
 				Add(side.Root);
 			}
@@ -159,6 +166,9 @@ namespace WitchMendokusai
 					Root.Add(pip);
 				}
 			}
+
+			// 어두운 막대 색 아이콘은 검은 판에 묻혀서 흰색 쪽으로 밝힘. 찬 보석은 막대 색 그대로
+			public void LiftIcon(float lift) => icon.style.unityBackgroundImageTintColor = Color.Lerp(trackColor, Color.white, lift);
 
 			public void Show(int progress, int before, int popMilliseconds)
 			{

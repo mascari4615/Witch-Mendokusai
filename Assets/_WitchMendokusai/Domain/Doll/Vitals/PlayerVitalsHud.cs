@@ -111,6 +111,14 @@ namespace WitchMendokusai
 			hasShown = false;
 		}
 
+		// 3D 모델에서 찍은 얼굴. 같은 인물을 다시 찍은 것이라 체력 반응은 그대로
+		public void SetPortraitTexture(Texture portrait)
+		{
+			face.style.backgroundImage = portrait is RenderTexture renderTexture
+				? new StyleBackground(Background.FromRenderTexture(renderTexture))
+				: new StyleBackground(StyleKeyword.None);
+		}
+
 		public void Show(PlayerVitals vitals)
 		{
 			if (hasShown && vitals.Equals(shown))

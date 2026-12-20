@@ -36,15 +36,30 @@ namespace WitchMendokusai
 			RefreshSkills(playerProvider);
 		}
 
-		// 스킬 칸 전부 (Shift 이동, 좌클릭, 우클릭). 마을 스킬 바 (UISkillBar) 도 이것만 부름
+		// 스킬 번호마다 누르는 입력. InputStrategyWorld 가 스킬 번호에 묶는 순서와 같음
+		private static readonly InputEventType[] SKILL_INPUTS = { InputEventType.Space, InputEventType.Click0, InputEventType.Click1 };
+		private readonly List<string> skillKeys = new();
+
+		// 스킬 칸 전부 (이동, 좌클릭, 우클릭). 마을 스킬 바 (UISkillBar) 도 이것만 부름
 		public void RefreshSkills(PlayerProvider playerProvider)
 		{
 			Attach();
 			skills.Clear();
 			foreach (Skill skill in playerProvider.CurrentObject.SkillHandler.skillDic.Values)
 				skills.Add(skill);
-			hud.RefreshSkills(skills);
+			// 바꾼 키도 따라가게 매번 읽음. 칸이 좁아 마우스 단추와 좌우 수식은 줄임
+			skillKeys.Clear();
+			for (int i = 0; i < skills.Count; i++)
+				skillKeys.Add(i < SKILL_INPUTS.Length ? ShortKey(KeybindFormat.GetCurrentKey(SKILL_INPUTS[i])) : string.Empty);
+			hud.RefreshSkills(skills, skillKeys);
 		}
+
+		private static string ShortKey(string key) => key switch
+		{
+			"Mouse Left" => "LMB",
+			"Mouse Right" => "RMB",
+			_ => key.Replace("Left ", string.Empty).Replace("Right ", string.Empty),
+		};
 
 		public void SetVisible(bool isVisible) => hud.SetVisible(isVisible);
 
