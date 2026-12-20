@@ -246,9 +246,16 @@ namespace WitchMendokusai
 		// 풀잎 다섯 꼭짓점: 뿌리 둘, 허리 둘, 끝 하나. 정점 알파는 뿌리 0, 끝 255 (셰이더 명암)
 		internal class GrassCell
 		{
-			private readonly List<Vector3> vertices = new();
-			private readonly List<Color32> colors = new();
-			private readonly List<int> triangles = new();
+			private readonly List<Vector3> vertices;
+			private readonly List<Color32> colors;
+			private readonly List<int> triangles;
+
+			public GrassCell(int bladeCapacity = 0)
+			{
+				vertices = new List<Vector3>(bladeCapacity * 5);
+				colors = new List<Color32>(bladeCapacity * 5);
+				triangles = new List<int>(bladeCapacity * 9);
+			}
 
 			public bool IsEmpty => vertices.Count == 0;
 
@@ -266,7 +273,16 @@ namespace WitchMendokusai
 				colors.Add(middle);
 				colors.Add(middle);
 				colors.Add(tip);
-				triangles.AddRange(new[] { first, first + 2, first + 1, first + 1, first + 2, first + 3, first + 2, first + 4, first + 3 });
+				// 잎이 백만 장이 넘어 잎마다 배열을 만들지 않고 하나씩 넣음
+				triangles.Add(first);
+				triangles.Add(first + 2);
+				triangles.Add(first + 1);
+				triangles.Add(first + 1);
+				triangles.Add(first + 2);
+				triangles.Add(first + 3);
+				triangles.Add(first + 2);
+				triangles.Add(first + 4);
+				triangles.Add(first + 3);
 			}
 
 			public Mesh ToMesh(string meshName)

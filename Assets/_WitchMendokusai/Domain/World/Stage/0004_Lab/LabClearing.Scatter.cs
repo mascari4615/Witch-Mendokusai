@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -118,12 +119,12 @@ namespace WitchMendokusai
 			int columns = Mathf.CeilToInt(scatterArea.width / grassCellSize);
 			int rows = Mathf.CeilToInt(scatterArea.height / grassCellSize);
 			// 칸마다 잎을 세 묶음으로 나눔. 겹치는 사본 없이 가까우면 셋, 멀면 하나만 그림
-			ForestFloor.GrassCell[,] cells = new ForestFloor.GrassCell[columns * rows, GRASS_LOD_COUNT];
-			for (int i = 0; i < columns * rows; i++)
-				for (int tier = 0; tier < GRASS_LOD_COUNT; tier++)
-					cells[i, tier] = new ForestFloor.GrassCell();
+			List<GrassSeed>[] seeds = new List<GrassSeed>[columns * rows * GRASS_LOD_COUNT];
+			for (int i = 0; i < seeds.Length; i++)
+				seeds[i] = new List<GrassSeed>();
 			// 배치 난수열과 따로 굴려서 묶음 나누기가 잎 자리를 바꾸지 않게
 			System.Random tierRandom = new(grassSeed + 1);
+			// 난수열은 앞 잎의 판정에 따라 이어지므로 한 줄로 뽑음. 모양과 색 계산은 아래에서 묶음별로 나눔
 			for (int attempt = 0; attempt < grassAttempts; attempt++)
 			{
 				float x = scatterArea.xMin + (float)random.NextDouble() * scatterArea.width;
@@ -141,32 +142,80 @@ namespace WitchMendokusai
 				float clump = ForestFloor.Fractal(x * grassClumpScale, z * grassClumpScale, grassSeed + 76, 3);
 				if ((float)random.NextDouble() > clump * 1.1f + 0.1f)
 					continue;
-				float hue = ForestFloor.Fractal(x * grassHueScale, z * grassHueScale, grassSeed + 78, 2);
-				float inClearing = Mathf.Clamp01(-EdgeDistance(x, z) / 4f);
-				float height = Range01(random, grassHeightRange) * (0.55f + clump * 0.8f) * (1f - earth * 0.45f) * Mathf.Lerp(1f, grassClearingHeight, inClearing);
-				float width = Range01(random, grassWidthRange);
-				float angle = (float)random.NextDouble() * Mathf.PI * 2f;
-				Vector3 side = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * width;
-				float bend = Range01(random, grassBendRange);
-				Vector3 lean = new Vector3(grassWind.x + ((float)random.NextDouble() - 0.5f) * grassLeanJitter, 0f, grassWind.y + ((float)random.NextDouble() - 0.5f) * grassLeanJitter) * height * bend;
-				Vector3 basePoint = new(x, GroundHeight(x, z) - grassSink, z);
-				bool isFlower = random.NextDouble() < grassFlowerChance && earth < 0.4f;
-				Color32 root = Color32.Lerp(Color32.Lerp(grassRootA, grassRootB, hue), grassDryRoot, earth);
-				Color32 tip = isFlower ? grassFlowerColors[random.Next(grassFlowerColors.Length)] : Color32.Lerp(Color32.Lerp(grassTipA, grassTipB, hue), grassDryTip, earth * 0.7f);
-				float shade = Mathf.Lerp(grassShadeRange.x, grassShadeRange.y, Mathf.Clamp01(clump * 1.4f - 0.2f));
-				root = Shaded(root, shade);
-				if (isFlower == false)
-					tip = Shaded(tip, shade);
-				Color32 middle = Color32.Lerp(root, tip, 0.55f);
-				root.a = 0;
-				middle.a = 140;
-				tip.a = 255;
+				// 뽑는 순서가 곧 배치. 초기화 줄을 바꾸면 풀 모양이 달라짐
+				GrassSeed seed = new()
+				{
+					X = x,
+					Z = z,
+					Earth = earth,
+					Clump = clump,
+					Height = Range01(random, grassHeightRange),
+					Width = Range01(random, grassWidthRange),
+					Angle = (float)random.NextDouble() * Mathf.PI * 2f,
+					Bend = Range01(random, grassBendRange),
+					LeanX = (float)random.NextDouble(),
+					LeanZ = (float)random.NextDouble(),
+					IsFlower = random.NextDouble() < grassFlowerChance && earth < 0.4f
+				};
+				if (seed.IsFlower)
+					seed.FlowerColor = grassFlowerColors[random.Next(grassFlowerColors.Length)];
 				int column = Mathf.Min(columns - 1, (int)((x - scatterArea.xMin) / grassCellSize));
 				int row = Mathf.Min(rows - 1, (int)((z - scatterArea.yMin) / grassCellSize));
-				cells[row * columns + column, GrassTier(tierRandom)].AddBlade(basePoint, side, lean, height, isFlower, root, middle, tip);
+				seeds[(row * columns + column) * GRASS_LOD_COUNT + GrassTier(tierRandom)].Add(seed);
 			}
+
+			ForestFloor.GrassCell[,] cells = new ForestFloor.GrassCell[columns * rows, GRASS_LOD_COUNT];
+			Parallel.For(0, seeds.Length, i =>
+			{
+				ForestFloor.GrassCell cell = new(seeds[i].Count);
+				foreach (GrassSeed seed in seeds[i])
+					AddBlade(cell, seed);
+				cells[i / GRASS_LOD_COUNT, i % GRASS_LOD_COUNT] = cell;
+			});
 			for (int i = 0; i < columns * rows; i++)
 				AddGrassCell(i, cells);
+		}
+
+		// 잎 하나의 난수 결과. 지형 높이, 색, 꼭짓점은 여기서 계산해 나옴
+		private struct GrassSeed
+		{
+			public float X;
+			public float Z;
+			public float Earth;
+			public float Clump;
+			public float Height;
+			public float Width;
+			public float Angle;
+			public float Bend;
+			public float LeanX;
+			public float LeanZ;
+			public bool IsFlower;
+			public Color32 FlowerColor;
+		}
+
+		// 작업 스레드에서 부름. 엔진 물체를 만지지 않고 값 계산만
+		private void AddBlade(ForestFloor.GrassCell cell, in GrassSeed seed)
+		{
+			float x = seed.X;
+			float z = seed.Z;
+			float earth = seed.Earth;
+			float hue = ForestFloor.Fractal(x * grassHueScale, z * grassHueScale, grassSeed + 78, 2);
+			float inClearing = Mathf.Clamp01(-EdgeDistance(x, z) / 4f);
+			float height = seed.Height * (0.55f + seed.Clump * 0.8f) * (1f - earth * 0.45f) * Mathf.Lerp(1f, grassClearingHeight, inClearing);
+			Vector3 side = new Vector3(Mathf.Cos(seed.Angle), 0f, Mathf.Sin(seed.Angle)) * seed.Width;
+			Vector3 lean = new Vector3(grassWind.x + (seed.LeanX - 0.5f) * grassLeanJitter, 0f, grassWind.y + (seed.LeanZ - 0.5f) * grassLeanJitter) * height * seed.Bend;
+			Vector3 basePoint = new(x, GroundHeight(x, z) - grassSink, z);
+			Color32 root = Color32.Lerp(Color32.Lerp(grassRootA, grassRootB, hue), grassDryRoot, earth);
+			Color32 tip = seed.IsFlower ? seed.FlowerColor : Color32.Lerp(Color32.Lerp(grassTipA, grassTipB, hue), grassDryTip, earth * 0.7f);
+			float shade = Mathf.Lerp(grassShadeRange.x, grassShadeRange.y, Mathf.Clamp01(seed.Clump * 1.4f - 0.2f));
+			root = Shaded(root, shade);
+			if (seed.IsFlower == false)
+				tip = Shaded(tip, shade);
+			Color32 middle = Color32.Lerp(root, tip, 0.55f);
+			root.a = 0;
+			middle.a = 140;
+			tip.a = 255;
+			cell.AddBlade(basePoint, side, lean, height, seed.IsFlower, root, middle, tip);
 		}
 
 		private const int GRASS_LOD_COUNT = 3;

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace WitchMendokusai
@@ -113,18 +114,20 @@ namespace WitchMendokusai
 		private float DistanceToHall(float x, float z)
 		{
 			// 홀은 팔각형. 직사각형 거리와 깎인 대각선 변까지의 거리 중 큰 값 (볼록 다각형 밖 근사)
-			float distanceX = Mathf.Max(hallFootprint.xMin - x, 0f, x - hallFootprint.xMax);
-			float distanceZ = Mathf.Max(hallFootprint.yMin - z, 0f, z - hallFootprint.yMax);
+			// 풀 후보 수백만 개가 지나는 자리. 인자 셋짜리 Mathf.Max 는 부를 때마다 배열을 만들어 둘씩 묶음
+			float distanceX = Mathf.Max(Mathf.Max(hallFootprint.xMin - x, 0f), x - hallFootprint.xMax);
+			float distanceZ = Mathf.Max(Mathf.Max(hallFootprint.yMin - z, 0f), z - hallFootprint.yMax);
 			float offsetX = Mathf.Abs(x - hallFootprint.center.x);
 			float offsetZ = Mathf.Abs(z - hallFootprint.center.y);
 			float diagonal = (offsetX + offsetZ - (hallFootprint.width + hallFootprint.height) * 0.5f + hallChamfer) * 0.70710678f;
-			return Mathf.Max(new Vector2(distanceX, distanceZ).magnitude, diagonal, 0f);
+			return Mathf.Max(Mathf.Max(new Vector2(distanceX, distanceZ).magnitude, diagonal), 0f);
 		}
 
 		private void PaintGround()
 		{
 			Color32[] pixels = controlPixels = new Color32[paintResolution * paintResolution];
-			for (int j = 0; j < paintResolution; j++)
+			// 화소끼리 서로 안 봐서 줄 단위로 나눠 계산. 결과는 한 스레드일 때와 같음
+			Parallel.For(0, paintResolution, j =>
 			{
 				for (int i = 0; i < paintResolution; i++)
 				{
@@ -136,13 +139,13 @@ namespace WitchMendokusai
 					float path = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pathPaintRange.x, pathPaintRange.y, pathDistance))) * (1f - forest * 0.6f);
 					float worn = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(wornRange.x, wornRange.y, DistanceToHall(x, z) + noise))) * wornEarth;
 					float patch = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(patchRange.x, patchRange.y, ForestFloor.Fractal(x * patchScale, z * patchScale, noiseSeed + 36, 4))) * patchStrength;
-					float earth = Mathf.Max(forest * forestFloorEarth, worn, patch * (1f - forest));
+					float earth = Mathf.Max(Mathf.Max(forest * forestFloorEarth, worn), patch * (1f - forest));
 					earth = Mathf.Max(earth - path, 0f);
 					float grass = Mathf.Max(0f, 1f - earth - path);
 					float sum = grass + earth + path;
 					pixels[j * paintResolution + i] = new Color32((byte)(grass / sum * 255f), (byte)(earth / sum * 255f), (byte)(path / sum * 255f), 0);
 				}
-			}
+			});
 			control = new Texture2D(paintResolution, paintResolution, TextureFormat.RGBA32, false, true)
 			{
 				name = "LabGroundControl",
