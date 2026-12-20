@@ -12,7 +12,6 @@ namespace WitchMendokusai
 		public const string USS_ROOT = "wm-run-equipment";
 		public const string USS_SKILLS = USS_ROOT + "__skills";
 		public const string USS_SLOTS = USS_ROOT + "__slots";
-		public const string USS_SLOTS_SHOWN = USS_SLOTS + "--shown";
 		public const string USS_SLOT = USS_ROOT + "__slot";
 		public const string USS_SLOT_FILLED = USS_SLOT + "--filled";
 		public const string USS_SLOT_SIGNATURE = USS_SLOT + "--signature";
@@ -33,6 +32,10 @@ namespace WitchMendokusai
 		public const string USS_ICON = USS_ROOT + "__icon";
 		public const string USS_LEVEL = USS_ROOT + "__level";
 		public const string USS_LEVEL_PLATE = USS_ROOT + "__level-plate";
+		// 스킬 칸 아래 꼭지의 누르는 키
+		public const string USS_KEY_PLATE = USS_ROOT + "__key-plate";
+		public const string USS_KEY = USS_ROOT + "__key";
+		public const string USS_KEY_EMPTY = USS_KEY_PLATE + "--empty";
 		public const string USS_LEVEL_EMPTY = USS_LEVEL_PLATE + "--empty";
 		public const string USS_COOLDOWN = USS_ROOT + "__cooldown";
 		public const string USS_COOLDOWN_CHARGE = USS_COOLDOWN + "--charge";
@@ -102,7 +105,6 @@ namespace WitchMendokusai
 		public void RefreshEquipments(IReadOnlyList<EquipmentData> equipments, IReadOnlyList<int> levels, int slotCount)
 		{
 			EnsureCount(slots, slotRow, slotCount, isSkill: false);
-			slotRow.EnableInClassList(USS_SLOTS_SHOWN, slotCount > 0);
 
 			for (int i = 0; i < slots.Count; i++)
 			{
@@ -145,12 +147,18 @@ namespace WitchMendokusai
 		}
 
 		// 앞 칸 스킬. 장비 칸과 같은 대기 표시
-		public void RefreshSkills(IReadOnlyList<Skill> skills)
+		public void RefreshSkills(IReadOnlyList<Skill> skills) => RefreshSkills(skills, null);
+
+		/// <param name="keys">칸마다 누르는 키 글자. null 이면 키 표시 없음</param>
+		public void RefreshSkills(IReadOnlyList<Skill> skills, IReadOnlyList<string> keys)
 		{
 			EnsureCount(skillSlots, skillRow, skills.Count, isSkill: true);
 			CooldownDisplay display = Display;
 			for (int i = 0; i < skills.Count; i++)
+			{
 				skillSlots[i].SetSkill(skills[i], display);
+				skillSlots[i].SetKey(keys != null && i < keys.Count ? keys[i] : string.Empty);
+			}
 		}
 
 		// 새 판을 시작하면 첫 채움을 다시 연출 없이. 지난 판 대기 기억도 지움 (첫 갱신 헛 번쩍임 방지)
@@ -229,6 +237,9 @@ namespace WitchMendokusai
 			private readonly VisualElement levelPlate = new DiamondPlate();
 			private readonly Label level = new() { pickingMode = PickingMode.Ignore };
 			private readonly Label remain = new() { pickingMode = PickingMode.Ignore };
+			// 손가락 조작에서는 KeyHint 규칙으로 숨음
+			private readonly VisualElement keyPlate = KeyHint.KeyOnly(new DiamondPlate());
+			private readonly Label key = new() { pickingMode = PickingMode.Ignore };
 			private readonly VisualElement flash = new DiamondPlate();
 			// 지난 갱신의 남은 비율. 준비 순간 판정과 같은 값 다시 쓰기 생략
 			private float previousRatio = -1f;
@@ -260,6 +271,11 @@ namespace WitchMendokusai
 				Root.Add(frame);
 				Root.Add(remain);
 				Root.Add(levelPlate);
+				keyPlate.AddToClassList(USS_KEY_PLATE);
+				key.AddToClassList(USS_KEY);
+				keyPlate.Add(key);
+				keyPlate.AddToClassList(USS_KEY_EMPTY);
+				Root.Add(keyPlate);
 				ClearCooldown();
 				// 튀는 연출은 USS 전환. 커진 뒤 전환이 끝나면 원래 크기로 돌아감
 				Root.RegisterCallback<TransitionEndEvent>(_ => Root.RemoveFromClassList(USS_SLOT_POP));
@@ -366,6 +382,15 @@ namespace WitchMendokusai
 				=> seconds >= 1f
 					? UnityEngine.Mathf.CeilToInt(seconds).ToString(CultureInfo.InvariantCulture)
 					: (UnityEngine.Mathf.Ceil(seconds * 10f) / 10f).ToString(subsecondFormat, CultureInfo.InvariantCulture);
+
+			public void SetKey(string text)
+			{
+				if (key.text == text)
+					return;
+				key.text = text;
+				// 손가락 조작의 숨김 (KeyHint) 을 덮지 않게 인라인 display 대신 클래스
+				keyPlate.EnableInClassList(USS_KEY_EMPTY, string.IsNullOrEmpty(text));
+			}
 
 			public void Pop() => Root.AddToClassList(USS_SLOT_POP);
 
