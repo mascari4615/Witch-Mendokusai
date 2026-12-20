@@ -1,11 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography;
-using System.Text;
 using NUnit.Framework;
 
 namespace WitchMendokusai.Tests
@@ -25,14 +21,14 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void Every_match_replays_the_prototype_exactly()
 		{
-			string[] lines = File.ReadAllLines(DataPath());
+			string[] lines = File.ReadAllLines(LeagueParityText.DataPath("league-parity.txt", EXTERNAL_DATA_VARIABLE));
 			Assert.That(lines.Length, Is.GreaterThanOrEqualTo(MINIMUM_MATCH_COUNT));
 
 			List<int> mismatches = new();
 			for (int i = 0; i < lines.Length; i++)
 			{
 				string[] parts = lines[i].Split('#');
-				if (Hash(Trace(LeagueSimulator.Run(ParseSetup(parts[0])))) != parts[1])
+				if (LeagueParityText.Hash(Trace(LeagueSimulator.Run(ParseSetup(parts[0])))) != parts[1])
 				{
 					mismatches.Add(i);
 				}
@@ -41,68 +37,13 @@ namespace WitchMendokusai.Tests
 			Assert.That(mismatches, Is.Empty);
 		}
 
-		private static string DataPath([CallerFilePath] string sourcePath = "")
-		{
-			string external = Environment.GetEnvironmentVariable(EXTERNAL_DATA_VARIABLE);
-			return string.IsNullOrEmpty(external) ? Path.Combine(Path.GetDirectoryName(sourcePath), "league-parity.txt") : external;
-		}
-
 		private static LeagueMatchSetup ParseSetup(string text)
 		{
-			List<LeagueEntry> entries = text.Split(' ').Select(ParseEntry).ToList();
+			List<LeagueEntry> entries = text.Split(' ').Select(LeagueParityText.ParseEntry).ToList();
 			return new LeagueMatchSetup
 			{
 				Home = entries.Take(HOME_COUNT).ToList(),
 				Away = entries.Skip(HOME_COUNT).ToList(),
-			};
-		}
-
-		private static LeagueEntry ParseEntry(string text)
-		{
-			string[] sections = text.Split(';');
-			int[] numbers = sections[0].Split(',').Select(int.Parse).ToArray();
-			LeagueFighter fighter = new()
-			{
-				MaxHealth = numbers[0],
-				Attack = numbers[1],
-				Defense = numbers[2],
-				Speed = numbers[3],
-				Element = (LeagueElement)numbers[4],
-				Role = (LeagueRole)numbers[5],
-				Status = (LeagueStatusKind)numbers[6],
-				Skills = sections[1].Split('/').Select(ParseSkill).ToList(),
-			};
-			LeaguePlan plan = new() { BasicTarget = (LeagueTargetPriority)numbers[9] };
-			if (sections[2].Length > 0)
-			{
-				plan.Rows = sections[2].Split('/').Select(ParseRow).ToList();
-			}
-			return new LeagueEntry { Fighter = fighter, Plan = plan, Slot = new LeagueSlot(numbers[7] == 1, numbers[8]) };
-		}
-
-		private static LeagueSkill ParseSkill(string text)
-		{
-			string[] values = text.Split(',');
-			return new LeagueSkill
-			{
-				Effect = (LeagueSkillEffect)int.Parse(values[0]),
-				Cost = int.Parse(values[1]),
-				Multiplier = double.Parse(values[2], CultureInfo.InvariantCulture),
-				Amount = int.Parse(values[3]),
-				SelfAmount = int.Parse(values[4]),
-				ShieldsSelf = values[5] == "1",
-			};
-		}
-
-		private static LeaguePlanRow ParseRow(string text)
-		{
-			int[] values = text.Split(',').Select(int.Parse).ToArray();
-			return new LeaguePlanRow
-			{
-				SkillIndex = values[0],
-				Condition = (LeagueCondition)values[1],
-				Threshold = values[2],
-				Target = (LeagueTargetPriority)values[3],
 			};
 		}
 
@@ -125,11 +66,5 @@ namespace WitchMendokusai.Tests
 		}
 
 		private static string Bits(double value) => BitConverter.DoubleToInt64Bits(value).ToString("x16");
-
-		private static string Hash(string text)
-		{
-			using SHA256 sha = SHA256.Create();
-			return string.Concat(sha.ComputeHash(Encoding.UTF8.GetBytes(text)).Select(value => value.ToString("x2")));
-		}
 	}
 }
