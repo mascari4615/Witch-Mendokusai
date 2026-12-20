@@ -11,11 +11,13 @@ namespace WitchMendokusai
 		private class WaveInstance
 		{
 			public ResourceNodeWave Data;
-			public int ActiveCount;
+			public readonly List<ResourceNodeWatch> Nodes = new();
 		}
 
 		[field: Header("_" + nameof(ResourceNodeSpawner))]
 		[SerializeField] private Vector2 spawnDistanceRange = new(5f, 12f);
+		[Tooltip("놓은 자리보다 이만큼 아래로 떨어진 노드는 거두고 다시 놓음 (m)")]
+		[SerializeField, Min(1f)] private float fallRecoverDepth = 30f;
 
 		private readonly List<WaveInstance> waves = new();
 
@@ -31,14 +33,13 @@ namespace WitchMendokusai
 
 		public void InitWaves(Dungeon dungeon)
 		{
-			StopAllCoroutines();
-			waves.Clear();
+			StopWave();
 
 			Debug.Log($"[ResourceNodeSpawner] InitWaves: {dungeon.ResourceNodeWaves?.Count ?? 0} waves in {dungeon.Name}");
 
 			foreach (ResourceNodeWave wave in dungeon.ResourceNodeWaves)
 			{
-				WaveInstance waveInstance = new() { Data = wave, ActiveCount = 0 };
+				WaveInstance waveInstance = new() { Data = wave };
 				waves.Add(waveInstance);
 
 				int nodeTypeCount = wave.ResourceNodes?.Length ?? 0;
@@ -90,13 +91,29 @@ namespace WitchMendokusai
 
 			Debug.Log($"[ResourceNodeSpawner] Spawned {data.Name} at {spawnPos} using {data.Prefab.name}");
 
-			waveInstance.ActiveCount++;
-			nodeComponent.Health.OnDied += () => OnNodeDied(waveInstance);
+			waveInstance.Nodes.Add(new ResourceNodeWatch(nodeComponent.Health, watch => OnNodeGone(waveInstance, watch)));
 		}
 
-		private void OnNodeDied(WaveInstance waveInstance)
+		// 지면은 플레이어 둘레만 깔림. 두고 떠난 노드는 바닥이 걷히면 끝없이 떨어지므로 거두어 자리를 비움
+		private void Update()
 		{
-			waveInstance.ActiveCount--;
+			foreach (WaveInstance waveInstance in waves)
+			{
+				for (int i = waveInstance.Nodes.Count - 1; i >= 0; i--)
+				{
+					ResourceNodeWatch watch = waveInstance.Nodes[i];
+					if (watch.HasFallen(fallRecoverDepth) == false)
+						continue;
+					watch.Release();
+					watch.Node.SetActive(false);
+					OnNodeGone(waveInstance, watch);
+				}
+			}
+		}
+
+		private void OnNodeGone(WaveInstance waveInstance, ResourceNodeWatch watch)
+		{
+			waveInstance.Nodes.Remove(watch);
 
 			if (waveInstance.Data.RespawnDelay > 0)
 				StartCoroutine(RespawnAfterDelay(waveInstance));
@@ -106,7 +123,7 @@ namespace WitchMendokusai
 		{
 			yield return WaitCache.Get(waveInstance.Data.RespawnDelay);
 
-			if (waveInstance.ActiveCount < waveInstance.Data.MaxNodeCount)
+			if (waveInstance.Nodes.Count < waveInstance.Data.MaxNodeCount)
 				SpawnNode(waveInstance);
 		}
 
@@ -123,6 +140,9 @@ namespace WitchMendokusai
 		public void StopWave()
 		{
 			StopAllCoroutines();
+			foreach (WaveInstance waveInstance in waves)
+				foreach (ResourceNodeWatch watch in waveInstance.Nodes)
+					watch.Release();
 			waves.Clear();
 		}
 	}
