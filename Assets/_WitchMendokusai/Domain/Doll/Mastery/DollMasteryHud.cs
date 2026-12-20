@@ -10,6 +10,7 @@ namespace WitchMendokusai
 	public class DollMasteryHud : VisualElement
 	{
 		public const string USS_ROOT = "wm-mastery";
+		public const string USS_PLATE = USS_ROOT + "__plate";
 		public const string USS_HIDDEN = USS_ROOT + "--hidden";
 		public const string USS_SIDE = USS_ROOT + "__side";
 		public const string USS_SIDE_READY = USS_SIDE + "--ready";
@@ -34,11 +35,14 @@ namespace WitchMendokusai
 		private IVisualElementScheduledItem pulseItem;
 		private bool pulseOn;
 
+		private readonly DiamondPlate plate = new();
+
 		public DollMasteryHud()
 		{
 			name = "DollMasteryHud";
 			pickingMode = PickingMode.Ignore;
 			AddToClassList(USS_ROOT);
+			plate.AddToClassList(USS_PLATE);
 			RegisterCallback<CustomStyleResolvedEvent>(OnCustomStyleResolved);
 		}
 
@@ -113,6 +117,7 @@ namespace WitchMendokusai
 				return;
 			shownData = data;
 			Clear();
+			Add(plate);
 			sides.Clear();
 			shownProgress = new int[data.Tracks.Count];
 			for (int track = 0; track < data.Tracks.Count; track++)
