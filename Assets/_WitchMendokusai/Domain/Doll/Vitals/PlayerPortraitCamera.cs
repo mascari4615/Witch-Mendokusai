@@ -12,8 +12,8 @@ namespace WitchMendokusai
 	{
 		[field: SerializeField, Min(16)] public int TextureSize { get; private set; } = 256;
 		[field: SerializeField, Range(1f, 90f)] public float FieldOfView { get; private set; } = 20f;
-		[field: SerializeField, Min(0.1f), Tooltip("머리에서 카메라까지")] public float Distance { get; private set; } = 2.2f;
-		[field: SerializeField, Tooltip("머리 뼈보다 얼마나 위를 보는지")] public float LookHeight { get; private set; } = 0.15f;
+		[field: SerializeField, Min(0.1f), Tooltip("머리에서 카메라까지")] public float Distance { get; private set; } = 2.6f;
+		[field: SerializeField, Tooltip("머리 뼈보다 얼마나 위를 보는지. 모자 챙까지 마름모 안에 들게")] public float LookHeight { get; private set; } = 0.3f;
 		[field: SerializeField, Range(-90f, 90f), Tooltip("정면에서 옆으로 돈 각도")] public float CameraYaw { get; private set; } = 18f;
 		[field: SerializeField, Tooltip("카메라가 보는 쪽에서 아래로, 옆으로 돌린 빛의 각도")] public Vector3 LightAngles { get; private set; } = new(30f, -30f, 0f);
 		[field: SerializeField] public Color LightColor { get; private set; } = Color.white;
@@ -40,6 +40,7 @@ namespace WitchMendokusai
 		private readonly Camera studioCamera;
 		private readonly Light studioLight;
 		private readonly List<(GameObject part, int layer)> movedParts = new();
+		private readonly List<(Transform sprite, Quaternion rotation)> turnedSprites = new();
 
 		public RenderTexture Texture { get; }
 
@@ -101,6 +102,7 @@ namespace WitchMendokusai
 			try
 			{
 				MoveToPreviewLayer(model);
+				TurnSpritesToCamera(model);
 				worldLights.ForEach(light => light.enabled = false);
 				studioLight.enabled = true;
 				RenderSettings.ambientMode = AmbientMode.Custom;
@@ -119,6 +121,24 @@ namespace WitchMendokusai
 						part.layer = layer;
 				}
 				movedParts.Clear();
+				foreach ((Transform sprite, Quaternion rotation) in turnedSprites)
+				{
+					if (sprite != null)
+						sprite.rotation = rotation;
+				}
+				turnedSprites.Clear();
+			}
+		}
+
+		// 모델에 붙은 그림 (모자) 은 게임 카메라를 보게 돌아 있어 앞에서 찍으면 뒷면이라 안 보임. 찍는 동안만 이 카메라를 보게 돌림
+		private void TurnSpritesToCamera(Transform model)
+		{
+			Vector3 cameraAngles = studioCamera.transform.eulerAngles;
+			Quaternion facing = Quaternion.Euler(cameraAngles.x, cameraAngles.y, 0f);
+			foreach (SpriteRenderer sprite in model.GetComponentsInChildren<SpriteRenderer>(false))
+			{
+				turnedSprites.Add((sprite.transform, sprite.transform.rotation));
+				sprite.transform.rotation = facing;
 			}
 		}
 
