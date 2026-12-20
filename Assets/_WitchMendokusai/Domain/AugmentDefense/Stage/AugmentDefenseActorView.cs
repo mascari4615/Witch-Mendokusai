@@ -14,6 +14,8 @@ namespace WitchMendokusai
 			public double Health;
 			public float HitLeft;
 			public float Yaw;
+			public float AimYaw;
+			public float AimLeft;
 			public bool IsSeen;
 		}
 
@@ -78,11 +80,15 @@ namespace WitchMendokusai
 			{
 				actor.PunchLeft = settings.AttackSeconds;
 				actor.Model.Attack();
+				actor.AimYaw = YawToNearest(session.Run, unit.Position);
+				actor.AimLeft = settings.UnitAimSeconds;
 			}
 			actor.Shots = unit.Shots;
 			actor.PunchLeft = Mathf.Max(0f, actor.PunchLeft - deltaTime);
 
-			actor.Yaw = Mathf.MoveTowardsAngle(actor.Yaw, YawToNearest(session.Run, unit.Position), settings.UnitTurnSpeed * deltaTime);
+			// 쏘지 않을 때는 얼굴이 보이게 카메라 쪽으로
+			actor.AimLeft = Mathf.Max(0f, actor.AimLeft - deltaTime);
+			actor.Yaw = Mathf.MoveTowardsAngle(actor.Yaw, actor.AimLeft > 0f ? actor.AimYaw : settings.UnitIdleYaw, settings.UnitTurnSpeed * deltaTime);
 			actor.Model.Face(actor.Yaw);
 			actor.Model.Punch(1f + (settings.AttackPunch * actor.PunchLeft / settings.AttackSeconds));
 			actor.Model.Place(position);

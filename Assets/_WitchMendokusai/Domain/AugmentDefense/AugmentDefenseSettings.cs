@@ -118,7 +118,8 @@ namespace WitchMendokusai
 
 		[field: Header("Pieces")]
 		[field: SerializeField, Tooltip("몸이 이보다 넓으면 키 대신 폭에 맞춤 (m)")] public float UnitMaxWidth { get; private set; } = 1.5f;
-		[field: SerializeField, Tooltip("적이 없을 때 보는 쪽 (y 도). 카메라 쪽이 180")] public float UnitIdleYaw { get; private set; } = 165f;
+		[field: SerializeField, Tooltip("쏘지 않을 때 보는 쪽 (y 도). 카메라 쪽이 180")] public float UnitIdleYaw { get; private set; } = 165f;
+		[field: SerializeField, Min(0f), Tooltip("쏜 뒤 대상 쪽을 보고 있는 초")] public float UnitAimSeconds { get; private set; } = 1.4f;
 		[field: SerializeField, Tooltip("초당 도는 각도")] public float UnitTurnSpeed { get; private set; } = 540f;
 		[field: SerializeField, Tooltip("공격이 나가는 높이 (m)")] public float UnitHandHeight { get; private set; } = 0.75f;
 		[field: SerializeField] public Color UnitBase { get; private set; } = new(0.5f, 0.43f, 0.42f);

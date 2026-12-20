@@ -371,13 +371,13 @@
 /* 전신 그림에서 얼굴과 어깨만 */
 .ad-offer__portrait {
     position: absolute;
-    left: -14px;
-    right: -14px;
-    top: 4px;
-    height: 150px;
+    left: 4px;
+    right: 4px;
+    top: 10px;
+    height: 100px;
     background-size: contain;
     background-position-x: center;
-    background-position-y: top;
+    background-position-y: center;
     background-repeat: no-repeat;
 }
 
@@ -789,10 +789,9 @@
 .ad-choice__portrait {
     width: 120px;
     height: 112px;
-    overflow: hidden;
-    background-size: auto 190%;
+    background-size: contain;
     background-position-x: center;
-    background-position-y: top;
+    background-position-y: center;
     background-repeat: no-repeat;
 }
 
