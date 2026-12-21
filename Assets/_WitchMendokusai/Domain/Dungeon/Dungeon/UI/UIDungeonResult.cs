@@ -41,6 +41,9 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("결과창 정식 빌드 복사 버튼 (미할당 시 런타임 자동 복제)")] private Button copySnapshotButton;
 		[SerializeField, Tooltip("결과창 정식 화력 및 기록 요약 텍스트 (미할당 시 런타임 자동 복제)")] private TextMeshProUGUI damageReportText;
 		[SerializeField, Tooltip("마도서 페이지 진행 줄을 강화 수 글보다 왼쪽으로 넓히는 폭. 재료가 둘인 페이지가 한 줄에 들어가게")] private float pageLineExtraWidth = 290f;
+		[SerializeField, Tooltip("화력 및 기록 요약 줄을 아이템 칸 아래에서 띄우는 간격")] private float damageReportGap = 6f;
+		[SerializeField, Tooltip("화력 및 기록 요약 줄의 높이. 두 줄까지 들어가게")] private float damageReportHeight = 60f;
+		[SerializeField, Tooltip("요약이 길어 칸을 넘을 때 줄일 수 있는 가장 작은 글자 크기")] private float damageReportMinFontSize = 12f;
 
 		[SerializeField] private string battleHudObjectName = "[Block] Lower";
 
@@ -344,9 +347,40 @@ namespace WitchMendokusai
 			{
 				damageReportText = Instantiate(pageText, pageText.transform.parent);
 				damageReportText.name = "[Text] DamageReport";
-				damageReportText.rectTransform.anchoredPosition = rect.anchoredPosition - new Vector2(0f, rect.sizeDelta.y + 4f);
+				PlaceDamageReportBelowItems();
 			}
 			damageReportText.text = string.Empty;
+		}
+
+		// 아이템 칸 바로 아래, 아이템 칸 폭 안. 페이지 줄 밑에 두면 아이템 아이콘과 겹치고 긴 요약이 패널 밖으로 나감
+		private void PlaceDamageReportBelowItems()
+		{
+			RectTransform reportRect = damageReportText.rectTransform;
+			Vector3[] itemCorners = new Vector3[4];
+			((RectTransform)itemParent).GetWorldCorners(itemCorners);
+			Vector3 itemBottomLeft = reportRect.parent.InverseTransformPoint(itemCorners[0]);
+			Vector3 itemBottomRight = reportRect.parent.InverseTransformPoint(itemCorners[3]);
+			reportRect.anchorMin = new Vector2(0.5f, 0.5f);
+			reportRect.anchorMax = new Vector2(0.5f, 0.5f);
+			reportRect.pivot = new Vector2(0f, 1f);
+			reportRect.sizeDelta = new Vector2(itemBottomRight.x - itemBottomLeft.x, damageReportHeight);
+			reportRect.localPosition = itemBottomLeft - new Vector3(0f, damageReportGap, 0f);
+			damageReportText.alignment = TextAlignmentOptions.TopLeft;
+			damageReportText.textWrappingMode = TextWrappingModes.Normal;
+			damageReportText.fontSizeMax = damageReportText.fontSize;
+			damageReportText.fontSizeMin = damageReportMinFontSize;
+			damageReportText.enableAutoSizing = true;
+		}
+
+		// 버튼 아래에서 자신과 부모가 모두 켜져 있는지. 패널 자체가 아직 꺼져 있을 수 있어 activeInHierarchy 는 못 씀
+		private static bool IsShownUnder(Transform child, Transform root)
+		{
+			for (Transform current = child; current != null && current != root; current = current.parent)
+			{
+				if (current.gameObject.activeSelf == false)
+					return false;
+			}
+			return true;
 		}
 
 		private void BuildCopySnapshotButton()
@@ -363,7 +397,8 @@ namespace WitchMendokusai
 			}
 			copySnapshotButton.onClick.RemoveAllListeners();
 			copySnapshotButton.onClick.AddListener(CopyBuildSnapshot);
-			copySnapshotLabel = copySnapshotButton.GetComponentInChildren<TextMeshProUGUI>(true);
+			// 버튼 안에 꺼 둔 글 (수량, 설명) 이 먼저 잡히면 보이는 글은 복제 원본의 "다시 도전" 으로 남음. 켜진 글만
+			copySnapshotLabel = Array.Find(copySnapshotButton.GetComponentsInChildren<TextMeshProUGUI>(true), label => IsShownUnder(label.transform, copySnapshotButton.transform));
 			if (copySnapshotLabel != null)
 				copySnapshotLabel.text = "빌드 복사";
 		}
