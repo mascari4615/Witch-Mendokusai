@@ -64,6 +64,9 @@ namespace WitchMendokusai
 		private IEnumerator SetStrategyAfterStart(string sceneName)
 		{
 			yield return new WaitForEndOfFrame();
+			// 월드가 열렸어도 준비가 끝날 때까지 로딩 조작 (입력 없음) 을 유지
+			while (SceneStartup.IsRunning)
+				yield return null;
 
 			// ★ 조작의 주인이 둘이면 나중 것이 앞의 것을 덮는다. 여기(선택기)는 *씬*으로 정하고,
 			//   개척·투기장 같은 모드는 *모드*로 정한다 — 개척에 들어간 뒤 씬이 하나라도 더 실리면

@@ -23,8 +23,12 @@ namespace WitchMendokusai
 		[SerializeField] private float minLoadingTime = 1f;
 		// 「로딩 완료」를 보여주고 넘어가기까지.
 		[SerializeField] private float completedHoldTime = 0.5f;
+		[Tooltip("막대에서 씬 읽기가 차지하는 몫. 나머지는 열린 씬의 준비 (SceneStartup)")]
+		[SerializeField, Range(0f, 1f)] private float sceneLoadShare = 0.6f;
 
 		private static string sceneName;
+
+		private int shownPercent = -1;
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
 		private static void ResetStatics() => sceneName = null;
@@ -55,33 +59,55 @@ namespace WitchMendokusai
 				yield break;
 
 			float time = 0f;
-			int lastPercent = -1;
-
+			HomesteadManager.PreloadCatalog();
 			AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
 			operation.allowSceneActivation = false;
 
 			while ((operation.progress < SCENE_READY_PROGRESS) || (time < minLoadingTime))
 			{
-				float displayProgress = ComputeDisplayProgress(operation.progress, time, minLoadingTime);
-				image.fillAmount = displayProgress;
-				int percent = Mathf.RoundToInt(displayProgress * 100f);
-				if (percent != lastPercent)
-				{
-					lastPercent = percent;
-					text.text = $"Loading... {percent}%";
-				}
+				ShowProgress(ComputeDisplayProgress(operation.progress, time, minLoadingTime) * sceneLoadShare);
 				time += Time.unscaledDeltaTime;
 				yield return null;
 			}
 
+			// 새 씬이 열려도 이 화면이 덮고 있음 (캔버스 순서 4444, 게임 UI 위, 씬 사이 막 아래). 무거운 준비가 끝날 때까지 시간과 조작을 멈춰 두고 한 번에 엶
+			DontDestroyOnLoad(gameObject);
+			PauseGame();
+			SceneStartup.Begin();
+			operation.allowSceneActivation = true;
+			yield return operation;
+			// 새 씬의 Start 들이 줄을 서게 한 프레임 비움
+			yield return null;
+			yield return SceneStartup.Drain(ratio => ShowProgress(Mathf.Lerp(sceneLoadShare, 1f, ratio)));
+
 			image.fillAmount = 1f;
 			text.text = "로딩 완료 !";
-
 			yield return new WaitForSecondsRealtime(completedHoldTime);
-			// 활성화가 몇 초 걸려 미리 덮으면 검은 화면이 길어짐. 로딩 화면 유지, 월드 첫 프레임에 덮고 걷음
-			SceneFader.CoverOnNextScene();
+			SceneFader.CoverThenReveal(() => Destroy(gameObject));
+		}
 
-			operation.allowSceneActivation = true;
+		private void ShowProgress(float progress)
+		{
+			image.fillAmount = progress;
+			int percent = Mathf.RoundToInt(progress * 100f);
+			if (percent == shownPercent)
+				return;
+			shownPercent = percent;
+			text.text = $"Loading... {percent}%";
+		}
+
+		private void PauseGame()
+		{
+			if (TimeManager.TryGetExistingInstance(out TimeManager timeManager))
+				timeManager.Pause(gameObject);
+		}
+
+		// 어떤 길로 사라져도 시간과 조작이 멈춘 채 남지 않게 여기서 풂
+		private void OnDestroy()
+		{
+			if (TimeManager.TryGetExistingInstance(out TimeManager timeManager))
+				timeManager.Resume(gameObject);
+			SceneStartup.End();
 		}
 	}
 }

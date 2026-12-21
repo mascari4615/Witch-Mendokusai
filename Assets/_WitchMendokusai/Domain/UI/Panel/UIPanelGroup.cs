@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
@@ -56,12 +57,24 @@ namespace WitchMendokusai
 		/// </summary>
 		protected virtual void Start()
 		{
-			Init();
+			if (SceneStartup.TryDefer(this, InitPanels()))
+				return;
+			IEnumerator steps = InitPanels();
+			while (steps.MoveNext())
+			{
+			}
+		}
 
+		// 로딩 화면 뒤에서는 한 프레임에 창 하나씩 (SceneStartup)
+		private IEnumerator InitPanels()
+		{
+			Init();
 			uiManager.RegisterOverlayUI(this);
 
-			foreach (IUIPanel uiPanel in Panels.Values)
+			// 창을 나눠 여는 사이 Panels 에 창이 더해져도 안전하게 사본으로 돎
+			foreach (IUIPanel uiPanel in new List<IUIPanel>(Panels.Values))
 			{
+				yield return null;
 				uiPanel.Init(this);
 				uiPanel.SetActive(false);
 			}

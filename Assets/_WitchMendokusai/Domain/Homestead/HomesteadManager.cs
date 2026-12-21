@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -94,7 +95,7 @@ namespace WitchMendokusai
 
 		private void BuildSim()
 		{
-			HomesteadCatalog catalog = LoadCatalog();
+			HomesteadCatalog catalog = TakeCatalog();
 			HomesteadState state = SavedState;
 			List<string> dropped = HomesteadRepair.DropUnknown(state, catalog);
 			if (dropped.Count > 0)
@@ -142,14 +143,36 @@ namespace WitchMendokusai
 		// 풀에 남은 스테이지는 옛 월드의 것을 쥐고 있음. 지금 월드 것으로 다시
 		public void InjectInto(GameObject target) => container.InjectGameObject(target);
 
-		public static HomesteadCatalog LoadCatalog()
+		// 로딩 화면이 미리 읽어 둔 자료. 한 번 꺼내 쓰면 비움
+		private static Task<HomesteadCatalog> preloadedCatalog;
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetStatics() => preloadedCatalog = null;
+
+		/// <summary>자료 글을 읽어 작업 스레드에서 풀기 시작. 월드가 열릴 때 기다리지 않게 로딩 화면이 부름</summary>
+		public static void PreloadCatalog()
+		{
+			List<string> texts = LoadCatalogTexts();
+			preloadedCatalog = Task.Run(() => HomesteadCatalogJson.Load(texts));
+		}
+
+		private static HomesteadCatalog TakeCatalog()
+		{
+			Task<HomesteadCatalog> preloaded = preloadedCatalog;
+			preloadedCatalog = null;
+			return preloaded != null ? preloaded.GetAwaiter().GetResult() : LoadCatalog();
+		}
+
+		public static HomesteadCatalog LoadCatalog() => HomesteadCatalogJson.Load(LoadCatalogTexts());
+
+		private static List<string> LoadCatalogTexts()
 		{
 			TextAsset[] files = Resources.LoadAll<TextAsset>(RESOURCE_FOLDER);
 			Array.Sort(files, (first, second) => string.CompareOrdinal(first.name, second.name));
 			List<string> texts = new();
 			foreach (TextAsset file in files)
 				texts.Add(file.text);
-			return HomesteadCatalogJson.Load(texts);
+			return texts;
 		}
 
 		private void Update()

@@ -10,6 +10,8 @@ namespace WitchMendokusai
 	public partial class LabClearing
 	{
 		private const int FLOWER_KIND_COUNT = 4;
+		// 칸 번호에 곱해 칸마다 다른 난수 씨앗을 만드는 소수
+		private const int GRASS_CELL_SEED_STEP = 7919;
 
 		[Header("Scatter")]
 		[SerializeField] private TitleTerrain terrain;
@@ -113,22 +115,58 @@ namespace WitchMendokusai
 		private static Color32 Shaded(Color32 color, float shade)
 			=> new((byte)Mathf.Min(255f, color.r * shade), (byte)Mathf.Min(255f, color.g * shade), (byte)Mathf.Min(255f, color.b * shade), color.a);
 
-		private void BuildGrass()
+		// 엔진 물체를 만지지 않아 작업 스레드에서도 부름. 바닥 칠 (controlPixels) 과 포털 자리가 먼저 있어야 함
+		private ForestFloor.GrassCell[,] ComputeGrass()
 		{
-			System.Random random = new(grassSeed);
 			int columns = Mathf.CeilToInt(scatterArea.width / grassCellSize);
 			int rows = Mathf.CeilToInt(scatterArea.height / grassCellSize);
 			// 칸마다 잎을 세 묶음으로 나눔. 겹치는 사본 없이 가까우면 셋, 멀면 하나만 그림
-			List<GrassSeed>[] seeds = new List<GrassSeed>[columns * rows * GRASS_LOD_COUNT];
-			for (int i = 0; i < seeds.Length; i++)
-				seeds[i] = new List<GrassSeed>();
-			// 배치 난수열과 따로 굴려서 묶음 나누기가 잎 자리를 바꾸지 않게
-			System.Random tierRandom = new(grassSeed + 1);
-			// 난수열은 앞 잎의 판정에 따라 이어지므로 한 줄로 뽑음. 모양과 색 계산은 아래에서 묶음별로 나눔
-			for (int attempt = 0; attempt < grassAttempts; attempt++)
+			ForestFloor.GrassCell[,] cells = new ForestFloor.GrassCell[columns * rows, GRASS_LOD_COUNT];
+			// 칸마다 난수 씨앗이 따로라 칸끼리 서로 안 기다리고 나눠 계산. 씨앗이 고정이라 매번 같은 풀밭
+			// 뽑은 결과를 모으는 목록은 작업마다 하나를 재사용. 칸마다 새로 키우면 버린 배열 때문에 GC 가 자주 돌아 스레드가 다 같이 멈춤
+			Parallel.For(0, columns * rows, CreateGrassBuffers, (cellIndex, _, buffers) =>
 			{
-				float x = scatterArea.xMin + (float)random.NextDouble() * scatterArea.width;
-				float z = scatterArea.yMin + (float)random.NextDouble() * scatterArea.height;
+				ScatterGrassCell(cellIndex, columns, buffers);
+				for (int tier = 0; tier < GRASS_LOD_COUNT; tier++)
+					cells[cellIndex, tier] = CreateGrassMeshData(buffers[tier]);
+				return buffers;
+			}, _ => { });
+			return cells;
+		}
+
+		private static List<GrassSeed>[] CreateGrassBuffers()
+		{
+			List<GrassSeed>[] buffers = new List<GrassSeed>[GRASS_LOD_COUNT];
+			for (int tier = 0; tier < GRASS_LOD_COUNT; tier++)
+				buffers[tier] = new List<GrassSeed>();
+			return buffers;
+		}
+
+		// 작업 스레드에서 부름. 잎 수를 알고 만들어 배열을 한 번만 잡음
+		private ForestFloor.GrassCell CreateGrassMeshData(List<GrassSeed> seeds)
+		{
+			ForestFloor.GrassCell cell = new(seeds.Count);
+			foreach (GrassSeed seed in seeds)
+				AddBlade(cell, seed);
+			return cell;
+		}
+
+		// 작업 스레드에서 부름. 칸 하나의 잎 자리를 뽑아 묶음 셋에 담음
+		private void ScatterGrassCell(int cellIndex, int columns, List<GrassSeed>[] buffers)
+		{
+			foreach (List<GrassSeed> buffer in buffers)
+				buffer.Clear();
+			float xMin = scatterArea.xMin + cellIndex % columns * grassCellSize;
+			float zMin = scatterArea.yMin + cellIndex / columns * grassCellSize;
+			float width = Mathf.Min(grassCellSize, scatterArea.xMax - xMin);
+			float depth = Mathf.Min(grassCellSize, scatterArea.yMax - zMin);
+			// 후보 수는 칸 넓이만큼. 합치면 거의 grassAttempts (칸마다 반올림)
+			int attempts = Mathf.RoundToInt(grassAttempts * (width * depth / (scatterArea.width * scatterArea.height)));
+			System.Random random = new(grassSeed + cellIndex * GRASS_CELL_SEED_STEP);
+			for (int attempt = 0; attempt < attempts; attempt++)
+			{
+				float x = xMin + (float)random.NextDouble() * width;
+				float z = zMin + (float)random.NextDouble() * depth;
 				if (DistanceToHall(x, z) < hallMargin)
 					continue;
 				float portalGap = (DistanceToPortal(x, z) - portalClearRadius) / Mathf.Max(portalClearFeather, 0.01f);
@@ -159,24 +197,11 @@ namespace WitchMendokusai
 				};
 				if (seed.IsFlower)
 					seed.FlowerColor = grassFlowerColors[random.Next(grassFlowerColors.Length)];
-				int column = Mathf.Min(columns - 1, (int)((x - scatterArea.xMin) / grassCellSize));
-				int row = Mathf.Min(rows - 1, (int)((z - scatterArea.yMin) / grassCellSize));
-				seeds[(row * columns + column) * GRASS_LOD_COUNT + GrassTier(tierRandom)].Add(seed);
+				buffers[GrassTier(random)].Add(seed);
 			}
-
-			ForestFloor.GrassCell[,] cells = new ForestFloor.GrassCell[columns * rows, GRASS_LOD_COUNT];
-			Parallel.For(0, seeds.Length, i =>
-			{
-				ForestFloor.GrassCell cell = new(seeds[i].Count);
-				foreach (GrassSeed seed in seeds[i])
-					AddBlade(cell, seed);
-				cells[i / GRASS_LOD_COUNT, i % GRASS_LOD_COUNT] = cell;
-			});
-			for (int i = 0; i < columns * rows; i++)
-				AddGrassCell(i, cells);
 		}
 
-		// 잎 하나의 난수 결과. 지형 높이, 색, 꼭짓점은 여기서 계산해 나옴
+		// 잎 하나의 난수 결과. 지형 높이, 색, 꼭짓점은 AddBlade 가 계산
 		private struct GrassSeed
 		{
 			public float X;

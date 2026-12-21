@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -7,7 +8,7 @@ namespace WitchMendokusai
 {
 	// 숲 나무와 자갈 배치. 나무는 본보기 프리팹 몇 개를 자리 목록대로 복제, 자갈은 메시 몇 개를 한 메시로 합침
 	// 자리 목록은 굽는 도구가 숲 바닥 높이 함수로 채움. 수백 그루를 프리팹 인스턴스로 두면 자산이 커져 목록으로 보관
-	public class ForestScatter : MonoBehaviour
+	public class ForestScatter : MonoBehaviour, IStagePrewarm
 	{
 		[Serializable]
 		public struct Placement
@@ -42,8 +43,17 @@ namespace WitchMendokusai
 
 		public void Build()
 		{
+			IEnumerator steps = Prewarm(null);
+			while (steps.MoveNext())
+			{
+			}
+		}
+
+		// budget 이 null 이면 안 나눔
+		public IEnumerator Prewarm(FrameBudget budget)
+		{
 			if (isBuilt)
-				return;
+				yield break;
 			isBuilt = true;
 			Transform treeRoot = new GameObject("Trees").transform;
 			treeRoot.SetParent(transform, false);
@@ -52,6 +62,8 @@ namespace WitchMendokusai
 				GameObject tree = Instantiate(treeTemplates[placement.Template], treeRoot);
 				tree.transform.SetLocalPositionAndRotation(placement.Position, Quaternion.Euler(0f, placement.Yaw, 0f));
 				tree.transform.localScale = Vector3.one * placement.Scale;
+				if (budget != null && budget.IsSpent)
+					yield return null;
 			}
 			BuildPebbles();
 		}

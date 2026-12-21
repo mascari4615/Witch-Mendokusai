@@ -290,8 +290,8 @@ namespace WitchMendokusai
 				Mesh mesh = new() { name = meshName, hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 };
 				mesh.SetVertices(vertices);
 				mesh.SetColors(colors);
+				// 범위 계산은 SetTriangles 가 같이 함
 				mesh.SetTriangles(triangles, 0);
-				mesh.RecalculateBounds();
 				return mesh;
 			}
 		}

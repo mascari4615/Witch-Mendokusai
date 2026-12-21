@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace WitchMendokusai
 	// 풀잎, 꽃, 고사리는 숲 스테이지와 같은 재질로 켜질 때 생성 (LabClearing.Scatter.cs)
 	// 바닥 칠은 숲 지형 셰이더의 제어 텍스처 (R 풀, G 흙 섞인 풀, B 흙길) 를 켜질 때 생성. 지형 메시는 TitleTerrain
 	// 판정과 실험 기록: memo wm/design/lab-surround-20261123
-	public partial class LabClearing : MonoBehaviour
+	public partial class LabClearing : MonoBehaviour, IStagePrewarm
 	{
 		[Header("Clearing")]
 		[Tooltip("빈터 직사각형 (x 최소, z 최소, 너비, 깊이). 실험실 루트 기준 m")]
@@ -69,10 +70,40 @@ namespace WitchMendokusai
 			if (isBuilt)
 				return;
 			isBuilt = true;
-			PaintGround();
-			BuildWalls();
 			CollectPortals();
-			BuildGrass();
+			ComputeGroundPixels();
+			ForestFloor.GrassCell[,] grass = ComputeGrass();
+			ApplyGround();
+			BuildWalls();
+			for (int i = 0; i < grass.GetLength(0); i++)
+				AddGrassCell(i, grass);
+			BuildFlowers();
+			BuildFerns();
+		}
+
+		// Build 와 같은 결과를 여러 프레임에 나눠 만듦. 바닥 칠과 풀 계산은 작업 스레드, 메시와 물체 만들기만 여기서
+		public IEnumerator Prewarm(FrameBudget budget)
+		{
+			if (isBuilt)
+				yield break;
+			isBuilt = true;
+			CollectPortals();
+			Task<ForestFloor.GrassCell[,]> computing = Task.Run(() =>
+			{
+				ComputeGroundPixels();
+				return ComputeGrass();
+			});
+			while (computing.IsCompleted == false)
+				yield return null;
+			ForestFloor.GrassCell[,] grass = computing.GetAwaiter().GetResult();
+			ApplyGround();
+			BuildWalls();
+			for (int i = 0; i < grass.GetLength(0); i++)
+			{
+				AddGrassCell(i, grass);
+				if (budget.IsSpent)
+					yield return null;
+			}
 			BuildFlowers();
 			BuildFerns();
 		}
@@ -80,7 +111,8 @@ namespace WitchMendokusai
 		// 빈터 경계까지의 부호 거리. 안쪽 음수, 바깥 양수. 둥근 직사각형에 각도 잡음 흔들림
 		public float EdgeDistance(float x, float z)
 		{
-			float radius = Mathf.Min(cornerRadius, clearing.width * 0.5f, clearing.height * 0.5f);
+			// 잎마다 지나는 자리. 인자 셋짜리 Mathf.Min 은 부를 때마다 배열을 만들어 둘씩 묶음
+			float radius = Mathf.Min(Mathf.Min(cornerRadius, clearing.width * 0.5f), clearing.height * 0.5f);
 			float halfX = clearing.width * 0.5f - radius;
 			float halfZ = clearing.height * 0.5f - radius;
 			float localX = Mathf.Abs(x - clearing.center.x) - halfX;
@@ -123,7 +155,8 @@ namespace WitchMendokusai
 			return Mathf.Max(Mathf.Max(new Vector2(distanceX, distanceZ).magnitude, diagonal), 0f);
 		}
 
-		private void PaintGround()
+		// 엔진 물체를 만지지 않아 작업 스레드에서도 부름
+		private void ComputeGroundPixels()
 		{
 			Color32[] pixels = controlPixels = new Color32[paintResolution * paintResolution];
 			// 화소끼리 서로 안 봐서 줄 단위로 나눠 계산. 결과는 한 스레드일 때와 같음
@@ -146,6 +179,10 @@ namespace WitchMendokusai
 					pixels[j * paintResolution + i] = new Color32((byte)(grass / sum * 255f), (byte)(earth / sum * 255f), (byte)(path / sum * 255f), 0);
 				}
 			});
+		}
+
+		private void ApplyGround()
+		{
 			control = new Texture2D(paintResolution, paintResolution, TextureFormat.RGBA32, false, true)
 			{
 				name = "LabGroundControl",
@@ -153,7 +190,7 @@ namespace WitchMendokusai
 				wrapMode = TextureWrapMode.Clamp,
 				filterMode = FilterMode.Bilinear
 			};
-			control.SetPixels32(pixels);
+			control.SetPixels32(controlPixels);
 			control.Apply(false);
 			MaterialPropertyBlock block = new();
 			groundRenderer.GetPropertyBlock(block);

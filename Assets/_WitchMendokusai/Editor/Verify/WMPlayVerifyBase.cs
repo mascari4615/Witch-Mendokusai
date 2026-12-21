@@ -106,7 +106,7 @@ namespace WitchMendokusai.EditorTools
 		protected static bool SceneIsWorld()
 		{
 			Scene active = SceneManager.GetActiveScene();
-			return active.IsValid() && active.name == "World" && active.isLoaded;
+			return active.IsValid() && active.name == "World" && active.isLoaded && SceneStartup.IsRunning == false;
 		}
 
 		/// <summary> TAG 자동 prefix 로그. </summary>

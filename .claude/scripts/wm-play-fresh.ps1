@@ -46,7 +46,7 @@ using UnityEngine.SceneManagement;
 using WitchMendokusai;
 if (EditorApplication.isPlaying == false) return "not playing";
 EditorUtility.audioMasterMute = true;
-if (DungeonManager.Instance != null) return "WORLD ready scene=" + SceneManager.GetActiveScene().name;
+if (BootObserver.ReachedWorld) return "WORLD ready scene=" + SceneManager.GetActiveScene().name;
 if (LobbyManager.Instance != null && UnityEngine.Object.FindAnyObjectByType<DataManager>() is DataManager data && data.IsDataLoaded) { LobbyManager.Instance.StartGame(); return "StartGame called"; }
 return "WAIT scene=" + SceneManager.GetActiveScene().name;
 '@

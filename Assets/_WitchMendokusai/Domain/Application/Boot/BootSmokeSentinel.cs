@@ -172,6 +172,19 @@ namespace WitchMendokusai
 
         private IEnumerator SettleThenPass()
         {
+            // 로딩 화면이 걷힐 때까지. TimeoutWatch 는 WorldReady 에서 끝났으니 상한을 따로 둠
+            float deadline = Time.realtimeSinceStartup + TimeoutSec;
+            while (SceneStartup.IsRunning)
+            {
+                if (Time.realtimeSinceStartup >= deadline)
+                {
+                    WriteResult("FAIL", $"timeout {TimeoutSec}s, SceneStartup 이 안 끝남", false, DdolManifest());
+                    Finish(1);
+                    yield break;
+                }
+                yield return null;
+            }
+
             int frames = SettleFrames;
             for (int i = 0; i < frames; i++)
             {

@@ -33,6 +33,8 @@ namespace WitchMendokusai
 		private Vector3 entryOffset;
 		[Tooltip("진입 자리보다 이만큼 아래로 떨어지면 진입 자리로 되돌림 (m). 0 이하면 끔")]
 		[SerializeField] private float fallRecoverDepth = 30f;
+		[Tooltip("첫 스테이지를 로딩 화면 뒤에서 준비할 때 한 프레임에 쓰는 시간 (ms). 크면 로딩이 짧고, 작으면 로딩 막대가 부드러움")]
+		[SerializeField] private float prewarmFrameMilliseconds = 12f;
 
 		private PlayerProvider playerProvider;
 		// 스테이지가 정한 떠도는 입자 (바깥 먼지). 플레이어 자리를 따라감
@@ -68,7 +70,31 @@ namespace WitchMendokusai
 
 		private void Start()
 		{
+			// 줄을 둘로 나눔. 미리 준비가 터져도 스테이지는 열림
+			SceneStartup.TryDefer(this, PrewarmStartStage());
+			if (SceneStartup.TryDefer(this, LoadStartStage()) == false)
+				LoadStage(StartStage);
+		}
+
+		// 첫 스테이지는 물체를 미리 하나 만들어 꺼진 채로 준비시키고 풀에 돌려 둠. LoadStage 가 그 물체를 꺼내 켬
+		private IEnumerator PrewarmStartStage()
+		{
+			GameObject stageObject = objectPoolManager.Spawn(StartStage.Prefab.gameObject);
+			yield return null;
+			FrameBudget budget = new(prewarmFrameMilliseconds);
+			foreach (IStagePrewarm prewarm in stageObject.GetComponentsInChildren<IStagePrewarm>(true))
+			{
+				IEnumerator steps = prewarm.Prewarm(budget);
+				while (steps.MoveNext())
+					yield return null;
+			}
+			objectPoolManager.Despawn(stageObject);
+		}
+
+		private IEnumerator LoadStartStage()
+		{
 			LoadStage(StartStage);
+			yield break;
 		}
 
 		private void Update()

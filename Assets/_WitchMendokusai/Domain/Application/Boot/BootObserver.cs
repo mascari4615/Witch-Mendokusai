@@ -29,7 +29,8 @@ namespace WitchMendokusai
     public static class BootObserver
     {
         public static BootPhase Current { get; private set; } = BootPhase.RootContainerBuilt;
-        public static bool ReachedWorld => Current >= BootPhase.WorldReady;
+        // 로딩 화면 뒤에서 도는 준비 (SceneStartup) 까지 끝나야 놀 수 있는 월드
+        public static bool ReachedWorld => Current >= BootPhase.WorldReady && SceneStartup.IsRunning == false;
 
         /// <summary>매 phase 진입 시. arg = 진입한 phase.</summary>
         public static event Action<BootPhase> OnPhaseEntered = delegate { };

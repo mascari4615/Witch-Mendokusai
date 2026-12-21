@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,8 +22,9 @@ namespace WitchMendokusai
 
 		private ScreenWipe wipe;
 		private Coroutine running;
-		private bool coverOnNextScene;
 		private bool loading;
+		// 덮으면 부르기로 한 일. 다른 전환이 끼어들어도 한 번은 부름
+		private Action pendingCovered;
 
 #if !WM_IDLE
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
@@ -54,11 +56,17 @@ namespace WitchMendokusai
 			instance.Play(instance.CoverThenLoad(sceneName, wipe));
 		}
 
-		/// <summary>다음 씬 첫 프레임에 막을 바로 씌우고 걷음. 비동기 로딩처럼 교체 시점을 모를 때 사용</summary>
-		public static void CoverOnNextScene()
+		/// <summary>씬은 그대로 두고 덮은 뒤 onCovered 를 부르고 걷음. 이미 열린 월드 위에서 로딩 화면을 치울 때 사용</summary>
+		public static void CoverThenReveal(Action onCovered)
 		{
-			if (instance != null)
-				instance.coverOnNextScene = true;
+			// 이미 다른 씬으로 가는 중이면 그 막에 맡김
+			if (instance == null || instance.loading)
+			{
+				onCovered();
+				return;
+			}
+			instance.Play(instance.CoverThenRevealRoutine());
+			instance.pendingCovered = onCovered;
 		}
 
 		/// <summary>미리보기 중인 전환. 아니면 null (녹화 도구가 읽음)</summary>
@@ -116,13 +124,9 @@ namespace WitchMendokusai
 
 		private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 		{
-			bool cover = coverOnNextScene;
-			coverOnNextScene = false;
 			if (mode != LoadSceneMode.Single)
 				return;
 			loading = false;
-			if (cover)
-				wipe.SetInstant(true);
 			if (wipe.Coverage <= 0f)
 				return;
 			Play(Reveal());
@@ -134,6 +138,7 @@ namespace WitchMendokusai
 			PreviewingWipe = null;
 			if (running != null)
 				StopCoroutine(running);
+			FlushCovered();
 			running = StartCoroutine(routine);
 		}
 
@@ -145,6 +150,23 @@ namespace WitchMendokusai
 				yield return null;
 			running = null;
 			SceneManager.LoadScene(sceneName);
+		}
+
+		private void FlushCovered()
+		{
+			Action onCovered = pendingCovered;
+			pendingCovered = null;
+			onCovered?.Invoke();
+		}
+
+		private IEnumerator CoverThenRevealRoutine()
+		{
+			bool covered = false;
+			wipe.Play(true, () => covered = true);
+			while (covered == false)
+				yield return null;
+			FlushCovered();
+			yield return Reveal();
 		}
 
 		private IEnumerator PreviewRoutine(UIWipe[] wipes)
