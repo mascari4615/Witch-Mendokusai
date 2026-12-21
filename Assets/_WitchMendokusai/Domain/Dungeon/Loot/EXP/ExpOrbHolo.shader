@@ -1,5 +1,6 @@
 // 경험치 오브. 흰 바탕에 등급 색을 옅게 얹고, 그 위에 빗물 위 기름막 같은 옅은 무지갯빛이 천천히 흐름
 // 등급 색은 _BaseColor (ExpObject 가 넣음), 진하기는 _TierTint, 무지갯빛 세기는 _Iridescence
+// 발광은 모서리의 HDR 띠 (블룸) 와 둘레의 더하기 후광 패스가 냄. 면 가운데는 밝히지 않음
 // 흰색으로 뭉개지지 않게 밝기를 1 근처로 묶고, 비스듬한 면은 조금 어둡게 해서 면이 갈려 보이게 함
 Shader "WM/Exp Orb Holo"
 {
@@ -15,11 +16,14 @@ Shader "WM/Exp Orb Holo"
         _PulseSpeed ("Breath speed", Float) = 0.9
         _PulseDepth ("Breath depth", Range(0, 0.3)) = 0.05
         _Intensity ("Intensity", Float) = 1.05
+        _RimGlow ("Edge glow (HDR)", Range(0, 6)) = 1.6
+        _HaloStrength ("Halo strength", Range(0, 4)) = 0.9
+        _HaloRadius ("Halo radius (orb widths)", Range(0.8, 4)) = 2
     }
 
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry+500" }
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -36,7 +40,16 @@ Shader "WM/Exp Orb Holo"
             float _PulseSpeed;
             float _PulseDepth;
             float _Intensity;
+            float _RimGlow;
+            float _HaloStrength;
+            float _HaloRadius;
         CBUFFER_END
+
+        // 빛 색. 등급 색에 흰색을 조금 섞음 (linear)
+        half3 GlowColor()
+        {
+            return lerp(_BaseColor.rgb, half3(1, 1, 1), 0.2);
+        }
 
         struct Attributes
         {
@@ -99,7 +112,56 @@ Shader "WM/Exp Orb Holo"
                 half power = max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b));
                 float tierGlow = lerp(1.0, pow(max(power, 0.001), 0.35) * 0.65, 0.2);
                 float shade = lerp(0.72, 1.0, facing);
-                return half4(SRGBToLinear(color) * (_Intensity * shade * breath * tierGlow), 1);
+                half3 surface = SRGBToLinear(color) * (_Intensity * shade * breath * tierGlow);
+                // 면의 가장자리만 1 을 넘겨 블룸을 냄. 큐브 좌표 (-0.5 ~ 0.5) 에서 두 번째로 큰 값이 모서리까지의 가까움
+                float3 q = abs(input.positionOS) * 2.0;
+                float nearEdge = max(min(q.x, q.y), min(max(q.x, q.y), q.z));
+                surface += GlowColor() * (pow(saturate(nearEdge), 8) * _RimGlow * breath);
+                return half4(surface, 1);
+            }
+            ENDHLSL
+        }
+
+        // 둘레 후광. 큐브를 부풀려 앞면만 더하기로 그리고, 시선이 오브 중심을 비켜 가는 거리로 옅어짐
+        Pass
+        {
+            Name "Halo"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Blend One One
+            ZWrite Off
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex VertHalo
+            #pragma fragment FragHalo
+            #pragma multi_compile_instancing
+
+            struct HaloVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 centerWS : TEXCOORD1;
+                float width : TEXCOORD2;
+            };
+
+            HaloVaryings VertHalo(Attributes input)
+            {
+                HaloVaryings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz * (_HaloRadius * 2.0));
+                output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.centerWS = TransformObjectToWorld(float3(0, 0, 0));
+                output.width = length(TransformObjectToWorldDir(float3(1, 0, 0), false));
+                return output;
+            }
+
+            half4 FragHalo(HaloVaryings input) : SV_Target
+            {
+                float3 viewWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float miss = length(cross(input.centerWS - input.positionWS, viewWS));
+                float falloff = saturate(1.0 - miss / (_HaloRadius * input.width));
+                float breath = 1.0 + _PulseDepth * 3.0 * sin((_Time.y * _PulseSpeed + frac(dot(input.centerWS.xz, float2(0.371, 0.573)))) * TWO_PI);
+                return half4(GlowColor() * (falloff * falloff * _HaloStrength * breath), 0);
             }
             ENDHLSL
         }

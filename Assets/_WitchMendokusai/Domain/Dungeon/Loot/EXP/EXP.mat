@@ -104,6 +104,8 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _HaloRadius: 2
+    - _HaloStrength: 0.9
     - _Iridescence: 0.17
     - _Metallic: 0
     - _OcclusionStrength: 1
@@ -111,6 +113,7 @@ Material:
     - _QueueOffset: 0
     - _ReceiveFog: 1
     - _ReceiveShadows: 1
+    - _RimGlow: 1.6
     - _ScreenSpaceReflections: 1
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Smoothness: 0.1
