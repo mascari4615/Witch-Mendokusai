@@ -40,6 +40,21 @@ namespace WitchMendokusai.Tests
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 		}
 
+		// 초상은 평소 얼굴일 때만 찍음. 덮어쓴 표정이 남아 있으면 쉬는 얼굴이 아님 (결과창에서 돌아온 직후 시간이 멈춰 맞은 얼굴이 남던 일)
+		[Test]
+		public void Face_is_at_rest_only_after_the_overriding_expression_has_settled()
+		{
+			driver.Flash(AvatarExpression.Hurt, 0.6f);
+			Assert.That(driver.IsAtRest, Is.False);
+			// 덮개를 끊어도 화면의 얼굴이 따라올 시간 (restSettleSeconds) 전에는 아직 쉬는 얼굴이 아님
+			driver.CancelFlash();
+			Assert.That(driver.IsAtRest, Is.False);
+			SerializedObject serialized = new(driver);
+			serialized.FindProperty("restSettleSeconds").floatValue = 0f;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			Assert.That(driver.IsAtRest, Is.True);
+		}
+
 		[TearDown]
 		public void TearDown()
 		{

@@ -32,6 +32,21 @@ namespace WitchMendokusai
 		/// <summary> 지금 보이는 3D 모델의 뿌리. 이동 방향으로 도는 쪽이라 멀티플레이 방향 동기가 읽음. 2D 표현이면 null </summary>
 		public Transform ModelPivot => avatar != null ? avatar.ModelPivot : null;
 
+		/// <summary>
+		/// 3D 모델이 평소 모습인지 (피격 번쩍임, 덮어쓴 표정, 깜빡임 없음). 초상을 찍는 쪽이 이때를 기다림.
+		/// 시간이 멈춘 동안 (결과창에서 돌아온 직후) 은 표정 덮개 시간도 멈춰 맞은 얼굴이 남아 있음
+		/// </summary>
+		public bool IsAvatarAtRest
+		{
+			get
+			{
+				if (bodyColors.IsFlashing)
+					return false;
+				AvatarFace face = avatar != null && avatar.ModelPivot != null ? avatar.ModelPivot.GetComponentInChildren<AvatarFace>() : null;
+				return face == null || face.IsAtRest;
+			}
+		}
+
 		/// <summary> 3D 모델의 모자 자리. 머리 뼈를 못 찾으면 false (이유는 PlayerAvatar 가 로그로 남김) </summary>
 		public bool TryGetHatMount(out HatMount mount)
 		{

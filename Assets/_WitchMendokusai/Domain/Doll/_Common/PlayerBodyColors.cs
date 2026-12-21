@@ -117,6 +117,9 @@ namespace WitchMendokusai
 			Write();
 		}
 
+		/// <summary> 피격 번쩍임이 몸 색에 섞여 있는지 </summary>
+		public bool IsFlashing => flashWeight > 0f;
+
 		public void ClearFlash()
 		{
 			if (flashWeight <= 0f)

@@ -12,6 +12,7 @@ namespace WitchMendokusai
 		[SerializeField, Min(0.1f)] private float blinkIntervalMinSeconds = 2.5f;
 		[SerializeField, Min(0.1f)] private float blinkIntervalMaxSeconds = 5f;
 		[SerializeField, Min(0.02f)] private float blinkDurationSeconds = 0.14f;
+		[SerializeField, Min(0f), Tooltip("평소 얼굴로 돌아온 뒤 화면의 얼굴이 따라오기까지 기다리는 시간. 자식이 키 값을 천천히 옮겨서, 바로 찍으면 이전 표정이 남음")] private float restSettleSeconds = 0.3f;
 
 		private AvatarExpression baseExpression = AvatarExpression.Neutral;
 		private AvatarExpression activeExpression = AvatarExpression.Neutral;
@@ -19,15 +20,23 @@ namespace WitchMendokusai
 		private float nextBlinkTime;
 		private float blinkStartTime;
 		private bool isBlinking;
+		// 평소 얼굴로 돌아온 (돌아올) 시각. 덮개 끝, 덮개 취소, 평소 표정 변경, 깜빡임 끝에서 갱신
+		private float restSinceTime;
 
 		public AvatarExpression Current => activeExpression;
 
 		/// <summary> 지금 화면의 깜빡임 세기 (0 이면 눈 뜸, 1 이면 감김). 눈꺼풀에 붙는 것 (눈물) 이 읽음 </summary>
 		public float Blink { get; protected set; }
 
+		/// <summary> 덮어쓴 표정도 깜빡임도 없는 평소 얼굴인지. 초상처럼 한 장을 찍는 쪽이 이때를 기다림 </summary>
+		/// 시간이 멈춘 동안은 덮개 시간도 화면의 얼굴도 멈춰 있어서, 시간이 다시 흐르고 얼굴이 따라온 뒤에야 참이 됨
+		public bool IsAtRest => activeExpression == baseExpression && Blink <= 0f && Time.time >= restSinceTime + restSettleSeconds;
+
 		/// <summary> 평소 표정. Flash 가 끝나면 이 표정으로 돌아옴 </summary>
 		public void SetBaseExpression(AvatarExpression expression)
 		{
+			if (baseExpression != expression)
+				restSinceTime = Mathf.Max(restSinceTime, Time.time);
 			baseExpression = expression;
 			if (Time.time >= flashUntil)
 				activeExpression = expression;
@@ -38,6 +47,7 @@ namespace WitchMendokusai
 		{
 			flashUntil = 0f;
 			activeExpression = baseExpression;
+			restSinceTime = Time.time;
 		}
 
 		/// <summary> 정해진 시간만 표정을 덮어씀. 끝나면 평소 표정 </summary>
@@ -45,6 +55,7 @@ namespace WitchMendokusai
 		{
 			activeExpression = expression;
 			flashUntil = Time.time + seconds;
+			restSinceTime = flashUntil;
 		}
 
 		/// <summary> 다음 깜빡임 시각을 새로 잡음. 자식이 준비를 마친 때 한 번 부름 </summary>
@@ -74,6 +85,7 @@ namespace WitchMendokusai
 			if (progress >= 1f)
 			{
 				isBlinking = false;
+				restSinceTime = Mathf.Max(restSinceTime, now);
 				ScheduleBlink();
 				return 0f;
 			}

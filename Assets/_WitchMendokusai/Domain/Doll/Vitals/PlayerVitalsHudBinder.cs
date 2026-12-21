@@ -67,6 +67,12 @@ namespace WitchMendokusai
 				return;
 			if (player == null || player.IsAvatar3D == false || player.TryGetHatMount(out HatMount mount) == false)
 				return;
+			// 맞은 얼굴이나 감은 눈이 초상으로 굳지 않게 평소 모습이 될 때까지 다음 프레임에 다시 봄
+			if (player.IsAvatarAtRest == false)
+			{
+				portraitWaitFrames = 0;
+				return;
+			}
 			portraitCamera ??= new PlayerPortraitCamera(portraitSettings);
 			portraitCamera.Shoot(mount.Parent, player.ModelPivot);
 			hud.SetPortraitTexture(portraitCamera.Texture);
