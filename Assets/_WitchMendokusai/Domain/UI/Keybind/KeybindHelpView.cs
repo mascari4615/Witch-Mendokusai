@@ -123,6 +123,15 @@ namespace WitchMendokusai
 			isOpenedForFirstTime = false;
 		}
 
+		// 설정창의 안내 버튼. 이미 열려 있으면 그대로
+		public void Open()
+		{
+			RefreshSprintRow();
+			RefreshMinimapRow();
+			isOpenedForFirstTime = false;
+			window.Open();
+		}
+
 		// 릴리스: 개발자 창 단축키 줄 숨김 (DevWindow 와 같은 조건)
 		private static bool IsVisible(KeybindEntry entry)
 			=> KeybindRegistry.IsEnabledInThisBuild(entry.EventType);

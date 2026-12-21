@@ -54,6 +54,12 @@ namespace WitchMendokusai
 			keyMessage.AddToClassList("wm-setting-key-message");
 			content.Add(keyMessage);
 
+			Button openGuide = new Button(OpenKeybindGuide) { text = WMLoc.UI("setting.keys.open_guide") };
+			openGuide.AddToClassList("wm-setting-btn");
+			openGuide.AddToClassList("wm-setting-key-guide");
+			openGuide.AddToClassList(NAV_CLASS);
+			content.Add(openGuide);
+
 			Button resetAll = new Button(OnResetAllKeys) { text = WMLoc.UI("setting.keys.reset_all") };
 			resetAll.AddToClassList("wm-setting-btn");
 			resetAll.AddToClassList(NAV_CLASS);
@@ -61,6 +67,13 @@ namespace WitchMendokusai
 
 			KeybindRegistry.OnChanged += RefreshKeyRows;
 			return content;
+		}
+
+		// 단축키 안내 창은 설정창보다 아래 층이라 설정창을 닫고 엶 (전체 메뉴로 돌아가지 않음)
+		private void OpenKeybindGuide()
+		{
+			Close(false);
+			uiRoot.KeybindHelpView.Open();
 		}
 
 		private VisualElement CreateFixedKeyRow(string label, string keys)

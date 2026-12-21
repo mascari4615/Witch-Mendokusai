@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -22,6 +23,7 @@ namespace WitchMendokusai
 		private readonly Label signatureName;
 		private readonly ItemGrid equipmentGrid;
 		private readonly Button selectButton;
+		private readonly Button statsButton;
 
 		private Doll doll;
 		private readonly DollEquipmentInventory equipmentInventory;
@@ -31,7 +33,7 @@ namespace WitchMendokusai
 		private readonly DataManager dataManager;
 		private readonly PlayerProvider playerProvider;
 
-		public DollDetail(DataManager dataManager, PlayerProvider playerProvider)
+		public DollDetail(DataManager dataManager, PlayerProvider playerProvider, Action openStats)
 		{
 			this.dataManager = dataManager;
 			this.playerProvider = playerProvider;
@@ -57,6 +59,12 @@ namespace WitchMendokusai
 			selectButton.AddToClassList(USS_SELECT_BUTTON);
 			selectButton.AddToClassList(WMWindow.NAV_CLASS);
 			Add(selectButton);
+
+			// 스탯 창 입구 (전체 메뉴에서 옮김). 수치는 지금 조작하는 인형의 것이라 그 인형에서만 보임
+			statsButton = new Button(openStats) { text = "스탯 보기" };
+			statsButton.AddToClassList(USS_SELECT_BUTTON);
+			statsButton.AddToClassList(WMWindow.NAV_CLASS);
+			Add(statsButton);
 
 			equipmentInventory = ScriptableObject.CreateInstance<DollEquipmentInventory>();
 			equipmentInventory.name = "DollEquipmentInventory(runtime)";
@@ -149,6 +157,8 @@ namespace WitchMendokusai
 
 			selectButton.style.display = doll.IsControllable ? DisplayStyle.Flex : DisplayStyle.None;
 			selectButton.SetEnabled(dataManager.CurDollID != doll.ID && DungeonManagerBridge.IsDungeon == false);
+			bool showStats = dataManager.CurDollID == doll.ID && KeybindRegistry.IsEnabledInThisBuild(InputEventType.Status);
+			statsButton.style.display = showStats ? DisplayStyle.Flex : DisplayStyle.None;
 		}
 
 		private void OnSelectClicked()

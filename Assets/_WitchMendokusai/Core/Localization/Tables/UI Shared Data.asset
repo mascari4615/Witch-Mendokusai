@@ -690,6 +690,41 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 5026250347211915435
+  - m_Id: 6751602756608000
+    m_Key: setting.general.header_unstuck
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960853
+  - m_Id: 6751602857271296
+    m_Key: setting.general.unstuck
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960854
+  - m_Id: 6751602857271297
+    m_Key: setting.general.unstuck_blocked
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960855
+  - m_Id: 6751602857271298
+    m_Key: setting.general.unstuck_confirm_title
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960856
+  - m_Id: 6751602857271299
+    m_Key: setting.general.unstuck_confirm_desc
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960857
+  - m_Id: 6751602857271300
+    m_Key: setting.general.unstuck_confirm_accept
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960858
+  - m_Id: 6751602857271301
+    m_Key: setting.keys.open_guide
+    m_Metadata:
+      m_Items:
+      - rid: 6349840666293960859
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -1241,3 +1276,31 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: "\uC7AC\uC2E4\uD589 \uC801\uC6A9 \uB300\uAE30 \uC548\uB0B4"
+    - rid: 6349840666293960853
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB07C\uC784 \uD0C8\uCD9C \uAD6C\uD68D \uBA38\uB9AC\uAE00"
+    - rid: 6349840666293960854
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB07C\uC784 \uD0C8\uCD9C \uBC84\uD2BC"
+    - rid: 6349840666293960855
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uC2DC\uC791 \uD654\uBA74\uC5D0\uC11C \uC7A0\uAE34 \uB07C\uC784 \uD0C8\uCD9C"
+    - rid: 6349840666293960856
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB07C\uC784 \uD0C8\uCD9C \uD655\uC778 \uC81C\uBAA9"
+    - rid: 6349840666293960857
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB07C\uC784 \uD0C8\uCD9C \uD655\uC778 \uC124\uBA85"
+    - rid: 6349840666293960858
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB07C\uC784 \uD0C8\uCD9C \uD655\uC778 \uC218\uB77D"
+    - rid: 6349840666293960859
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "\uB2E8\uCD95\uD0A4 \uC548\uB0B4 \uCC3D \uC5F4\uAE30"

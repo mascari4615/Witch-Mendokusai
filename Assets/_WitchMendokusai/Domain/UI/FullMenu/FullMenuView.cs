@@ -8,11 +8,12 @@ namespace WitchMendokusai
 {
 	/// <summary>
 	/// 전체 메뉴. ESC 와 폰 뒤로가기, 폰 메뉴 버튼으로 여는 화면. PC 와 폰 공통
-	/// - 왼쪽: 자주 여는 창, 오른쪽: 정보 창과 끼임 탈출, 아래: 설정, 던전 포기, 로비로, 종료, 가운데: 지금 자리와 연구소 코어
+	/// - 왼쪽: 지금 자리, 연구소 코어, 인형과 시각. 오른쪽: 창 칸 묶음과 설정, 던전 포기, 로비로, 종료
+	/// - 단축키 안내와 끼임 탈출은 설정창, 스탯은 인형 창에 (2026-12-21). 단축키는 그대로
 	/// - 설정창은 이 안의 버튼 하나. 사용자가 설정을 닫으면 메뉴로 돌아옴
 	/// - 창 단축키가 이 빌드에서 숨는 항목 (KeybindRegistry) 은 메뉴에서도 숨김
 	/// - World 씬에서만 열림. 시작 화면의 ESC 는 설정창 (LobbyManager)
-	/// 시안과 결정: memo wm/design/esc-menu-20261117
+	/// 시안과 결정: memo wm/design/esc-menu-20261221
 	/// </summary>
 	public partial class FullMenuView : MonoBehaviour
 	{
@@ -174,12 +175,19 @@ namespace WitchMendokusai
 		{
 			foreach (Entry entry in entries)
 			{
-				if (entry.Hotkey.HasValue == false)
-					continue;
-				Action handler = CloseForHotkey;
-				inputManager.RegisterInputEvent(entry.Hotkey.Value, InputEventResponseType.Performed, handler);
-				hotkeyHandlers.Add((entry.Hotkey.Value, handler));
+				if (entry.Hotkey.HasValue)
+					RegisterCloseHotkey(entry.Hotkey.Value);
 			}
+			// 메뉴에 칸은 없어도 키로는 열리는 창
+			RegisterCloseHotkey(InputEventType.Status);
+			RegisterCloseHotkey(InputEventType.KeybindHelpToggle);
+		}
+
+		private void RegisterCloseHotkey(InputEventType inputEventType)
+		{
+			Action handler = CloseForHotkey;
+			inputManager.RegisterInputEvent(inputEventType, InputEventResponseType.Performed, handler);
+			hotkeyHandlers.Add((inputEventType, handler));
 		}
 
 		private void CloseForHotkey()
@@ -205,11 +213,7 @@ namespace WitchMendokusai
 		// 확인은 메뉴 위의 팝업. 취소하면 메뉴가 그대로, 수락하면 메뉴를 닫고 동작
 		private void AskQuit() => uiRoot.SettingView.OpenQuitConfirm(Close);
 
-		private void AskUnstuck() => uiRoot.SettingView.RequestUnstuck(Close);
-
 		private void AskDungeonExit() => uiRoot.SettingView.RequestDungeonExit(Close);
-
-		private static bool HasStage() => StageManager.TryGetExistingInstance(out StageManager stageManager) && stageManager.CurStageObject != null;
 
 		// 던전 판이 진행 중이면 포기 확인 팝업을 거침. 취소하면 메뉴가 그대로. 마을에서는 바로 로비로
 		private void GoToLobby() => uiRoot.SettingView.RequestReturnToLobby(Close);
@@ -239,17 +243,18 @@ namespace WitchMendokusai
 			(string place, string placeSub) = StagePlaceText.Of(hasStage ? stageManager.CurStage : null);
 			placeLabel.text = place;
 			placeSubLabel.text = placeSub;
-			placeSubLabel.style.display = string.IsNullOrEmpty(placeSub) ? DisplayStyle.None : DisplayStyle.Flex;
+			placeSubLabel.EnableInClassList(HIDDEN_CLASS, string.IsNullOrEmpty(placeSub));
 
 			string weather = WeatherSystem.TryGetExistingInstance(out WeatherSystem weatherSystem)
 				? ", " + WeatherDisplayName.Of(weatherSystem.Current)
 				: string.Empty;
-			timeLabel.text = $"{worldClock.Day}일차 {worldClock.Hour:D2}:{worldClock.Minute:D2}{weather}";
+			dayLabel.text = $"{worldClock.Day}일차{weather}";
+			timeLabel.text = $"{worldClock.Hour:D2}:{worldClock.Minute:D2}";
 
 			Doll doll = SOHelper.GetDoll(dataManager.CurDollID);
 			dollNameLabel.text = doll.Name;
 			dollLevelLabel.text = "Lv. " + doll.Level;
-			dollPortrait.style.backgroundImage = doll.Sprite != null ? new StyleBackground(doll.Sprite) : StyleKeyword.None;
+			dollPortrait.Sprite = doll.Sprite;
 		}
 
 		[ContextMenu("Open Full Menu")]

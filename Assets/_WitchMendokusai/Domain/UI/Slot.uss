@@ -1591,6 +1591,10 @@
     font-size: 17px;
 }
 
+.wm-setting-key-guide {
+    margin-bottom: 8px;
+}
+
 .wm-doll-detail__select {
     height: 42px;
     margin: 12px 0 0 0;

@@ -55,7 +55,7 @@ namespace WitchMendokusai
 			dollList.OnDollSelected += OnDollSelected;
 			body.Add(dollList);
 
-			dollDetail = new DollDetail(dataManager, playerProvider);
+			dollDetail = new DollDetail(dataManager, playerProvider, ToggleStats);
 			dollDetail.style.flexGrow = 1;
 			body.Add(dollDetail);
 
@@ -72,6 +72,13 @@ namespace WitchMendokusai
 
 			if (inputManager != null)
 				inputManager.UnregisterInputEvent(InputEventType.DollToggle, InputEventResponseType.Performed, OnToggle);
+		}
+
+		// 스탯 창은 단축키를 누른 것과 같은 길로 여닫음
+		private void ToggleStats()
+		{
+			inputManager.PressFromScreenButton(InputEventType.Status);
+			inputManager.ReleaseFromScreenButton(InputEventType.Status);
 		}
 
 		private void OnDollSelected(Doll doll) => dollDetail?.Bind(doll);

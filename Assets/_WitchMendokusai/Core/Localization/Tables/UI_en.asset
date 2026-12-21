@@ -558,6 +558,34 @@ MonoBehaviour:
     m_Localized: Saved changes will take effect on next launch.
     m_Metadata:
       m_Items: []
+  - m_Id: 6751602756608000
+    m_Localized: Unstuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6751602857271296
+    m_Localized: Return to Entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6751602857271297
+    m_Localized: Return to Entry (In Game Only)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6751602857271298
+    m_Localized: Return to where you entered?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6751602857271299
+    m_Localized: Moves you to the entry point of this stage if you are stuck or fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6751602857271300
+    m_Localized: Return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6751602857271301
+    m_Localized: Show Key Guide
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

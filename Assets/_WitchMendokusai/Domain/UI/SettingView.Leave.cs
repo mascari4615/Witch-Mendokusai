@@ -4,17 +4,13 @@ using UnityEngine;
 namespace WitchMendokusai
 {
 	// SettingView.cs 의 Leave 조각. 같은 클래스의 partial. 상태(필드)는 원본 파일에.
-	// 전체 메뉴의 끼임 탈출, 던전 포기, 로비로, 게임 종료. 버튼은 메뉴에만 있음
+	// 전체 메뉴의 던전 포기, 로비로, 게임 종료와 설정창의 끼임 탈출
 	// 확인은 메뉴 위에 따로 뜨는 팝업 (MenuConfirmView). 설정창은 열지 않음 (2026-11-23 전에는 설정창의 확인 자리를 빌려 설정창이 같이 열렸음)
 	// 취소하면 팝업만 닫혀 메뉴가 그대로, 수락하면 closeMenu 로 메뉴를 닫고 동작
 	public partial class SettingView
 	{
 		/// <summary> 전체 메뉴와 같은 버튼에 붙는 툴팁. 버튼 글자는 짧게 </summary>
 		public const string LOBBY_TOOLTIP = "저장하고 로비 (시작 화면) 로 갑니다";
-
-		/// <summary> 전체 메뉴의 끼임 탈출. 지금 스테이지에 들어선 자리로 옮길지 묻는 창 </summary>
-		public void RequestUnstuck(Action closeMenu)
-			=> OpenConfirmFromMenu(closeMenu, "들어온 자리로 돌아갈까요?", "땅에 끼였거나 떨어졌을 때 지금 스테이지에 들어선 자리로 옮깁니다.", "돌아가기", OnUnstuck);
 
 		/// <summary> 전체 메뉴의 던전 포기. 이번 판을 패배로 끝낼지 묻는 창 </summary>
 		public void RequestDungeonExit(Action closeMenu)
@@ -70,10 +66,30 @@ namespace WitchMendokusai
 			});
 		}
 
+		// 설정창의 끼임 탈출. 확인 뒤 설정창을 닫고 (전체 메뉴로 돌아가지 않음) 지금 스테이지에 들어선 자리로
+		private void AskUnstuck() => AskConfirmWithSound(
+			WMLoc.UI("setting.general.unstuck_confirm_title"),
+			WMLoc.UI("setting.general.unstuck_confirm_desc"),
+			WMLoc.UI("setting.general.unstuck_confirm_accept"),
+			OnUnstuck);
+
 		private void OnUnstuck()
 		{
-			if (StageManager.TryGetExistingInstance(out StageManager stageManager))
-				stageManager.ReturnToEntry();
+			if (CanUnstuck(out StageManager stageManager) == false)
+				return;
+			Close(false);
+			stageManager.ReturnToEntry();
+		}
+
+		// 스테이지 안에서만. 시작 화면에서는 버튼을 잠금
+		private static bool CanUnstuck(out StageManager stageManager)
+			=> StageManager.TryGetExistingInstance(out stageManager) && stageManager.CurStageObject != null;
+
+		private void SyncUnstuck()
+		{
+			bool canUnstuck = CanUnstuck(out StageManager _);
+			unstuckButton.SetEnabled(canUnstuck);
+			unstuckButton.text = WMLoc.UI(canUnstuck ? "setting.general.unstuck" : "setting.general.unstuck_blocked");
 		}
 
 		private void OnQuit() => Application.Quit();

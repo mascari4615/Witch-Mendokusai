@@ -13,12 +13,16 @@ MonoBehaviour:
   m_Name: SET_0_FullMenu
   m_EditorClassIdentifier: 
   <Style>k__BackingField: {fileID: 7433441132597879392, guid: 191d3549f4e64c78ac11e40352cd2020, type: 3}
-  <CoinIcon>k__BackingField: {fileID: 2800000, guid: 24d0e9d32660468989f2db2686d84491, type: 3}
-  <SettingIcon>k__BackingField: {fileID: 2800000, guid: 3557631b8f635064a8a21ab3b9253836, type: 3}
-  <QuitIcon>k__BackingField: {fileID: 2800000, guid: 6cf76a743c75d39488f3fbd04838fab2, type: 3}
-  <LobbyIcon>k__BackingField: {fileID: 2800000, guid: bd6e6bfeff702744680892c25c6cbf40, type: 3}
-  <KeybindIcon>k__BackingField: {fileID: 2800000, guid: bf5a83dd1283dc54893e51fc7b583401, type: 3}
-  <UnstuckIcon>k__BackingField: {fileID: 2800000, guid: d01766ad14bc8e44ea5e4217fdadd6c8, type: 3}
+  <CoinIcon>k__BackingField: {fileID: 2800000, guid: c521249c3a2e421aaaa4bf76eab2ad26, type: 3}
+  <InventoryIcon>k__BackingField: {fileID: 2800000, guid: 2cc68326b36b495c91ba6e7e4942dcdb, type: 3}
+  <QuestIcon>k__BackingField: {fileID: 2800000, guid: 74e10f6a335844efbb7a7189108c009d, type: 3}
+  <AchievementIcon>k__BackingField: {fileID: 2800000, guid: 6e37f3df9f4143f38462a2736b9fc5b2, type: 3}
+  <MagicBookIcon>k__BackingField: {fileID: 2800000, guid: bab680e788b24c919c0d9ee547950789, type: 3}
+  <DollIcon>k__BackingField: {fileID: 2800000, guid: e61fb208f396490e80bb55c84661b505, type: 3}
+  <DiscoveryIcon>k__BackingField: {fileID: 2800000, guid: 0726fe03318e496faf937a246e85b539, type: 3}
+  <SettingIcon>k__BackingField: {fileID: 2800000, guid: b6f65b3f72ee49679bf75d4dcac9b0b0, type: 3}
+  <QuitIcon>k__BackingField: {fileID: 2800000, guid: ebff84df92474f50a3303bd2de71f36a, type: 3}
+  <LobbyIcon>k__BackingField: {fileID: 2800000, guid: 044fb62958fe44d9b5a6da5e0c18d625, type: 3}
   <DungeonExitIcon>k__BackingField: {fileID: 2800000, guid: 9fea2e235ec00434a9d7d734faacfe4c, type: 3}
   <BlurOutput>k__BackingField: {fileID: 8400000, guid: 4f1f5a32ebefe5041a43447ad1711148, type: 2}
   <ReferenceHeight>k__BackingField: 1080

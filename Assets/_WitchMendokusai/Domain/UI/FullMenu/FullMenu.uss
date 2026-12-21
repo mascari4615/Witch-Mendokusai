@@ -77,32 +77,6 @@
     height: 72px;
 }
 
-.wm-fullmenu-nyang {
-    flex-direction: row;
-    align-items: center;
-    height: 60px;
-    padding: 0 44px 0 30px;
-    background-image: url("../../../Art/Texture/UI/Vector.png");
-    -unity-slice-left: 30;
-    -unity-slice-right: 30;
-    -unity-slice-scale: 0.72px;
-    -unity-background-image-tint-color: var(--wm-fullmenu-teal);
-}
-
-.wm-fullmenu-nyang__icon {
-    width: 34px;
-    height: 34px;
-    margin-right: 12px;
-    -unity-background-image-tint-color: var(--wm-fullmenu-value);
-}
-
-.wm-fullmenu-nyang__value {
-    font-size: 32px;
-    color: rgb(255, 255, 255);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(0, 0, 0);
-}
-
 .wm-fullmenu__spacer {
     flex-grow: 1;
 }
@@ -139,19 +113,7 @@
     font-size: 24px;
 }
 
-/* ===== 가운데 줄: 큰 칸, 코어, 작은 칸 ===== */
-
-.wm-fullmenu__body {
-    flex-grow: 1;
-    flex-direction: row;
-    align-items: center;
-}
-
-.wm-fullmenu__main {
-    width: 470px;
-    flex-shrink: 0;
-    justify-content: center;
-}
+/* ===== 평행사변형 판 (업적, 도감의 분류 칸) ===== */
 
 .wm-fullmenu-main {
     flex-direction: row;
@@ -233,34 +195,6 @@
     background-color: rgba(0, 0, 0, 0);
 }
 
-.wm-fullmenu__center {
-    flex-grow: 1;
-    align-items: center;
-    justify-content: center;
-}
-
-.wm-fullmenu-core {
-    width: 520px;
-    height: 520px;
-}
-
-.wm-fullmenu-core__glow {
-    position: absolute;
-    left: -150px;
-    top: -150px;
-    right: -150px;
-    bottom: -150px;
-    -unity-background-image-tint-color: var(--wm-fullmenu-glow-soft);
-}
-
-.wm-fullmenu-core__model {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-}
-
 .wm-fullmenu-where {
     width: 600px;
     height: 110px;
@@ -317,146 +251,462 @@
     color: var(--wm-fullmenu-ink-soft);
 }
 
-.wm-fullmenu-time {
-    margin-top: 8px;
-    font-size: 24px;
-    -unity-text-align: middle-center;
-    color: var(--wm-fullmenu-ink-soft);
-}
-
-.wm-fullmenu__tiles {
-    width: 470px;
-    flex-shrink: 0;
-    justify-content: center;
-}
-
-.wm-fullmenu__tile-row {
-    flex-direction: row;
-    justify-content: flex-end;
-}
-
-.wm-fullmenu-tile {
-    width: 214px;
-    height: 190px;
-    margin: 0 0 14px 14px;
-    padding: 0;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--wm-fullmenu-panel-deep);
-    border-width: 2px;
-    border-color: var(--wm-fullmenu-line);
-    border-radius: 0;
-    color: var(--wm-fullmenu-ink);
-}
-
-.wm-fullmenu-tile__icon {
-    width: 72px;
-    height: 72px;
-    margin-bottom: 14px;
-    -unity-background-image-tint-color: var(--wm-fullmenu-ink);
-}
-
-.wm-fullmenu-tile__label {
-    font-size: 28px;
-    padding: 0;
-    margin: 0;
-    -unity-text-align: middle-center;
-}
-
-.wm-fullmenu-tile .wm-fullmenu-key {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-}
-
-.wm-fullmenu-tile:focus {
-    background-color: var(--wm-fullmenu-select);
-    border-color: rgb(255, 255, 255);
-    color: var(--wm-fullmenu-ink-dark);
-}
-
-.wm-fullmenu-tile:focus .wm-fullmenu-tile__icon {
-    -unity-background-image-tint-color: var(--wm-fullmenu-ink-dark);
-}
-
-/* ===== 아래 줄: 지금 인형, 설정과 종료 ===== */
-
-.wm-fullmenu__bottom {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    height: 84px;
-}
-
-.wm-fullmenu-me {
-    flex-direction: row;
-    align-items: center;
-    flex-grow: 1;
-}
-
-.wm-fullmenu-me__portrait {
-    width: 76px;
-    height: 76px;
-    margin-right: 18px;
-    background-color: var(--wm-fullmenu-panel-deep);
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.6);
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-fullmenu-me__name {
-    font-size: 32px;
-    margin-right: 14px;
-    color: rgb(255, 255, 255);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(0, 0, 0);
-}
-
-.wm-fullmenu-me__level {
-    font-size: 32px;
-    color: var(--wm-fullmenu-value);
-    -unity-text-outline-width: 1px;
-    -unity-text-outline-color: rgb(0, 0, 0);
-}
-
-.wm-fullmenu__system {
-    flex-direction: row;
-    align-items: center;
-}
-
-.wm-fullmenu-system {
-    flex-direction: row;
-    align-items: center;
-    height: 72px;
-    margin: 0 0 0 14px;
-    padding: 0 34px 0 26px;
-    background-color: rgb(20, 20, 24);
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.6);
-    border-radius: 0;
-    color: rgb(255, 255, 255);
-}
-
-.wm-fullmenu-system__icon {
-    width: 34px;
-    height: 34px;
-    margin-right: 14px;
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-}
-
-.wm-fullmenu-system__label {
-    font-size: 26px;
-    padding: 0;
-    margin: 0;
-}
-
-.wm-fullmenu-system:focus,
 .wm-fullmenu-close:focus {
     background-color: var(--wm-fullmenu-select);
     border-color: rgb(255, 255, 255);
     color: var(--wm-fullmenu-ink-dark);
 }
 
-.wm-fullmenu-system:focus .wm-fullmenu-system__icon {
-    -unity-background-image-tint-color: var(--wm-fullmenu-ink-dark);
+/* ===== ESC 메뉴 (2026-12-21). 1920x1080 무대, 왼쪽 코어와 인형, 오른쪽 칸 묶음 ===== */
+
+.wm-escmenu {
+    --wm-escmenu-ink: rgb(238, 240, 244);
+    --wm-escmenu-ink-soft: rgb(195, 200, 210);
+    --wm-escmenu-ink-dark: rgb(21, 17, 10);
+    --wm-escmenu-ink-dark-soft: rgb(61, 46, 14);
+    --wm-escmenu-gold: rgb(242, 178, 58);
+    /* 선형 색 공간이라 반투명이 밝게 나옴. 시안의 어둡기에 맞춘 값 */
+    --wm-escmenu-tile: rgba(9, 10, 15, 0.86);
+    --wm-escmenu-edge: rgba(255, 255, 255, 0.16);
+    --wm-escmenu-core-fill: rgba(8, 9, 14, 0.7);
+    color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu .wm-fullmenu__backdrop--blur {
+    /* 흐림이 넓어 가장자리 투명 띠도 넓음. 뒤 HUD 가 새지 않게 더 밖으로 */
+    left: -96px;
+    top: -96px;
+    right: -96px;
+    bottom: -96px;
+    -unity-background-image-tint-color: rgb(104, 100, 112);
+    filter: blur(28px) grayscale(0.2);
+}
+
+.wm-escmenu__stage {
+    padding: 0;
+}
+
+.wm-escmenu Label {
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+}
+
+/* 코어: 오른쪽 칸 묶음 (80 + 864) 을 뺀 자리 가운데 */
+.wm-escmenu-core-area {
+    position: absolute;
+    left: 0;
+    right: 944px;
+    top: 240px;
+    height: 520px;
+    align-items: center;
+}
+
+.wm-escmenu-core {
+    width: 520px;
+    height: 520px;
+}
+
+.wm-escmenu-core__fill,
+.wm-escmenu-core__line {
+    position: absolute;
+    rotate: 45deg;
+}
+
+.wm-escmenu-core__fill {
+    left: 51px;
+    top: 51px;
+    width: 418px;
+    height: 418px;
+    background-color: var(--wm-escmenu-core-fill);
+}
+
+.wm-escmenu-core__line {
+    left: 28px;
+    top: 28px;
+    width: 464px;
+    height: 464px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.wm-escmenu-core__pin {
+    position: absolute;
+    left: 251px;
+    top: -77px;
+    width: 17px;
+    height: 17px;
+    rotate: 45deg;
+    background-color: var(--wm-escmenu-gold);
+}
+
+.wm-escmenu-core__glow {
+    position: absolute;
+    left: -40px;
+    top: -40px;
+    right: -40px;
+    bottom: -40px;
+    -unity-background-image-tint-color: var(--wm-fullmenu-glow-soft);
+}
+
+.wm-escmenu-core__model {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.wm-escmenu-place {
+    position: absolute;
+    left: 80px;
+    top: 64px;
+}
+
+.wm-escmenu-place__name {
+    font-size: 64px;
+    height: 80px;
+    -unity-text-align: middle-left;
+}
+
+.wm-escmenu-place__sub {
+    font-size: 24px;
+    height: 32px;
+    color: var(--wm-escmenu-ink-soft);
+}
+
+.wm-escmenu-close {
+    position: absolute;
+    right: 80px;
+    top: 80px;
+    flex-direction: row;
+    align-items: center;
+    height: 48px;
+    margin: 0;
+    padding: 0 0 0 8px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--wm-escmenu-ink);
+    font-size: 20px;
+}
+
+.wm-escmenu .wm-escmenu-close__label {
+    margin-right: 6px;
+}
+
+.wm-escmenu .wm-escmenu-close__key {
+    margin-right: 0;
+}
+
+.wm-escmenu-close__mark {
+    width: 48px;
+    height: 48px;
+    margin-left: 16px;
+}
+
+.wm-escmenu-close__diamond {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    width: 34px;
+    height: 34px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu-close__bar {
+    position: absolute;
+    left: 15px;
+    top: 23px;
+    width: 18px;
+    height: 2px;
+    background-color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu-close__bar--first {
+    rotate: 45deg;
+}
+
+.wm-escmenu-close__bar--second {
+    rotate: -45deg;
+}
+
+.wm-escmenu-close:focus .wm-escmenu-close__diamond {
+    background-color: var(--wm-escmenu-gold);
+    border-color: var(--wm-escmenu-gold);
+}
+
+.wm-escmenu-close:focus .wm-escmenu-close__bar {
+    background-color: var(--wm-escmenu-ink-dark);
+}
+
+.wm-escmenu-grid {
+    position: absolute;
+    right: 80px;
+    top: 200px;
+    bottom: 80px;
+    width: 864px;
+}
+
+.wm-escmenu-row {
+    flex-direction: row;
+    flex-shrink: 0;
+    /* 칸마다 왼쪽 12px 간격. USS 에 :first-child 가 없어 줄을 그만큼 당김 */
+    margin-left: -12px;
+    margin-bottom: 12px;
+}
+
+.wm-escmenu-row--big {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.wm-escmenu-row--mid {
+    height: 280px;
+}
+
+.wm-escmenu-row--touch {
+    height: 120px;
+}
+
+.wm-escmenu-row--system {
+    height: 72px;
+    margin-bottom: 0;
+}
+
+.wm-escmenu-tile,
+.wm-escmenu-system {
+    margin: 0 0 0 12px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Icons/menu-tile.png");
+    -unity-slice-left: 4;
+    -unity-slice-top: 4;
+    -unity-slice-right: 24;
+    -unity-slice-bottom: 24;
+    -unity-slice-scale: 1px;
+    -unity-background-image-tint-color: var(--wm-escmenu-tile);
+    border-width: 0;
+    border-top-width: 1px;
+    border-top-color: var(--wm-escmenu-edge);
+    border-radius: 0;
+    color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu-tile--big {
+    width: 348px;
+}
+
+.wm-escmenu-tile--wide {
+    width: auto;
+    flex-grow: 1;
+}
+
+.wm-escmenu-tile--mid,
+.wm-escmenu-tile--touch,
+.wm-escmenu-system {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.wm-escmenu-tile__icon {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 56px;
+    height: 56px;
+    -unity-background-image-tint-color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu-tile--big .wm-escmenu-tile__icon {
+    width: 80px;
+    height: 80px;
+}
+
+.wm-escmenu-tile--touch .wm-escmenu-tile__icon {
+    top: 16px;
+}
+
+.wm-escmenu-tile__texts {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    align-items: flex-start;
+}
+
+.wm-escmenu-tile--touch .wm-escmenu-tile__texts {
+    bottom: 8px;
+}
+
+.wm-escmenu-tile__label {
+    font-size: 32px;
+    height: 40px;
+    -unity-text-align: middle-left;
+}
+
+.wm-escmenu-tile--big .wm-escmenu-tile__label {
+    font-size: 56px;
+    height: 64px;
+}
+
+.wm-escmenu .wm-escmenu-tile__desc {
+    font-size: 18px;
+    height: 24px;
+    margin-top: 4px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-escmenu-ink-soft);
+}
+
+.wm-escmenu-tile--big .wm-escmenu-tile__desc {
+    font-size: 20px;
+}
+
+.wm-escmenu-key {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-escmenu-key__frame {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(238, 240, 244, 0.6);
+}
+
+.wm-escmenu-key__text {
+    font-size: 14px;
+}
+
+.wm-escmenu-system {
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-escmenu-system__icon {
+    width: 28px;
+    height: 28px;
+    margin: 0 16px 0 24px;
+    -unity-background-image-tint-color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu-system__label {
+    font-size: 22px;
+}
+
+.wm-escmenu-tile:focus,
+.wm-escmenu-system:focus {
+    -unity-background-image-tint-color: var(--wm-escmenu-gold);
+    border-top-color: var(--wm-escmenu-gold);
+    color: var(--wm-escmenu-ink-dark);
+}
+
+.wm-escmenu-tile:focus .wm-escmenu-tile__icon,
+.wm-escmenu-system:focus .wm-escmenu-system__icon {
+    -unity-background-image-tint-color: var(--wm-escmenu-ink-dark);
+}
+
+.wm-escmenu-tile:focus .wm-escmenu-tile__desc {
+    color: var(--wm-escmenu-ink-dark-soft);
+}
+
+.wm-escmenu-tile:focus .wm-escmenu-key__frame {
+    border-color: var(--wm-escmenu-ink-dark);
+}
+
+.wm-escmenu-me {
+    position: absolute;
+    left: 80px;
+    bottom: 80px;
+    flex-direction: row;
+    align-items: center;
+    height: 128px;
+}
+
+.wm-escmenu-me__portrait {
+    width: 128px;
+    height: 128px;
+    margin-right: 24px;
+}
+
+.wm-escmenu-me__texts {
+    align-self: flex-start;
+    margin-top: 16px;
+}
+
+.wm-escmenu .wm-escmenu-me__row--coin {
+    margin-top: 16px;
+    height: 32px;
+}
+
+.wm-escmenu-me__row {
+    flex-direction: row;
+    align-items: center;
+    height: 48px;
+}
+
+.wm-escmenu .wm-escmenu-me__name {
+    font-size: 40px;
+    margin-right: 16px;
+}
+
+.wm-escmenu-me__level {
+    font-size: 24px;
+    color: var(--wm-escmenu-gold);
+}
+
+.wm-escmenu-me__coin {
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+    -unity-background-image-tint-color: var(--wm-escmenu-gold);
+}
+
+.wm-escmenu-me__nyang {
+    font-size: 24px;
+}
+
+/* 코어 자리의 오른쪽 끝에 맞춤 (오른쪽 칸 묶음 왼쪽 80px) */
+.wm-escmenu-clock {
+    position: absolute;
+    right: 1024px;
+    bottom: 72px;
+    align-items: flex-end;
+}
+
+.wm-escmenu-clock__day {
+    font-size: 20px;
+    height: 24px;
+    color: var(--wm-escmenu-ink-soft);
+}
+
+.wm-escmenu-clock__time {
+    font-size: 96px;
+    height: 104px;
+    -unity-font-definition: var(--wm-font);
+    -unity-text-align: middle-right;
+}
+
+.wm-escmenu-me__frame {
+    position: absolute;
+    left: 19px;
+    top: 19px;
+    width: 90px;
+    height: 90px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: var(--wm-escmenu-ink);
+}
+
+.wm-escmenu .wm-fullmenu--hidden {
+    display: none;
 }

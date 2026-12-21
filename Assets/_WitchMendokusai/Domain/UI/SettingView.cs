@@ -45,6 +45,7 @@ namespace WitchMendokusai
 		private Slider sfxVolume;
 		private float lastAudioPreviewTime = float.NegativeInfinity;
 		private Button clearDataButton;
+		private Button unstuckButton;
 
 		// Display
 		private Toggle fpsDisplayToggle;
@@ -294,6 +295,7 @@ namespace WitchMendokusai
 			content.Add(touchHeader);
 			CreateToggle(WMLoc.UI("setting.general.stick_analog"), MobileStickSettings.AnalogSpeed, DescribeStickSpeed, isOn => MobileStickSettings.AnalogSpeed = isOn, content);
 			BuildExtraSettings(content);
+			BuildUnstuckSection(content);
 			// 위험한 동작은 따로 묶음 (왼쪽 목록의 데이터 칸)
 			Label dataHeader = new Label(WMLoc.UI("setting.general.header_data"));
 			dataHeader.AddToClassList("wm-setting-header");
@@ -302,7 +304,7 @@ namespace WitchMendokusai
 			VisualElement buttonGroup = new VisualElement();
 			buttonGroup.AddToClassList("wm-setting-buttons");
 
-			// 끼임 탈출, 던전 포기, 로비로, 게임 종료는 전체 메뉴에 (설정이 아니라 게임을 다루는 동작). 시작 화면에는 자기 종료 버튼이 있음
+			// 던전 포기, 로비로, 게임 종료는 전체 메뉴에 (설정이 아니라 게임을 다루는 동작). 시작 화면에는 자기 종료 버튼이 있음
 			clearDataButton = new Button(() => AskConfirmWithSound(
 				WMLoc.UI("setting.general.clear_confirm_title"),
 				WMLoc.UI("setting.general.clear_confirm_desc"),
@@ -319,6 +321,21 @@ namespace WitchMendokusai
 			content.Add(buttonGroup);
 
 			return content;
+		}
+
+		private void BuildUnstuckSection(VisualElement content)
+		{
+			Label header = new Label(WMLoc.UI("setting.general.header_unstuck"));
+			header.AddToClassList("wm-setting-header");
+			content.Add(header);
+
+			VisualElement buttonGroup = new VisualElement();
+			buttonGroup.AddToClassList("wm-setting-buttons");
+			unstuckButton = new Button(AskUnstuck);
+			unstuckButton.AddToClassList("wm-setting-btn");
+			unstuckButton.AddToClassList(NAV_CLASS);
+			buttonGroup.Add(unstuckButton);
+			content.Add(buttonGroup);
 		}
 
 		private VisualElement BuildEffectsContent()
@@ -453,6 +470,7 @@ namespace WitchMendokusai
 			SyncDisplayRows();
 			SyncLanguageRow();
 			SyncClearData();
+			SyncUnstuck();
 
 			masterVolume.schedule.Execute(() =>
 			{
