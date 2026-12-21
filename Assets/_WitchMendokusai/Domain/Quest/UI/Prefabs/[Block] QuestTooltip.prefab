@@ -223,7 +223,7 @@ PrefabInstance:
     - target: {fileID: 6423472986686762903, guid: 7bd4d2bc1369f044abd2607c02866fca, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+      objectReference: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
     - target: {fileID: 6423472986686762903, guid: 7bd4d2bc1369f044abd2607c02866fca, type: 3}
       propertyPath: m_VerticalAlignment
       value: 512
@@ -702,7 +702,7 @@ PrefabInstance:
     - target: {fileID: 6423472986686762903, guid: 7bd4d2bc1369f044abd2607c02866fca, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+      objectReference: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
     - target: {fileID: 6423472986686762903, guid: 7bd4d2bc1369f044abd2607c02866fca, type: 3}
       propertyPath: m_VerticalAlignment
       value: 512

@@ -25,6 +25,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 882111466109702821}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -100,6 +101,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1106348954589532171}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -142,8 +144,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "X(\n\uC54C\uACE0 \uC788\uB294 \uB808\uC2DC\uD53C\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -178,6 +180,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -189,11 +192,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -236,6 +240,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1359391835627220179}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -309,6 +314,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900173160875976537}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -355,6 +361,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2208494109673571909}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -452,6 +459,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2348867487558524644}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -494,8 +502,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Price :'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -530,6 +538,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -541,11 +550,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -588,6 +598,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4035752553670187804}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -662,6 +673,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4049556337916654915}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -703,6 +715,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4791467095268757661}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -794,6 +807,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5441542744378393639}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -926,6 +940,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5585669024730330258}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -968,8 +983,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Percentage :'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1004,6 +1019,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1015,11 +1031,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -1062,6 +1079,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6137533771478510467}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1104,8 +1122,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1140,6 +1158,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1151,11 +1170,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -1198,6 +1218,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6653276571354809295}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1240,8 +1261,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: 2adfdc269c2f0d54ba88f8fea3e7e7c5, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1276,6 +1297,7 @@ MonoBehaviour:
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1287,11 +1309,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -1334,6 +1357,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6739013860346428132}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1376,8 +1400,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uC591\uC870"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1412,6 +1436,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -1423,11 +1448,12 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 6e72656b
+  m_ActiveFontFeatures: 6e72656bu
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
+  m_EnableAdvancedText: 0
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
   m_isCullingEnabled: 0
@@ -1470,6 +1496,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7886671342961169295}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1543,6 +1570,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8694751614079688304}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1566,6 +1594,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (27)'
@@ -1668,6 +1700,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton'
@@ -1770,6 +1806,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (6)'
@@ -1872,6 +1912,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (49)'
@@ -2134,6 +2178,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (43)'
@@ -2236,6 +2284,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (2)'
@@ -2498,6 +2550,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (4)'
@@ -2600,6 +2656,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (1)'
@@ -2702,6 +2762,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (8)'
@@ -2804,6 +2868,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (46)'
@@ -2906,6 +2974,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (11)'
@@ -3008,6 +3080,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (34)'
@@ -3110,6 +3186,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (33)'
@@ -3212,6 +3292,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (20)'
@@ -3474,6 +3558,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (29)'
@@ -3576,6 +3664,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (14)'
@@ -3678,6 +3770,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (19)'
@@ -3780,6 +3876,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (28)'
@@ -3882,6 +3982,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (7)'
@@ -3984,6 +4088,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (25)'
@@ -4086,6 +4194,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (42)'
@@ -4188,6 +4300,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (26)'
@@ -4290,6 +4406,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (39)'
@@ -4392,6 +4512,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (24)'
@@ -4494,6 +4618,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (47)'
@@ -4596,6 +4724,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (31)'
@@ -4698,6 +4830,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (45)'
@@ -4800,6 +4936,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (22)'
@@ -4902,6 +5042,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (48)'
@@ -5004,6 +5148,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (38)'
@@ -5106,6 +5254,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (15)'
@@ -5368,6 +5520,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (40)'
@@ -5630,6 +5786,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (36)'
@@ -5732,6 +5892,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (13)'
@@ -5834,6 +5998,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (35)'
@@ -6370,6 +6538,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (17)'
@@ -6472,6 +6644,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (30)'
@@ -6574,6 +6750,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (5)'
@@ -6676,6 +6856,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (12)'
@@ -6778,6 +6962,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (10)'
@@ -6880,6 +7068,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (37)'
@@ -6982,6 +7174,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (44)'
@@ -7244,6 +7440,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (41)'
@@ -7346,6 +7546,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (18)'
@@ -7448,6 +7652,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (23)'
@@ -7550,6 +7758,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (32)'
@@ -7652,6 +7864,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (16)'
@@ -7754,6 +7970,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (21)'
@@ -7856,6 +8076,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (9)'
@@ -7958,6 +8182,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 86706183338837274}
     m_Modifications:
+    - target: {fileID: 2317138705488430072, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 8375111785055500265, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
     - target: {fileID: 2798818735573455302, guid: dab9b54191c355a4794d9627997e9a89, type: 3}
       propertyPath: m_Name
       value: '[Button] RecipeButton (3)'

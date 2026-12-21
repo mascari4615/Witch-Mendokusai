@@ -347,8 +347,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1100,11 +1100,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 449748cc736f5b5439be229ab1a40f92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rescueSeedOffset: 3
+  spawnSiteSettings:
+    probeAbove: 8
+    probeBelow: 8
+    footTolerance: 0.3
+    headroomRadius: 0.1
+    headroomHeight: 1.6
+    floorSkin: 0.05
+    airHeight: 2.5
+    groundMask:
+      serializedVersion: 2
+      m_Bits: 4294967291
+  spawnSiteAttempts: 4
+  spawnBodyRadius: 0.5
   spawnCirclePrefab: {fileID: 3358673383066214069, guid: bd939392d6e4d734db1fb5d5dfe48942, type: 3}
   spawnDelay: 1
   spawnDistanceRange: {x: 10, y: 15}
   despawnDistance: 50
   visibilityPadding: 2
+  bossAnnounceLeadSeconds: 5
 --- !u!114 &1032405774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1226,6 +1241,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WitchMendokusai.ResourceNodeSpawner
   spawnDistanceRange: {x: 5, y: 15}
+  fallRecoverDepth: 30
 --- !u!4 &1320558658 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8649990791437948141, guid: d5ad5884601f1964da2e4e49f42ba1f0, type: 3}
@@ -5268,30 +5284,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7ecf7eabe4d4fe64db0095f2c21383e7, type: 3}
---- !u!114 &7418265093315527741
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 241564191678653769}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e70f1c71e2024b7b81f03a26bcc8a0e2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  liquidMaterial: {fileID: 2100000, guid: fa4a7bcbac504236b48093dc1badc21f, type: 2}
-  idleWaveHeight: 1
-  sloshWaveGain: 0.3
-  waveSpeed: 0.5
-  edgeWaveCount: 1.2
-  surfaceWaveCount: 5
-  sloshImpulse: 400
-  sloshStiffness: 120
-  sloshDamping: 5
-  sloshMax: 10
-  sloshRestThreshold: 0.02
-  maxStepSeconds: 0.05
 --- !u!114 &3715744382244872853
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7285,8 +7277,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7e12133b5c9bf7d44baa7df416f6216e, type: 2}
-  m_sharedMaterial: {fileID: -5988324062677498901, guid: 7e12133b5c9bf7d44baa7df416f6216e, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55ed284b0d92d1f4dbc8188b609cde99, type: 2}
+  m_sharedMaterial: {fileID: -7814735796719545984, guid: 55ed284b0d92d1f4dbc8188b609cde99, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -7749,8 +7741,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 23
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -8099,6 +8091,30 @@ MonoBehaviour:
   <ClickToolTip>k__BackingField: {fileID: 0}
   usePopupToolTip: 1
   showOnSelect: 0
+--- !u!114 &7418265093315527741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 241564191678653769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70f1c71e2024b7b81f03a26bcc8a0e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  liquidMaterial: {fileID: 2100000, guid: fa4a7bcbac504236b48093dc1badc21f, type: 2}
+  idleWaveHeight: 1
+  sloshWaveGain: 0.3
+  waveSpeed: 0.5
+  edgeWaveCount: 1.2
+  surfaceWaveCount: 5
+  sloshImpulse: 400
+  sloshStiffness: 120
+  sloshDamping: 5
+  sloshMax: 10
+  sloshRestThreshold: 0.02
+  maxStepSeconds: 0.05
 --- !u!114 &7421657120354160361
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8151,8 +8167,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 123
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
-  m_sharedMaterial: {fileID: 7827383132625158668, guid: e44828fdf5f47ce46a291aba27d2db64, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 53632ccf1833a6d4eba39716cce430fb, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: deac6daa7bea867408489a6e4a7fb7c4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
