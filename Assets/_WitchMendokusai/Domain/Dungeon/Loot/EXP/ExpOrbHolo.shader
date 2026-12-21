@@ -1,6 +1,5 @@
-// 경험치 오브. 흰색에 가까운 바탕에 옅은 오로라 색 (하늘, 파랑, 얼음빛, 남빛) 이 흐르는 홀로그램 발광
-// 색상환 전체를 돌지 않음. 등급 색 (_BaseColor) 은 _TierTint 만큼만 섞음
-// 기본 0: 섞으면 초록과 빨강 등급 때문에 무지개로 보임. 등급은 크기와 밝기로 구분
+// 경험치 오브. 등급 색을 중심으로 이웃 색까지 흐르며 밝기가 같이 뛰는 홀로그램 발광
+// 색상환 전체를 돌지 않음. 중심 색상은 _BaseColor (ExpObject 가 넣음), 오가는 폭은 _HueRange
 // 밝기는 _EmissionColor 의 가장 큰 성분을 눌러서 씀. 그대로 곱하면 (3~7 배) 전부 흰색으로 날아감
 Shader "WM/Exp Orb Holo"
 {
@@ -8,20 +7,16 @@ Shader "WM/Exp Orb Holo"
     {
         _BaseColor ("Tier color", Color) = (0.45, 0.75, 1, 1)
         [HDR] _EmissionColor ("Emission", Color) = (1.4, 2.3, 3.3, 1)
-        _AuroraA ("Aurora A", Color) = (0.55, 0.9, 1, 1)
-        _AuroraB ("Aurora B", Color) = (0.32, 0.55, 1, 1)
-        _AuroraC ("Aurora C", Color) = (0.82, 0.92, 1, 1)
-        _AuroraD ("Aurora D", Color) = (0.55, 0.68, 1, 1)
-        _TierTint ("Tier tint", Range(0, 1)) = 0
+        _HueRange ("Hue drift (turns)", Range(0, 0.25)) = 0.1
+        _Period ("Shimmer period (sec)", Float) = 0.8
+        _Saturation ("Saturation", Range(0, 1)) = 0.82
         _WhiteCore ("White core", Range(0, 1)) = 0.3
-        _FlowSpeed ("Color flow speed", Float) = 0.55
-        _FlowScale ("Color flow scale", Float) = 0.6
-        _ViewShift ("View angle color shift", Float) = 0.9
-        _PulseSpeed ("Glint speed", Float) = 1.6
-        _PulseDepth ("Glint depth", Range(0, 1)) = 0.3
+        _FlowScale ("Color flow scale", Float) = 0.35
+        _ViewShift ("View angle color shift", Float) = 0.25
+        _PulseDepth ("Brightness pulse depth", Range(0, 1)) = 0.3
         _SweepSpeed ("Sweep speed", Float) = 0.9
-        _SweepStrength ("Sweep strength", Float) = 0.6
-        _Intensity ("Intensity", Float) = 0.74
+        _SweepStrength ("Sweep strength", Float) = 0.45
+        _Intensity ("Intensity", Float) = 0.66
     }
 
     SubShader
@@ -30,20 +25,17 @@ Shader "WM/Exp Orb Holo"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
             half4 _EmissionColor;
-            half4 _AuroraA;
-            half4 _AuroraB;
-            half4 _AuroraC;
-            half4 _AuroraD;
-            float _TierTint;
+            float _HueRange;
+            float _Period;
+            float _Saturation;
             float _WhiteCore;
-            float _FlowSpeed;
             float _FlowScale;
             float _ViewShift;
-            float _PulseSpeed;
             float _PulseDepth;
             float _SweepSpeed;
             float _SweepStrength;
@@ -91,33 +83,26 @@ Shader "WM/Exp Orb Holo"
                 return output;
             }
 
-            half3 Aurora(float value)
-            {
-                float step = frac(value) * 4.0;
-                float blend = smoothstep(0.0, 1.0, frac(step));
-                if (step < 1.0) return lerp(_AuroraA.rgb, _AuroraB.rgb, blend);
-                if (step < 2.0) return lerp(_AuroraB.rgb, _AuroraC.rgb, blend);
-                if (step < 3.0) return lerp(_AuroraC.rgb, _AuroraD.rgb, blend);
-                return lerp(_AuroraD.rgb, _AuroraA.rgb, blend);
-            }
-
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 normalWS = normalize(input.normalWS);
                 float3 viewWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 float facing = saturate(dot(normalWS, viewWS));
-                float flow = _Time.y * _FlowSpeed + input.phase
-                    + dot(input.positionOS, float3(1.0, 0.7, 0.45)) * _FlowScale + facing * _ViewShift;
-                half3 aurora = Aurora(flow);
-                half3 color = lerp(aurora, aurora * _BaseColor.rgb * 1.6, _TierTint);
-                // 가운데를 보는 면은 희게, 비스듬한 면은 색이 진하게
-                color = lerp(color, half3(1, 1, 1), _WhiteCore * facing * facing);
-                float glint = 1.0 + _PulseDepth * sin((_Time.y * _PulseSpeed + input.phase) * TWO_PI);
-                half power = max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b));
+                float beat = _Time.y / max(_Period, 0.05) + input.phase;
+                // 면과 위치마다 박자를 조금씩 밀어 한 오브 안에 이웃 색이 같이 보이게 함
+                float flow = beat + dot(input.positionOS, float3(1.0, 0.7, 0.45)) * _FlowScale + facing * _ViewShift;
+                float tierHue = RgbToHsv(LinearToSRGB(_BaseColor.rgb)).x;
+                float hue = frac(tierHue + _HueRange * sin(flow * TWO_PI) + 1.0);
+                half3 color = SRGBToLinear(HsvToRgb(float3(hue, _Saturation, 1.0)));
+                float pulse = sin(beat * TWO_PI);
+                // 가운데를 보는 면은 희게, 밝아지는 순간에 더 희게
+                color = lerp(color, half3(1, 1, 1), _WhiteCore * facing * facing * (0.7 + 0.3 * pulse));
                 // 비스듬히 훑고 지나가는 얇은 흰 띠
                 float sweepWave = sin((dot(input.positionOS, float3(0.6, 1.0, 0.3)) * 0.8 - _Time.y * _SweepSpeed + input.phase) * TWO_PI);
                 color += pow(saturate(sweepWave), 8) * _SweepStrength;
-                return half4(color * (pow(max(power, 0.001), 0.35) * _Intensity * glint), 1);
+                half power = max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b));
+                float brightness = pow(max(power, 0.001), 0.35) * _Intensity * (1.0 + _PulseDepth * pulse);
+                return half4(color * brightness, 1);
             }
             ENDHLSL
         }
