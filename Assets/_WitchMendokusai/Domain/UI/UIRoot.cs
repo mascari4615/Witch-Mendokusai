@@ -43,6 +43,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("마도서 하늘 화면 모양과 수치")] private MagicBookSettings magicBookSettings;
 		[field: SerializeField] public WitchMendokusai.Presentation.DamageTextSkin DamageTextSkin { get; private set; }
 		[field: SerializeField] public CreditsInfo Credits { get; private set; }
+		[field: SerializeField, Tooltip("강화 카드 3D 기울기")] public CardTiltSettings CardTiltSettings { get; private set; }
 
 		private InputManager inputManager;
 		private HoldingManager holdingManager;

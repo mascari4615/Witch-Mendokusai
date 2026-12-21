@@ -1,24 +1,26 @@
 /* 레벨업 강화 카드 (D 툴팁). 칸 높이를 고정해 카드마다 글자와 아이콘 자리가 같게 */
 .wm-cardtip { width: 319px; height: 464px; margin: 0 15px; --wm-cardtip-tilt: 12; --wm-cardtip-name-size: 28;
 	-unity-font-definition: var(--wm-font); }
-.wm-cardtip__face { flex-grow: 1; align-items: stretch; transition: rotate 0.12s ease-out;
+/* CardTiltStage 의 3D 카드. 자리는 transform 이 정함 */
+.wm-cardtip.wm-cardtip--world { margin: 0; }
+.wm-cardtip__face { flex-grow: 1; align-items: stretch;
 	--wm-cardtip-base: rgb(11, 21, 34); --wm-cardtip-floor: rgb(5, 8, 14); --wm-cardtip-frame-width: 1.5; }
-.wm-cardtip:hover .wm-cardtip__face, .wm-cardtip:focus .wm-cardtip__face { --wm-cardtip-frame-width: 3; }
+.wm-cardtip:hover .wm-cardtip__face, .wm-cardtip:focus .wm-cardtip__face, .wm-cardtip.wm-cardtip--lit .wm-cardtip__face { --wm-cardtip-frame-width: 3; }
 .wm-cardtip--common .wm-cardtip__face { --wm-cardtip-glow: rgb(52, 64, 82); --wm-cardtip-frame: rgb(102, 108, 114); --wm-cardtip-inner: rgba(184, 200, 218, 0.3); }
-.wm-cardtip--common:hover .wm-cardtip__face, .wm-cardtip--common:focus .wm-cardtip__face { --wm-cardtip-frame: rgb(184, 200, 218); --wm-cardtip-inner: rgba(184, 200, 218, 0.6); --wm-cardtip-halo: rgb(77, 91, 112); }
+.wm-cardtip--common:hover .wm-cardtip__face, .wm-cardtip--common:focus .wm-cardtip__face, .wm-cardtip--common.wm-cardtip--lit .wm-cardtip__face { --wm-cardtip-frame: rgb(184, 200, 218); --wm-cardtip-inner: rgba(184, 200, 218, 0.6); --wm-cardtip-halo: rgb(77, 91, 112); }
 .wm-cardtip--common { --wm-cardtip-accent: rgb(184, 200, 218); }
 .wm-cardtip--common .wm-cardtip__art { --wm-cardtip-metal: rgb(184, 200, 218); --wm-cardtip-metal-dark: rgb(35, 41, 50); --wm-cardtip-core: rgb(114, 124, 135); --wm-cardtip-core-edge: rgb(42, 50, 62); }
 .wm-cardtip--rare .wm-cardtip__face { --wm-cardtip-glow: rgb(42, 69, 134); --wm-cardtip-frame: rgb(82, 94, 132); --wm-cardtip-inner: rgba(143, 171, 255, 0.3); }
-.wm-cardtip--rare:hover .wm-cardtip__face, .wm-cardtip--rare:focus .wm-cardtip__face { --wm-cardtip-frame: rgb(143, 171, 255); --wm-cardtip-inner: rgba(143, 171, 255, 0.6); --wm-cardtip-halo: rgb(61, 98, 196); }
+.wm-cardtip--rare:hover .wm-cardtip__face, .wm-cardtip--rare:focus .wm-cardtip__face, .wm-cardtip--rare.wm-cardtip--lit .wm-cardtip__face { --wm-cardtip-frame: rgb(143, 171, 255); --wm-cardtip-inner: rgba(143, 171, 255, 0.6); --wm-cardtip-halo: rgb(61, 98, 196); }
 .wm-cardtip--rare { --wm-cardtip-accent: rgb(143, 171, 255); }
 .wm-cardtip--rare .wm-cardtip__art { --wm-cardtip-metal: rgb(143, 171, 255); --wm-cardtip-metal-dark: rgb(27, 44, 88); --wm-cardtip-core: rgb(89, 106, 158); --wm-cardtip-core-edge: rgb(34, 54, 108); }
 .wm-cardtip--epic .wm-cardtip__face { --wm-cardtip-glow: rgb(77, 58, 127); --wm-cardtip-frame: rgb(105, 89, 127); --wm-cardtip-inner: rgba(191, 160, 245, 0.3); }
-.wm-cardtip--epic:hover .wm-cardtip__face, .wm-cardtip--epic:focus .wm-cardtip__face { --wm-cardtip-frame: rgb(191, 160, 245); --wm-cardtip-inner: rgba(191, 160, 245, 0.6); --wm-cardtip-halo: rgb(118, 80, 184); }
+.wm-cardtip--epic:hover .wm-cardtip__face, .wm-cardtip--epic:focus .wm-cardtip__face, .wm-cardtip--epic.wm-cardtip--lit .wm-cardtip__face { --wm-cardtip-frame: rgb(191, 160, 245); --wm-cardtip-inner: rgba(191, 160, 245, 0.6); --wm-cardtip-halo: rgb(118, 80, 184); }
 .wm-cardtip--epic { --wm-cardtip-accent: rgb(191, 160, 245); }
 .wm-cardtip--epic .wm-cardtip__art { --wm-cardtip-metal: rgb(191, 160, 245); --wm-cardtip-metal-dark: rgb(53, 36, 83); --wm-cardtip-core: rgb(118, 99, 152); --wm-cardtip-core-edge: rgb(65, 44, 101); }
 /* 진화 카드는 희귀도 색 대신 금색. 위 희귀도 규칙보다 뒤에 있어야 이김 */
 .wm-cardtip--evolution .wm-cardtip__face { --wm-cardtip-glow: rgb(124, 95, 43); --wm-cardtip-frame: rgb(129, 110, 65); --wm-cardtip-inner: rgba(240, 204, 116, 0.3); }
-.wm-cardtip--evolution:hover .wm-cardtip__face, .wm-cardtip--evolution:focus .wm-cardtip__face { --wm-cardtip-frame: rgb(240, 204, 116); --wm-cardtip-inner: rgba(240, 204, 116, 0.6); --wm-cardtip-halo: rgb(194, 140, 48); }
+.wm-cardtip--evolution:hover .wm-cardtip__face, .wm-cardtip--evolution:focus .wm-cardtip__face, .wm-cardtip--evolution.wm-cardtip--lit .wm-cardtip__face { --wm-cardtip-frame: rgb(240, 204, 116); --wm-cardtip-inner: rgba(240, 204, 116, 0.6); --wm-cardtip-halo: rgb(194, 140, 48); }
 .wm-cardtip--evolution { --wm-cardtip-accent: rgb(240, 204, 116); }
 .wm-cardtip--evolution .wm-cardtip__art { --wm-cardtip-metal: rgb(240, 204, 116); --wm-cardtip-metal-dark: rgb(87, 63, 22); --wm-cardtip-core: rgb(149, 126, 72); --wm-cardtip-core-edge: rgb(107, 77, 26); }
 
@@ -90,7 +92,7 @@
 
 /* 차단할 카드를 고르는 동안은 카드 액자, 제목, 차단 버튼이 붉음 */
 .wm-cardchoice--banning .wm-cardtip .wm-cardtip__face { --wm-cardtip-frame: rgb(170, 62, 44); --wm-cardtip-inner: rgba(255, 104, 76, 0.3); }
-.wm-cardchoice--banning .wm-cardtip:hover .wm-cardtip__face, .wm-cardchoice--banning .wm-cardtip:focus .wm-cardtip__face { --wm-cardtip-frame: rgb(255, 104, 76); --wm-cardtip-inner: rgba(255, 104, 76, 0.6); --wm-cardtip-halo: rgb(190, 56, 40); }
+.wm-cardchoice--banning .wm-cardtip:hover .wm-cardtip__face, .wm-cardchoice--banning .wm-cardtip:focus .wm-cardtip__face, .wm-cardchoice--banning .wm-cardtip.wm-cardtip--lit .wm-cardtip__face { --wm-cardtip-frame: rgb(255, 104, 76); --wm-cardtip-inner: rgba(255, 104, 76, 0.6); --wm-cardtip-halo: rgb(190, 56, 40); }
 .wm-cardchoice--banning .wm-cardchoice__badge-diamond, .wm-cardchoice--banning .wm-cardchoice__line { border-color: rgb(232, 72, 48); background-color: rgb(96, 26, 20); }
 .wm-cardchoice--banning .wm-cardchoice__badge-icon { -unity-background-image-tint-color: rgb(255, 150, 120); background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/card-burn.png"); }
 .wm-cardchoice--banning .wm-cardchoice__title { color: rgb(255, 130, 104); }

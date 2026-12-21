@@ -153,7 +153,7 @@ namespace WitchMendokusai
 			if (name.EndsWith("_SCALE_BONUS"))
 				return (CardStatIcon.Scale, "크기");
 			if (name.EndsWith("_COUNT"))
-				return (CardStatIcon.Count, "검 수");
+				return (CardStatIcon.Count, name.StartsWith("SWORD_") ? "검 수" : "개수");
 			if (name.EndsWith("_CHAIN"))
 				return (CardStatIcon.Chain, "연쇄");
 			return (CardStatIcon.Other, null);

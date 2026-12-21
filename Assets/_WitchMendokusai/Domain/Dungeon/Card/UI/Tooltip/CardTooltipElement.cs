@@ -14,6 +14,7 @@ namespace WitchMendokusai
 		// 효과 문장에서 이 말까지가 때, 그 뒤가 하는 일. 하는 일만 줄을 바꿔 카드 색
 		private const string TRIGGER_END = "마다 ";
 		private static readonly CustomStyleProperty<Color> AccentColor = new("--wm-cardtip-accent");
+		private static readonly CustomStyleProperty<float> TiltAngle = new("--wm-cardtip-tilt");
 
 		private readonly VisualElement face;
 		private readonly VisualElement icon;
@@ -26,6 +27,12 @@ namespace WitchMendokusai
 		private string conditionText;
 		private string special;
 		private readonly VisualElement level;
+
+		// 가리키는 자리. 가운데가 0, 끝이 ±1 (y 는 아래가 +). 안 가리키면 0
+		public Vector2 PointerOffset { get; private set; }
+		public bool IsPointed { get; private set; }
+		public float TiltDegrees => customStyle.TryGetValue(TiltAngle, out float degrees) ? degrees : 0f;
+		public VisualElement Face => face;
 
 		public CardTooltipElement()
 		{
@@ -60,7 +67,12 @@ namespace WitchMendokusai
 			});
 			nameLabel.RegisterCallback<GeometryChangedEvent>(_ => FitName());
 			RegisterCallback<PointerMoveEvent>(OnPointerMove);
-			RegisterCallback<PointerLeaveEvent>(_ => Tilt(Vector2.zero));
+			RegisterCallback<PointerEnterEvent>(_ => IsPointed = true);
+			RegisterCallback<PointerLeaveEvent>(_ =>
+			{
+				IsPointed = false;
+				PointerOffset = Vector2.zero;
+			});
 		}
 
 		public void Bind(CardTooltipModel model, Sprite sprite)
@@ -152,22 +164,14 @@ namespace WitchMendokusai
 			return mark;
 		}
 
-		// 가리키는 자리 쪽이 눌려 들어가는 기울기. pointer 는 가운데가 0, 끝이 ±1
-		public void Tilt(Vector2 pointer)
-		{
-			if (customStyle.TryGetValue(new CustomStyleProperty<float>("--wm-cardtip-tilt"), out float degrees) == false)
-				return;
-			Quaternion rotation = Quaternion.Euler(pointer.y * degrees, -pointer.x * degrees, 0f);
-			face.style.rotate = new UnityEngine.UIElements.Rotate(rotation);
-		}
-
+		// 화면 안의 카드는 눌림과 가리킴만 받음. 기울기는 CardTiltStage 의 3D 카드가 그림
 		private void OnPointerMove(PointerMoveEvent evt)
 		{
 			Vector2 size = layout.size;
 			if (size.x <= 0f || size.y <= 0f)
 				return;
 			Vector2 local = evt.localPosition;
-			Tilt(new Vector2(local.x / size.x * 2f - 1f, local.y / size.y * 2f - 1f));
+			PointerOffset = new Vector2(local.x / size.x * 2f - 1f, local.y / size.y * 2f - 1f);
 		}
 
 		private static T Add<T>(VisualElement parent, T child, string part) where T : VisualElement

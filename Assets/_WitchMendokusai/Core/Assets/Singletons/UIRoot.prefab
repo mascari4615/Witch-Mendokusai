@@ -78,5 +78,6 @@ MonoBehaviour:
   fullMenuSettings: {fileID: 11400000, guid: 1b429db3c5bd4307bcc28c581db6a222, type: 2}
   <AchievementSettings>k__BackingField: {fileID: 11400000, guid: 5bc5bfc51fd74af3b74f7b0b6accdd4e, type: 2}
   magicBookSettings: {fileID: 11400000, guid: 4114aa4f7ae04f9eb6879d7f410f9da1, type: 2}
+  <CardTiltSettings>k__BackingField: {fileID: 11400000, guid: b1840c15a94a4b84b91e23cef46df974, type: 2}
   <DamageTextSkin>k__BackingField: {fileID: 11400000, guid: 90f627fb9672f3f4dab6c00ed47b6de2, type: 2}
   <Credits>k__BackingField: {fileID: 11400000, guid: 06e0b99f95a7483493f280bca148f0b0, type: 2}

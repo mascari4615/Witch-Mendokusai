@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35fe12ef606c49329ad941053bc7f98d, type: 3}
+  m_Name: CardTiltSettings
+  m_EditorClassIdentifier: 
+  <PanelSettings>k__BackingField: {fileID: 11400000, guid: 0152016fcae64034a5257896c14f24f1, type: 2}
+  <PixelsPerUnit>k__BackingField: 100
+  <FieldOfView>k__BackingField: 30
+  <SmoothSeconds>k__BackingField: 0.08
+  <AntiAliasing>k__BackingField: 4
+  <StagePosition>k__BackingField: {x: -10000, y: -10000, z: 0}

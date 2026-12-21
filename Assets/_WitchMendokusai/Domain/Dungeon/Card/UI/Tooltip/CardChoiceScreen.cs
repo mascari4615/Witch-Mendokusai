@@ -20,6 +20,7 @@ namespace WitchMendokusai
 		private readonly List<CardTooltipElement> cardElements = new();
 		private readonly List<CardData> offered = new();
 		private readonly float guardSeconds;
+		private readonly CardTiltStage tiltStage;
 
 		private CardManager cardManager;
 		private UICardChoiceActions texts;
@@ -35,6 +36,8 @@ namespace WitchMendokusai
 			this.guardSeconds = guardSeconds;
 			frame = root.CreateFullScreenFrame(root.ScreenLayer, "CardChoiceScreen");
 			frame.Root.AddToClassList("wm-cardchoice");
+			// 순서: 어두운 바탕, 3D 카드 그림, 글자와 버튼
+			tiltStage = new CardTiltStage(root.CardTiltSettings, frame.Root);
 			// 안전 영역 칸은 절대 배치라 뿌리의 가운데 정렬을 안 받음
 			frame.Content.AddToClassList("wm-cardchoice__content");
 
@@ -73,12 +76,14 @@ namespace WitchMendokusai
 			offered.AddRange(offeredCards);
 			cardElements.Clear();
 			cardRow.Clear();
+			tiltStage.Clear();
 			for (int i = 0; i < offered.Count; i++)
 			{
 				CardData card = offered[i];
 				CardTooltipElement element = new();
 				Sprite sprite = card.Sprite != null || equipment == null ? card.Sprite : equipment.Sprite;
-				element.Bind(CardTooltipModel.From(card, selectedCards, deckCards), sprite);
+				CardTooltipModel model = CardTooltipModel.From(card, selectedCards, deckCards);
+				element.Bind(model, sprite);
 				int index = i;
 				element.RegisterCallback<ClickEvent>(_ => Choose(index));
 				element.RegisterCallback<NavigationSubmitEvent>(_ => Choose(index));
@@ -87,6 +92,7 @@ namespace WitchMendokusai
 				element.AddToClassList(UIMotion.RISE);
 				cardElements.Add(element);
 				cardRow.Add(element);
+				tiltStage.Add(element, model, sprite);
 				UIMotion.Show(element);
 			}
 
@@ -105,9 +111,14 @@ namespace WitchMendokusai
 		{
 			IsShown = false;
 			frame.Root.style.display = DisplayStyle.None;
+			tiltStage.Clear();
 		}
 
-		public void Dispose() => frame.Root.RemoveFromHierarchy();
+		public void Dispose()
+		{
+			tiltStage.Dispose();
+			frame.Root.RemoveFromHierarchy();
+		}
 
 		// 배치 계산 전에는 포커스가 안 잡혀 다음 프레임에
 		public void FocusCards()
