@@ -15,7 +15,7 @@ MonoBehaviour:
   <ID>k__BackingField: 20000035
   <Name>k__BackingField: "\uBC18\uC9C7\uACE0\uB9AC"
   <Description>k__BackingField: "\uC55E\uCABD\uC744 \uAC00\uC704\uB85C \uC2F9\uB451 \uBCA4\uB2E4. \uBC14\uB298\uACFC \uC2E4\uC740 \uCE74\uB4DC\uB85C \uAEBC\uB0B8\uB2E4."
-  <Sprite>k__BackingField: {fileID: 21300000, guid: ba586e2fa3345ea4e805a3b6457f8f00, type: 3}
+  <Sprite>k__BackingField: {fileID: -436950013, guid: 0bb9b8ecc9173e5419bc6b5994d7fca8, type: 3}
   <Sprites>k__BackingField: []
   <Grade>k__BackingField: 0
   <Type>k__BackingField: 2
