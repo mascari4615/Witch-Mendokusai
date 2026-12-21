@@ -1,22 +1,20 @@
-// 경험치 오브. 등급 색을 중심으로 이웃 색까지 흐르며 밝기가 같이 뛰는 홀로그램 발광
-// 색상환 전체를 돌지 않음. 중심 색상은 _BaseColor (ExpObject 가 넣음), 오가는 폭은 _HueRange
-// 밝기는 _EmissionColor 의 가장 큰 성분을 눌러서 씀. 그대로 곱하면 (3~7 배) 전부 흰색으로 날아감
+// 경험치 오브. 흰 바탕에 등급 색을 옅게 얹고, 그 위에 빗물 위 기름막 같은 옅은 무지갯빛이 천천히 흐름
+// 등급 색은 _BaseColor (ExpObject 가 넣음), 진하기는 _TierTint, 무지갯빛 세기는 _Iridescence
+// 흰색으로 뭉개지지 않게 밝기를 1 근처로 묶고, 비스듬한 면은 조금 어둡게 해서 면이 갈려 보이게 함
 Shader "WM/Exp Orb Holo"
 {
     Properties
     {
         _BaseColor ("Tier color", Color) = (0.45, 0.75, 1, 1)
         [HDR] _EmissionColor ("Emission", Color) = (1.4, 2.3, 3.3, 1)
-        _HueRange ("Hue drift (turns)", Range(0, 0.25)) = 0.1
-        _Period ("Shimmer period (sec)", Float) = 0.8
-        _Saturation ("Saturation", Range(0, 1)) = 0.82
-        _WhiteCore ("White core", Range(0, 1)) = 0.3
-        _FlowScale ("Color flow scale", Float) = 0.35
-        _ViewShift ("View angle color shift", Float) = 0.25
-        _PulseDepth ("Brightness pulse depth", Range(0, 1)) = 0.3
-        _SweepSpeed ("Sweep speed", Float) = 0.9
-        _SweepStrength ("Sweep strength", Float) = 0.45
-        _Intensity ("Intensity", Float) = 0.66
+        _TierTint ("Tier tint", Range(0, 1)) = 0.5
+        _Iridescence ("Iridescence", Range(0, 1)) = 0.17
+        _FilmScale ("Film band scale", Float) = 0.8
+        _FilmViewShift ("Film view angle shift", Float) = 1.1
+        _FilmSpeed ("Film flow speed", Float) = 0.3
+        _PulseSpeed ("Breath speed", Float) = 0.9
+        _PulseDepth ("Breath depth", Range(0, 0.3)) = 0.05
+        _Intensity ("Intensity", Float) = 1.05
     }
 
     SubShader
@@ -30,15 +28,13 @@ Shader "WM/Exp Orb Holo"
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
             half4 _EmissionColor;
-            float _HueRange;
-            float _Period;
-            float _Saturation;
-            float _WhiteCore;
-            float _FlowScale;
-            float _ViewShift;
+            float _TierTint;
+            float _Iridescence;
+            float _FilmScale;
+            float _FilmViewShift;
+            float _FilmSpeed;
+            float _PulseSpeed;
             float _PulseDepth;
-            float _SweepSpeed;
-            float _SweepStrength;
             float _Intensity;
         CBUFFER_END
 
@@ -88,21 +84,22 @@ Shader "WM/Exp Orb Holo"
                 float3 normalWS = normalize(input.normalWS);
                 float3 viewWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 float facing = saturate(dot(normalWS, viewWS));
-                float beat = _Time.y / max(_Period, 0.05) + input.phase;
-                // 면과 위치마다 박자를 조금씩 밀어 한 오브 안에 이웃 색이 같이 보이게 함
-                float flow = beat + dot(input.positionOS, float3(1.0, 0.7, 0.45)) * _FlowScale + facing * _ViewShift;
-                float tierHue = RgbToHsv(LinearToSRGB(_BaseColor.rgb)).x;
-                float hue = frac(tierHue + _HueRange * sin(flow * TWO_PI) + 1.0);
-                half3 color = SRGBToLinear(HsvToRgb(float3(hue, _Saturation, 1.0)));
-                float pulse = sin(beat * TWO_PI);
-                // 가운데를 보는 면은 희게, 밝아지는 순간에 더 희게
-                color = lerp(color, half3(1, 1, 1), _WhiteCore * facing * facing * (0.7 + 0.3 * pulse));
-                // 비스듬히 훑고 지나가는 얇은 흰 띠
-                float sweepWave = sin((dot(input.positionOS, float3(0.6, 1.0, 0.3)) * 0.8 - _Time.y * _SweepSpeed + input.phase) * TWO_PI);
-                color += pow(saturate(sweepWave), 8) * _SweepStrength;
+                // 색 섞기는 눈에 보이는 값 (sRGB) 에서 하고 마지막에 linear 로 바꿈
+                float3 white = float3(0.93, 0.96, 1.0);
+                float3 tier = LinearToSRGB(_BaseColor.rgb);
+                // 가운데를 보는 면은 희게, 비스듬한 면은 등급 색이 더 보이게
+                float3 color = lerp(white, tier, saturate(_TierTint * lerp(1.35, 0.8, facing)));
+                // 기름막: 보는 각, 면 위치, 시간에 따라 분홍, 노랑, 초록, 하늘 띠가 흐름. 평균은 0 이라 밝기는 그대로
+                float film = facing * _FilmViewShift + dot(input.positionOS, float3(1.0, 0.7, 0.45)) * _FilmScale
+                    + _Time.y * _FilmSpeed + input.phase;
+                float3 bands = 0.5 * cos(TWO_PI * (film + float3(0.0, 0.33, 0.67)));
+                color = saturate(color + bands * _Iridescence);
+                float breath = 1.0 + _PulseDepth * sin((_Time.y * _PulseSpeed + input.phase) * TWO_PI);
+                // 등급이 높을수록 (_EmissionColor) 아주 조금 더 밝음
                 half power = max(_EmissionColor.r, max(_EmissionColor.g, _EmissionColor.b));
-                float brightness = pow(max(power, 0.001), 0.35) * _Intensity * (1.0 + _PulseDepth * pulse);
-                return half4(color * brightness, 1);
+                float tierGlow = lerp(1.0, pow(max(power, 0.001), 0.35) * 0.65, 0.2);
+                float shade = lerp(0.72, 1.0, facing);
+                return half4(SRGBToLinear(color) * (_Intensity * shade * breath * tierGlow), 1);
             }
             ENDHLSL
         }
