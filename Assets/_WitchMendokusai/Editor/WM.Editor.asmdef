@@ -17,6 +17,7 @@
         "Unity.Localization.Editor",
         "UniTask",
         "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "Unity.Timeline",
         "FMODUnity",
         "DOTween.Modules",
