@@ -28,6 +28,9 @@ jobs:
     name: boot + 2-peer (laptop runner)
     runs-on: [self-hosted, unity, windows-build]
     timeout-minutes: 45
+    # 취소했거나 건너뛴 빌드는 새 산출물이 없음. 깨우면 옛 판을 찾아 낡음으로 빨강 (2026-12-21 실측)
+    # 실패한 빌드는 그대로 깨움. 깨진 빌드가 조용히 묻히지 않게
+    if: ${{ github.event_name != 'workflow_run' || !contains(fromJSON('["cancelled","skipped"]'), github.event.workflow_run.conclusion) }}
     # 빌드(wm-build)와 같은 노트북이지만 폴더를 안 쓰므로 별 그룹. 앞선 스모크는 취소해도 된다.
     concurrency:
       group: wm-runtime-smoke
