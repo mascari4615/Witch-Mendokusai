@@ -1,0 +1,1017 @@
+{
+	"Rules": {
+		"Columns": 5,
+		"Rows": 4,
+		"DaysPerRent": 6,
+		"WinRent": 12,
+		"RentGrowth": 1.45,
+		"RoomSizes": [
+			{
+				"Columns": 3,
+				"Rows": 3
+			},
+			{
+				"Columns": 4,
+				"Rows": 3
+			},
+			{
+				"Columns": 4,
+				"Rows": 4
+			},
+			{
+				"Columns": 5,
+				"Rows": 4
+			}
+		],
+		"StartPieces": [
+			{
+				"Kind": "Me",
+				"Place": 6
+			},
+			{
+				"Kind": "Ai",
+				"Place": 0
+			},
+			{
+				"Kind": "Ai",
+				"Place": 1
+			},
+			{
+				"Kind": "Ramen",
+				"Place": 12
+			},
+			{
+				"Kind": "Keyboard",
+				"Place": 5
+			}
+		],
+		"StartBins": 1,
+		"BenchSize": 6,
+		"MergeCount": 3,
+		"LevelPower": 3,
+		"RerollShare": 0.04,
+		"RerollMinimum": 3,
+		"RelicEveryRents": 2,
+		"RelicChoices": 3,
+		"HistoryLimit": 14,
+		"GrowthRent": 9,
+		"PreciousChance": 0.02,
+		"PreciousGrowth": 0.1,
+		"RareChance": 0.24,
+		"RareGrowth": 0.26,
+		"BigPreciousChance": 0.35,
+		"BigPreciousGrowth": 0.3
+	},
+	"Battle": {
+		"Nights": 20,
+		"StartHealth": 100,
+		"NightHeal": 12,
+		"StartCoins": 6,
+		"NightCoins": 6,
+		"RerollCoins": 2,
+		"Prices": [2, 3, 5],
+		"OtherPrice": 2,
+		"GrowthNight": 15,
+		"BigOfferEveryNights": 5,
+		"RelicEveryNights": 3,
+		"FoeHealth": 24,
+		"FoeHealthGrowth": 1.305,
+		"FoeAttack": 5,
+		"FoeAttackGrowth": 1.17,
+		"FoeCount": 3,
+		"FoeCountPerNight": 0.6,
+		"TwoSidesFromNight": 2,
+		"BossEveryNights": 5,
+		"BossHealth": 3.2,
+		"BossHealthPerNight": 0.48,
+		"BossCallFirst": 5,
+		"BossCallInterval": 6,
+		"FoeLimit": 40,
+		"SpawnDistance": 1.1,
+		"SpawnGap": 0.75,
+		"ContactRange": 0.95,
+		"SlowedSpeed": 0.45,
+		"SlowSeconds": 1.6,
+		"AttackInterval": 1,
+		"FirstAttackDelay": 0.4,
+		"HurtPerAttack": 8,
+		"LateSeconds": 45,
+		"LateGrowth": 0.15,
+		"LateSpeedLimit": 3,
+		"RamTimes": 2,
+		"LaneHalfWidth": 0.55,
+		"FirstShotSpread": 0.8,
+		"RetrySeconds": 0.12,
+		"PieceHealth": 14,
+		"PieceHealthPerNight": 6,
+		"PieceHealthPerValue": 2.2
+	},
+	"Modes": [
+		{
+			"Kind": "Fight",
+			"Name": "출근 막는 밤",
+			"Text": "전투. 내가 짠 방으로 쳐들어오는 월요일을 막는다. 번 돈 대신 때리는 힘이 된다",
+			"RentsPerHouse": 4,
+			"Rents": [],
+			"HasExtraItems": true,
+			"PlacesByHand": true,
+			"OfferCount": 5
+		},
+		{
+			"Kind": "Plus",
+			"Name": "매주 바뀌는 방",
+			"Text": "새 물건 스물한 가지. 주마다 규칙이 바뀌어서 방을 다시 짜야 한다",
+			"RentsPerHouse": 2,
+			"Rents": [130, 420, 1150, 2500, 5200, 10000, 21000, 42000, 80000, 140000, 230000, 370000],
+			"HasExtraItems": true,
+			"HasWeeks": true,
+			"PlacesByHand": true,
+			"OfferCount": 5
+		},
+		{
+			"Kind": "Room",
+			"Name": "내가 짜는 방",
+			"Text": "보관함에서 골라 직접 놓는다. 이사하면 방이 넓어진다",
+			"RentsPerHouse": 2,
+			"Rents": [130, 450, 1400, 3500, 8000, 16000, 32000, 62000, 110000, 180000, 290000, 430000],
+			"PlacesByHand": true,
+			"OfferCount": 5
+		},
+		{
+			"Kind": "Rain",
+			"Name": "쏟아지는 방",
+			"Text": "매일 물건이 아무 데나 떨어진다. 뭐가 옆에 떨어질지는 운이다",
+			"RentsPerHouse": 2,
+			"Rents": [70, 250, 600, 1150, 1850, 2700, 3700, 4900, 6300, 7900, 9700, 12000],
+			"OfferCount": 3
+		}
+	],
+	"Items": [
+		{
+			"Kind": "Me",
+			"Art": "me",
+			"Name": "나",
+			"Text": "라면과 치킨이 옆에 떨어지면 먹는다",
+			"Grade": "Special",
+			"Base": 1,
+			"Style": "Pounce"
+		},
+		{
+			"Kind": "Ai",
+			"Art": "ai",
+			"Name": "AI",
+			"Text": "옆에 있는 AI 하나마다 +1",
+			"Grade": "Common",
+			"Base": 2,
+			"Style": "Beam",
+			"Give": 1
+		},
+		{
+			"Kind": "Contractor",
+			"Art": "junkai",
+			"Name": "외주 AI",
+			"Text": "많이 벌지만 가끔 버그를 남긴다",
+			"Grade": "Common",
+			"Base": 5,
+			"Style": "Beam",
+			"Chance": 0.18
+		},
+		{
+			"Kind": "Keyboard",
+			"Art": "key",
+			"Name": "키보드",
+			"Text": "옆 AI +3",
+			"Grade": "Common",
+			"Base": 1,
+			"Style": "Toss",
+			"Give": 3
+		},
+		{
+			"Kind": "EnergyDrink",
+			"Art": "can",
+			"Name": "에너지 음료",
+			"Text": "옆 AI가 마시고 3배. 빈 캔이 남는다",
+			"Grade": "Common",
+			"Base": 1,
+			"Style": "Toss",
+			"Times": 3
+		},
+		{
+			"Kind": "Ramen",
+			"Art": "ramen",
+			"Name": "라면",
+			"Text": "옆의 내가 먹는다. +8, 나는 계속 +2",
+			"Grade": "Common",
+			"Base": 1,
+			"Style": "Toss",
+			"Give": 8,
+			"Grow": 2
+		},
+		{
+			"Kind": "Plant",
+			"Art": "plant",
+			"Name": "화분",
+			"Text": "세 번 나올 때마다 자라서 계속 +2",
+			"Grade": "Common",
+			"Base": 3,
+			"Style": "Toss",
+			"Every": 3,
+			"Grow": 2
+		},
+		{
+			"Kind": "Lamp",
+			"Art": "lamp",
+			"Name": "스탠드",
+			"Text": "옆 화분이 바로 자라고 2배",
+			"Grade": "Common",
+			"Base": 1,
+			"Style": "Chill",
+			"Times": 2
+		},
+		{
+			"Kind": "Cat",
+			"Art": "cat",
+			"Name": "고양이",
+			"Text": "매일 계속 +1. 옆 버그나 빈 캔을 잡으면 +6, 또 +1",
+			"Grade": "Common",
+			"Base": 2,
+			"Style": "Pounce",
+			"Daily": 1,
+			"Give": 6,
+			"Grow": 1
+		},
+		{
+			"Kind": "FishTank",
+			"Art": "fish",
+			"Name": "어항",
+			"Text": "옆 고양이 2배",
+			"Grade": "Common",
+			"Base": 3,
+			"Style": "Chill",
+			"Times": 2
+		},
+		{
+			"Kind": "Parcel",
+			"Art": "box",
+			"Name": "택배",
+			"Text": "세 번 나오면 열린다. 뭐가 들었는지 모른다",
+			"Grade": "Common",
+			"Base": 1,
+			"Style": "Toss",
+			"Every": 3,
+			"Chance": 0.25
+		},
+		{
+			"Kind": "Quilt",
+			"Art": "quilt",
+			"Name": "이불",
+			"Text": "옆의 나 2배",
+			"Grade": "Common",
+			"Base": 1,
+			"Style": "Chill",
+			"Times": 2
+		},
+		{
+			"Kind": "Fridge",
+			"Art": "fridge",
+			"Name": "냉장고",
+			"Text": "두 번 나올 때마다 라면, 가끔 치킨",
+			"Grade": "Rare",
+			"Base": 2,
+			"Style": "Chill",
+			"Every": 2,
+			"Chance": 0.25
+		},
+		{
+			"Kind": "Chicken",
+			"Art": "chicken",
+			"Name": "치킨",
+			"Text": "옆의 내가 먹는다. +25, 나는 계속 +6",
+			"Grade": "Rare",
+			"Base": 3,
+			"Style": "Toss",
+			"Give": 25,
+			"Grow": 6
+		},
+		{
+			"Kind": "GraphicsCard",
+			"Art": "gpu",
+			"Name": "그래픽카드",
+			"Text": "옆 AI 2배",
+			"Grade": "Rare",
+			"Base": 2,
+			"Style": "Beam",
+			"Times": 2
+		},
+		{
+			"Kind": "RobotCleaner",
+			"Art": "robot",
+			"Name": "로봇청소기",
+			"Text": "옆 빈 캔과 버그를 치운다. +10, 계속 +2",
+			"Grade": "Rare",
+			"Base": 2,
+			"Style": "Pounce",
+			"Give": 10,
+			"Grow": 2
+		},
+		{
+			"Kind": "GoldenHand",
+			"Art": "hand",
+			"Name": "황금 손",
+			"Text": "옆 물건 전부 +2",
+			"Grade": "Rare",
+			"Base": 2,
+			"Style": "Toss",
+			"Give": 2
+		},
+		{
+			"Kind": "GameConsole",
+			"Art": "game",
+			"Name": "게임기",
+			"Text": "나와 붙으면 둘 다 +7",
+			"Grade": "Rare",
+			"Base": 3,
+			"Style": "Blast",
+			"Give": 7
+		},
+		{
+			"Kind": "Megaphone",
+			"Art": "pr",
+			"Name": "확성기",
+			"Text": "같은 가로줄 전부 +2",
+			"Grade": "Rare",
+			"Base": 2,
+			"Style": "Toss",
+			"Give": 2
+		},
+		{
+			"Kind": "ServerRack",
+			"Art": "rack",
+			"Name": "서버실",
+			"Text": "방 안 AI 하나마다 +4. AI는 매일 계속 +3",
+			"Grade": "Precious",
+			"Base": 5,
+			"Style": "Beam",
+			"Give": 4,
+			"Grow": 3
+		},
+		{
+			"Kind": "GoldenToilet",
+			"Art": "gold",
+			"Name": "황금 변기",
+			"Text": "옆의 나 3배",
+			"Grade": "Precious",
+			"Base": 10,
+			"Style": "Blast",
+			"Times": 3
+		},
+		{
+			"Kind": "CatTower",
+			"Art": "tower",
+			"Name": "캣타워",
+			"Text": "어디에 놓든 방 안 고양이 전부 2배",
+			"Grade": "Precious",
+			"Base": 6,
+			"Style": "Blast",
+			"Times": 2
+		},
+		{
+			"Kind": "Roulette",
+			"Art": "roul",
+			"Name": "룰렛",
+			"Text": "옆 하나를 돌린다. 꽝, 3배, 가끔 35배",
+			"Grade": "Precious",
+			"Base": 4,
+			"Style": "Blast",
+			"Times": 3,
+			"Chance": 0.45,
+			"JackpotTimes": 35,
+			"JackpotChance": 0.04,
+			"LuckyChance": 0.22
+		},
+		{
+			"Kind": "Satellite",
+			"Art": "sat",
+			"Name": "인공위성",
+			"Text": "어디에 놓든 방 안 물건 전부 +2",
+			"Grade": "Precious",
+			"Base": 6,
+			"Style": "Blast",
+			"Give": 2
+		},
+		{
+			"Kind": "Mirror",
+			"Art": "mirror",
+			"Name": "거울",
+			"Text": "옆에서 제일 센 값의 절반. 거울은 못 비추고, 한 물건에 거울 하나만",
+			"Grade": "Precious",
+			"Base": 0,
+			"Style": "Beam",
+			"Times": 0.5
+		},
+		{
+			"Kind": "Figure",
+			"Art": "figure",
+			"Name": "피규어",
+			"Text": "매일 계속 +1. 옆 포스터 하나마다 +4",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Pounce",
+			"Daily": 1,
+			"Give": 4
+		},
+		{
+			"Kind": "Poster",
+			"Art": "poster",
+			"Name": "포스터",
+			"Text": "맨 뒷줄 벽에 걸면 +6",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Toss",
+			"Give": 6
+		},
+		{
+			"Kind": "DisplayCase",
+			"Art": "shelf",
+			"Name": "장식장",
+			"Text": "옆 피규어, 포스터, 한정판 2배",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Toss",
+			"Times": 2
+		},
+		{
+			"Kind": "LimitedEdition",
+			"Art": "limited",
+			"Name": "한정판",
+			"Text": "매일 계속 +2. 방에 하나뿐이면 3배",
+			"Grade": "Precious",
+			"IsExtra": true,
+			"Base": 8,
+			"Style": "Blast",
+			"Daily": 2,
+			"Times": 3
+		},
+		{
+			"Kind": "PiggyBank",
+			"Art": "pig",
+			"Name": "돼지저금통",
+			"Text": "매일 계속 +2. 깨면 크게 돌려준다",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 0,
+			"Style": "Blast",
+			"Daily": 2
+		},
+		{
+			"Kind": "Hammer",
+			"Art": "hammer",
+			"Name": "망치",
+			"Text": "네 번 모은 옆 저금통을 깬다. 모은 돈의 10배",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Blast",
+			"Every": 4,
+			"Times": 10
+		},
+		{
+			"Kind": "WateringCan",
+			"Art": "water",
+			"Name": "물뿌리개",
+			"Text": "옆 화분이 매일 계속 +2",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 1,
+			"Style": "Chill",
+			"Grow": 2
+		},
+		{
+			"Kind": "Beehive",
+			"Art": "hive",
+			"Name": "꿀벌통",
+			"Text": "옆 화분 하나마다 +8",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 3,
+			"Style": "Toss",
+			"Give": 8
+		},
+		{
+			"Kind": "TunaCan",
+			"Art": "tuna",
+			"Name": "참치캔",
+			"Text": "옆 고양이가 먹는다. +15, 고양이는 계속 +4",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 1,
+			"Style": "Toss",
+			"Give": 15,
+			"Grow": 4
+		},
+		{
+			"Kind": "Yarn",
+			"Art": "yarn",
+			"Name": "털실",
+			"Text": "옆 고양이가 매일 계속 +1",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 1,
+			"Style": "Toss",
+			"Grow": 1
+		},
+		{
+			"Kind": "CoolingFan",
+			"Art": "fan",
+			"Name": "냉각팬",
+			"Text": "옆 그래픽카드, 서버실, 외주 AI +6",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 1,
+			"Style": "Chill",
+			"Give": 6
+		},
+		{
+			"Kind": "BigMonitor",
+			"Art": "monitor",
+			"Name": "큰 모니터",
+			"Text": "나와 AI가 둘 다 옆에 있으면 +12",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Beam",
+			"Give": 12
+		},
+		{
+			"Kind": "Dice",
+			"Art": "dice",
+			"Name": "주사위",
+			"Text": "매일 1에서 12 중 하나",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 0,
+			"Style": "Pounce",
+			"Give": 12
+		},
+		{
+			"Kind": "Guitar",
+			"Art": "guitar",
+			"Name": "기타",
+			"Text": "같은 세로줄 전부 +2",
+			"Grade": "Common",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Toss",
+			"Give": 2
+		},
+		{
+			"Kind": "Speaker",
+			"Art": "speaker",
+			"Name": "스피커",
+			"Text": "옆 기타, 게임기, 확성기, 피아노 하나마다 +8",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Blast",
+			"Give": 8
+		},
+		{
+			"Kind": "Piano",
+			"Art": "piano",
+			"Name": "피아노",
+			"Text": "같은 가로줄과 세로줄 전부 +4",
+			"Grade": "Precious",
+			"IsExtra": true,
+			"Base": 6,
+			"Style": "Blast",
+			"Give": 4
+		},
+		{
+			"Kind": "Stock",
+			"Art": "stock",
+			"Name": "주식",
+			"Text": "매일 반은 꽝, 반은 4배",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 6,
+			"Style": "Beam",
+			"Times": 4,
+			"Chance": 0.5,
+			"LuckyChance": 0.25
+		},
+		{
+			"Kind": "Telescope",
+			"Art": "tele",
+			"Name": "망원경",
+			"Text": "맨 뒷줄 창가에 두면 3배",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 4,
+			"Style": "Beam",
+			"Times": 3
+		},
+		{
+			"Kind": "Rug",
+			"Art": "rug",
+			"Name": "러그",
+			"Text": "옆 빈칸 하나마다 +4",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Chill",
+			"Give": 4
+		},
+		{
+			"Kind": "Bookshelf",
+			"Art": "book",
+			"Name": "책장",
+			"Text": "옆에 있는 물건 종류마다 +3",
+			"Grade": "Rare",
+			"IsExtra": true,
+			"Base": 2,
+			"Style": "Toss",
+			"Give": 3
+		},
+		{
+			"Kind": "Kotatsu",
+			"Art": "kotatsu",
+			"Name": "코타츠",
+			"Text": "나와 고양이가 둘 다 옆에 있으면 둘 다 3배",
+			"Grade": "Precious",
+			"IsExtra": true,
+			"Base": 8,
+			"Style": "Chill",
+			"Times": 3
+		},
+		{
+			"Kind": "ThisWeek",
+			"Art": "week",
+			"Name": "이번 주",
+			"Text": "주마다 바뀌는 규칙",
+			"Grade": "Special",
+			"Base": 0,
+			"Style": "Toss"
+		},
+		{
+			"Kind": "EmptyCan",
+			"Art": "trash",
+			"Name": "빈 캔",
+			"Text": "쓸모없다. 고양이와 청소기가 좋아한다",
+			"Grade": "Special",
+			"Base": 0,
+			"Style": "Toss"
+		},
+		{
+			"Kind": "Bug",
+			"Art": "bug",
+			"Name": "버그",
+			"Text": "돈이 샌다. 고양이와 청소기가 잡는다",
+			"Grade": "Special",
+			"Base": -3,
+			"Style": "Toss"
+		},
+		{
+			"Kind": "PowerStrip",
+			"Art": "r_tap",
+			"Name": "문어발 멀티탭",
+			"Text": "AI끼리는 떨어져 있어도 옆으로 친다",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss"
+		},
+		{
+			"Kind": "RevolvingDoor",
+			"Art": "r_ring",
+			"Name": "회전문",
+			"Text": "방의 왼쪽 끝과 오른쪽 끝이 옆이 된다",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss"
+		},
+		{
+			"Kind": "PhotoFrame",
+			"Art": "r_solo",
+			"Name": "사진 액자",
+			"Text": "방에 하나뿐인 물건은 전부 1.5배",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 1.5
+		},
+		{
+			"Kind": "TwinDolls",
+			"Art": "r_twin",
+			"Name": "쌍둥이 인형",
+			"Text": "흔한 물건은 셋 대신 둘이면 합쳐진다",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Every": 2
+		},
+		{
+			"Kind": "LoyaltyCard",
+			"Art": "r_vip",
+			"Name": "단골 카드",
+			"Text": "다시 뽑기가 하루 한 번 공짜, 그다음은 반값",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 0.5
+		},
+		{
+			"Kind": "Clover",
+			"Art": "r_clover",
+			"Name": "네잎클로버",
+			"Text": "룰렛과 주식의 꽝이 절반으로 준다",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss"
+		},
+		{
+			"Kind": "Skylight",
+			"Art": "r_window",
+			"Name": "채광창",
+			"Text": "맨 뒷줄에 있는 물건은 1.5배",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 1.5
+		},
+		{
+			"Kind": "CornerLight",
+			"Art": "r_corner",
+			"Name": "구석 조명",
+			"Text": "구석 네 칸에 있는 물건은 2배",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 2
+		},
+		{
+			"Kind": "ButlerContract",
+			"Art": "r_butler",
+			"Name": "집사 계약서",
+			"Text": "고양이는 2배, 대신 나는 반",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 2,
+			"Chance": 0.5
+		},
+		{
+			"Kind": "DeliveryMagnet",
+			"Art": "r_magnet",
+			"Name": "배달 자석",
+			"Text": "먹고 자라는 양이 두 배",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 2
+		},
+		{
+			"Kind": "BigBasket",
+			"Art": "r_bag",
+			"Name": "큰 장바구니",
+			"Text": "보관함이 세 칸 늘어난다",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Give": 3
+		},
+		{
+			"Kind": "Chisel",
+			"Art": "r_craft",
+			"Name": "장인의 끌",
+			"Text": "합쳐서 키운 물건은 1.5배",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 1.5
+		},
+		{
+			"Kind": "GrowthPlate",
+			"Art": "r_grow",
+			"Name": "성장판",
+			"Text": "매일 자라는 물건이 두 배로 자란다",
+			"Grade": "Special",
+			"IsRelic": true,
+			"Base": 0,
+			"Style": "Toss",
+			"Times": 2
+		}
+	],
+	"Weeks": [
+		{
+			"Kind": "Corner",
+			"Name": "구석이 명당",
+			"Text": "구석 네 칸은 3배",
+			"Times": 3
+		},
+		{
+			"Kind": "Sun",
+			"Name": "햇볕 드는 주",
+			"Text": "창가 맨 뒷줄은 2배",
+			"Times": 2
+		},
+		{
+			"Kind": "Solo",
+			"Name": "하나씩만",
+			"Text": "방에 하나뿐인 물건은 2배",
+			"Times": 2
+		},
+		{
+			"Kind": "Plain",
+			"Name": "소박한 주",
+			"Text": "흔한 물건은 2배",
+			"Times": 2
+		},
+		{
+			"Kind": "Alone",
+			"Name": "거리 두기",
+			"Text": "옆에 셋 넘게 붙은 물건은 반만",
+			"Times": 0.5
+		},
+		{
+			"Kind": "Power",
+			"Name": "정전",
+			"Text": "AI와 외주 AI는 반만",
+			"Times": 0.5
+		},
+		{
+			"Kind": "Tired",
+			"Name": "몸살",
+			"Text": "나는 반만 번다",
+			"Times": 0.5
+		},
+		{
+			"Kind": "Vet",
+			"Name": "동물병원",
+			"Text": "고양이는 반만",
+			"Times": 0.5
+		},
+		{
+			"Kind": "Thief",
+			"Name": "도둑 든 주",
+			"Text": "금색 물건은 못 번다. 효과는 그대로",
+			"Times": 0
+		},
+		{
+			"Kind": "Front",
+			"Name": "공사 소음",
+			"Text": "맨 앞줄은 못 번다",
+			"Times": 0
+		}
+	],
+	"Foes": [
+		{
+			"Kind": "Tie",
+			"Art": "tie",
+			"Name": "넥타이",
+			"Text": "곧장 걸어온다",
+			"Health": 1.5,
+			"Speed": 0.62,
+			"Attack": 1,
+			"FromNight": 0
+		},
+		{
+			"Kind": "Alarm",
+			"Art": "alarm",
+			"Name": "알람시계",
+			"Text": "빠르다",
+			"Health": 0.8,
+			"Speed": 1.15,
+			"Attack": 0.8,
+			"FromNight": 1
+		},
+		{
+			"Kind": "Mail",
+			"Art": "mail",
+			"Name": "업무 메일",
+			"Text": "물건 위로 날아온다",
+			"Health": 0.9,
+			"Speed": 0.7,
+			"Attack": 0.9,
+			"IsFlying": true,
+			"FromNight": 3
+		},
+		{
+			"Kind": "Paper",
+			"Art": "paper",
+			"Name": "서류더미",
+			"Text": "느리고 단단하다",
+			"Health": 4,
+			"Speed": 0.36,
+			"Attack": 1.6,
+			"FromNight": 4
+		},
+		{
+			"Kind": "Train",
+			"Art": "train",
+			"Name": "지옥철",
+			"Text": "세게 들이받는다",
+			"Health": 2.6,
+			"Speed": 1.5,
+			"Attack": 3,
+			"FromNight": 7
+		},
+		{
+			"Kind": "Monday",
+			"Art": "monday",
+			"Name": "월요일",
+			"Text": "다섯 밤마다 온다. 알람시계를 부른다",
+			"Health": 13,
+			"Speed": 0.26,
+			"Attack": 2.6,
+			"IsBoss": true,
+			"FromNight": 0
+		}
+	],
+	"Styles": [
+		{
+			"Kind": "Beam",
+			"Name": "빔",
+			"Short": "같은 줄 꿰뚫기",
+			"Text": "같은 줄의 적을 전부 꿰뚫는다",
+			"Interval": 1.3,
+			"Power": 1.3
+		},
+		{
+			"Kind": "Pounce",
+			"Name": "덮치기",
+			"Short": "가까이, 빠르게",
+			"Text": "가까운 적을 빠르게 때린다",
+			"Interval": 0.6,
+			"Power": 0.65,
+			"Reach": 3.2
+		},
+		{
+			"Kind": "Blast",
+			"Name": "폭발",
+			"Short": "둘레까지 폭발",
+			"Text": "떨어진 자리 둘레를 다 때린다",
+			"Interval": 1.9,
+			"Power": 1.1,
+			"Reach": 4.5,
+			"Area": 1.25
+		},
+		{
+			"Kind": "Chill",
+			"Name": "얼리기",
+			"Short": "느리게 만들기",
+			"Text": "맞은 적이 느려진다",
+			"Interval": 1.1,
+			"Power": 0.8,
+			"Reach": 3.5
+		},
+		{
+			"Kind": "Toss",
+			"Name": "던지기",
+			"Short": "하나씩 던지기",
+			"Text": "가까운 적에게 던진다",
+			"Interval": 1,
+			"Power": 1,
+			"Reach": 3.5
+		}
+	],
+	"Houses": [
+		{
+			"Name": "원룸",
+			"Text": ""
+		},
+		{
+			"Name": "고층 오피스텔",
+			"Text": "구름이 발밑에 있다"
+		},
+		{
+			"Name": "바닷가 집",
+			"Text": "파도 소리가 알람이다. 그런데 알람은 껐다"
+		},
+		{
+			"Name": "꽃밭 언덕 집",
+			"Text": "택배 기사님이 욕하면서 올라온다"
+		},
+		{
+			"Name": "우주정거장",
+			"Text": "층간소음이 없다"
+		},
+		{
+			"Name": "달",
+			"Text": "월세가 진짜로 달세다"
+		}
+	]
+}

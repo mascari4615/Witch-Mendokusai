@@ -40,6 +40,12 @@
     <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseReplayTests.cs" />
     <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseRunTests.cs" />
     <Compile Include="$(TestsRoot)AugmentDefense/AugmentDefenseSessionTests.cs" />
+    <Compile Include="$(TestsRoot)NoWork/NoWorkContentFile.cs" />
+    <Compile Include="$(TestsRoot)NoWork/NoWorkReplayTests.cs" />
+    <Compile Include="$(TestsRoot)NoWork/NoWorkSessionTests.cs" />
+    <Compile Include="$(TestsRoot)RentDay/RentDayContentFile.cs" />
+    <Compile Include="$(TestsRoot)RentDay/RentDayReplayTests.cs" />
+    <Compile Include="$(TestsRoot)RentDay/RentDaySessionTests.cs" />
     <Compile Include="$(TestsRoot)Aspect/AspectPuzzleBookFile.cs" />
     <Compile Include="$(TestsRoot)Aspect/BoardArrowsTests.cs" />
     <Compile Include="$(TestsRoot)Aspect/HexPaperTests.cs" />
