@@ -1,0 +1,27 @@
+{
+    "name": "WM.Domain.RoomGames",
+    "rootNamespace": "WitchMendokusai",
+    "references": [
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "VContainer",
+        "WM.Core",
+        "WM.Domain",
+        "WM.Foundation",
+        "WitchMendokusai.DomainSDK.RentDay",
+        "WitchMendokusai.DomainSDK.NoWork",
+        "WitchMendokusai.DomainSDK.Common"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "!WM_IDLE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

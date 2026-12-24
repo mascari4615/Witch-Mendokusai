@@ -6,6 +6,7 @@
         "WM.Domain",
         "WM.Domain.TowerDefense",
         "WM.Domain.AugmentDefense",
+        "WM.Domain.RoomGames",
         "VContainer"
     ],
     "includePlatforms": [],

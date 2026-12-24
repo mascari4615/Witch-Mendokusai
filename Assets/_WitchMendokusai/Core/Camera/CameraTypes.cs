@@ -25,6 +25,9 @@ namespace WitchMendokusai
 
 		// 증강 타워 디펜스. 안뜰 한 판을 비스듬히 내려다봄
 		AugmentDefense = 6,
+
+		// 방 놀이. 방 하나를 비스듬히 내려다봄
+		RoomGame = 7,
 	}
 
 	/// <summary>
@@ -45,6 +48,8 @@ namespace WitchMendokusai
 				GameMode.Arena => ContentCameraMode.Arena,
 				GameMode.TowerDefense => ContentCameraMode.TowerDefense,
 				GameMode.AugmentDefense => ContentCameraMode.AugmentDefense,
+				GameMode.RentDay => ContentCameraMode.RoomGame,
+				GameMode.NoWork => ContentCameraMode.RoomGame,
 				// 건설/지대/도로/발전소 = 본편 위에서 하는 작업이라 평소 시점 유지.
 				_ => ContentCameraMode.Normal,
 			};

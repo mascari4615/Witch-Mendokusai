@@ -33,6 +33,18 @@ MonoBehaviour:
     m_SerializedLabels:
     - MinigameEntrySO
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c0f62a2fa4842c5874e89fac24425d03
+    m_Address: MinigameEntrySO/3
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MinigameEntrySO
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d2a9371414772c6b171e31865741a38d
+    m_Address: MinigameEntrySO/4
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MinigameEntrySO
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 5a4d7636943b8d645af161ef05df63d6, type: 2}
   m_SchemaSet:

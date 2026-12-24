@@ -37,6 +37,7 @@
         "WitchMendokusai.DomainSDK.Tactics",
         "WM.Domain.TowerDefense",
         "WM.Domain.AugmentDefense",
+        "WM.Domain.RoomGames",
         "WM.App"
     ],
     "includePlatforms": [

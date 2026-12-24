@@ -111,7 +111,8 @@ namespace WitchMendokusai
 			|| CurrentContentMode == ContentCameraMode.FreeFly
 			|| CurrentContentMode == ContentCameraMode.Arena
 			|| CurrentContentMode == ContentCameraMode.TowerDefense
-			|| CurrentContentMode == ContentCameraMode.AugmentDefense;
+			|| CurrentContentMode == ContentCameraMode.AugmentDefense
+			|| CurrentContentMode == ContentCameraMode.RoomGame;
 
 		[Inject]
 		public void Construct(ISubscriber<PlayerSpawnedEvent> spawnedSubscriber, ISubscriber<PlayerDespawnedEvent> despawnedSubscriber, InputManager inputManager, GameModeManager gameModeManager)

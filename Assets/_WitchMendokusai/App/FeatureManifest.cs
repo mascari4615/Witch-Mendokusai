@@ -18,6 +18,7 @@ namespace WitchMendokusai
 		{
 			new TowerDefenseFeature(),
 			new AugmentDefenseFeature(),
+			new RoomGamesFeature(),
 			new ArenaFeature(),
 			new AlchemyMapFeature(),
 			new AchievementFeature(),

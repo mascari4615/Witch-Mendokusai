@@ -24,6 +24,12 @@ namespace WitchMendokusai
 
 		// 증강 타워 디펜스: 유닛을 사서 세우고 라운드마다 증강을 고르는 여섯 라운드 놀이
 		AugmentDefense = 7,
+
+		// 방 놀이: 월세 내는 날
+		RentDay = 8,
+
+		// 방 놀이: 오늘도 출근 안 함
+		NoWork = 9,
 	}
 
 	public class GameModeManager : MonoBehaviour
@@ -65,6 +71,8 @@ namespace WitchMendokusai
 		public bool IsTowerDefenseMode => CurrentMode == GameMode.TowerDefense;
 
 		public bool IsAugmentDefenseMode => CurrentMode == GameMode.AugmentDefense;
+
+		public bool IsRoomGameMode => CurrentMode == GameMode.RentDay || CurrentMode == GameMode.NoWork;
 
 		public void SetMode(GameMode newMode)
 		{

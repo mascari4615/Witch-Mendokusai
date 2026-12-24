@@ -81,6 +81,69 @@
     <type fullname="WitchMendokusai.AugmentDefenseUnitDefinition" preserve="all" />
     <type fullname="WitchMendokusai.AugmentDefenseTerrainDefinition" preserve="all" />
   </assembly>
+  <assembly fullname="WM.Domain.RoomGames" ignoreIfMissing="1">
+    <!-- 방 놀이 세이브 조각과 그림 목록 JSON DTO -->
+    <type fullname="WitchMendokusai.RoomGameSaveSlice" preserve="all" />
+    <type fullname="WitchMendokusai.RoomIconIndex" preserve="all" />
+    <type fullname="WitchMendokusai.RentDaySaveRecord" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkSaveRecord" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.RentDay" ignoreIfMissing="1">
+    <!-- 월세 내는 날의 규칙 자료와 하던 판 JSON DTO -->
+    <type fullname="WitchMendokusai.RentDayContent" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayRules" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayBattleRules" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayRoomSize" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayStartPiece" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayModeDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayItemDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayWeekDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayFoeDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayStyleDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayHouseDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayPiece" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayWaveFoe" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayTally" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayNote" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayLogEntry" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayRecordRow" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayRecord" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayRun" preserve="all" />
+    <type fullname="WitchMendokusai.RentDayRoom" preserve="all" />
+  </assembly>
+  <assembly fullname="WitchMendokusai.DomainSDK.NoWork" ignoreIfMissing="1">
+    <!-- 오늘도 출근 안 함의 규칙 자료와 하던 판 JSON DTO -->
+    <type fullname="WitchMendokusai.NoWorkContent" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkTheme" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkHouseDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkUpgradeDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkPerkDefinition" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkState" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkJob" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkParcel" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRoulette" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkHouseRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkShopRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkTapRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkFeverRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkAutoTapRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkJobRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkReleaseRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkOutcome" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRetryRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkParcelRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRouletteRules" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkSpot" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkPrize" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkLines" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkTexts" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkFormatTexts" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkNumberUnit" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRoomTexts" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRoomThing" preserve="all" />
+    <type fullname="WitchMendokusai.NoWorkRoomPose" preserve="all" />
+  </assembly>
   <assembly fullname="WitchMendokusai.DomainSDK.Aspect" ignoreIfMissing="1">
     <!-- 성질 놀이 자료와 두루마리 세이브 JSON DTO -->
     <type fullname="WitchMendokusai.DomainSDK.Aspect.AspectPuzzleBook" preserve="all" />

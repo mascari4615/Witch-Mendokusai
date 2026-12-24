@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc5d8afef759c7fe7f4fc17940877a80, type: 3}
+  m_Name: RoomGameSettings
+  m_EditorClassIdentifier: WM.Domain.RoomGames::WitchMendokusai.RoomGameSettings
+  <RentDayContent>k__BackingField: {fileID: 4900000, guid: 6a138b3384e9b21fc56b0214dea235e0, type: 3}
+  <NoWorkContent>k__BackingField: {fileID: 4900000, guid: f7ae23ebaf218ea381f42bb6a01f84f8, type: 3}
+  <Models>k__BackingField: {fileID: 4900000, guid: 79bccefb23431be0a6a1ffd6e6283db6, type: 3}
+  <IconSheet>k__BackingField: {fileID: 2800000, guid: 6247fe166ebeb2b132266dbfbd59e854, type: 3}
+  <IconIndex>k__BackingField: {fileID: 4900000, guid: b0be86c8cf39b25cee3687b34649fbd2, type: 3}
+  <Solid>k__BackingField: {fileID: 2100000, guid: 52a3fe02ad04ea31bba442c162230fba, type: 2}
+  <Glass>k__BackingField: {fileID: 2100000, guid: 04378a9763c6be6d4103e31f4ba5b8c1, type: 2}
+  <Plain>k__BackingField: {fileID: 2100000, guid: 0af456d94e40b0d6939a033036695dc2, type: 2}
+  <Overlay>k__BackingField: {fileID: 2100000, guid: c25f003924613d3a4af3eb5e3bff3679, type: 2}
+  <Bar>k__BackingField: {fileID: 2100000, guid: e140516690b3412085c30f3947bd6015, type: 2}
+  <CommonStyle>k__BackingField: {fileID: 7433441132597879392, guid: d1c826b46ae496e271b83d7b748ee619, type: 3}
+  <RentDayStyle>k__BackingField: {fileID: 7433441132597879392, guid: 91ed73c1e1f04e658343dfbf83b77dee, type: 3}
+  <NoWorkStyle>k__BackingField: {fileID: 7433441132597879392, guid: 1ea8e8153176da8fef01be7e5febdc89, type: 3}
+  <NoWorkFraming>k__BackingField:
+    <Focus>k__BackingField: {x: 0, y: 1.7, z: 0}
+    <WideSpan>k__BackingField: 11
+    <TallWidth>k__BackingField: 14.6
+    <TallSpan>k__BackingField: 11
+    <WideShift>k__BackingField: {x: 0, y: -0.03}
+    <TallShift>k__BackingField: {x: 0, y: -0.22}

@@ -274,6 +274,7 @@ namespace WitchMendokusai
 				// 씬 의존 — BindSceneDependencies 에서 gameModeManager 파생으로 교체 (IsSpectating 대칭, TASK-WM-194).
 				{ GameConditionType.IsTowerDefenseMode, () => false },
 				{ GameConditionType.IsAugmentDefenseMode, () => false },
+				{ GameConditionType.IsRoomGameMode, () => false },
 			};
 		}
 
@@ -291,6 +292,7 @@ namespace WitchMendokusai
 			// TASK-WM-194 — TD 모드 파생 (IsSpectating 동형). 명령형 setter 0.
 			gameConditionActions[GameConditionType.IsTowerDefenseMode] = () => gameModeManager.IsTowerDefenseMode;
 			gameConditionActions[GameConditionType.IsAugmentDefenseMode] = () => gameModeManager.IsAugmentDefenseMode;
+			gameConditionActions[GameConditionType.IsRoomGameMode] = () => gameModeManager.IsRoomGameMode;
 		}
 
 		private bool IsPlayerCasting()

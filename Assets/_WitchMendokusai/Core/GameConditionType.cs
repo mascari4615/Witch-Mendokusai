@@ -35,5 +35,8 @@ namespace WitchMendokusai
 
 		// 증강 타워 디펜스 중. 걸어 다니는 인물이 없어 이동과 시점 축을 막음 (IsTowerDefenseMode 와 같은 꼴)
 		IsAugmentDefenseMode = 1 << 14,
+
+		// 방 놀이 중 (월세 내는 날, 오늘도 출근 안 함). 걸어 다니는 인물이 없어 이동과 시점 축을 막음
+		IsRoomGameMode = 1 << 15,
 	}
 }

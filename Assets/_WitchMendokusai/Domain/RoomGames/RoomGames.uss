@@ -1,0 +1,160 @@
+/* 방 놀이 둘이 같이 쓰는 모양. 이름은 RoomHudKit 과 RoomLabels 가 붙임. 패널 기준 1200 x 675 (16:9) */
+.rg-hud, .rg-dialog {
+    --rg-ink: rgb(243, 247, 244);
+    --rg-dim: rgb(180, 204, 204);
+    --rg-deep: rgb(11, 34, 40);
+    --rg-edge: rgb(6, 23, 27);
+    --rg-panel: rgba(13, 34, 41, 0.92);
+    --rg-line: rgb(44, 90, 99);
+    --rg-button: rgb(28, 70, 80);
+    --rg-button-hover: rgb(38, 96, 108);
+    --rg-button-dark: rgb(16, 49, 58);
+    --rg-button-edge: rgb(10, 29, 34);
+    --rg-paper: rgb(243, 234, 210);
+    --rg-paper-hover: rgb(255, 250, 240);
+    --rg-paper-ink: rgb(47, 36, 28);
+    --rg-paper-dim: rgb(107, 91, 75);
+    --rg-paper-edge: rgb(168, 154, 120);
+    --rg-hot: rgb(255, 127, 142);
+    --rg-gold: rgb(255, 224, 138);
+    --rg-good: rgb(127, 224, 168);
+    --rg-go: rgb(194, 58, 78);
+    --rg-go-hover: rgb(216, 72, 93);
+    --rg-go-edge: rgb(109, 21, 40);
+}
+
+.rg-hud {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+/* 방을 누르고 끄는 바닥판. 다른 화면 조각보다 아래 */
+.rg-field {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.rg-text {
+    margin: 0;
+    padding: 0;
+    color: var(--rg-ink);
+    font-size: 15px;
+    white-space: normal;
+}
+
+.rg-image {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.rg-labels {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+/* 크기 0 인 점. 글이 그 점을 가운데로 놓임 */
+.rg-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.rg-label__text {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 19px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(12, 26, 31);
+    text-shadow: 0 2px 2px rgb(12, 26, 31);
+}
+
+.rg-label--floating > .rg-label__text {
+    font-size: 20px;
+    color: rgb(191, 245, 234);
+}
+
+.rg-label__text--mid { color: rgb(255, 224, 138); font-size: 23px; }
+.rg-label__text--hot { color: rgb(255, 154, 166); font-size: 28px; }
+.rg-label__text--bad { color: rgb(167, 180, 184); }
+.rg-label__text--gold { color: rgb(255, 224, 138); font-size: 24px; }
+.rg-label__text--big { color: rgb(255, 154, 166); font-size: 32px; }
+.rg-label__text--jack { color: rgb(255, 224, 138); font-size: 54px; }
+
+.rg-label--floating > .rg-label__text--hot { color: rgb(255, 127, 142); }
+.rg-label--floating > .rg-label__text--bad { color: rgb(167, 180, 184); }
+.rg-label--floating > .rg-label__text--gold { color: rgb(255, 224, 138); font-size: 24px; }
+.rg-label--floating > .rg-label__text--hot { font-size: 28px; }
+.rg-label--floating > .rg-label__text--big { color: rgb(255, 154, 166); font-size: 32px; }
+.rg-label--floating > .rg-label__text--jack { color: rgb(255, 224, 138); font-size: 54px; }
+
+.rg-button {
+    margin: 0;
+    padding: 6px 12px;
+    min-height: 38px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--rg-button);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: var(--rg-button-edge);
+    border-radius: 0;
+}
+
+.rg-button:hover {
+    background-color: var(--rg-button-hover);
+}
+
+.rg-button:active {
+    translate: 0 2px;
+}
+
+.rg-button:disabled {
+    opacity: 0.45;
+}
+
+.rg-button__label {
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.rg-scroll .unity-scroller--vertical {
+    width: 8px;
+}
+
+.rg-scroll .unity-scroller--vertical .unity-scroller__low-button,
+.rg-scroll .unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.rg-scroll .unity-scroller--vertical .unity-scroller__slider {
+    margin: 0;
+}
+
+.rg-scroll .unity-base-slider__tracker {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-width: 0;
+}
+
+.rg-scroll .unity-base-slider__dragger {
+    background-color: var(--rg-line);
+    border-width: 0;
+    border-radius: 0;
+    width: 8px;
+    left: 0;
+}
