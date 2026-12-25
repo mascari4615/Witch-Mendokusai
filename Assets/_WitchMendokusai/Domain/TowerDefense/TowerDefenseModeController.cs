@@ -187,6 +187,9 @@ namespace WitchMendokusai
 
 			// 지금 설치 대기인지 — 클릭 한 번의 뜻이 여기서 갈리므로 매 프레임 화면에 박는다.
 			hud?.SetArmed(placement.IsArmed, DescribeSelectedSlot());
+
+			if (OverheadContentCameraController.TryGet(ContentCameraMode.TowerDefense, out OverheadContentCameraController overhead))
+				overhead.IsInputHeld = (hud != null && hud.IsCovered) || IsResearchOpen;
 		}
 
 		/// <summary>

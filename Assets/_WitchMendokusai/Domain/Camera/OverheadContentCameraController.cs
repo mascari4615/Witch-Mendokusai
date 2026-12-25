@@ -151,6 +151,9 @@ namespace WitchMendokusai
 			transform.SetPositionAndRotation(focus - (rotation * Vector3.forward * height), rotation);
 		}
 
+		/// <summary> 전장을 덮는 화면이 열린 동안 시점 고정. 메뉴를 고르는 방향키가 뒤쪽 시점까지 옮기지 않게 </summary>
+		public bool IsInputHeld { get; set; }
+
 		protected override void Drive()
 		{
 			if (rig.IsInitialized == false)
@@ -161,6 +164,9 @@ namespace WitchMendokusai
 				ApplyOverride();
 				return;
 			}
+
+			if (IsInputHeld)
+				return;
 
 			OverheadCameraRig.DriveInput input = new()
 			{
