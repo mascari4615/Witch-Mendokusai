@@ -9,6 +9,10 @@
 // _OutlineDepthOffset pushes the hull away from the camera in meters, so shallow steps (nose, frills) draw no line over the surface
 // while the silhouette keeps it.
 // Vertex color (keyword _VERTEXCOLOR) multiplies the base color by the mesh color, for flat-colored parts such as face strokes that carry no texture.
+// _LightBound 1 is for characters: scene light only moves the tone between _ToneFloor and _ToneCeiling and tints it by _StageTint,
+// so a character stays readable in any stage. 0 multiplies the scene light as is (monsters, native content).
+// A bound character takes shadows as one soft amount over the body (WMBodyShadow), so window frames and its own hair never cut across the face.
+// _BackRimStrength lights the silhouette while the sun is behind the character. Only with _LightBound.
 Shader "WM/Toon Surface"
 {
     Properties
@@ -21,6 +25,12 @@ Shader "WM/Toon Surface"
         _ShadeRichness ("Shade color richness", Range(0, 1)) = 0
         _LightStrength ("Light strength", Range(0, 2)) = 0.9
         _AmbientStrength ("Ambient strength", Range(0, 2)) = 0.4
+        [ToggleUI] _LightBound ("Bound brightness (characters)", Float) = 0
+        _ToneFloor ("Tone floor (dark scene)", Range(0, 1)) = 0.4
+        _ToneCeiling ("Tone ceiling (bright scene)", Range(0, 1)) = 0.8
+        _ToneReference ("Scene light that reaches the ceiling", Range(0.05, 2)) = 0.75
+        _StageTint ("Scene light color amount", Range(0, 1)) = 0.2
+        _BackRimStrength ("Back light rim strength", Range(0, 1)) = 0
         _RimStrength ("Rim strength", Range(0, 1)) = 0.0
         _RimPower ("Rim power", Range(0.5, 8)) = 3
         _BandStrength ("Band highlight strength", Range(0, 1)) = 0
@@ -45,7 +55,7 @@ Shader "WM/Toon Surface"
 
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry+400" }
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -78,6 +88,12 @@ Shader "WM/Toon Surface"
             half _OutlineFarDistance;
             half _OutlineDepthOffset;
             float _WM_AvatarFade;
+            half _LightBound;
+            half _ToneFloor;
+            half _ToneCeiling;
+            half _ToneReference;
+            half _StageTint;
+            half _BackRimStrength;
         CBUFFER_END
 
         struct Attributes
@@ -97,6 +113,7 @@ Shader "WM/Toon Surface"
             float3 positionWS : TEXCOORD2;
             half4 color : COLOR;
             float fogFactor : TEXCOORD3;
+            half bodyShadow : TEXCOORD4;
         };
         ENDHLSL
 
@@ -108,6 +125,13 @@ Shader "WM/Toon Surface"
             ZWrite [_ZWrite]
             Cull [_Cull]
 
+            // 몸 표시 비트. 바닥 투영 (GroundProjection.hlsl) 이 이 자리를 건너뜀
+            Stencil
+            {
+                Ref 128
+                WriteMask 128
+                Pass Replace
+            }
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -126,6 +150,7 @@ Shader "WM/Toon Surface"
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.color = input.color;
                 output.fogFactor = ComputeFogFactor(position.positionCS.z);
+                output.bodyShadow = _LightBound > 0.5h ? WMBodyShadow(position.positionWS) : 1.0h;
                 return output;
             }
 
@@ -141,16 +166,23 @@ Shader "WM/Toon Surface"
                 WMAvatarFadeClip(_WM_AvatarFade, input.positionCS.xy);
                 float3 normal = normalize(input.normalWS);
                 normal = isFrontFace ? normal : -normal;
-                Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                Light light = WMToonMainLight(input.positionWS, input.bodyShadow, _LightBound);
+                WMToneRange range = { _LightBound, _ToneFloor, _ToneCeiling, _ToneReference, _StageTint };
+                half3 toneLight = WMToneLight(normal, light, _LightStrength, _AmbientStrength, range);
                 half lit;
-                half3 color = WMToonLight(base.rgb, normal, light, _ShadowColor.rgb, _ShadowExtend, _ShadeSoftness, _ShadeRichness, _LightStrength, _AmbientStrength, lit);
+                half3 color = WMToonLight(base.rgb, normal, light, _ShadowColor.rgb, _ShadowExtend, _ShadeSoftness, _ShadeRichness, toneLight, lit);
                 half3 view = normalize(GetWorldSpaceViewDir(input.positionWS));
                 half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength * lit;
-                color += rim * light.color;
+                // Bounded characters take their highlights from the bounded light, and only into the room left below white.
+                bool isBound = _LightBound > 0.5h;
+                half3 highlight = isBound ? toneLight : light.color;
+                if (isBound)
+                    rim += WMBackRim(normal, view, light.direction, _RimPower) * _BackRimStrength;
+                color += rim * highlight * (isBound ? saturate(1.0h - color) : half3(1, 1, 1));
                 // A soft band across the surface at a fixed height of the view-space normal, the ring seen on shiny hair.
                 half viewHeight = mul((float3x3)UNITY_MATRIX_V, normal).y;
                 half band = 1.0h - smoothstep(0.0h, _BandWidth, abs(viewHeight - _BandHeight));
-                color += band * _BandStrength * lit * lerp(base.rgb, half3(1, 1, 1), 0.6h) * light.color;
+                color += band * _BandStrength * lit * lerp(base.rgb, half3(1, 1, 1), 0.6h) * highlight * (isBound ? saturate(1.0h - color) : half3(1, 1, 1));
                 color = MixFog(color, input.fogFactor);
                 return half4(color, base.a);
             }
@@ -165,6 +197,13 @@ Shader "WM/Toon Surface"
             Cull Front
             ZWrite On
 
+            // 몸 표시 비트. 바닥 투영 (GroundProjection.hlsl) 이 이 자리를 건너뜀
+            Stencil
+            {
+                Ref 128
+                WriteMask 128
+                Pass Replace
+            }
             HLSLPROGRAM
             #pragma vertex vertOutline
             #pragma fragment fragOutline
@@ -198,6 +237,7 @@ Shader "WM/Toon Surface"
                 output.normalWS = normalWS;
                 output.positionWS = 0;
                 output.color = 1;
+                output.bodyShadow = 1;
                 output.fogFactor = ComputeFogFactor(clip.z);
                 return output;
             }

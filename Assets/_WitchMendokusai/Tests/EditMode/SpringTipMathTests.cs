@@ -19,6 +19,21 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void A_sudden_stop_never_swings_a_bone_past_the_angle_limit()
+		{
+			Vector3 tip = Vector3.down;
+			Vector3 velocity = Vector3.zero;
+			for (int frame = 0; frame < 60; frame++)
+			{
+				// 옆으로 6 m/s 로 가다 30 프레임째에 멈춤
+				Vector3 pivot = Vector3.right * (Mathf.Min(frame, 30) * 0.1f);
+				SpringTipMath.Step(pivot, 1f, pivot + Vector3.down, ref tip, ref velocity, 60f, 6f, Vector3.zero, 1f / 60f, 20f);
+				Assert.That(Vector3.Angle(Vector3.down, tip - pivot), Is.LessThanOrEqualTo(20.1f));
+				Assert.That(Vector3.Distance(pivot, tip), Is.EqualTo(1f).Within(0.001f));
+			}
+		}
+
+		[Test]
 		public void Tip_stays_at_the_bone_length_from_the_pivot()
 		{
 			Vector3 tip = Vector3.up;

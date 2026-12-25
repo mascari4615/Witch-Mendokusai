@@ -69,19 +69,23 @@ namespace WitchMendokusai
 			if (bodyRenderer != null)
 				bodyRenderer.enabled = visible;
 
-			// 표현을 정하기 전에 1인칭 알림이 먼저 올 수 있음. 그때는 ApplyAvatarOnce 가 이 값을 이어 받음
+			// 표현을 정하기 전에 1인칭 알림이 먼저 올 수 있음. 그때는 ApplyDollAvatar 가 이 값을 이어 받음
 			avatar?.SetSelfVisible(visible);
 		}
 
-		// 표현 (3D 모델 또는 2D 그림) 은 처음 Init 될 때 고르고, 설정이 바뀌면 (HandleAvatarSettingsChanged) 그 자리에서 다시 고름
+		// 표현 (3D 모델 또는 2D 그림) 은 처음 Init 될 때 고르고, 인형이나 설정이 바뀌면 (HandleAvatarSettingsChanged) 그 자리에서 다시 고름
 		private bool isAvatarApplied;
 		private bool isSelfVisible = true;
 		private PlayerAvatar avatar;
 
-		private void ApplyAvatarOnce()
+		private void ApplyDollAvatar()
 		{
 			if (isAvatarApplied)
+			{
+				// 인형을 바꾸면 3D 몸도 바뀜
+				HandleAvatarSettingsChanged();
 				return;
+			}
 			isAvatarApplied = true;
 			// 투기장 인형도 이 껍데기를 쓰지만 PlayerRotation 이 없고 표현이 프리팹에 고정. 몸 색 합성만 프리팹의 메시로 묶음
 			if (TryGetComponent(out PlayerRotation rotation) == false)
@@ -94,17 +98,19 @@ namespace WitchMendokusai
 			ApplyAvatar();
 		}
 
-		// 지금 설정 (표현과 고른 모델) 대로 입힘. 이미 그 모습이면 아무것도 안 함
+		// 지금 인형과 설정 (표현과 고른 모델) 대로 입힘. 이미 그 모습이면 아무것도 안 함
 		private void ApplyAvatar()
 		{
 			bool use3D = PlayerAvatarSettings.Use3D;
-			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsEnabled(DevFeature.PlayerModels), PlayerAvatarSettings.ModelId);
+			PlayerAvatarModels.Entry model = PlayerAvatarModels.Load().Resolve(DevContent.IsEnabled(DevFeature.PlayerModels), PlayerAvatarSettings.ModelId, UnitData is Doll doll ? doll.AvatarModelId : string.Empty);
 			if (avatar.IsShowing(use3D, model))
 				return;
 			avatar.Apply(use3D, model);
 			avatar.SetSelfVisible(isSelfVisible);
 			GetComponentInChildren<DollAnimator>(true).ShowRepresentation(use3D, avatar.ModelAnimator);
 			BindBodyColors();
+			if (hasFormTint == false)
+				ApplyBodyTint();
 			OnAvatarApplied();
 		}
 
@@ -129,7 +135,7 @@ namespace WitchMendokusai
 			base.Init(unitData);
 
 			// 갈아 끼운 모델도 아래 몸 물들임에 들어가도록 먼저
-			ApplyAvatarOnce();
+			ApplyDollAvatar();
 			headRenderer.sprite = UnitData.Sprites[0];
 			bodyRenderer.sprite = UnitData.Sprites[1];
 			ApplyBodyTint();
@@ -145,8 +151,17 @@ namespace WitchMendokusai
 			});
 		}
 
-		// 모델 공유, 인형별 차이는 재질 색 값만
-		private void ApplyBodyTint() => ApplyTint(UnitData is Doll doll ? doll.BodyTint : Color.white);
+		// 변신 색이 입혀져 있는지. 모델을 갈아 끼워도 변신 색을 인형 색으로 덮지 않게
+		private bool hasFormTint;
+
+		/* 모델을 같이 쓰는 인형은 재질 색 값으로만 구분. 자기 색 텍스처가 있는 모델 (TakesDollTint 꺼짐) 은 원색 그대로.
+		   투기장 인형 (avatar 없음) 은 프리팹의 공용 몸이라 늘 받음 */
+		private void ApplyBodyTint()
+		{
+			hasFormTint = false;
+			bool takesTint = avatar == null || avatar.TakesDollTint;
+			ApplyTint(takesTint && UnitData is Doll doll ? doll.BodyTint : Color.white);
+		}
 
 		// 머리 그림. 모자 (HomesteadCostumeDresser) 가 붙는 자리
 		public SpriteRenderer HeadSprite => headRenderer;
@@ -159,7 +174,11 @@ namespace WitchMendokusai
 		}
 
 		// 판 중 형태 (변신) 의 몸 색. 다음 판 Init 이 인형 기본 색으로 되돌림
-		public void ApplyFormTint(Color tint) => ApplyTint(tint);
+		public void ApplyFormTint(Color tint)
+		{
+			hasFormTint = true;
+			ApplyTint(tint);
+		}
 
 		// 모델 재질 색은 몸 색 합성기 (PlayerBodyColors) 가 상태이상, 번쩍임과 같이 합쳐 씀
 		private void ApplyTint(Color tint) => bodyColors.SetFormTint(tint);

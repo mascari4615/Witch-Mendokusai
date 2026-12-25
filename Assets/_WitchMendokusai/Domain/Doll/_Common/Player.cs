@@ -39,6 +39,8 @@ namespace WitchMendokusai
 		public AimSource AimSource { get; private set; }
 		// AimPos 가 실제로 맞은 곳이거나 대상 위치인지. 거짓이면 허공이라 먼 지점으로 대체한 값
 		public bool IsAimOnSurface { get; private set; }
+		// 지금 조준한 적. 없으면 null. 날아가는 탄이 움직이는 적을 따라갈 때 씀
+		public Transform AimTarget { get; private set; }
 		public bool IsAutoAim { get; private set; }
 		public Transform NearestTarget { get; private set; }
 
@@ -154,7 +156,8 @@ namespace WitchMendokusai
 			AimPos = aimResult.Position;
 			AimSource = aimResult.Source;
 			IsAimOnSurface = aimResult.OnSurface;
-			AimDirection = aim.CalcAimDirection(AimPos);
+			AimTarget = aimResult.Target;
+			AimDirection = aim.CalcAimDirection(aimResult.Foot);
 			NearestTarget = nearestTarget != null ? nearestTarget.transform : null;
 
 			CalcMoveDirection();

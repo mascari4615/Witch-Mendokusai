@@ -38,4 +38,6 @@ MonoBehaviour:
   <DefaultEquipments>k__BackingField:
   - {fileID: 11400000, guid: 16c3f6495ee810747993a8bb3009abdd, type: 2}
   - {fileID: 11400000, guid: 05b66b7e3e537374499928dd3cb9c8ad, type: 2}
+  <AvatarModelId>k__BackingField: ring_chibi
   <BodyTint>k__BackingField: {r: 1, g: 0.82, b: 0.82, a: 1}
+  <Illustration>k__BackingField: {fileID: 21300000, guid: 9250b358fd8c4573b7db8f26c00eb99f, type: 3}

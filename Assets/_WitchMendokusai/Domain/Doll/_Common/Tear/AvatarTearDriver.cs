@@ -23,6 +23,7 @@ namespace WitchMendokusai
 
 		private TearTimeline tearTimeline;
 		private TearPropertyWriter writer;
+		private MaterialPropertyBlock bodyBlock;
 		private readonly TearFrame frame = new();
 		private bool isCrying;
 		private float cryingSince;
@@ -38,6 +39,7 @@ namespace WitchMendokusai
 			data.Validate();
 			tearTimeline = new TearTimeline(data.PathLength, data.Gravity, timeline);
 			writer = new TearPropertyWriter(data, timeline.Amount, tearTimeline.BaseRadius);
+			bodyBlock = new MaterialPropertyBlock();
 			tearRenderer.enabled = false;
 			isInitialized = true;
 		}
@@ -67,7 +69,7 @@ namespace WitchMendokusai
 		public void Show(float tearSeconds)
 		{
 			tearTimeline.Evaluate(tearSeconds, frame);
-			writer.Write(tearRenderer, frame, tearSeconds, face.Blink);
+			writer.Write(tearRenderer, frame, tearSeconds, face.Blink, AvatarCameraFade.Read(bodyRenderer, bodyBlock));
 		}
 
 		/// <summary> 한 바퀴 길이 (초). 화면 확인이 고를 시각의 기준 </summary>

@@ -95,12 +95,14 @@ namespace WitchMendokusai
 			face.SetBaseExpression(deadExpression);
 		}
 
-		// 부활: 체력이 다시 차면 사망 자세를 풀고 평소 표정으로
+		// 부활, 판을 마치고 돌아옴, 다시 도전: 체력이 다시 차면 사망 자세를 풀고 평소 표정으로
 		private void HandleHealthChanged(int current, int max)
 		{
 			if (isDead == false || current <= 0)
 				return;
 			isDead = false;
+			// 죽기 직전에 쌓인 피격 트리거가 남아 있으면 일어나자마자 움찔함
+			animator.ResetTrigger(hitTrigger);
 			animator.SetBool(deadBool, false);
 			face.CancelFlash();
 			face.SetBaseExpression(AvatarExpression.Neutral);

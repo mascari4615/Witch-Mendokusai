@@ -52,6 +52,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 1
   useAutoAim: 0
+  staysLevel: 1
 --- !u!114 &5976393549530359583
 MonoBehaviour:
   m_ObjectHideFlags: 0

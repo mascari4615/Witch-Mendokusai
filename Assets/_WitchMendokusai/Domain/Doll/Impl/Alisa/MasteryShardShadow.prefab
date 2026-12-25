@@ -125,7 +125,6 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   groundGlowSize: 1.1
-  groundLift: 0.03
   ringLayerStep: 0.004
   sparkleMaterial: {fileID: 2100000, guid: 71f4610add8947d8a4cab05975cba519, type: 2}
   sparkleRays:

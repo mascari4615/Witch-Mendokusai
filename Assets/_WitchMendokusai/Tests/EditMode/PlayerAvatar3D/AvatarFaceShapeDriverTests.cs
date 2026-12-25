@@ -55,6 +55,24 @@ namespace WitchMendokusai.Tests
 			Assert.That(driver.IsAtRest, Is.True);
 		}
 
+		// 부품은 꺼진 채 시작해 몸의 렌더러 목록에 없음. 카메라가 가까워 몸이 비면 얼굴만 떠 있던 일
+		[Test]
+		public void Face_parts_follow_the_camera_fade_of_the_body()
+		{
+			MaterialPropertyBlock block = new();
+			AvatarCameraFade.Set(block, 0.75f);
+			Material material = new(Shader.Find("WM/Avatar Face Part"));
+			body.sharedMaterial = material;
+			body.SetPropertyBlock(block, 0);
+			driver.Show(AvatarExpression.Neutral, 0f);
+			foreach (SkinnedMeshRenderer part in new[] { lid, eyeball })
+			{
+				part.GetPropertyBlock(block);
+				Assert.That(block.GetFloat("_WM_AvatarFade"), Is.EqualTo(0.75f).Within(1e-4f), part.name);
+			}
+			Object.DestroyImmediate(material);
+		}
+
 		[TearDown]
 		public void TearDown()
 		{
@@ -134,6 +152,25 @@ namespace WitchMendokusai.Tests
 			driver.Tick(later + 0.07f, 0.07f);
 			Assert.That(Weight(lid, "blink"), Is.GreaterThan(50f));
 			Assert.That(driver.Blink, Is.EqualTo(Weight(lid, "blink") / 100f).Within(1e-4f), "눈꺼풀에 붙는 것이 읽는 값은 메시에 쓴 값");
+		}
+
+		// 이미 감은 눈 (> <) 을 또 감기면 선이 찢어짐
+		[Test]
+		public void An_expression_with_closed_eyes_does_not_blink()
+		{
+			SerializedObject serialized = new(driver);
+			SerializedProperty closed = serialized.FindProperty("closedEyeExpressions");
+			closed.arraySize = 1;
+			closed.GetArrayElementAtIndex(0).intValue = (int)AvatarExpression.Sad;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			driver.SetBaseExpression(AvatarExpression.Sad);
+			float later = Time.time + 60f;
+			driver.Tick(later, 1f);
+			driver.Tick(later + 0.07f, 0.07f);
+			Assert.That(Weight(lid, "sad"), Is.EqualTo(100f).Within(1e-4f));
+			Assert.That(Weight(lid, "blink"), Is.EqualTo(0f));
+			Assert.That(Weight(lid, "blink@sad"), Is.EqualTo(0f));
+			Assert.That(driver.Blink, Is.EqualTo(0f));
 		}
 
 		[Test]

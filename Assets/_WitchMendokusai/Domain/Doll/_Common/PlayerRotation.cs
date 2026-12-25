@@ -13,7 +13,7 @@ namespace WitchMendokusai
 		[SerializeField] private Transform spriteRoot;
 
 		[Header("전투 시야 몸 방향")]
-		[Tooltip("공격 입력이나 스킬 사용 뒤 이 시간 (초) 동안 3D 모델이 카메라 방향을 바라봄. 어깨 너머 전투 시야일 때만, 달리는 중에는 이동 방향")]
+		[Tooltip("공격 입력이나 스킬 사용 뒤 이 시간 (초) 동안 3D 모델이 카메라 방향을 바라봄. 어깨 너머 전투 시야일 때만. 달리는 중에도 같고, 다리는 AvatarAimLegs 가 이동 방향을 따르게 함")]
 		[SerializeField, Min(0f)] private float aimHoldSeconds = 2.5f;
 		[Tooltip("조준 중 카메라 방향으로 도는 시정수 (초). 평소 이동 방향으로 도는 시정수는 위 rotateSmoothTime")]
 		[SerializeField, Min(0.01f)] private float aimTurnSmoothTime = 0.25f;
@@ -51,8 +51,21 @@ namespace WitchMendokusai
 				cameraManager.NotifyCombatAction();
 		}
 
+		/// <summary> 3D 모델을 이 방향 (월드) 으로 바로 돌림. 남은 조준 시간은 끝냄. 대화 상대를 볼 때 </summary>
+		public void FaceDirection(Vector3 direction)
+		{
+			direction.y = 0f;
+			if (direction.sqrMagnitude < 0.0001f)
+				return;
+			aimUntilTime = float.NegativeInfinity;
+			facing = Quaternion.LookRotation(direction, Vector3.up);
+		}
+
 		/// <summary> 3D 모델 또는 2D 그림 중 어느 표현인지와 모델 자리. PlayerObject 가 처음 Init 될 때 Apply </summary>
 		public PlayerAvatar Avatar { get; private set; }
+
+		/// <summary> 몸이 이동 방향 대신 카메라 방향을 보는 중 (전투 시야의 조준 시간). 다리를 이동 방향으로 트는 쪽이 읽음 </summary>
+		public bool IsBodyAiming { get; private set; }
 
 		[Inject]
 		public void Construct(PlayerProvider playerProvider)
@@ -99,6 +112,7 @@ namespace WitchMendokusai
 
 		private void RotateMesh()
 		{
+			IsBodyAiming = false;
 			// 2D 표현이면 돌릴 3D 모델이 없음
 			Transform modelPivot = Avatar.ModelPivot;
 			if (modelPivot == null)
@@ -134,6 +148,7 @@ namespace WitchMendokusai
 			float turnSmoothTime = rotateSmoothTime;
 			if (IsAimingAtCamera(out Vector3 cameraDirection))
 			{
+				IsBodyAiming = true;
 				faceDirection = cameraDirection;
 				turnSmoothTime = aimTurnSmoothTime;
 			}
@@ -148,15 +163,13 @@ namespace WitchMendokusai
 			modelPivot.rotation = facing.Value;
 		}
 
-		// 어깨 너머 전투 시야가 켜져 있고, 조준 시간 안이고, 달리는 중이 아닐 때
+		// 어깨 너머 전투 시야가 켜져 있고 조준 시간 안일 때. 달리는 중에도 쏘는 쪽을 봄
 		private bool IsAimingAtCamera(out Vector3 cameraDirection)
 		{
 			cameraDirection = Vector3.zero;
 			if (Time.time > aimUntilTime)
 				return false;
 			if (CameraManager.TryGetExistingInstance(out CameraManager cameraManager) == false || cameraManager.IsShoulderViewActive == false)
-				return false;
-			if (playerProvider.CurrentObject.UnitStat[UnitStatType.IS_SPRINTING] > 0)
 				return false;
 			cameraDirection = cameraManager.FlatYawRotation * Vector3.forward;
 			return true;

@@ -16,6 +16,7 @@ MonoBehaviour:
   - DisplayName: "\uBE5B"
     Threshold: 6
     Color: {r: 1, g: 0.93, b: 0.55, a: 1}
+    HudColor: {r: 1, g: 0.85098, b: 0.36863, a: 1}
     PickupStat: 500
     PickupAmount: 2
     PickupCap: 24
@@ -25,6 +26,7 @@ MonoBehaviour:
   - DisplayName: "\uADF8\uB9BC\uC790"
     Threshold: 6
     Color: {r: 0.3, g: 0.34, b: 1, a: 1}
+    HudColor: {r: 0.64314, g: 0.47843, b: 1, a: 1}
     PickupStat: 400
     PickupAmount: 2
     PickupCap: 16

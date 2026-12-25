@@ -33,7 +33,7 @@ namespace WitchMendokusai.Tests
 		public void Every_character_follows_the_naming_rule_and_has_its_rig_prefab()
 		{
 			Assert.That(AvatarFaceCharacters.All.Select(character => character.Id), Is.Unique);
-			Assert.That(AvatarFaceCharacters.All.Select(character => character.Id), Is.EquivalentTo(new[] { "ring", "yon", "alisa", "timeto" }));
+			Assert.That(AvatarFaceCharacters.All.Select(character => character.Id), Is.EquivalentTo(new[] { "ring", "yon", "alisa", "timeto", "rabbit", "island", "fourth", "jeogori" }));
 			foreach (AvatarFaceCharacter character in AvatarFaceCharacters.All)
 			{
 				string pascal = char.ToUpper(character.Id[0]) + character.Id.Substring(1);

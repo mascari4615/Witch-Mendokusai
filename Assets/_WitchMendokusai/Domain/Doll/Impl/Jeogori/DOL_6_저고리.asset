@@ -38,4 +38,5 @@ MonoBehaviour:
   <DefaultEquipments>k__BackingField:
   - {fileID: 11400000, guid: 40a0b725d20447c4d98e6c7701eeb803, type: 2}
   - {fileID: 11400000, guid: 6946b32a8ae833c47987aa460c056e45, type: 2}
+  <AvatarModelId>k__BackingField: jeogori_chibi
   <BodyTint>k__BackingField: {r: 1, g: 0.93, b: 0.68, a: 1}

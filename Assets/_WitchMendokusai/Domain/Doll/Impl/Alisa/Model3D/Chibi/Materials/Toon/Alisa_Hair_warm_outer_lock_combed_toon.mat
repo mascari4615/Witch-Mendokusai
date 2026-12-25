@@ -31,12 +31,14 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _AmbientStrength: 0.55
+    - _BackRimStrength: 0.6
     - _BandHeight: 0.35
     - _BandStrength: 0.5
     - _BandWidth: 0.12
     - _Cull: 2
     - _Cutoff: 0.5
     - _DstBlend: 0
+    - _LightBound: 1
     - _LightStrength: 0.95
     - _OutlineDepthOffset: 0
     - _OutlineFarDistance: 6
@@ -46,16 +48,20 @@ Material:
     - _RimPower: 3
     - _RimStrength: 0.12
     - _ShadeRichness: 0.4
-    - _ShadeSoftness: 0.05
+    - _ShadeSoftness: 0.2
     - _ShadowExtend: 0.5
     - _SrcBlend: 1
+    - _StageTint: 0.4
     - _Surface: 0
+    - _ToneCeiling: 0.9
+    - _ToneFloor: 0.4
+    - _ToneReference: 0.75
     - _VertexColor: 0
     - _WM_AvatarFade: 0
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.39607835, g: 0.317647, b: 0.33725482, a: 1}
     - _OutlineTint: {r: 0.32, g: 0.3, b: 0.42, a: 1}
-    - _ShadowColor: {r: 0.62, g: 0.62, b: 0.84, a: 1}
+    - _ShadowColor: {r: 0.78, g: 0.74, b: 0.84, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

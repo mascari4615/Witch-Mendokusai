@@ -74,9 +74,10 @@ namespace WitchMendokusai
 			block.SetVectorArray(LID_ID, lid);
 		}
 
-		/// <summary> 한 시각의 상태를 렌더러에 씀. blink 는 지금 얼굴의 깜빡임 세기 </summary>
-		public void Write(Renderer target, TearFrame frame, float tearSeconds, float blink)
+		/// <summary> 한 시각의 상태를 렌더러에 씀. blink 는 지금 얼굴의 깜빡임 세기, fade 는 몸의 근접 비움 비율 </summary>
+		public void Write(Renderer target, TearFrame frame, float tearSeconds, float blink, float fade = 0f)
 		{
+			AvatarCameraFade.Set(block, fade);
 			PackUpperLid(blink);
 			Pack(frame.Wet, wet);
 			block.SetVectorArray(WET_ID, wet);

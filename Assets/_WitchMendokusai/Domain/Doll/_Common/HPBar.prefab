@@ -53,7 +53,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 2f9b6d84e1a74c3095be70c8d4a1f752, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -127,6 +127,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2774419097199410965}
   - component: {fileID: 5120844170736418201}
+  - component: {fileID: 7310458829164402817}
   m_Layer: 6
   m_Name: HPBar
   m_TagString: Untagged
@@ -202,7 +203,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 2f9b6d84e1a74c3095be70c8d4a1f752, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -248,3 +249,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fill: {fileID: 7092894435456047008}
   fillRenderer: {fileID: 3424947792778473996}
+  backgroundRenderer: {fileID: 4115031856426552673}
+--- !u!210 &7310458829164402817
+SortingGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4986109649414790429}
+  m_Enabled: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 50
+  m_SortAtRoot: 0

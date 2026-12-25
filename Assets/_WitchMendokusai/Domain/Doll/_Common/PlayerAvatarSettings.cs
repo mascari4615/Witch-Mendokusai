@@ -8,13 +8,14 @@ namespace WitchMendokusai
 	public static class PlayerAvatarSettings
 	{
 		private const string USE_3D_KEY = "WM.PlayerAvatar.Use3D";
-		private const string MODEL_ID_KEY = "WM.PlayerAvatar.ModelId";
+		private const string MODEL_ID_KEY = "WM.PlayerAvatar.ModelOverrideId";
 
 		private static bool? cachedUse3D;
 		private static string cachedModelId;
 
+		/// <summary> 저장값을 다시 읽게 함. 플레이 시작과 시험에서 </summary>
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-		private static void ResetStaticState()
+		public static void ResetStaticState()
 		{
 			cachedUse3D = null;
 			cachedModelId = null;
@@ -38,7 +39,7 @@ namespace WitchMendokusai
 			}
 		}
 
-		// 고른 3D 모델의 Id. 빈 글자는 고른 적 없음 (기본 모델). 저장값이 목록에 없거나 개발 모드가 꺼져 있으면 PlayerAvatarModels.Resolve 가 기본으로 돌림
+		// 고른 3D 모델의 Id. 빈 글자는 조작 인형의 모델을 따름 (기본). 저장값이 목록에 없거나 개발 모드가 꺼져 있어도 같음 (PlayerAvatarModels.Resolve)
 		public static string ModelId
 		{
 			get => cachedModelId ?? (cachedModelId = PlayerPrefs.GetString(MODEL_ID_KEY, string.Empty));

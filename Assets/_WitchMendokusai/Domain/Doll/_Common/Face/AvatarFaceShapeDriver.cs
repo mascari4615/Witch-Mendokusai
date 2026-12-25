@@ -8,6 +8,7 @@ namespace WitchMendokusai
 	/// 3D 아바타 얼굴의 표정을 한 벌 부품 메시의 블렌드셰이프로 만듦. 부품 (눈 층, 입, 눈썹, 주름) 은 갈아 끼우지 않고 키 값만 바뀜
 	/// - 표정표는 표정마다 쓸 키 이름 하나 (비우면 기본 얼굴). 표정이 바뀌면 키 값이 expressionSpeed 로 따라감
 	/// - 깜빡임은 blink 키. 표정 중 깜빡임은 보정 키 "blink@표정" 에 (표정 값 x 깜빡임 값) 을 더 씀 (굽기의 rig.weights 와 같은 식)
+	/// - 눈을 이미 감은 표정 (closedEyeExpressions) 은 깜빡이지 않음. 표정이 바뀌는 중이면 바뀐 만큼만 줄임
 	/// - 키가 부품마다 다 있지는 않음 (눈알은 blink 가 없음). blink 키가 어느 부품에도 없으면 오류 (얼굴이 아님)
 	/// - 표정 키 (포즈와 blink@포즈 한 쌍) 가 어느 부품에도 없는 표정, 표정표에 없는 표정은 한 번만 경고하고 기본 얼굴. 캐릭터마다 FBX 가 가진 표정 수가 달라도 안 죽음
 	/// - 부품은 프리팹에서 꺼 두고 몸 렌더러를 따라 켬. 그래서 PlayerAvatar.Renderers (1인칭 숨김, 색 합성, 잔상) 에 안 들어가며, 몸의 색 (_BaseColor 속성 블록) 은 여기서 따라 씀
@@ -46,15 +47,18 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("표정표. 표정마다 한 줄 (같은 표정이 두 번이면 오류). 표에 없거나 키가 FBX 에 없는 표정은 기본 얼굴. 기본 값은 표정 이름의 소문자 (DefaultLooks)")]
 		private Look[] looks = DefaultLooks();
 		[SerializeField, Tooltip("깜빡임 블렌드셰이프 이름. 표정 보정 키는 이 이름 뒤에 @표정")] private string blinkShapeName = "blink";
+		[SerializeField, Tooltip("눈을 이미 감은 표정 (호, > <). 이 표정이 된 만큼 깜빡임을 줄임. 감은 선을 또 감기면 선이 찢어짐")] private AvatarExpression[] closedEyeExpressions = Array.Empty<AvatarExpression>();
 		[SerializeField, Min(0.1f), Tooltip("표정이 바뀔 때 키 값이 따라가는 빠르기 (초당 0 에서 1 사이 변화량)")] private float expressionSpeed = 8f;
 
 		private readonly Dictionary<AvatarExpression, int> poseByExpression = new();
 		private readonly HashSet<string> warned = new();
 		private PartShapes[] partShapes;
 		private float[] poseWeights;
+		private bool[] isClosedPose;
 		private MaterialPropertyBlock bodyBlock;
 		private MaterialPropertyBlock partBlock;
 		private Color shownTint = Color.white;
+		private float shownFade;
 		private bool isInitialized;
 
 		public IReadOnlyList<SkinnedMeshRenderer> Parts => parts;
@@ -85,7 +89,19 @@ namespace WitchMendokusai
 			int target = PoseOf(expression);
 			for (int pose = 0; pose < poseWeights.Length; pose++)
 				poseWeights[pose] = Mathf.MoveTowards(poseWeights[pose], pose == target ? 1f : 0f, expressionSpeed * deltaTime);
-			Write(UpdateBlink(now, true));
+			Write(UpdateBlink(now, true) * OpenEyeAmount());
+		}
+
+		// 눈을 뜬 정도. 감은 표정의 키가 다 들어가면 0
+		private float OpenEyeAmount()
+		{
+			float closed = 0f;
+			for (int pose = 0; pose < poseWeights.Length; pose++)
+			{
+				if (isClosedPose[pose])
+					closed += poseWeights[pose];
+			}
+			return 1f - Mathf.Clamp01(closed);
 		}
 
 		/// <summary> 표정과 깜빡임 세기 (0 에서 1) 를 바로 씀. 시험과 화면 확인용이며 다음 Tick 이 덮음 </summary>
@@ -168,6 +184,12 @@ namespace WitchMendokusai
 				poseByExpression.Add(declared.Key, declared.Value >= 0 && usable[declared.Value] ? declared.Value : -1);
 
 			poseWeights = new float[poseNames.Count];
+			isClosedPose = new bool[poseNames.Count];
+			foreach (AvatarExpression expression in closedEyeExpressions)
+			{
+				if (poseByExpression.TryGetValue(expression, out int pose) && pose >= 0)
+					isClosedPose[pose] = true;
+			}
 			bodyBlock = new MaterialPropertyBlock();
 			partBlock = new MaterialPropertyBlock();
 			isInitialized = true;
@@ -204,7 +226,7 @@ namespace WitchMendokusai
 					SetWeight(shapes.Renderer, shapes.BlinkAtPose[pose], poseWeights[pose] * blink);
 				}
 			}
-			FollowBodyTint();
+			FollowBody();
 		}
 
 		private static void SetWeight(SkinnedMeshRenderer part, int shapeIndex, float weight)
@@ -216,18 +238,20 @@ namespace WitchMendokusai
 			part.SetBlendShapeWeight(shapeIndex, weight * fullWeight);
 		}
 
-		// 피격 번쩍임, 상태이상, 옷 물들임은 몸 렌더러의 속성 블록에 써짐. 얼굴만 안 물들면 떠 보이므로 같은 색을 씀
-		private void FollowBodyTint()
+		// 피격 번쩍임, 상태이상, 옷 물들임은 몸 렌더러의 속성 블록에 써짐. 얼굴만 안 물들면 떠 보이므로 같은 색을 씀. 카메라가 가까울 때의 점무늬 비움도 같음
+		private void FollowBody()
 		{
-			bodyRenderer.GetPropertyBlock(bodyBlock, 0);
+			float fade = AvatarCameraFade.Read(bodyRenderer, bodyBlock);
 			Color tint = bodyBlock.HasColor(BASE_COLOR_ID) ? bodyBlock.GetColor(BASE_COLOR_ID) : Color.white;
-			if (tint == shownTint)
+			if (tint == shownTint && Mathf.Approximately(fade, shownFade))
 				return;
 			shownTint = tint;
+			shownFade = fade;
 			foreach (PartShapes shapes in partShapes)
 			{
 				shapes.Renderer.GetPropertyBlock(partBlock);
 				partBlock.SetColor(BASE_COLOR_ID, tint);
+				AvatarCameraFade.Set(partBlock, fade);
 				shapes.Renderer.SetPropertyBlock(partBlock);
 			}
 		}

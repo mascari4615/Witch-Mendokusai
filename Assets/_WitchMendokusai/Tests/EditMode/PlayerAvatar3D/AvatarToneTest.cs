@@ -1,0 +1,37 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace WitchMendokusai.Tests
+{
+	/* 플레이어 3D 모델이 장면 빛과 인형 색에 어두워지지 않게 하는 재질과 목록 값 */
+	public class AvatarToneTest
+	{
+		private const string BODY_SHADER = "WM/Toon Surface";
+		private const string FACE_SHADER = "WM/Avatar Face Part";
+		private static readonly string[] SHARED_FLOATS = { "_LightBound", "_ToneFloor", "_ToneCeiling", "_ToneReference", "_StageTint", "_ShadeRichness", "_LightStrength", "_AmbientStrength" };
+
+		[TestCase("yon_chibi")]
+		[TestCase("ring_chibi")]
+		[TestCase("timeto_face_chibi")]
+		[TestCase("rabbit_chibi")]
+		[TestCase("island_chibi")]
+		[TestCase("fourth_chibi")]
+		[TestCase("jeogori_chibi")]
+		public void Body_is_bound_and_face_parts_use_the_same_tone(string entryId)
+		{
+			PlayerAvatarModels.Entry entry = PlayerAvatarModels.Load().Entries.Single(candidate => candidate.Id == entryId);
+			Assert.That(entry.TakesDollTint, Is.False, "자기 색 텍스처가 있는 모델은 인형 색을 안 받음");
+			Material[] materials = entry.Prefab.GetComponentsInChildren<Renderer>(true).SelectMany(renderer => renderer.sharedMaterials).Distinct().ToArray();
+			Material body = materials.First(material => material.shader.name == BODY_SHADER);
+			Assert.That(body.GetFloat("_LightBound"), Is.EqualTo(1f));
+			foreach (Material part in materials.Where(material => material.shader.name == FACE_SHADER))
+			{
+				Assert.That(part.GetFloat("_ToonLit"), Is.EqualTo(1f), part.name + " 이 몸과 같은 빛을 안 받음");
+				foreach (string property in SHARED_FLOATS)
+					Assert.That(part.GetFloat(property), Is.EqualTo(body.GetFloat(property)), part.name + " " + property);
+				Assert.That(part.GetColor("_ShadowColor"), Is.EqualTo(body.GetColor("_ShadowColor")), part.name);
+			}
+		}
+	}
+}

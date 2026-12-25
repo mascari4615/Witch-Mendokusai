@@ -49,6 +49,9 @@ namespace WitchMendokusai
 		/// <summary> Apply 로 3D 를 골랐는지. Apply 전에는 false </summary>
 		public bool Is3D { get; private set; }
 
+		/// <summary> 지금 모델이 인형 색 (Doll 의 BodyTint) 을 받는지. Apply 전에는 false </summary>
+		public bool TakesDollTint => model != null && model.TakesDollTint;
+
 		/// <summary> 이동 방향으로 돌릴 3D 모델 뿌리. 2D 표현이거나 Apply 전에는 null </summary>
 		public Transform ModelPivot { get; private set; }
 

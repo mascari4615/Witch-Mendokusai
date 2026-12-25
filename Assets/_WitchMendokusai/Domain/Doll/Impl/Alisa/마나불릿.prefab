@@ -148,10 +148,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 50
   useAutoAim: 0
+  staysLevel: 0
   aimAtCenterPoint: 1
   centerMuzzleHeight: 1.5
   centerMuzzleForward: 0.4
   bodyCenterOffsetY: 1
+  guideConeDegrees: 10
+  guideTurnDegrees: 240
+  guideLostDegrees: 70
 --- !u!114 &5976393549530359583
 MonoBehaviour:
   m_ObjectHideFlags: 0

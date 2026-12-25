@@ -19,6 +19,8 @@ namespace WitchMendokusai
 		[SerializeField, Min(0f), Tooltip("쉴 자리로 끌리는 세기. 클수록 뻣뻣")] private float stiffness = 60f;
 		[SerializeField, Min(0f), Tooltip("흔들림이 잦아드는 속도. 클수록 빨리 멎음")] private float damping = 6f;
 		[SerializeField, Tooltip("월드 중력 가속도. 머리카락이 처지는 정도")] private Vector3 gravity = new Vector3(0f, -4f, 0f);
+		// 마디마다 쌓이므로 전체는 마디 수만큼. 한도가 없으면 갑자기 멈출 때 머리카락이 머리 위로 뒤집힘
+		[SerializeField, Range(0f, 180f), Tooltip("한 마디가 쉴 자리에서 벗어나는 각도의 상한 (도)")] private float maxSwingAngle = 20f;
 
 		private Quaternion[] restLocalRotations;
 		private Quaternion[] lastWrittenLocalRotations;
@@ -80,7 +82,7 @@ namespace WitchMendokusai
 			{
 				Vector3 pivot = bones[i].position;
 				Vector3 restTip = bones[i].TransformPoint(childRestLocalPositions[i]);
-				SpringTipMath.Step(pivot, lengths[i], restTip, ref tips[i], ref velocities[i], stiffness, damping, gravity, stepSeconds);
+				SpringTipMath.Step(pivot, lengths[i], restTip, ref tips[i], ref velocities[i], stiffness, damping, gravity, stepSeconds, maxSwingAngle);
 				Vector3 restDirection = restTip - pivot;
 				Vector3 swungDirection = tips[i] - pivot;
 				if (restDirection.sqrMagnitude > 0f && swungDirection.sqrMagnitude > 0f)

@@ -2554,6 +2554,7 @@ MonoBehaviour:
   - <Expression>k__BackingField: 11
     <ShapeName>k__BackingField: sleepy
   blinkShapeName: blink
+  closedEyeExpressions: 010000000400000007000000i
   expressionSpeed: 8
 --- !u!114 &8139818152558492144
 MonoBehaviour:

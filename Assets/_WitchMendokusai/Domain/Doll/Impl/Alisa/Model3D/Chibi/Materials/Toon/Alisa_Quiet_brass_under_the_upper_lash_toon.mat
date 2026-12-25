@@ -31,12 +31,14 @@ Material:
     m_Floats:
     - _AlphaClip: 0
     - _AmbientStrength: 0.55
+    - _BackRimStrength: 0.6
     - _BandHeight: 0.35
     - _BandStrength: 0
     - _BandWidth: 0.12
     - _Cull: 2
     - _Cutoff: 0.5
     - _DstBlend: 0
+    - _LightBound: 1
     - _LightStrength: 0.95
     - _OutlineDepthOffset: 0
     - _OutlineFarDistance: 6
@@ -46,10 +48,14 @@ Material:
     - _RimPower: 3
     - _RimStrength: 0.08
     - _ShadeRichness: 0.25
-    - _ShadeSoftness: 0.05
+    - _ShadeSoftness: 0.2
     - _ShadowExtend: 0.5
     - _SrcBlend: 1
+    - _StageTint: 0.4
     - _Surface: 0
+    - _ToneCeiling: 0.9
+    - _ToneFloor: 0.4
+    - _ToneReference: 0.75
     - _VertexColor: 0
     - _WM_AvatarFade: 0
     - _ZWrite: 1

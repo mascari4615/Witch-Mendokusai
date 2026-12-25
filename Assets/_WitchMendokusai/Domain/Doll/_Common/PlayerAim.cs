@@ -26,12 +26,19 @@ namespace WitchMendokusai
 		public readonly Vector3 Position;
 		public readonly AimSource Source;
 		public readonly bool OnSurface;
+		// 탄이 향할 바닥 자리. 적이면 그 발밑. 탄은 발에서 일정한 높이로 떠서 가므로 발에서 발로 재야 비탈에서도 맞음
+		public readonly Vector3 Foot;
 
-		public AimResult(Vector3 position, AimSource source, bool onSurface)
+		// 조준한 적. 없으면 null
+		public readonly Transform Target;
+
+		public AimResult(Vector3 position, AimSource source, bool onSurface, Vector3? foot = null, Transform target = null)
 		{
 			Position = position;
 			Source = source;
 			OnSurface = onSurface;
+			Foot = foot ?? position;
+			Target = target;
 		}
 	}
 
@@ -125,12 +132,12 @@ namespace WitchMendokusai
 			switch (ChooseSource(isTouchMode, useAutoAim, nearestTarget != null, isCenterAimActive))
 			{
 				case AimSource.Target:
-					return new AimResult(nearestTarget.transform.position, AimSource.Target, true);
+					return new AimResult(nearestTarget.transform.position, AimSource.Target, true, target: nearestTarget.transform);
 				case AimSource.Look:
 					// 마우스 없는 조준 (손가락 모드). 대상이 없으면 바라보는 방향
 					return new AimResult(playerTr.position + lookDirection, AimSource.Look, true);
 				case AimSource.Center:
-					return new AimResult(centerAim.Point, AimSource.Center, centerAim.HitSurface);
+					return new AimResult(centerAim.Point, AimSource.Center, centerAim.HitSurface, centerAim.Foot, centerAim.Target);
 				default:
 					return new AimResult(inputManager.MouseWorldPosition, AimSource.Pointer, inputManager.HasMouseWorldHit);
 			}

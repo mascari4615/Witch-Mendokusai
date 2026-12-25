@@ -18,6 +18,7 @@ namespace WitchMendokusai
 		[field: SerializeField] public List<EquipmentData> DefaultEquipments { get; private set; }
 		// 몸체 모델 색 배율. 흰색이면 모델 원색
 		[field: SerializeField] public Color BodyTint { get; private set; } = Color.white;
+		[field: SerializeField, Tooltip("3D 몸. PlayerAvatarModels 의 Id. 비우면 목록의 첫 모델에 몸체 색 배율만")] public string AvatarModelId { get; private set; } = string.Empty;
 		// 고유 패시브. 없으면 null
 		[field: SerializeField] public DollPassiveData Passive { get; private set; }
 		// 숙련 막대와 조각 배치. 없으면 null
@@ -26,6 +27,7 @@ namespace WitchMendokusai
 		[field: SerializeField] public List<DollFormData> Forms { get; private set; } = new();
 		// 옛 시험 인형. 자산은 다른 콘텐츠가 참조하므로 두고 인형 창과 조작 대상에서만 뺌
 		[field: SerializeField] public bool IsTestOnly { get; private set; }
+		[field: SerializeField, Tooltip("인형 창의 큰 그림. 비우면 얼굴 그림을 씀")] public Sprite Illustration { get; private set; }
 
 		public const int EQUIPMENT_SLOT_COUNT = 3;
 		private const int REQUIRED_BODY_SPRITE_COUNT = 2;

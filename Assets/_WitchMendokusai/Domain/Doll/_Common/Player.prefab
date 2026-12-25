@@ -2432,6 +2432,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5669133742959972619}
   - component: {fileID: 1540797764786617316}
+  - component: {fileID: 4099329112996406719}
   m_Layer: 6
   m_Name: Sprite
   m_TagString: Untagged
@@ -2513,6 +2514,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &4099329112996406719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8162270132518559536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.GroundBlob
+  material: {fileID: 2100000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d05, type: 2}
 --- !u!1 &8696093521310280684
 GameObject:
   m_ObjectHideFlags: 0
@@ -2523,6 +2537,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5961133512268738480}
   - component: {fileID: 2053753614500722544}
+  - component: {fileID: 2201110091830210691}
   m_Layer: 6
   m_Name: Shadow
   m_TagString: Untagged
@@ -2604,6 +2619,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
+--- !u!114 &2201110091830210691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8696093521310280684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.GroundBlob
+  material: {fileID: 2100000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d04, type: 2}
 --- !u!1 &8814520360582292590
 GameObject:
   m_ObjectHideFlags: 0
