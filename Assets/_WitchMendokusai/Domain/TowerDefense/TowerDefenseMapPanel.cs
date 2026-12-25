@@ -17,13 +17,15 @@ namespace WitchMendokusai
 	/// </summary>
 	public sealed class TowerDefenseMapPanel
 	{
-		// ★ 사용자 지시: "지도 너무 작아. 화면 꽉차게." 지도는 곁눈질이 아니라 *들여다보는* 것이라
-		//   화면을 채워야 한다 — 세로에 맞춰 정사각으로 키운다(가로로 늘리면 판이 찌그러진다).
-		private const float SCREEN_MARGIN = 96f;
+		// 패널 기준 세로 800 안에 제목과 닫기까지 드는 크기
+		private const float MAP_SIZE = 580f;
+
+		/// <summary>펼친 지도의 표식 배수. 범례도 같은 크기로 그림</summary>
+		public const float MARK_SCALE = 2f;
 
 		private readonly VisualElement root;
 		private readonly TowerDefenseMinimapView map;
-		private readonly VisualElement legendHost;
+		private readonly Button closeButton;
 
 		private bool clickBound;
 
@@ -35,79 +37,27 @@ namespace WitchMendokusai
 
 		public TowerDefenseMapPanel(VisualElement legend)
 		{
-			root = new VisualElement { name = "MapPanel" };
-			root.style.position = Position.Absolute;
-			root.style.left = 0;
-			root.style.right = 0;
-			root.style.top = 0;
-			root.style.bottom = 0;
-			root.style.alignItems = Align.Center;
-			root.style.justifyContent = Justify.Center;
-			root.style.backgroundColor = new Color(0.02f, 0.03f, 0.05f, 0.82f);
-			root.style.display = DisplayStyle.None;
-			// 지도가 열려 있는 동안의 클릭은 지도 것이다 — 뒤쪽 땅에 건물이 서면 안 된다.
-			root.pickingMode = PickingMode.Position;
+			root = TowerDefenseOverlay.Create("MapPanel");
+			VisualElement card = MenuWindow.Part(root, "wm-td-map");
+			card.AddToClassList(MenuWindow.TILE_CLASS);
 
-			VisualElement card = new VisualElement();
-			card.style.flexDirection = FlexDirection.Row;
-			card.style.backgroundColor = new Color(0.05f, 0.06f, 0.09f, 0.96f);
-			card.style.alignItems = Align.Center;
-			card.style.paddingLeft = 18;
-			card.style.paddingRight = 18;
-			card.style.paddingTop = 16;
-			card.style.paddingBottom = 16;
-			card.style.borderTopLeftRadius = 12;
-			card.style.borderTopRightRadius = 12;
-			card.style.borderBottomLeftRadius = 12;
-			card.style.borderBottomRightRadius = 12;
-			root.Add(card);
-
-			VisualElement left = new VisualElement();
-			left.style.alignItems = Align.Center;
-			card.Add(left);
-
-			Label title = new Label("지도");
-			title.style.fontSize = 20;
-			title.style.color = new Color(0.92f, 0.94f, 0.98f, 1f);
-			title.style.marginBottom = 8;
-			left.Add(title);
-
-			float mapSize = Mathf.Max(320f, Screen.height - SCREEN_MARGIN - 120f);
-			map = new TowerDefenseMinimapView(mapSize, floating: false) { ShowTooltips = true };
+			VisualElement left = MenuWindow.Part(card, "wm-td-map__left");
+			MenuWindow.Text(left, "wm-td-map__title").text = "지도";
+			map = new TowerDefenseMinimapView(MAP_SIZE, floating: false) { ShowTooltips = true, MarkScale = MARK_SCALE };
 			map.Clicked += focus => LookAtRequested(focus);
 			left.Add(map.Root);
 
-			// 닫는 법은 조작 장치마다 다름. 키 글자는 키보드와 패드에서만
-			foreach (Label hint in new[] { KeyHint.KeyOnly(new Label("M 또는 지도 버튼으로 닫기")), KeyHint.TouchOnly(new Label("지도 버튼으로 닫기")) })
-			{
-				hint.style.fontSize = 12;
-				hint.style.color = new Color(0.6f, 0.66f, 0.76f, 1f);
-				hint.style.marginTop = 8;
-				left.Add(hint);
-			}
-
-			// 범례는 지도 오른쪽에 붙는다 — 지도를 보면서 바로 대조할 수 있어야 뜻이 있다.
-			legendHost = new VisualElement();
-			legendHost.style.marginLeft = 18;
-			legendHost.style.maxHeight = mapSize + 60f;
-			if (legend != null)
-			{
-				// ★ 범례는 원래 화면 구석에 *절대 좌표*로 박혀 있었다 — 그대로 넣으면 카드 밖으로
-				//   삐져나간다(실측). 지도 안에서는 부모가 자리를 정하도록 흐름에 되돌린다.
-				legend.style.position = Position.Relative;
-				legend.style.left = StyleKeyword.Auto;
-				legend.style.right = StyleKeyword.Auto;
-				legend.style.top = StyleKeyword.Auto;
-				legend.style.bottom = StyleKeyword.Auto;
-				legendHost.Add(legend);
-			}
-			card.Add(legendHost);
+			VisualElement right = MenuWindow.Part(card, "wm-td-map__right");
+			right.Add(legend);
+			closeButton = MenuWindow.CreateCloseButton("닫기", () => SetOpen(false));
+			closeButton.AddToClassList("wm-td-close");
+			card.Add(closeButton);
 		}
 
 		public void SetOpen(bool open)
 		{
 			IsOpen = open;
-			root.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+			TowerDefenseOverlay.SetOpen(root, open, closeButton);
 		}
 
 		public void Toggle() => SetOpen(IsOpen == false);

@@ -1,0 +1,743 @@
+/* 특수시공 개척의 HUD, 메뉴, 지도, 연구, 결과 (TowerDefenseHudView, MapPanel, MinimapView, ResearchView).
+   값은 패널 기준 세로 800. 색은 MenuWindow.uss 의 :root, 판 그림은 wm-menu-tile. 고르기 막대는 ModeSelectionBar.uss */
+
+.wm-td,
+.wm-td__cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--wm-menu-ink);
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-td Label,
+.wm-td-overlay Label,
+.wm-td-tooltip Label {
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== 버튼 ===== */
+
+.wm-td-button {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 7px 14px;
+    align-items: center;
+    justify-content: center;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    background-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink);
+}
+
+.wm-td-button:hover {
+    background-color: rgb(64, 64, 72);
+}
+
+.wm-td-button:focus {
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-td-button--main {
+    background-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-td-button--main:hover {
+    background-color: var(--wm-menu-gold-hover);
+}
+
+.wm-td-button:disabled,
+.wm-td-button:disabled:hover {
+    opacity: 1;
+    background-color: rgb(28, 28, 33);
+    color: var(--wm-menu-ink-off);
+}
+
+.wm-td-button--big {
+    height: 48px;
+    padding: 0 24px;
+    font-size: 17px;
+}
+
+.wm-td-button-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.wm-td-button-row > .wm-td-button {
+    margin: 0 4px;
+}
+
+/* ===== 판 도는 동안 ===== */
+
+.wm-td-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 16px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.wm-td-resources {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px 8px 6px;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgba(16, 17, 23, 0.96);
+}
+
+.wm-td-resource {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 13px;
+}
+
+.wm-td-resource .wm-td-resource__value {
+    margin-left: 8px;
+    font-size: 24px;
+}
+
+.wm-td-progress {
+    position: absolute;
+    right: 24px;
+    top: 18px;
+    width: 236px;
+    padding: 4px 10px 12px 10px;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgba(16, 17, 23, 0.96);
+}
+
+/* 네 칸이 같은 폭. 두 줄이 접혀 서로 겹치지 않게 */
+.wm-td-progress .wm-td-button-row {
+    flex-wrap: nowrap;
+    align-self: stretch;
+}
+
+.wm-td-progress .wm-td-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 7px 4px;
+}
+
+/* 맨 아래 키 안내와 부딪히지 않게 고르기 막대와 같은 높이 */
+.wm-td-corner {
+    position: absolute;
+    right: 24px;
+    bottom: 40px;
+    flex-direction: row;
+}
+
+.wm-td-corner > .wm-td-button {
+    margin-left: 8px;
+}
+
+.wm-td-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    align-items: center;
+}
+
+.wm-td-line .wm-key-hints {
+    height: 30px;
+}
+
+.wm-td-line .wm-key-hints__keys .wm-key-cap,
+.wm-td-research__help .wm-key-hints__keys .wm-key-cap {
+    font-size: 14px;
+}
+
+.wm-td .wm-mode-bar__cell--card {
+    padding: 2px 0 3px 0;
+}
+
+/* 키와 값 글을 키운 만큼. 카드 높이는 코드 상수 100 */
+.wm-td .wm-mode-bar__cell--card .wm-slot {
+    margin: 0;
+}
+
+.wm-td .wm-mode-bar__cell--card .wm-mode-bar__key,
+.wm-td .wm-mode-bar__cell--card .wm-mode-bar__cost {
+    font-size: 14px;
+}
+
+.wm-td-boon-summary {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 66px;
+    align-items: center;
+}
+
+.wm-td-boon-summary__text {
+    font-size: 14px;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-minimap {
+    background-color: rgb(9, 10, 15);
+    border-width: 1px;
+    border-color: var(--wm-menu-edge);
+}
+
+.wm-td-minimap__view {
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.wm-td-tooltip {
+    position: absolute;
+    padding: 8px 14px 9px 12px;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: rgb(16, 17, 23);
+    -unity-font-definition: var(--wm-font);
+}
+
+.wm-td-tooltip__text {
+    font-size: 14px;
+    white-space: pre-wrap;
+    color: var(--wm-menu-ink);
+}
+
+/* ===== 세계 위의 글과 표식. 자리는 코드가 매 프레임 ===== */
+
+.wm-td .wm-td-alert {
+    position: absolute;
+    padding: 3px 8px;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    background-color: rgba(118, 23, 32, 0.92);
+    color: var(--wm-menu-ink);
+}
+
+/* 알리는 방향. 색은 코드가 깜빡이게. 여백까지의 크기는 코드 상수와 같아야 함 */
+.wm-td-invasion {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    margin: 5px;
+    rotate: 45deg;
+}
+
+/* 전선의 나머지. 알리는 방향보다 물러나게 */
+.wm-td-invasion--side {
+    width: 8px;
+    height: 8px;
+    margin: 4px;
+    background-color: rgba(255, 89, 82, 0.4);
+}
+
+.wm-td .wm-td-invasion-text {
+    position: absolute;
+    padding: 2px 10px 3px 10px;
+    font-size: 22px;
+    background-color: rgba(9, 10, 15, 0.86);
+    text-shadow: 0 1px 4px rgba(9, 10, 15, 0.9);
+    -unity-text-align: middle-center;
+}
+
+.wm-td-node-label {
+    position: absolute;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 219, 89);
+}
+
+.wm-td-doll-label {
+    position: absolute;
+    width: 96px;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
+/* ===== 화면을 덮는 판 ===== */
+
+.wm-td-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(4, 4, 7, 0.8);
+    color: var(--wm-menu-ink);
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-td-overlay--solid {
+    background-color: rgb(9, 10, 15);
+}
+
+/* 메뉴 */
+.wm-td-menu {
+    min-width: 380px;
+    padding: 30px 36px 36px 36px;
+    -unity-slice-scale: 0.68px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
+}
+
+.wm-td-menu .wm-td-menu__title {
+    margin-bottom: 16px;
+    font-size: 27px;
+}
+
+.wm-td-menu .wm-td-button {
+    height: 54px;
+    margin: 10px 0 0 0;
+    font-size: 18px;
+}
+
+/* 고른 건물 */
+.wm-td-selection {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 372px;
+    padding: 14px 18px 20px 18px;
+    -unity-slice-scale: 0.6px;
+    -unity-background-image-tint-color: rgba(16, 17, 23, 0.96);
+}
+
+.wm-td-selection__name {
+    font-size: 24px;
+    white-space: normal;
+}
+
+/* 오른쪽 위 닫기 자리 */
+.wm-td-selection .wm-td-selection__name {
+    margin-right: 124px;
+}
+
+.wm-td-selection .wm-td-selection__note {
+    margin-top: 4px;
+    font-size: 16px;
+    white-space: pre-wrap;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-selection__actions {
+    flex-direction: row;
+    margin: 14px -4px 0 -4px;
+}
+
+.wm-td-selection__actions > .wm-td-button {
+    flex-grow: 1;
+    margin: 0 4px;
+}
+
+/* 카드 셋이 옆 판 너비에 나란히 */
+.wm-td-selection .wm-td-boon {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    width: auto;
+}
+
+.wm-td-unlock {
+    align-self: stretch;
+    margin-top: 16px;
+}
+
+.wm-td-unlock .wm-td-unlock__head {
+    margin-bottom: 4px;
+    font-size: 16px;
+}
+
+.wm-td-unlock .wm-td-unlock__bonus {
+    margin-bottom: 8px;
+    font-size: 15px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-unlock__row {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 10px;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-unlock__row--next {
+    background-color: var(--wm-menu-tile-inner);
+    color: var(--wm-menu-ink);
+}
+
+.wm-td-unlock__step {
+    width: 80px;
+    font-size: 14px;
+}
+
+.wm-td-unlock__name {
+    font-size: 15px;
+}
+
+.wm-td-boon {
+    flex-direction: column;
+    width: 132px;
+    min-height: 100px;
+    padding: 8px 6px;
+    background-color: var(--wm-menu-tile-inner);
+}
+
+.wm-td-boon .wm-td-boon__name {
+    margin-top: 6px;
+    font-size: 14px;
+    white-space: normal;
+}
+
+.wm-td-boon .wm-td-boon__note {
+    margin-top: 3px;
+    font-size: 14px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 지도와 범례 */
+.wm-td-map {
+    flex-direction: row;
+    padding: 20px 28px 24px 24px;
+    -unity-slice-scale: 0.68px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
+}
+
+.wm-td-map__left .wm-td-map__title {
+    margin-bottom: 10px;
+    font-size: 27px;
+}
+
+/* 창의 닫기는 1080 무대 기준이라 세로 800 에 맞춰 줄임 */
+.wm-menu-close.wm-td-close {
+    right: 24px;
+    top: 18px;
+    scale: 0.74 0.74;
+    transform-origin: 100% 0;
+}
+
+.wm-td-selection .wm-menu-close.wm-td-close {
+    right: 16px;
+    top: 12px;
+}
+
+.wm-td-overlay .wm-menu-close.wm-td-research__close {
+    right: 36px;
+    top: 26px;
+}
+
+.wm-td-close .wm-menu-close__label {
+    margin-left: 6px;
+    font-size: 20px;
+}
+
+.wm-td-map__right {
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 46px 0 0 24px;
+}
+
+.wm-td-legend {
+    align-items: flex-start;
+}
+
+.wm-td-legend__rows {
+    margin-top: 10px;
+}
+
+.wm-td-legend__row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+/* 지도의 땅 색 위에 올려 지도에서 보이는 그대로 */
+.wm-td-legend__mark {
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background-color: rgb(41, 48, 71);
+}
+
+.wm-td-legend__view {
+    width: 16px;
+    height: 10px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.wm-td-legend .wm-td-legend__name {
+    width: 96px;
+    margin-left: 8px;
+    font-size: 15px;
+}
+
+.wm-td-legend .wm-td-legend__note {
+    font-size: 15px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink);
+}
+
+/* 연구 성좌. 마디의 크기와 자리는 코드 */
+.wm-td-overlay .wm-td-research__title {
+    position: absolute;
+    left: 36px;
+    top: 24px;
+    font-size: 40px;
+}
+
+.wm-td-research__help {
+    position: absolute;
+    left: 28px;
+    top: 80px;
+}
+
+/* 옆 빈자리의 설명 판. 자리는 코드, 폭은 코드 상수와 같아야 함 */
+.wm-td-research__detail {
+    position: absolute;
+    width: 250px;
+    padding: 14px 18px 18px 18px;
+    -unity-slice-scale: 0.6px;
+    -unity-background-image-tint-color: rgb(28, 28, 36);
+}
+
+.wm-td-research__detail .wm-td-research__effect {
+    font-size: 26px;
+    white-space: normal;
+}
+
+.wm-td-research__detail .wm-td-research__level,
+.wm-td-research__detail .wm-td-research__state {
+    margin-top: 6px;
+    font-size: 16px;
+    white-space: normal;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-research__price-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.wm-td-research__price-row .wm-td-research__price {
+    margin-left: 8px;
+    font-size: 24px;
+}
+
+.wm-td-research__price-row .wm-td-research__price--short {
+    color: var(--wm-menu-short);
+}
+
+.wm-td-research__wallet {
+    position: absolute;
+    right: 170px;
+    top: 28px;
+    flex-direction: row;
+}
+
+/* 색의 뜻 */
+.wm-td-research__key {
+    position: absolute;
+    left: 36px;
+    bottom: 24px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-td-research__swatch {
+    width: 24px;
+    height: 24px;
+}
+
+.wm-td-research__key .wm-td-research__key-text {
+    margin: 0 18px 0 6px;
+    font-size: 15px;
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 갈래 끝의 이름. 자리는 큰 마디의 위 끝이나 아래 끝 가운데 */
+.wm-td-research__branch {
+    position: absolute;
+    translate: -50% 6px;
+    font-size: 17px;
+    white-space: nowrap;
+    color: var(--wm-menu-ink);
+}
+
+.wm-td-research__branch--above {
+    translate: -50% -110%;
+}
+
+.wm-td-research__branch--left {
+    translate: -105% -50%;
+}
+
+.wm-td-research__branch--right {
+    translate: 5% -50%;
+}
+
+/* 마디. 크기, 자리, 배율은 코드. 글과 테두리도 배율 (맞춤 0.6) 만큼 줄어 크게 적음 */
+.wm-td-node {
+    position: absolute;
+}
+
+.wm-td-node__shape {
+    position: absolute;
+    left: 15%;
+    top: 15%;
+    right: 15%;
+    bottom: 15%;
+    rotate: 45deg;
+    background-color: rgb(28, 28, 33);
+    border-width: 3px;
+    border-color: rgb(72, 72, 82);
+}
+
+.wm-td-node__icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-td-node__caption {
+    position: absolute;
+    left: -30px;
+    right: -30px;
+    top: 100%;
+    align-items: center;
+}
+
+.wm-td-node__caption .wm-td-node__amount {
+    padding: 0 5px;
+    font-size: 25px;
+    background-color: rgb(9, 10, 15);
+    color: var(--wm-menu-ink-off);
+}
+
+.wm-td-node--open .wm-td-node__shape {
+    background-color: var(--wm-menu-ink-soft);
+    border-color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-node--taken .wm-td-node__shape {
+    background-color: var(--wm-menu-gold);
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-td-node--open .wm-td-node__caption .wm-td-node__amount,
+.wm-td-node--taken .wm-td-node__caption .wm-td-node__amount {
+    color: var(--wm-menu-ink);
+}
+
+/* 보는 마디. 칠은 상태가 쓰므로 커지고 두꺼운 흰 테두리로 */
+.wm-td-node:hover .wm-td-node__shape,
+.wm-td-node:focus .wm-td-node__shape {
+    left: 5%;
+    top: 5%;
+    right: 5%;
+    bottom: 5%;
+    border-width: 7px;
+    border-color: rgb(255, 255, 255);
+}
+
+/* 밝은 칠 위에서도 흰 테두리가 보이게 */
+.wm-td-node--open:hover .wm-td-node__shape,
+.wm-td-node--open:focus .wm-td-node__shape {
+    background-color: rgb(150, 156, 170);
+}
+
+/* 결과 */
+.wm-td-outcome {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 90px;
+    align-items: center;
+}
+
+.wm-td-outcome__card {
+    align-items: center;
+    max-width: 720px;
+    padding: 20px 40px 24px 40px;
+    -unity-slice-scale: 0.68px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
+}
+
+.wm-td-outcome__card .wm-td-button-row {
+    margin-top: 18px;
+}
+
+.wm-td-outcome__banner {
+    font-size: 40px;
+    -unity-text-align: middle-center;
+}
+
+.wm-td-outcome__card .wm-td-outcome__survived {
+    margin-top: 2px;
+    font-size: 58px;
+    -unity-text-align: middle-center;
+    color: var(--wm-menu-gold);
+}
+
+.wm-td-outcome__card .wm-td-outcome__record {
+    font-size: 20px;
+}
+
+/* 두 칸씩 나란한 표 */
+.wm-td-outcome__stats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 540px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: var(--wm-menu-edge);
+}
+
+.wm-td-outcome__stat {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 246px;
+    margin-top: 5px;
+}
+
+.wm-td-outcome__card .wm-td-outcome__seed {
+    margin-top: 14px;
+    font-size: 14px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-off);
+}
+
+.wm-td-outcome__caption {
+    font-size: 15px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-td-outcome__value {
+    font-size: 16px;
+}
+
+.wm-td-outcome__card .wm-td-outcome__relic {
+    margin-top: 12px;
+    font-size: 17px;
+}

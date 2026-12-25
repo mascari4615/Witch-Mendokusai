@@ -10,53 +10,14 @@ namespace WitchMendokusai
 	// TowerDefenseHudView 의 Boon 부분. 같은 클래스의 partial 조각이다. 상태(필드)는 TowerDefenseHudView.cs 를 본다.
 	public partial class TowerDefenseHudView
 	{
-		/// <summary>
-		/// 카드 한 장 — 이름·설명만. 숫자를 더 얹으면 세 장을 비교하는 데 시간이 걸린다.
-		///
-		/// ★ 이 모양을 코어 레벨업 선택이 그대로 쓴다. 예전엔 「화면 한가운데 예쁜 카드」와
-		///   「선택창의 수수한 버튼」이 따로 있었고, 정작 *뜨는 쪽은 수수한 버튼*이었다
-		///   (예쁜 쪽은 부르는 데가 없어 한 번도 안 떴다). 한 벌로 합쳐 뜨는 쪽이 예쁜 것을 쓴다.
-		/// ★ compact = 선택창처럼 좁은 자리에 들어갈 때. 같은 카드가 크기만 줄어든다
-		///   (모양을 두 벌로 만들면 또 갈라진다).
-		/// </summary>
-		private VisualElement MakeBoonCard(TowerDefenseBoon boon, System.Action onChosen, bool compact)
+		// 카드 한 장. 셋을 비교하므로 그림, 이름, 효과 한 줄만
+		private VisualElement MakeBoonCard(TowerDefenseBoon boon, System.Action onChosen)
 		{
-			Button card = new Button(() => onChosen());
-			card.style.width = compact ? 118 : 200;
-			card.style.height = compact ? 96 : 132;
-			card.style.marginLeft = compact ? 3 : 10;
-			card.style.marginRight = compact ? 3 : 10;
-			card.style.backgroundColor = new Color(0.10f, 0.12f, 0.18f, 0.96f);
-			card.style.alignItems = Align.Center;
-			card.style.justifyContent = Justify.Center;
-			SetRadius(card, 10);
-			card.style.borderLeftWidth = 2;
-			card.style.borderRightWidth = 2;
-			card.style.borderTopWidth = 2;
-			card.style.borderBottomWidth = 2;
-			Color accent = BoonColor(boon.Kind);
-			card.style.borderLeftColor = accent;
-			card.style.borderRightColor = accent;
-			card.style.borderTopColor = accent;
-			card.style.borderBottomColor = accent;
-			card.pickingMode = PickingMode.Position;
-
-			card.Add(TowerDefenseIcon.Make(BoonIcon(boon.Kind), accent, compact ? 22 : 34));
-
-			Label name = new Label(boon.DisplayName);
-			name.style.fontSize = compact ? 13 : 18;
-			name.style.color = new Color(0.96f, 0.97f, 1f, 1f);
-			name.style.marginTop = compact ? 5 : 10;
-			name.pickingMode = PickingMode.Ignore;
-			card.Add(name);
-
-			Label note = new Label(boon.Note);
-			note.style.fontSize = compact ? 10 : 13;
-			note.style.color = accent;
-			note.style.marginTop = compact ? 3 : 6;
-			note.pickingMode = PickingMode.Ignore;
-			card.Add(note);
-
+			Button card = MakeActionButton(string.Empty, onChosen);
+			card.AddToClassList("wm-td-boon");
+			card.Add(TowerDefenseIcon.Make(BoonIcon(boon.Kind), BoonColor(boon.Kind), 26));
+			MenuWindow.Text(card, "wm-td-boon__name").text = boon.DisplayName;
+			MenuWindow.Text(card, "wm-td-boon__note").text = boon.Note;
 			return card;
 		}
 
@@ -88,6 +49,7 @@ namespace WitchMendokusai
 		}
 
 		private VisualElement unlockPathBox;
+		private int shownUnlockLevel = -1;
 
 		/// <summary>
 		/// 연구 길을 편다 — 「이미 연 것 · 다음에 열릴 것 · 그 뒤」 (WM-200).
@@ -95,7 +57,7 @@ namespace WitchMendokusai
 		/// ★ 표는 규칙층이 준 것 그대로다. 여기서 다시 계산하면 창이 약속한 것과 실제로 열리는 것이
 		///   어긋나고, 그건 자원을 잘못 쓰게 만드는 거짓말이 된다.
 		/// </summary>
-		public void ShowUnlockPath(System.Collections.Generic.IReadOnlyList<TowerDefenseUnlockEntry> path, int researchLevel)
+		public void ShowUnlockPath(System.Collections.Generic.IReadOnlyList<TowerDefenseUnlockEntry> path, int researchLevel, float damageBonusPerLevel)
 		{
 			if (unlockPathBox == null)
 				return;
@@ -106,66 +68,49 @@ namespace WitchMendokusai
 				return;
 			}
 
+			// 매 프레임 불림. 단계가 오를 때만 다시 만듦
 			unlockPathBox.style.display = DisplayStyle.Flex;
+			if (shownUnlockLevel == researchLevel && unlockPathBox.childCount > 0)
+				return;
+			shownUnlockLevel = researchLevel;
 			unlockPathBox.Clear();
 
-			Label heading = new Label("연구로 열리는 것");
-			heading.style.fontSize = 15;
-			heading.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
-			heading.style.marginBottom = 8;
-			heading.pickingMode = PickingMode.Ignore;
-			unlockPathBox.Add(heading);
+			MenuWindow.Text(unlockPathBox, "wm-td-unlock__head").text = "연구로 열리는 것";
+			bool hasBonus = damageBonusPerLevel > 0f;
+			if (hasBonus)
+				MenuWindow.Text(unlockPathBox, "wm-td-unlock__bonus").text =
+					"단계마다 모든 포탑 피해 +" + Mathf.RoundToInt(damageBonusPerLevel * 100f) + "%";
 
-			int nextLevel = researchLevel + 1;
-			for (int i = 0; i < path.Count; i++)
+			// 이미 열린 것은 고르기 막대에 있음. 한 단계에 열리는 것은 한 줄에
+			Label names = null;
+			int rowLevel = researchLevel;
+			foreach (TowerDefenseUnlockEntry entry in path)
 			{
-				TowerDefenseUnlockEntry entry = path[i];
-				bool opened = entry.Level <= researchLevel;
-				bool isNext = entry.Level == nextLevel;
-
-				VisualElement row = new VisualElement();
-				row.style.flexDirection = FlexDirection.Row;
-				row.style.alignItems = Align.Center;
-				row.style.paddingTop = 3;
-				row.style.paddingBottom = 3;
-				row.style.paddingLeft = 8;
-				row.style.paddingRight = 8;
-				row.pickingMode = PickingMode.Ignore;
-				// 다음에 열릴 줄만 배경으로 띄운다 — 지금 값을 치르면 얻는 것이 그것뿐이라서.
-				if (isNext)
+				if (entry.Level <= researchLevel)
+					continue;
+				if (entry.Level == rowLevel)
 				{
-					row.style.backgroundColor = new Color(0.16f, 0.28f, 0.48f, 0.75f);
-					SetRadius(row, 6);
+					names.text += ", " + UnlockName(entry);
+					continue;
 				}
-
-				Label mark = new Label(opened ? "✔" : (isNext ? "▶" : "·"));
-				mark.style.width = 22;
-				mark.style.fontSize = 14;
-				mark.style.color = opened
-					? new Color(0.45f, 0.82f, 0.5f, 1f)
-					: (isNext ? new Color(1f, 0.86f, 0.42f, 1f) : new Color(0.45f, 0.5f, 0.6f, 1f));
-				mark.pickingMode = PickingMode.Ignore;
-				row.Add(mark);
-
-				Label stepLabel = new Label(entry.Level == 0 ? "처음부터" : entry.Level + "단계");
-				stepLabel.style.width = 76;
-				stepLabel.style.fontSize = 14;
-				stepLabel.style.color = opened
-					? new Color(0.6f, 0.66f, 0.74f, 1f)
-					: new Color(0.72f, 0.78f, 0.88f, 1f);
-				stepLabel.pickingMode = PickingMode.Ignore;
-				row.Add(stepLabel);
-
-				Label nameLabel = new Label(UnlockName(entry));
-				nameLabel.style.fontSize = 15;
-				nameLabel.style.color = opened
-					? new Color(0.58f, 0.64f, 0.72f, 1f)
-					: new Color(0.94f, 0.96f, 1f, 1f);
-				nameLabel.pickingMode = PickingMode.Ignore;
-				row.Add(nameLabel);
-
-				unlockPathBox.Add(row);
+				// 새로 열리는 것이 없는 단계도 적음. 번호가 건너뛰면 빠뜨린 것처럼 보임
+				for (int level = rowLevel + 1; level < entry.Level; level++)
+					AddUnlockRow(level, level == researchLevel + 1, hasBonus ? "포탑 피해만 오른다" : "새로 열리는 것 없음");
+				rowLevel = entry.Level;
+				names = AddUnlockRow(entry.Level, entry.Level == researchLevel + 1, UnlockName(entry));
 			}
+			if (names == null)
+				unlockPathBox.style.display = DisplayStyle.None;
+		}
+
+		private Label AddUnlockRow(int level, bool isNext, string text)
+		{
+			VisualElement row = MenuWindow.Part(unlockPathBox, "wm-td-unlock__row");
+			row.EnableInClassList("wm-td-unlock__row--next", isNext);
+			MenuWindow.Text(row, "wm-td-unlock__step").text = level + "단계";
+			Label name = MenuWindow.Text(row, "wm-td-unlock__name");
+			name.text = text;
+			return name;
 		}
 
 		private static string UnlockName(TowerDefenseUnlockEntry entry)

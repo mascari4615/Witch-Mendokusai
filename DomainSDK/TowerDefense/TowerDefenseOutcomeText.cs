@@ -18,14 +18,14 @@ namespace WitchMendokusai
 		public static string Build(TowerDefenseOutcome outcome, string survived, int nestsDestroyed,
 			int score, int best, bool isNewRecord)
 		{
-			string nests = nestsDestroyed > 0 ? "  ·  둥지 " + nestsDestroyed + "곳 부숨" : string.Empty;
-			string scoreLine = "\n점수 " + score + (isNewRecord ? "  ·  이전 최고 " + best : "  ·  최고 " + best);
+			string nests = nestsDestroyed > 0 ? "   둥지 " + nestsDestroyed + "곳 부숨" : string.Empty;
+			string scoreLine = "\n점수 " + score + (isNewRecord ? "   이전 최고 " + best : "   최고 " + best);
 
 			if (outcome == TowerDefenseOutcome.Victory)
-				return "개척 성공 — 마지막 둥지를 무너뜨렸다\n" + survived + nests + scoreLine;
+				return "개척 성공\n" + survived + nests + scoreLine;
 
-			string record = isNewRecord ? "  ·  최고 기록 경신" : string.Empty;
-			return "개척 실패 — " + survived + " 버팀" + record + nests + scoreLine;
+			string record = isNewRecord ? "   최고 기록 경신" : string.Empty;
+			return "개척 실패\n" + survived + " 버팀" + record + nests + scoreLine;
 		}
 	}
 }

@@ -196,7 +196,7 @@ namespace WitchMendokusai
 
 			core.IncomeMultiplier = boons.IncomeMultiplier * (1f + ResearchBonus(TowerDefenseResearchEffect.HarvestYield));
 			if (coreCombatant != null)
-				PopWorldText("「" + boon.DisplayName + "」", coreCombatant.Position, TextType.Heal);
+				PopWorldText(boon.DisplayName, coreCombatant.Position, TextType.Heal);
 			Debug.Log($"{nameof(TowerDefenseMatch)}: 코어 선택 — {boon.DisplayName} ({boon.Note})");
 			return true;
 		}

@@ -89,6 +89,8 @@ namespace WitchMendokusai
 					stage.ResearchBranchNames);
 				researchView.NodeChosen += nodeId => ChooseResearchNode(nodeId);
 				researchView.SetEssenceProvider(() => match.Essence);
+				researchView.SetResourceProvider(() => match.Resource);
+				researchView.CloseRequested += CloseResearch;
 				// 늦게 세운 화면을 지금 상태에 맞춘다 — 이어하기로 이미 찍힌 마디가 있는데
 				// 빈 성좌를 띄우면 「효과는 있는데 자국이 없는」 반대쪽 갈라짐이 된다.
 				researchView.RestoreTaken(takenResearch);

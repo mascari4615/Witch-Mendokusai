@@ -27,35 +27,18 @@ namespace WitchMendokusai
 		/// </summary>
 		private VisualElement BuildLegendPanel()
 		{
-			VisualElement wrapper = new VisualElement { name = "LegendWrapper" };
-			wrapper.style.position = Position.Absolute;
-			wrapper.style.left = 24;
-			wrapper.style.bottom = 108;
-			wrapper.style.alignItems = Align.FlexStart;
-			wrapper.pickingMode = PickingMode.Ignore;
+			VisualElement wrapper = new VisualElement { name = "LegendWrapper", pickingMode = PickingMode.Ignore };
+			wrapper.AddToClassList("wm-td-legend");
 
-			Button toggle = MakeActionButton("▼ 범례", fontSize: 12, () => { });
-			toggle.style.marginBottom = 4;
-
-			VisualElement panel = new VisualElement { name = "LegendPanel" };
-			panel.style.paddingLeft = 12;
-			panel.style.paddingRight = 16;
-			panel.style.paddingTop = 8;
-			panel.style.paddingBottom = 8;
-			// 지도 안에서 읽는 글이라 뒤가 비치면 안 된다 — 진행 상황판 위에 겹쳐 둘 다 안 읽혔다(실측).
-			panel.style.backgroundColor = new Color(0.04f, 0.05f, 0.08f, 0.94f);
-			SetRadius(panel, 6);
-			panel.pickingMode = PickingMode.Ignore;
-
+			Button toggle = AddActionButton(wrapper, "범례 접기", () => { });
+			VisualElement panel = MenuWindow.Part(wrapper, "wm-td-legend__rows");
+			panel.name = "LegendPanel";
 			toggle.clicked += () =>
 			{
 				bool visible = panel.style.display != DisplayStyle.None;
 				panel.style.display = visible ? DisplayStyle.None : DisplayStyle.Flex;
-				toggle.text = visible ? "▶ 범례" : "▼ 범례";
+				toggle.text = visible ? "범례 펴기" : "범례 접기";
 			};
-
-			wrapper.Add(toggle);
-			wrapper.Add(panel);
 			legendRows = panel;
 			return wrapper;
 		}
@@ -63,73 +46,28 @@ namespace WitchMendokusai
 		// 스테이지가 정해지는 시점(진입)에 채운다 — 색 출처가 SO 라 하드코딩 색이 없다.
 		private VisualElement BuildCornerRestartButton()
 		{
-			VisualElement wrapper = new VisualElement();
-			wrapper.style.position = Position.Absolute;
-			wrapper.style.right = 24;
-			// 우상단은 진행 패널 자리 — 겹치면 웨이브 표시를 덮는다(라이브 스크린샷 실증). 우하단으로 뺀다.
-			wrapper.style.bottom = 24;
-			wrapper.pickingMode = PickingMode.Ignore;
-
-			wrapper.style.flexDirection = FlexDirection.Row;
-
-			// 디버그 — 세워둔 것 전부의 사거리를 한 번에. 상시 표시는 껐지만 「전체를 보고 싶은 순간」은 있다.
-			// 난이도 — 「다음 판부터」라고 말해주는 것까지가 이 버튼의 일이다(지금 판이 안 바뀌는데
-			// 바뀐 줄 알면 그게 거짓말이다).
-			// 지도 — 「미니맵만 두지 말고 맵을 UI 로 열 수 있게」(사용자 지시). 범례도 그 안에 있다.
-			Button mapButton = MakeActionButton("지도", fontSize: 13, () => ToggleMap());
-			mapButton.style.marginRight = 8;
-			wrapper.Add(mapButton);
-
-			difficultyButton = MakeActionButton("난이도: 보통", fontSize: 13, () => DifficultyCycleRequested());
-			difficultyButton.style.marginRight = 8;
-			wrapper.Add(difficultyButton);
-
-			uiScaleButton = MakeActionButton("UI ×1", fontSize: 13, () => UiScaleCycleRequested());
-			uiScaleButton.style.marginRight = 8;
-			wrapper.Add(uiScaleButton);
-
-			rangeDebugButton = MakeActionButton("사거리 전체", fontSize: 13, () => ToggleAllRangesRequested());
-			rangeDebugButton.style.marginRight = 8;
-			wrapper.Add(rangeDebugButton);
-
-			wrapper.Add(MakeActionButton("처음부터", fontSize: 13, () => RestartRequested()));
-			// ★ 나가는 문은 하나다 (TASK-WM-200) — 예전엔 이 버튼이 곧바로 판을 끝냈다. 그건 취소 키가
-			//   판을 끝내던 것과 같은 병이다(되돌릴 수 없는 일이 한 번의 손짓 거리에 있다). 이제 이
-			//   버튼도 메뉴를 열고, 나가기는 그 안에서 한 번 더 말해야 한다. 폰에는 키가 없으니
-			//   메뉴로 가는 *화면 위의 길*이기도 하다.
-			Button menuButton = MakeActionButton("메뉴", fontSize: 13, () => MenuToggleRequested());
-			menuButton.style.marginLeft = 8;
-			wrapper.Add(menuButton);
+			VisualElement wrapper = new VisualElement { pickingMode = PickingMode.Ignore };
+			wrapper.AddToClassList("wm-td-corner");
+			AddActionButton(wrapper, "지도", () => ToggleMap());
+			rangeDebugButton = AddActionButton(wrapper, "사거리 전체", () => ToggleAllRangesRequested());
+			// 손가락은 ESC 가 없어 이 버튼이 유일한 나가는 길
+			AddActionButton(wrapper, "메뉴", () => MenuToggleRequested());
 			return wrapper;
 		}
 
 		// 버튼은 반드시 pickingMode = Position — 부모들이 Ignore 라 눌리는 건 이 요소뿐이다.
-		private static Button MakeActionButton(string text, int fontSize, System.Action onClick)
+		private static Button MakeActionButton(string text, System.Action onClick)
 		{
 			Button button = new Button(() => onClick()) { text = text };
-			button.style.fontSize = fontSize;
-			button.style.color = new Color(0.94f, 0.96f, 1f, 1f);
-			button.style.backgroundColor = new Color(0.10f, 0.12f, 0.18f, 0.88f);
-			button.style.paddingLeft = 14;
-			button.style.paddingRight = 14;
-			button.style.paddingTop = 7;
-			button.style.paddingBottom = 7;
-			button.style.marginLeft = 0;
-			button.style.marginRight = 0;
-			button.style.borderTopLeftRadius = 5;
-			button.style.borderTopRightRadius = 5;
-			button.style.borderBottomLeftRadius = 5;
-			button.style.borderBottomRightRadius = 5;
-			button.style.borderLeftWidth = 1;
-			button.style.borderRightWidth = 1;
-			button.style.borderTopWidth = 1;
-			button.style.borderBottomWidth = 1;
-			Color border = new Color(1f, 1f, 1f, 0.22f);
-			button.style.borderLeftColor = border;
-			button.style.borderRightColor = border;
-			button.style.borderTopColor = border;
-			button.style.borderBottomColor = border;
-			button.pickingMode = PickingMode.Position;
+			button.ClearClassList();
+			button.AddToClassList("wm-td-button");
+			return button;
+		}
+
+		private static Button AddActionButton(VisualElement parent, string text, System.Action onClick)
+		{
+			Button button = MakeActionButton(text, onClick);
+			parent.Add(button);
 			return button;
 		}
 
@@ -145,95 +83,62 @@ namespace WitchMendokusai
 			if (stage == null)
 				return;
 
-			legendRows.Add(MakeLegendRow(stage.CoreTint, "코어", "부서지면 끝", TowerDefenseIcon.Kind.Core));
+			// 지도에 실제로 그려지는 것만, 지도와 같은 모양과 크기로. 벽과 함정 설명은 고르기 막대 툴팁에 있음
+			AddLegendRow(TowerDefenseMapMark.Core(stage), "코어", "부서지면 끝, 연구하는 곳");
+			AddLegendRow(TowerDefenseMapMark.Hero(stage), "영웅", "빈 땅을 누르면 간다");
+			AddLegendRow(TowerDefenseMapMark.Outpost(stage), "전초기지", "보급과 시야를 넓힌다");
 			if (stage.TowerArchetypes == null || stage.TowerArchetypes.Length == 0)
 			{
-				legendRows.Add(MakeLegendRow(stage.TowerTint, "포탑 인형", "적을 쏜다"));
+				AddLegendRow(TowerDefenseMapMark.Doll(stage.TowerTint), "포탑 인형", "마수를 쏜다");
 			}
 			else
 			{
 				foreach (TowerDefenseTowerArchetype tower in stage.TowerArchetypes)
 				{
-					if (tower == null)
-						continue;
-					legendRows.Add(MakeLegendRow(tower.Tint, tower.DisplayName, tower.Note, TowerDefenseIcon.ForTower(tower)));
+					if (tower != null)
+						AddLegendRow(TowerDefenseMapMark.Doll(tower.Tint), tower.DisplayName, tower.Note);
 				}
 			}
-			legendRows.Add(MakeLegendRow(stage.OutpostTint, "전초기지",
-				"보급 원점 + 시야 · 대신 마수가 여기로도 온다", TowerDefenseIcon.Kind.Core));
-			legendRows.Add(MakeLegendRow(stage.EssenceTint, "정수",
-				"바깥 금빛 자리에서만 난다 · 연구·승급 전용", TowerDefenseIcon.Kind.Core));
-			legendRows.Add(MakeLegendRow(stage.TrapTint, "함정",
-				"밟으면 터진다 · " + stage.TrapCharges + "번 쓰면 사라짐", TowerDefenseIcon.Kind.Burst));
-			legendRows.Add(MakeLegendRow(stage.WallTint, "벽",
-				"못 지나간다 · 길을 휘게 만든다(완전히 막을 순 없다)", TowerDefenseIcon.Kind.Beam));
-			// ★ 연구는 이제 *코어를 골라서* 한다 — 연구 인형은 핫바에서 사라졌는데 범례만 남아
-			//   「못 짓는 건물」을 설명하고 있었다. 설명이 규칙보다 오래 남으면 그건 오해를 만든다.
-			legendRows.Add(MakeLegendRow(stage.LabTint, "코어 연구",
-				"코어를 골라 정수로 올린다 · 단계마다 모든 포탑 피해 +"
-					+ Mathf.RoundToInt(stage.LabDamageBonus * 100f) + "%", TowerDefenseIcon.Kind.Ring));
-			// ★ 전기는 건물이 멈추고 서는 핵심 규칙인데 범례에 아예 없었다.
-			legendRows.Add(MakeLegendRow(stage.GeneratorTint, "발전 인형",
-				"범위 안 건물에 전기를 댄다 · 전기가 없으면 그 건물은 서 있기만 한다", TowerDefenseIcon.Kind.Ring));
-			// ★ 벌이는 정액이 아니다 — 무는 자리 수와 거리가 정한다(먼 곳일수록 크게 번다).
-			//   「정산마다 +N」이라고만 적으면 어디에 세우든 같다는 뜻이 되어, 개척할 이유가 지워진다.
-			legendRows.Add(MakeLegendRow(stage.HarvesterTint, "채집 인형",
-				"금빛 자리 위에서만 캔다 · 무는 자리가 많고 멀수록 많이 번다(기본 +"
-					+ stage.Rules.IncomePerHarvester + ")", TowerDefenseIcon.Kind.Leaf));
+			AddLegendRow(TowerDefenseMapMark.Doll(stage.GeneratorTint), "발전 인형", "둘레 건물에 전기를 댄다");
+			AddLegendRow(TowerDefenseMapMark.Doll(stage.HarvesterTint), "채집 인형",
+				"멀수록 많이 캔다, 기본 +" + stage.Rules.IncomePerHarvester);
+			AddLegendRow(TowerDefenseMapMark.StoppedDoll(), "멈춘 인형", "전기나 보급이 끊겼다");
 			if (stage.EnemyArchetypes == null || stage.EnemyArchetypes.Length == 0)
 			{
-				legendRows.Add(MakeLegendRow(stage.EnemyTint, "마수", "코어로 전진 · 잡으면 +" + stage.Rules.BountyPerKill));
+				AddLegendRow(TowerDefenseMapMark.Enemy(stage.EnemyTint), "마수", "코어로 온다, 잡으면 +" + stage.Rules.BountyPerKill);
 			}
 			else
 			{
-				// 종류별로 한 줄씩 — 섞여 나오는데 범례가 한 줄이면 플레이어는 여전히 한 종류로 본다.
+				// 종류별로 한 줄씩. 섞여 나오는데 한 줄이면 한 종류로 보임
 				foreach (TowerDefenseEnemyArchetype archetype in stage.EnemyArchetypes)
 				{
-					if (archetype == null)
-						continue;
-					legendRows.Add(MakeLegendRow(archetype.Tint, archetype.DisplayName, DescribeArchetype(archetype)));
+					if (archetype != null)
+						AddLegendRow(TowerDefenseMapMark.Enemy(archetype.Tint), archetype.DisplayName, DescribeArchetype(archetype));
 				}
 			}
-			legendRows.Add(MakeLegendRow(new Color(1f, 0.82f, 0.25f, 1f), "금빛 원반", "채집 인형 자리"));
-			legendRows.Add(MakeLegendRow(stage.EnemyTint, "붉은 판", "마수 출현"));
+			AddLegendRow(TowerDefenseMapMark.Nest(stage), "둥지", "마수가 샌다, 부수면 닫힌다");
+			AddLegendRow(TowerDefenseMapMark.SleepingLair(stage), "잠든 서식지", "가까이 가면 깬다");
+			AddLegendRow(TowerDefenseMapMark.AwakeLair(stage), "깬 서식지", "그 둘레를 지킨다");
+			AddLegendRow(TowerDefenseMapMark.Ground(TowerDefenseMinimapView.NodeColor), "금빛 자리", "채집 인형 자리, 바깥은 정수도");
+			AddLegendRow(TowerDefenseMapMark.Ground(TowerDefenseMinimapView.RockColor), "바위", "못 지나간다");
+			MenuWindow.Part(AddLegendRow("지금 화면", "누른 곳으로 옮긴다"), "wm-td-legend__view");
 		}
 
-		private static VisualElement MakeLegendRow(Color swatchColor, string name, string note)
+		private void AddLegendRow(TowerDefenseMapMark mark, string name, string note)
 		{
-			return MakeLegendRow(swatchColor, name, note, TowerDefenseIcon.Kind.Dot);
+			VisualElement picture = new() { pickingMode = PickingMode.Ignore };
+			mark.Draw(picture, TowerDefenseMapPanel.MARK_SCALE);
+			AddLegendRow(name, note).Add(picture);
 		}
 
-		private static VisualElement MakeLegendRow(Color swatchColor, string name, string note, TowerDefenseIcon.Kind iconKind)
+		/// <returns>표식이 들어갈 칸</returns>
+		private VisualElement AddLegendRow(string name, string note)
 		{
-			VisualElement row = new VisualElement();
-			row.style.flexDirection = FlexDirection.Row;
-			row.style.alignItems = Align.Center;
-			row.style.marginBottom = 3;
-			row.pickingMode = PickingMode.Ignore;
-
-			VisualElement swatch = TowerDefenseIcon.Make(iconKind, swatchColor, 16);
-			swatch.style.marginRight = 8;
-			swatch.style.borderTopLeftRadius = 3;
-			swatch.style.borderTopRightRadius = 3;
-			swatch.style.borderBottomLeftRadius = 3;
-			swatch.style.borderBottomRightRadius = 3;
-			swatch.pickingMode = PickingMode.Ignore;
-
-			Label nameLabel = new Label(name);
-			nameLabel.style.fontSize = 13;
-			nameLabel.style.color = new Color(0.92f, 0.94f, 0.98f, 1f);
-			nameLabel.style.width = 76;
-			nameLabel.pickingMode = PickingMode.Ignore;
-
-			Label noteLabel = new Label(note);
-			noteLabel.style.fontSize = 11;
-			noteLabel.style.color = new Color(0.80f, 0.84f, 0.90f, 1f);
-			noteLabel.pickingMode = PickingMode.Ignore;
-
-			row.Add(swatch);
-			row.Add(nameLabel);
-			row.Add(noteLabel);
-			return row;
+			VisualElement row = MenuWindow.Part(legendRows, "wm-td-legend__row");
+			VisualElement box = MenuWindow.Part(row, "wm-td-legend__mark");
+			MenuWindow.Text(row, "wm-td-legend__name").text = name;
+			MenuWindow.Text(row, "wm-td-legend__note").text = note;
+			return box;
 		}
 
 		private bool minimapClickBound;
@@ -248,6 +153,7 @@ namespace WitchMendokusai
 		public bool IsMapOpen => mapPanel != null && mapPanel.IsOpen;
 
 		private VisualElement menuPanel;
+		private Button resumeButton;
 
 		/// <summary> 메뉴창이 열려 있나. </summary>
 		public bool IsMenuOpen => menuPanel != null && menuPanel.style.display == DisplayStyle.Flex;
@@ -270,7 +176,7 @@ namespace WitchMendokusai
 			EnsureMenuPanel();
 			if (menuPanel == null)
 				return;
-			menuPanel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+			TowerDefenseOverlay.SetOpen(menuPanel, open, resumeButton);
 		}
 
 		/// <summary> 메뉴에서 「이어하기」를 눌렀다. </summary>
@@ -281,71 +187,29 @@ namespace WitchMendokusai
 			if (menuPanel != null || container == null)
 				return;
 
-			menuPanel = new VisualElement { name = "TowerDefenseMenu" };
-			menuPanel.style.position = Position.Absolute;
-			menuPanel.style.left = 0;
-			menuPanel.style.right = 0;
-			menuPanel.style.top = 0;
-			menuPanel.style.bottom = 0;
-			menuPanel.style.alignItems = Align.Center;
-			menuPanel.style.justifyContent = Justify.Center;
-			menuPanel.style.backgroundColor = new Color(0.02f, 0.03f, 0.05f, 0.78f);
-			menuPanel.style.display = DisplayStyle.None;
-			// 메뉴가 떠 있는 동안의 손짓은 메뉴 것이다 — 뒤쪽 땅에 건물이 서면 안 된다.
-			menuPanel.pickingMode = PickingMode.Position;
-
-			VisualElement card = new VisualElement();
-			card.style.backgroundColor = new Color(0.06f, 0.07f, 0.1f, 0.98f);
-			card.style.paddingLeft = 32;
-			card.style.paddingRight = 32;
-			card.style.paddingTop = 26;
-			card.style.paddingBottom = 26;
-			card.style.minWidth = 360;
-			card.style.alignItems = Align.Stretch;
-			SetCardCorners(card, 14);
-			menuPanel.Add(card);
-
-			Label title = new Label("잠깐 멈춤");
-			title.style.fontSize = 24;
-			title.style.color = new Color(0.94f, 0.96f, 0.99f, 1f);
-			title.style.unityTextAlign = TextAnchor.MiddleCenter;
-			title.style.marginBottom = 20;
-			card.Add(title);
-
-			card.Add(MakeMenuButton("이어하기", new Color(0.24f, 0.45f, 0.78f, 1f), () =>
+			menuPanel = TowerDefenseOverlay.Create("TowerDefenseMenu");
+			VisualElement card = MenuWindow.Part(menuPanel, "wm-td-menu");
+			card.AddToClassList(MenuWindow.TILE_CLASS);
+			MenuWindow.Text(card, "wm-td-menu__title").text = "잠깐 멈춤";
+			resumeButton = AddActionButton(card, "이어하기", () =>
 			{
 				SetMenuOpen(false);
 				MenuResumeRequested();
-			}));
-
-			card.Add(MakeMenuButton("판 나가기", new Color(0.5f, 0.22f, 0.24f, 1f), () =>
+			});
+			resumeButton.AddToClassList("wm-td-button--main");
+			// 가끔 쓰는 것. 구석에 늘어놓으면 고르기 막대와 겹침
+			difficultyButton = AddActionButton(card, "난이도", () => DifficultyCycleRequested());
+			uiScaleButton = AddActionButton(card, string.Empty, () => UiScaleCycleRequested());
+			RefreshUiScaleButton();
+			AddActionButton(card, "처음부터", () => RestartRequested());
+			AddActionButton(card, "판 나가기", () =>
 			{
 				SetMenuOpen(false);
 				ExitRequested();
-			}));
-
+			});
 			container.Add(menuPanel);
 		}
 
-		private Button MakeMenuButton(string text, Color color, System.Action onClick)
-		{
-			Button button = new Button(onClick) { text = text };
-			button.style.height = 54;
-			button.style.fontSize = 18;
-			button.style.marginTop = 8;
-			button.style.marginBottom = 0;
-			button.style.backgroundColor = color;
-			button.style.color = new Color(0.97f, 0.98f, 1f, 1f);
-			SetCardCorners(button, 10);
-			return button;
-		}
 
-		private static void SetCardCorners(VisualElement element, float radius)
-		{
-			element.style.borderTopLeftRadius = radius;
-			element.style.borderTopRightRadius = radius;
-			element.style.borderBottomLeftRadius = radius;
-			element.style.borderBottomRightRadius = radius;
-		}
 	}
 }

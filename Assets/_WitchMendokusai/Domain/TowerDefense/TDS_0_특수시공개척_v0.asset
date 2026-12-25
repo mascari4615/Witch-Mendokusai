@@ -42,7 +42,7 @@ MonoBehaviour:
   <HarvesterUnit>k__BackingField: {fileID: 11400000, guid: a194010000000000000000000000d005, type: 2}
   <TowerArchetypes>k__BackingField:
   - displayName: "기본 포탑"
-    note: "고르게 쓴다 · 무난하고 싼"
+    note: "무난하고 싸다"
     cost: 40
     tint: {r: 0.45, g: 0.72, b: 1, a: 1}
     range: 2.2
@@ -56,7 +56,7 @@ MonoBehaviour:
     upgradeGrowth: 0.35
     maxLevel: 3
   - displayName: "광역 포탑"
-    note: "주변까지 터진다 · 무리에 강함"
+    note: "주변까지 터진다, 무리에 강함"
     cost: 70
     tint: {r: 1, g: 0.58, b: 0.3, a: 1}
     range: 2
@@ -70,7 +70,7 @@ MonoBehaviour:
     upgradeGrowth: 0.35
     maxLevel: 3
   - displayName: "관통 포탑"
-    note: "줄지어 오는 걸 꿰뚫는다 · 단단한 놈에 강함"
+    note: "줄지어 오면 꿰뚫는다, 단단한 놈에 강함"
     cost: 80
     tint: {r: 0.85, g: 0.45, b: 1, a: 1}
     range: 3
@@ -84,7 +84,7 @@ MonoBehaviour:
     upgradeGrowth: 0.35
     maxLevel: 3
   - displayName: "둔화 포탑"
-    note: "발을 묶는다 · 빠른 놈에 강함"
+    note: "발을 묶는다, 빠른 놈에 강함"
     cost: 55
     tint: {r: 0.4, g: 0.9, b: 0.95, a: 1}
     range: 2.1
@@ -99,7 +99,7 @@ MonoBehaviour:
     maxLevel: 3
   <EnemyArchetypes>k__BackingField:
   - displayName: "무리 마수"
-    note: "약하고 빠르다 · 떼로 온다"
+    note: "약하고 빠르다, 떼로 온다"
     healthMultiplier: 0.55
     speedMultiplier: 0.75
     scaleMultiplier: 0.8
@@ -107,7 +107,7 @@ MonoBehaviour:
     bounty: 4
     weight: 3
   - displayName: "거대 마수"
-    note: "아주 단단하다 · 느리다"
+    note: "아주 단단하다, 느리다"
     healthMultiplier: 3.2
     speedMultiplier: 0.361111
     scaleMultiplier: 1.5

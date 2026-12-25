@@ -15,124 +15,43 @@ namespace WitchMendokusai
 		private Label unitTooltipLabel;
 		// 고른 건물에 하는 일 — 지금은 코어의 「연구」 하나지만, 건물 레벨·선택지가 붙을 자리다.
 		private VisualElement selectionPanel;
-		private Label selectionTitleLabel;
+		private Label selectionNameLabel;
+		private Label selectionNoteLabel;
+		private Button selectionCloseButton;
+		private VisualElement selectionActions;
 		// 공용 선택 바 — 건설 모드의 건물 바와 같은 물건(개척 전용 툴바를 따로 두지 않는다).
 		private readonly ModeSelectionBar selectionBar;
 		public event System.Action SelectionCloseRequested = delegate { };
 
-		/// <summary>
-		/// 고른 건물 패널 — 좌하단. 「이미 서 있는 것에 하는 일」이 여기 모인다(지금은 코어의 연구).
-		///
-		/// ★ 왜 고른 뒤에 뜨나 (사용자 지시: "레벨 업 할때마다 화면에 바로 띄우면 안될 것 같고,
-		///   건물 선택하면 그때 띄우거나"): 건물이 수십 개가 되면 각자의 알림이 화면을 덮는다.
-		///   물어본 것에만 답하는 화면이 결국 더 많은 것을 보여준다.
-		/// </summary>
-		// 미니맵 위에 앉는 높이 — 미니맵이 커지면 이 값도 같이 커져야 한다(같은 모서리를 나눠 쓴다).
-		private const int SELECTION_PANEL_BOTTOM = 330;
-
-		private VisualElement BuildSelectionPanel(out VisualElement panel, out Label title, out Button research)
+		// 화면을 덮지 않는 왼쪽 옆 판. 판이 도는 것이 보여야 고른 뒤에도 손이 멈추지 않음
+		private VisualElement BuildSelectionPanel(out VisualElement panel, out Button research)
 		{
-			panel = new VisualElement { name = "SelectionPanel" };
-			panel.style.position = Position.Absolute;
-			// ★ 왼쪽 아래는 범례 자리다 — 거기 두면 둘이 포개져 둘 다 안 읽힌다(좌표 검사가 잡아냄).
-			//   오른쪽 아래로 보내되 미니맵 *위*에 앉힌다: 손이 가는 곳(핫바) 근처면서 겹치는 것이 없다.
-			// ★ 구석의 작은 상자였다 — 연구처럼 *판을 결정하는 창*이 거기 있으면 안 보인다
-			//   (사용자 실증: "연구 전체화면 UI로. 작아서 안보여"). 화면 가운데 큰 창으로 올린다.
-			panel.style.left = 0;
-			panel.style.right = 0;
-			panel.style.top = 0;
-			panel.style.bottom = 0;
-			panel.style.alignItems = Align.Center;
-			panel.style.justifyContent = Justify.Center;
-			panel.style.paddingLeft = 0;
-			panel.style.paddingRight = 0;
-			panel.style.paddingTop = 0;
-			panel.style.paddingBottom = 0;
-			// ★ 불투명하게 (사용자 지시: "배경도 불투명하게 해줘"). 반투명이면 뒤의 판이 비쳐
-			//   글자와 겹쳐 읽히지 않고, 무엇보다 「지금 무엇을 하는 창인지」가 흐려진다.
-			panel.style.backgroundColor = new Color(0.03f, 0.04f, 0.07f, 1f);
+			panel = new VisualElement { name = "SelectionPanel", pickingMode = PickingMode.Position };
+			panel.AddToClassList("wm-td-selection");
+			panel.AddToClassList(MenuWindow.TILE_CLASS);
 			panel.style.display = DisplayStyle.None;
-			panel.pickingMode = PickingMode.Position;
+			TowerDefenseOverlay.KeepNavigationInside(panel);
 
-			// 안쪽 카드 — 글과 버튼은 여기 담긴다(바깥은 화면을 덮는 어둠).
-			// ★ 전체화면으로 만들어 봤다가 되돌렸다 — 화면으로 확인하니 「체력 72/72」 넉 줄에 화면
-			//   전체를 쓰는 그림이 나왔다. 휑한 검은 화면은 큰 게 아니라 빈 것이다.
-			//   *전체화면이 맞는 창은 성좌*(마디 43개가 실제로 화면을 채운다)이고, 이건 고른 것을
-			//   설명하는 카드다. 배경만 불투명하게 두어 뒤가 비치지 않게 한다.
-			VisualElement card = new VisualElement();
-			card.style.minWidth = 560;
-			card.style.maxWidth = 760;
-			card.style.paddingLeft = 28;
-			card.style.paddingRight = 28;
-			card.style.paddingTop = 22;
-			card.style.paddingBottom = 22;
-			card.style.backgroundColor = new Color(0.05f, 0.06f, 0.10f, 1f);
-			card.style.alignItems = Align.Center;
-			SetRadius(card, 12);
-			panel.Add(card);
+			selectionNameLabel = MenuWindow.Text(panel, "wm-td-selection__name");
+			selectionNoteLabel = MenuWindow.Text(panel, "wm-td-selection__note");
 
-			title = new Label(string.Empty);
-			title.style.fontSize = 20;
-			title.style.whiteSpace = WhiteSpace.Normal;
-			title.style.unityTextAlign = TextAnchor.MiddleCenter;
-			title.style.color = new Color(0.94f, 0.96f, 1f, 1f);
-			title.style.whiteSpace = WhiteSpace.Normal;
-			title.style.marginBottom = 8;
-			title.pickingMode = PickingMode.Ignore;
-			card.Add(title);
-
-			// ★ 「연구」 = **성좌를 연다**. 예전엔 이 단추가 곧바로 한 단계를 사들였다(값 치르고 끝).
-			//   성좌를 만들어 놓고도 **여는 문이 없어서**, 화면 가득한 연구도가 게임에서 도달 불가였다
-			//   (이벤트를 받는 쪽은 있는데 쏘는 곳이 한 군데도 없었다 — 조용히 죽은 기능의 전형).
-			//   단계 올리기는 이제 성좌의 큰 마디가 한다.
-			research = MakeActionButton("연구", fontSize: 18, () => ResearchPanelRequested());
-			research.style.display = DisplayStyle.None;
-			research.style.height = 48;
-			research.style.marginTop = 14;
-			research.style.paddingLeft = 24;
-			research.style.paddingRight = 24;
-			card.Add(research);
-
-			// ★ 연구 창이 *무엇을 얻는지* 말하지 않았다 (실측: 자원 60 을 내라면서 대가가 화면에 없음).
-			//   값을 치르는 결정인데 대가를 모르면 그건 선택이 아니라 도박이다. 연구 길을 그대로 편다 —
-			//   이미 연 것 / 다음에 열릴 것 / 그 뒤에 올 것이 한눈에.
-			unlockPathBox = new VisualElement();
+			unlockPathBox = MenuWindow.Part(panel, "wm-td-unlock");
 			unlockPathBox.style.display = DisplayStyle.None;
-			unlockPathBox.style.marginTop = 16;
-			unlockPathBox.style.alignSelf = Align.Stretch;
-			unlockPathBox.pickingMode = PickingMode.Ignore;
-			card.Add(unlockPathBox);
 
-			// ★ 판매를 여기서도 — 「빌딩 모드에서만 우클릭」은 손이 기억해야 하는 규칙이라,
-			//   고른 건물을 보고 있는 그 자리에 버튼을 둔다(사용자 지시: "건물 정보에 강화나 판매를").
-			sellButton = MakeActionButton("팔기", fontSize: 16, () => SellSelectedRequested());
+			coreCardRow = MenuWindow.Part(panel, "wm-td-button-row");
+			perkRow = MenuWindow.Part(panel, "wm-td-button-row");
+
+			selectionActions = MenuWindow.Part(panel, "wm-td-selection__actions");
+			research = AddActionButton(selectionActions, "연구", () => ResearchPanelRequested());
+			research.AddToClassList("wm-td-button--big");
+			research.AddToClassList("wm-td-button--main");
+			research.style.display = DisplayStyle.None;
+			sellButton = AddActionButton(selectionActions, "팔기", () => SellSelectedRequested());
+			sellButton.AddToClassList("wm-td-button--big");
 			sellButton.style.display = DisplayStyle.None;
-			sellButton.style.height = 40;
-			sellButton.style.marginTop = 10;
-			sellButton.style.paddingLeft = 20;
-			sellButton.style.paddingRight = 20;
-			card.Add(sellButton);
-
-			// 닫기 — 전체화면 창은 나가는 문이 보여야 한다.
-			Button close = MakeActionButton("닫기", fontSize: 14, () => SelectionCloseRequested());
-			close.style.marginTop = 16;
-			card.Add(close);
-
-			// 레벨업으로 고를 것이 쌓여 있으면 여기에 세 장이 뜬다 — 화면 한가운데를 막지 않는다.
-			// 코어 레벨업 카드 — 판 전체에 걸리는 것이라 건물 선택지와 줄을 나눈다(성격이 다르다).
-			coreCardRow = new VisualElement();
-			coreCardRow.style.flexDirection = FlexDirection.Row;
-			coreCardRow.style.flexWrap = Wrap.Wrap; // 카드가 셋이면 좁은 선택창에서 줄이 넘어간다.
-			coreCardRow.style.marginTop = 8;
-			coreCardRow.pickingMode = PickingMode.Ignore;
-			card.Add(coreCardRow);
-
-			perkRow = new VisualElement();
-			perkRow.style.flexDirection = FlexDirection.Row;
-			perkRow.style.marginTop = 8;
-			perkRow.pickingMode = PickingMode.Ignore;
-			card.Add(perkRow);
-
+			selectionCloseButton = MenuWindow.CreateCloseButton("닫기", () => SelectionCloseRequested());
+			selectionCloseButton.AddToClassList("wm-td-close");
+			panel.Add(selectionCloseButton);
 			return panel;
 		}
 
@@ -147,7 +66,7 @@ namespace WitchMendokusai
 
 			if (string.IsNullOrEmpty(description))
 			{
-				selectionPanel.style.display = DisplayStyle.None;
+				TowerDefenseOverlay.SetOpen(selectionPanel, false, selectionCloseButton);
 				return;
 			}
 
@@ -155,9 +74,13 @@ namespace WitchMendokusai
 			if (canResearch == false && unlockPathBox != null)
 				unlockPathBox.style.display = DisplayStyle.None;
 
-			selectionPanel.style.display = DisplayStyle.Flex;
-			selectionTitleLabel.text = description;
+			TowerDefenseOverlay.SetOpen(selectionPanel, true, canResearch ? researchButton : selectionCloseButton);
+			// 첫 줄이 이름
+			int nameEnd = description.IndexOf('\n');
+			selectionNameLabel.text = nameEnd < 0 ? description : description.Substring(0, nameEnd);
+			selectionNoteLabel.text = nameEnd < 0 ? string.Empty : description.Substring(nameEnd + 1);
 			researchButton.style.display = canResearch ? DisplayStyle.Flex : DisplayStyle.None;
+			selectionActions.style.display = canResearch ? DisplayStyle.Flex : DisplayStyle.None;
 			// ★ 팔기는 지금 화면에서 뺀다 (사용자 지시: "제거는 우선 기능 빼봐").
 			//   오른쪽 단추로 파는 길을 뺐는데 이 단추만 남아 있으면 「없앴다」와 「있다」가 한 화면에서 갈린다.
 			//   배선은 남겨 둔다 — 되살릴 땐 이 한 줄만 되돌리면 된다(다시 만들 이유가 없다).
@@ -167,7 +90,7 @@ namespace WitchMendokusai
 				// ★ 이 단추는 이제 *성좌를 연다* — 곧바로 한 단계를 사지 않는다. 그래서 값을 안 적는다.
 				//   값은 성좌 안에서 마디마다 다르고, 여기 적힌 값은 아무도 안 걷는 거짓말이 된다.
 				//   (화면이 잘못 알려주면 플레이어는 엉뚱한 것을 모으러 간다 — 예전에 실제로 그랬다.)
-				researchButton.text = "연구 성좌  ·  지금 " + researchLevel + "단계";
+				researchButton.text = "연구 성좌 " + researchLevel + "단계";
 
 			// 코어 카드 — 개수가 바뀔 때만 다시 그린다(매 프레임 새로 만들면 클릭이 안 먹는다).
 			int cardCount = coreCards != null ? coreCards.Count : 0;
@@ -182,7 +105,7 @@ namespace WitchMendokusai
 				for (int index = 0; index < cardCount; index++)
 				{
 					int cardIndex = index;
-					coreCardRow.Add(MakeBoonCard(coreCards[index], () => CoreCardChosen(cardIndex), compact: true));
+					coreCardRow.Add(MakeBoonCard(coreCards[index], () => CoreCardChosen(cardIndex)));
 				}
 			}
 
@@ -203,10 +126,7 @@ namespace WitchMendokusai
 				{
 					TowerDefenseBuildingPerk perk = perkOffers[index];
 					perkKeys.Add(perk);
-					Button perkButton = MakeActionButton(TowerDefenseBuildingProgress.NameOf(perk), fontSize: 12,
-						() => BuildingPerkChosen(perk));
-					perkButton.style.marginRight = 6;
-					perkRow.Add(perkButton);
+					AddActionButton(perkRow, TowerDefenseBuildingProgress.NameOf(perk), () => BuildingPerkChosen(perk));
 				}
 			}
 		}
@@ -257,33 +177,12 @@ namespace WitchMendokusai
 
 		private VisualElement BuildUnitTooltip(out Label label)
 		{
-			VisualElement box = new VisualElement { name = "UnitTooltip" };
-			box.style.position = Position.Absolute;
-			box.style.paddingLeft = 10;
-			box.style.paddingRight = 10;
-			box.style.paddingTop = 7;
-			box.style.paddingBottom = 7;
-			box.style.backgroundColor = new Color(0.04f, 0.05f, 0.08f, 0.92f);
-			SetRadius(box, 6);
-			box.style.borderLeftWidth = 1;
-			box.style.borderRightWidth = 1;
-			box.style.borderTopWidth = 1;
-			box.style.borderBottomWidth = 1;
-			Color border = new Color(1f, 1f, 1f, 0.22f);
-			box.style.borderLeftColor = border;
-			box.style.borderRightColor = border;
-			box.style.borderTopColor = border;
-			box.style.borderBottomColor = border;
+			// 누름을 받지 않음. 받으면 그 자리에 못 지음
+			VisualElement box = new VisualElement { name = "UnitTooltip", pickingMode = PickingMode.Ignore };
+			box.AddToClassList("wm-td-tooltip");
+			box.AddToClassList(MenuWindow.TILE_CLASS);
 			box.style.display = DisplayStyle.None;
-			box.pickingMode = PickingMode.Ignore; // 툴팁이 클릭을 먹으면 그 자리에 못 짓는다.
-
-			label = new Label(string.Empty);
-			label.style.fontSize = 13;
-			label.style.color = new Color(0.94f, 0.96f, 1f, 1f);
-			label.style.whiteSpace = WhiteSpace.Normal;
-			label.pickingMode = PickingMode.Ignore;
-
-			box.Add(label);
+			label = MenuWindow.Text(box, "wm-td-tooltip__text");
 			return box;
 		}
 
@@ -339,8 +238,8 @@ namespace WitchMendokusai
 
 		private static string DescribeTower(TowerDefenseTowerArchetype tower)
 		{
-			string text = tower.Note + "\n사거리 " + tower.Range.ToString("0.#") + "  ·  피해 " + tower.Damage
-				+ "  ·  " + tower.Cooldown.ToString("0.##") + "초마다";
+			string text = tower.Note + "\n사거리 " + tower.Range.ToString("0.#") + ", 피해 " + tower.Damage
+				+ ", " + tower.Cooldown.ToString("0.##") + "초마다";
 			if (tower.Pierce > 1)
 				text += "\n한 발이 " + tower.Pierce + "기를 꿰뚫는다";
 			if (tower.SplashRadius > 0f)
@@ -366,13 +265,15 @@ namespace WitchMendokusai
 		/// <summary> 종류 설명 — 체력·속도가 「어떻게 다른지」를 말로 준다(숫자만 보면 감이 안 온다). </summary>
 		private static string DescribeArchetype(TowerDefenseEnemyArchetype archetype)
 		{
-			string toughness = archetype.HealthMultiplier >= 1.5f ? "단단함"
-				: archetype.HealthMultiplier <= 0.7f ? "물렁함"
-				: "보통";
-			string pace = archetype.SpeedMultiplier >= 1.3f ? "빠름"
-				: archetype.SpeedMultiplier <= 0.8f ? "느림"
-				: "보통";
-			return toughness + " · " + pace + " · 잡으면 +" + archetype.Bounty;
+			// 보통인 것은 말하지 않음
+			string toughness = archetype.HealthMultiplier >= 1.5f ? "단단함, "
+				: archetype.HealthMultiplier <= 0.7f ? "물렁함, "
+				: string.Empty;
+			string pace = archetype.SpeedMultiplier >= 1.3f ? "빠름, "
+				: archetype.SpeedMultiplier <= 0.8f ? "느림, "
+				: string.Empty;
+			string traits = toughness + pace;
+			return (traits.Length > 0 ? traits : "평범함, ") + "잡으면 +" + archetype.Bounty;
 		}
 	}
 }

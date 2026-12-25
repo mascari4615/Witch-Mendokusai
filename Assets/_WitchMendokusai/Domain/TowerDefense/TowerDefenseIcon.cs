@@ -82,6 +82,12 @@ namespace WitchMendokusai
 			return box;
 		}
 
+		/// <summary>자원 그림. HUD 와 연구 값이 같이 씀</summary>
+		public static VisualElement Resource(int size) => Make(Kind.Diamond, new Color(1f, 0.86f, 0.35f, 1f), size);
+
+		/// <summary>정수 그림. HUD 와 연구 값이 같이 씀</summary>
+		public static VisualElement Essence(int size) => Make(Kind.Core, new Color(0.7f, 0.6f, 1f, 1f), size);
+
 		/// <summary> 포탑 성질에서 아이콘을 고른다 — 데이터가 바뀌면 아이콘도 따라 바뀐다(따로 지정 X). </summary>
 		public static Kind ForTower(TowerDefenseTowerArchetype tower)
 		{

@@ -50,7 +50,7 @@ namespace WitchMendokusai
 				if (archetype == null)
 					continue;
 				if (preview.Length > 0)
-					preview += " · ";
+					preview += "  ";
 				preview += archetype.DisplayName + " " + archetypeCountBuffer[index];
 			}
 
@@ -67,8 +67,15 @@ namespace WitchMendokusai
 		/// </summary>
 		public void TickWorldAnchored()
 		{
+			HideCoveredHud();
 			if (worldTickMatch == null)
 				return;
+
+			// 덮는 판의 글과 섞이지 않게
+			worldLabelLayer.style.display = IsCovered ? DisplayStyle.None : DisplayStyle.Flex;
+			if (IsCovered)
+				return;
+			CollectHudBlocks();
 
 			UpdateNodeLabels(worldTickMatch, worldTickStage);
 			UpdateDollLabels(worldTickMatch);
@@ -76,8 +83,73 @@ namespace WitchMendokusai
 			UpdateAlerts(worldTickMatch);
 		}
 
+		private const float MARK_EDGE = 24f;
+		private const float MARK_GAP = 6f;
+		// 여백까지. 그림 크기는 USS
+		private const float MARK_SIZE = 32f;
+		private const float SIDE_MARK_SIZE = 16f;
+
+		/// <summary> 화면을 덮는 판 (지도, 메뉴, 결과) 이 떠 있나 </summary>
+		public bool IsCovered => IsMapOpen || IsMenuOpen || IsBannerOpen;
+
+		// 지도, 메뉴, 결과가 뜨면 그 아래 HUD 를 감춤. 결과에서 나가는 길은 결과 판 안에 있음
+		private void HideCoveredHud()
+		{
+			foreach (VisualElement part in container.Children())
+			{
+				if (part == bannerWrapper || part.ClassListContains(TowerDefenseOverlay.USS_CLASS))
+					continue;
+				part.style.visibility = IsCovered ? Visibility.Hidden : StyleKeyword.Null;
+			}
+		}
+
+		// 이번 프레임에 HUD 판이 차지한 자리. 세계 위의 표식과 이름표가 비킬 곳
+		private readonly System.Collections.Generic.List<Rect> hudBlocks = new();
+
+		private void CollectHudBlocks()
+		{
+			hudBlocks.Clear();
+			foreach (VisualElement part in container.Children())
+			{
+				if (part != worldLabelLayer && part.ClassListContains(TowerDefenseOverlay.USS_CLASS) == false)
+					AddHudBlock(part);
+			}
+		}
+
+		// 화면 너비를 다 쓰는 껍데기는 보이는 자식들로
+		private void AddHudBlock(VisualElement part)
+		{
+			if (part.resolvedStyle.display == DisplayStyle.None)
+				return;
+			Rect bound = part.worldBound;
+			if (bound.width >= container.worldBound.width)
+			{
+				foreach (VisualElement child in part.Children())
+					AddHudBlock(child);
+				return;
+			}
+			if (bound.width > 1f && bound.height > 1f)
+				hudBlocks.Add(bound);
+		}
+
+		private static Rect MarkArea(Rect panelBox) => Rect.MinMaxRect(MARK_EDGE, MARK_EDGE, panelBox.width - MARK_EDGE, panelBox.height - MARK_EDGE);
+
+		// 글 크기는 한 번 그려진 뒤에야 앎
+		private static UnityEngine.Vector2 TextSize(Label label, float width, float height) =>
+			new(Mathf.Max(label.worldBound.width, width), Mathf.Max(label.worldBound.height, height));
+
+		private Rect PlaceMark(UnityEngine.Vector2 center, UnityEngine.Vector2 size, Rect panelBox)
+		{
+			Rect mark = new(center - size * 0.5f, size);
+			return panelBox.width <= 0f ? mark : TowerDefenseMarkPlacement.Place(mark, MarkArea(panelBox), hudBlocks, MARK_GAP);
+		}
+
 		// 화면 밖에서 난 일을 가장자리에 붙여 알리는 표식.
 		private readonly System.Collections.Generic.List<Label> alertMarks = new();
+		private const float ALERT_WIDTH = 120f;
+		private const float ALERT_HEIGHT = 24f;
+		// USS 의 wm-td-doll-label 폭
+		private const float DOLL_LABEL_WIDTH = 96f;
 
 		/// <summary>
 		/// 「지금 어디서 무슨 일이 났나」를 화면에 세운다 (TASK-WM-194).
@@ -93,20 +165,8 @@ namespace WitchMendokusai
 
 			while (alertMarks.Count < TowerDefenseAlerts.MAX_ALERTS)
 			{
-				Label mark = new Label(string.Empty);
-				mark.name = "AlertMark"; // 하네스가 「칸은 있는데 글자가 없나」를 가릴 수 있어야 한다.
-				mark.style.position = Position.Absolute;
-				mark.style.fontSize = TEXT_SMALL;
-				mark.style.unityFontStyleAndWeight = FontStyle.Bold;
-				mark.style.unityTextAlign = TextAnchor.MiddleCenter;
-				mark.style.color = new Color(1f, 0.9f, 0.6f, 1f);
-				mark.style.backgroundColor = new Color(0.45f, 0.1f, 0.12f, 0.92f);
-				mark.style.paddingLeft = 8;
-				mark.style.paddingRight = 8;
-				mark.style.paddingTop = 3;
-				mark.style.paddingBottom = 3;
-				mark.pickingMode = PickingMode.Ignore;
-				worldLabelLayer.Add(mark);
+				Label mark = MenuWindow.Text(worldLabelLayer, "wm-td-alert");
+				mark.name = "AlertMark"; // 플레이 검증이 이 이름으로 셈
 				alertMarks.Add(mark);
 			}
 
@@ -131,16 +191,18 @@ namespace WitchMendokusai
 					screenPosition.y = Screen.height - screenPosition.y;
 				}
 
-				Vector2 point = ClampToPanel(ToPanel(mark, screenPosition), panelBox, 70f);
 				mark.style.display = DisplayStyle.Flex;
-				mark.text = "❗ " + active[index].Label;
-				mark.style.left = point.x - 60f;
-				mark.style.top = point.y - 10f;
+				mark.text = active[index].Label;
+				Rect placed = PlaceMark(ToPanel(mark, screenPosition).ToUnity(), TextSize(mark, ALERT_WIDTH, ALERT_HEIGHT), panelBox);
+				mark.style.left = placed.x;
+				mark.style.top = placed.y;
+				// 다음 알림이 이 위에 얹히지 않게
+				hudBlocks.Add(placed);
 			}
 		}
 
 		// 다음 파도가 들어올 자리에 세우는 경고 표식 + 그 방향을 말하는 글자 하나.
-		private readonly System.Collections.Generic.List<Label> invasionMarks = new();
+		private readonly System.Collections.Generic.List<VisualElement> invasionMarks = new();
 		private readonly System.Collections.Generic.List<Vector3> invasionPoints = new();
 		private Label invasionDirectionLabel;
 
@@ -161,24 +223,14 @@ namespace WitchMendokusai
 
 			while (invasionMarks.Count < invasionPoints.Count)
 			{
-				Label mark = new Label("▼");
-				mark.style.position = Position.Absolute;
-				mark.style.fontSize = 26;
-				mark.style.unityTextAlign = TextAnchor.MiddleCenter;
-				mark.pickingMode = PickingMode.Ignore;
-				worldLabelLayer.Add(mark);
+				VisualElement mark = MenuWindow.Part(worldLabelLayer, "wm-td-invasion");
+				mark.name = "InvasionMark"; // 플레이 검증이 이 이름으로 셈
 				invasionMarks.Add(mark);
 			}
 
 			if (invasionDirectionLabel == null)
 			{
-				invasionDirectionLabel = new Label(string.Empty);
-				invasionDirectionLabel.style.position = Position.Absolute;
-				invasionDirectionLabel.style.fontSize = TEXT_TITLE;
-				invasionDirectionLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-				invasionDirectionLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
-				invasionDirectionLabel.pickingMode = PickingMode.Ignore;
-				worldLabelLayer.Add(invasionDirectionLabel);
+				invasionDirectionLabel = MenuWindow.Text(worldLabelLayer, "wm-td-invasion-text");
 			}
 
 			// 숨쉬듯 밝아졌다 어두워진다 — 가만히 있는 표식은 지형 장식으로 읽혀 경고가 안 된다.
@@ -189,9 +241,15 @@ namespace WitchMendokusai
 				? worldLabelLayer.panel.visualTree.worldBound
 				: Rect.zero;
 
-			for (int index = 0; index < invasionMarks.Count; index++)
+			PlaceInvasionText(match, camera, panelBox, warning, show);
+
+			// 전선의 가운데가 알리는 방향이라 먼저 자리를 잡음. 나머지는 전선의 폭이라 작고 흐리게
+			int middle = invasionPoints.Count / 2;
+			for (int order = 0; order < invasionMarks.Count; order++)
 			{
-				Label mark = invasionMarks[index];
+				bool isMiddle = order == 0;
+				int index = isMiddle ? middle : order <= middle ? order - 1 : order;
+				VisualElement mark = invasionMarks[index];
 				if (show == false || index >= invasionPoints.Count)
 				{
 					mark.style.display = DisplayStyle.None;
@@ -205,45 +263,41 @@ namespace WitchMendokusai
 					continue;
 				}
 
-				Vector2 point = ClampToPanel(ToPanel(mark, screenPosition), panelBox, 24f);
+				Rect placed = PlaceMark(ToPanel(mark, screenPosition).ToUnity(), UnityEngine.Vector2.one * (isMiddle ? MARK_SIZE : SIDE_MARK_SIZE), panelBox);
 				mark.style.display = DisplayStyle.Flex;
-				mark.style.color = warning;
-				mark.style.left = point.x - 13f;
-				mark.style.top = point.y - 13f;
+				mark.EnableInClassList("wm-td-invasion--side", isMiddle == false);
+				mark.style.backgroundColor = isMiddle ? warning : StyleKeyword.Null;
+				mark.style.left = placed.x;
+				mark.style.top = placed.y;
+				if (isMiddle)
+					hudBlocks.Add(placed);
 			}
-
-			if (show == false)
-			{
-				invasionDirectionLabel.style.display = DisplayStyle.None;
-				return;
-			}
-
-			// 글자는 토막 한가운데에 하나만 — 표식마다 붙이면 판이 글자로 덮인다.
-			Vector3 middleScreen = camera.WorldToScreenPoint(invasionPoints[invasionPoints.Count / 2].ToUnity()).ToSim();
-			if (middleScreen.z <= 0f)
-			{
-				invasionDirectionLabel.style.display = DisplayStyle.None;
-				return;
-			}
-
-			Vector2 middle = ClampToPanel(ToPanel(invasionDirectionLabel, middleScreen), panelBox, 60f);
-			invasionDirectionLabel.style.display = DisplayStyle.Flex;
-			// ★ 「무엇이」 + 「어디서」 — 방향만으로는 어떤 대비를 할지 못 정한다(떼거리는 광역, 정예는 관통).
-			invasionDirectionLabel.text = match.NextWaveEventPhrase() + match.NextInvasionDirectionName() + "에서 온다";
-			invasionDirectionLabel.style.color = warning;
-			invasionDirectionLabel.style.left = middle.x - 60f;
-			invasionDirectionLabel.style.top = middle.y - 44f;
 		}
 
-		/// <summary> 판 밖으로 나간 자리를 가장자리에 붙인다 — 경고는 카메라를 어디로 돌리든 보여야 한다. </summary>
-		private static Vector2 ClampToPanel(Vector2 point, Rect panelBox, float margin)
+		// 글은 가운데 표식 위에 하나만. 표식보다 먼저 자리를 잡고 표식이 비킴
+		private void PlaceInvasionText(TowerDefenseMatch match, Camera camera, Rect panelBox, Color color, bool show)
 		{
-			if (panelBox.width <= 0f || panelBox.height <= 0f)
-				return point;
+			const float TEXT_WIDTH = 130f;
+			const float TEXT_HEIGHT = 30f;
+			const float TEXT_RISE = 32f;
 
-			return new Vector2(
-				Mathf.Clamp(point.x, margin, panelBox.width - margin),
-				Mathf.Clamp(point.y, margin, panelBox.height - margin));
+			Vector3 screenPosition = show ? camera.WorldToScreenPoint(invasionPoints[invasionPoints.Count / 2].ToUnity()).ToSim() : Vector3.zero;
+			if (show == false || screenPosition.z <= 0f)
+			{
+				invasionDirectionLabel.style.display = DisplayStyle.None;
+				return;
+			}
+
+			// 「무엇이」 + 「어디서」. 방향만으로는 어떤 대비를 할지 못 정함
+			invasionDirectionLabel.style.display = DisplayStyle.Flex;
+			invasionDirectionLabel.text = match.NextWaveEventPhrase() + match.NextInvasionDirectionName() + "에서 온다";
+			invasionDirectionLabel.style.color = color;
+			UnityEngine.Vector2 center = ToPanel(invasionDirectionLabel, screenPosition).ToUnity();
+			center.y -= TEXT_RISE;
+			Rect placed = PlaceMark(center, TextSize(invasionDirectionLabel, TEXT_WIDTH, TEXT_HEIGHT), panelBox);
+			invasionDirectionLabel.style.left = placed.x;
+			invasionDirectionLabel.style.top = placed.y;
+			hudBlocks.Add(placed);
 		}
 
 		private void UpdateNodeLabels(TowerDefenseMatch match, TowerDefenseStageSO stage)
@@ -254,13 +308,7 @@ namespace WitchMendokusai
 
 			while (worldLabels.Count < nodes.Count)
 			{
-				Label label = new Label(string.Empty);
-				label.style.position = Position.Absolute;
-				label.style.fontSize = 15;
-				label.style.color = new Color(1f, 0.86f, 0.35f, 1f);
-				label.style.unityTextAlign = TextAnchor.MiddleCenter;
-				label.pickingMode = PickingMode.Ignore;
-				worldLabelLayer.Add(label);
+				Label label = MenuWindow.Text(worldLabelLayer, "wm-td-node-label");
 				worldLabels.Add(label);
 			}
 
@@ -294,6 +342,7 @@ namespace WitchMendokusai
 				Vector2 panelPoint = ToPanel(label, screenPosition);
 				label.style.left = panelPoint.x - 22f;
 				label.style.top = panelPoint.y - 34f;
+				label.visible = TowerDefenseMarkPlacement.IsFree(new Rect(panelPoint.x - 22f, panelPoint.y - 34f, 44f, 20f), hudBlocks);
 			}
 		}
 
@@ -335,12 +384,7 @@ namespace WitchMendokusai
 
 			while (dollLabelViews.Count < dolls.Count)
 			{
-				Label label = new Label(string.Empty);
-				label.style.position = Position.Absolute;
-				label.style.fontSize = 12;
-				label.style.unityTextAlign = TextAnchor.MiddleCenter;
-				label.pickingMode = PickingMode.Ignore;
-				worldLabelLayer.Add(label);
+				Label label = MenuWindow.Text(worldLabelLayer, "wm-td-doll-label");
 				dollLabelViews.Add(label);
 
 				VisualElement bar = TowerDefenseProgressBar.Create();
@@ -372,15 +416,19 @@ namespace WitchMendokusai
 				label.text = doll.Text;
 				label.style.color = doll.Tint;
 				Vector2 panelPoint = ToPanel(label, screenPosition);
-				label.style.left = panelPoint.x - 40f;
+				label.style.left = panelPoint.x - DOLL_LABEL_WIDTH * 0.5f;
 				label.style.top = panelPoint.y + 12f;
-				label.style.width = 80;
 
 				bar.style.display = DisplayStyle.Flex;
 				Vector2 barPoint = ToPanel(bar, screenPosition);
 				bar.style.left = barPoint.x - TowerDefenseProgressBar.WIDTH * 0.5f;
 				bar.style.top = barPoint.y + 4f;
 				TowerDefenseProgressBar.SetRatio(bar, doll.ReadyRatio, doll.Working);
+
+				// HUD 판 뒤로 들어간 이름표는 반투명 판에 비쳐 글이 겹침
+				bool isFree = TowerDefenseMarkPlacement.IsFree(new Rect(panelPoint.x - DOLL_LABEL_WIDTH * 0.5f, panelPoint.y, DOLL_LABEL_WIDTH, 32f), hudBlocks);
+				label.visible = isFree;
+				bar.visible = isFree;
 			}
 		}
 	}

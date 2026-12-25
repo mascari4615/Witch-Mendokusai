@@ -19,103 +19,43 @@ namespace WitchMendokusai
 		/// <summary> 지금까지 고른 것 — 자원 띠 바로 아래. 안 보이면 「내가 뭘 골랐더라」가 판 내내 미궁이 된다. </summary>
 		private static VisualElement BuildBoonSummary(out Label summary)
 		{
-			VisualElement wrapper = new VisualElement { name = "BoonSummary" };
-			wrapper.style.position = Position.Absolute;
-			wrapper.style.top = 62;
-			wrapper.style.left = 0;
-			wrapper.style.right = 0;
-			wrapper.style.alignItems = Align.Center;
-			wrapper.pickingMode = PickingMode.Ignore;
-
-			summary = new Label(string.Empty);
-			summary.style.fontSize = 13;
-			summary.style.color = new Color(1f, 0.88f, 0.5f, 0.92f);
+			VisualElement wrapper = new VisualElement { name = "BoonSummary", pickingMode = PickingMode.Ignore };
+			wrapper.AddToClassList("wm-td-boon-summary");
+			summary = MenuWindow.Text(wrapper, "wm-td-boon-summary__text");
 			summary.style.display = DisplayStyle.None;
-			summary.pickingMode = PickingMode.Ignore;
-
-			wrapper.Add(summary);
 			return wrapper;
 		}
 
 		private VisualElement BuildBanner(out Label banner, out Button restartButton)
 		{
-			VisualElement wrapper = new VisualElement();
-			wrapper.style.position = Position.Absolute;
-			wrapper.style.left = 0;
-			wrapper.style.right = 0;
-			wrapper.style.top = 200;
-			wrapper.style.alignItems = Align.Center;
+			VisualElement wrapper = new VisualElement { name = "BannerWrapper", pickingMode = PickingMode.Ignore };
+			wrapper.AddToClassList("wm-td-outcome");
 			wrapper.style.display = DisplayStyle.None;
-			wrapper.name = "BannerWrapper";
-			wrapper.pickingMode = PickingMode.Ignore;
+			TowerDefenseOverlay.KeepNavigationInside(wrapper);
 			bannerWrapper = wrapper;
 
-			// ★ 결말은 *한 덩어리*로 읽혀야 한다. 예전엔 제목에만 어두운 판이 깔리고 요약·유물은
-			//   맨바닥에 떠서 지도·인형과 겹쳤다 — 판이 끝난 이유를 되짚으라고 만든 글이 정작
-			//   가장 안 읽히는 글이 됐다. 제목·요약·유물을 한 장의 카드에 담아 배경과 갈라놓는다.
-			//   (버튼은 카드 밖 — 누르는 것과 읽는 것은 다른 일이다.)
-			outcomeCard = new VisualElement();
-			outcomeCard.style.backgroundColor = new Color(0.04f, 0.05f, 0.08f, 0.88f);
-			outcomeCard.style.paddingLeft = 28;
-			outcomeCard.style.paddingRight = 28;
-			outcomeCard.style.paddingTop = 16;
-			outcomeCard.style.paddingBottom = 18;
-			outcomeCard.style.alignItems = Align.Center;
-			outcomeCard.style.maxWidth = 720;
-			SetRadius(outcomeCard, 10);
-			outcomeCard.pickingMode = PickingMode.Ignore;
-
-			banner = new Label(string.Empty);
-			banner.style.fontSize = 34;
-			banner.style.color = new Color(1f, 0.85f, 0.4f, 1f);
-			banner.style.unityTextAlign = TextAnchor.MiddleCenter;
-			banner.style.whiteSpace = WhiteSpace.Normal;
-			banner.pickingMode = PickingMode.Ignore;
-
-			// 판 밖에 남는 것 — 이번에 번 유물과 보유량. 끝나는 화면에서 바로 보여야 다음 판 이유가 된다.
-			relicLabel = new Label(string.Empty);
-			relicLabel.style.fontSize = 17;
-			relicLabel.style.color = new Color(0.85f, 0.78f, 1f, 1f);
-			relicLabel.style.marginTop = 10;
-			relicLabel.style.display = DisplayStyle.None;
-			relicLabel.pickingMode = PickingMode.Ignore;
-
-			VisualElement buttons = new VisualElement();
-			buttons.style.flexDirection = FlexDirection.Row;
-			buttons.style.marginTop = 14;
-			buttons.pickingMode = PickingMode.Ignore;
-
-			pullButton = MakeActionButton("인형 뽑기", fontSize: 16, () => PullRequested());
-			pullButton.style.marginRight = 8;
-			pullButton.style.display = DisplayStyle.None;
-
-			// 끝났는데 다음 행동이 화면에 없으면 게임이 아니라 정지 화면이 된다 — 배너 바로 아래 재시작.
-			restartButton = MakeActionButton("다시 도전", fontSize: 18, () => RestartRequested());
-
-			buttons.Add(pullButton);
-			buttons.Add(restartButton);
-
-			outcomeCard.Add(banner);
-			wrapper.Add(outcomeCard);
-
-			summaryLabel = new Label(string.Empty);
-			summaryLabel.style.fontSize = 14;
-			summaryLabel.style.color = new Color(0.8f, 0.85f, 0.95f, 1f);
-			summaryLabel.style.marginTop = 10;
-			summaryLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
-			summaryLabel.style.whiteSpace = WhiteSpace.Normal;
-			summaryLabel.style.display = DisplayStyle.None;
-			summaryLabel.pickingMode = PickingMode.Ignore;
-			outcomeCard.Add(summaryLabel);
-
-			// 기록판 — 판이 끝나야 펴진다(판이 도는 동안엔 이 숫자들이 화면에 없다).
-			runStatsPanel = new VisualElement { name = "RunStats" };
-			runStatsPanel.style.marginTop = 14;
+			VisualElement card = MenuWindow.Part(wrapper, "wm-td-outcome__card");
+			card.AddToClassList(MenuWindow.TILE_CLASS);
+			banner = MenuWindow.Text(card, "wm-td-outcome__banner");
+			survivedLabel = MenuWindow.Text(card, "wm-td-outcome__survived");
+			recordLabel = MenuWindow.Text(card, "wm-td-outcome__record");
+			runStatsPanel = MenuWindow.Part(card, "wm-td-outcome__stats");
+			runStatsPanel.name = "RunStats";
 			runStatsPanel.style.display = DisplayStyle.None;
-			outcomeCard.Add(runStatsPanel);
+			relicLabel = MenuWindow.Text(card, "wm-td-outcome__relic");
+			relicLabel.style.display = DisplayStyle.None;
 
-			outcomeCard.Add(relicLabel);
-			wrapper.Add(buttons);
+			VisualElement buttons = MenuWindow.Part(card, "wm-td-button-row");
+			pullButton = AddActionButton(buttons, "인형 뽑기", () => PullRequested());
+			pullButton.AddToClassList("wm-td-button--big");
+			pullButton.style.display = DisplayStyle.None;
+			restartButton = AddActionButton(buttons, "다시 도전", () => RestartRequested());
+			restartButton.AddToClassList("wm-td-button--big");
+			restartButton.AddToClassList("wm-td-button--main");
+			outcomeRestartButton = restartButton;
+			// 결과가 뜨면 구석의 메뉴 버튼이 없어, 손가락이 나갈 길은 여기뿐
+			AddActionButton(buttons, "판 나가기", () => ExitRequested()).AddToClassList("wm-td-button--big");
+			seedLabel = MenuWindow.Text(card, "wm-td-outcome__seed");
 			return wrapper;
 		}
 
@@ -125,25 +65,34 @@ namespace WitchMendokusai
 		/// </summary>
 		public void ShowOutcome(TowerDefenseOutcome outcome, int survivedSeconds, int nestsDestroyed, int score, int best,
 			int lairsAwakened, int lairsCleared,
-			bool isNewRecord, int relicsGained, int relicBalance, bool canPull, string summary = null)
+			bool isNewRecord, int relicsGained, int relicBalance, bool canPull, TowerDefenseMatchSummary? summary = null)
 		{
 			SetBannerVisible(true);
 			SetBestRecord(best);
 			ShowRelicResult(relicsGained, relicBalance, canPull);
 
-			// 문구 규칙은 화면 밖(TowerDefenseOutcomeText)에 있다 — 화면 없이도 시험할 수 있어야
-			// 「무슨 일이 일어났는지 제대로 말하나」를 자동으로 물을 수 있다.
-			bannerLabel.text = TowerDefenseOutcomeText.Build(
-				outcome, FormatDuration(survivedSeconds), nestsDestroyed, score, best, isNewRecord);
-			// ★ 이겼을 때도 요약은 붙어야 한다 — 예전엔 여기서 빠져나가 이긴 판을 되짚을 수단이 없었다.
-			ShowSummary(summary);
-			ShowRunStats(survivedSeconds, nestsDestroyed, score, best, lairsAwakened, lairsCleared);
+			// 이겼나 졌나의 말은 화면 밖 규칙 (TowerDefenseOutcomeText) 의 첫 줄. 성적은 크기를 갈라 아래에 따로
+			string survived = FormatDuration(survivedSeconds);
+			bannerLabel.text = TowerDefenseOutcomeText.Build(outcome, survived, nestsDestroyed, score, best, isNewRecord).Split('\n')[0];
+			survivedLabel.text = outcome == TowerDefenseOutcome.Victory ? survived : survived + " 버팀";
+			recordLabel.text = "최고 기록 경신";
+			recordLabel.style.display = isNewRecord ? DisplayStyle.Flex : DisplayStyle.None;
+
+			runStatsPanel.Clear();
+			AddRunStat("점수", score.ToString());
+			AddRunStat(isNewRecord ? "이전 최고 점수" : "최고 점수", best.ToString());
+			AddRunStat("넘긴 웨이브", waveValue.text);
+			AddRunStat("부순 둥지", nestsDestroyed.ToString());
+			// 파고든 깊이 표시 자리. 세기만 하고 안 나오던 값
+			AddRunStat("깨운 서식지", lairsAwakened.ToString());
+			AddRunStat("쓸어낸 서식지", lairsCleared.ToString());
+			AddRunStat("남은 마수", enemyValue.text);
+			if (summary.HasValue)
+				AddSummary(summary.Value);
+			seedLabel.text = summary.HasValue ? "씨앗 " + summary.Value.Seed : string.Empty;
+			runStatsPanel.style.display = DisplayStyle.Flex;
 		}
 
-		/// <summary>
-		/// 판 요약 — 「왜 졌는지」를 되짚을 유일한 자리. 없으면 매 판이 같은 실수의 반복이 된다.
-		/// 배너 아래에 조용히 붙인다(결말 문구를 밀어내지 않게).
-		/// </summary>
 		/// <summary>
 		/// 판이 끝난 뒤에야 펴는 기록판 — 버틴 시간·웨이브·처치·기록.
 		///
@@ -151,58 +100,28 @@ namespace WitchMendokusai
 		///   좋겠음 … 게임 끝났을때 통계처럼 공개하는게 맞음. Like RiskofRain 2").
 		///   계산은 내내 돌고 있었다 — *보여주는 시점*만 끝으로 옮긴 것이다.
 		/// </summary>
-		private void ShowRunStats(int survivedSeconds, int nestsDestroyed, int score, int best, int lairsAwakened, int lairsCleared)
+		private void AddSummary(TowerDefenseMatchSummary summary)
 		{
-			if (runStatsPanel == null)
-				return;
-
-			runStatsPanel.Clear();
-			AddRunStat("버틴 시간", FormatDuration(survivedSeconds));
-			AddRunStat("넘긴 웨이브", waveValue != null ? waveValue.text : "-");
-			AddRunStat("부순 둥지", nestsDestroyed.ToString());
-			// ★ 세기만 하고 아무 데도 안 나오던 값 — 「얼마나 파고들었나」를 말하는 자리가 여기다.
-			AddRunStat("깨운 서식지", lairsAwakened.ToString());
-			AddRunStat("쓸어낸 서식지", lairsCleared.ToString());
-			AddRunStat("남은 마수", enemyValue != null ? enemyValue.text : "-");
-			AddRunStat("점수", score.ToString());
-			AddRunStat("최고 기록", best.ToString());
-			runStatsPanel.style.display = DisplayStyle.Flex;
+			AddRunStat("가장 많던 마수", summary.PeakEnemies.ToString());
+			AddRunStat("잡은 마수", summary.Killed.ToString());
+			AddRunStat("샌 마수", summary.Leaked.ToString());
+			AddRunStat("지은 건물", summary.Built.ToString());
+			AddRunStat("잃은 건물", summary.Lost.ToString());
+			AddRunStat("마수 강도", summary.Pressure.ToString("0.0") + "배");
 		}
 
 		private void AddRunStat(string caption, string value)
 		{
-			VisualElement row = new VisualElement();
-			row.style.flexDirection = FlexDirection.Row;
-			row.style.justifyContent = Justify.SpaceBetween;
-			row.style.marginTop = 4;
-			row.style.minWidth = 260;
-
-			Label captionLabel = new Label(caption);
-			captionLabel.style.fontSize = 14;
-			captionLabel.style.color = new Color(0.72f, 0.78f, 0.9f, 1f);
-
-			Label valueLabel = new Label(value);
-			valueLabel.style.fontSize = 16;
-			valueLabel.style.color = new Color(0.96f, 0.98f, 1f, 1f);
-
-			row.Add(captionLabel);
-			row.Add(valueLabel);
-			runStatsPanel.Add(row);
+			VisualElement row = MenuWindow.Part(runStatsPanel, "wm-td-outcome__stat");
+			MenuWindow.Text(row, "wm-td-outcome__caption").text = caption;
+			MenuWindow.Text(row, "wm-td-outcome__value").text = value;
 		}
 
-		private void ShowSummary(string summary)
-		{
-			if (summaryLabel == null)
-				return;
+		private Label survivedLabel;
+		private Label recordLabel;
+		private Label seedLabel;
 
-			summaryLabel.text = summary ?? string.Empty;
-			summaryLabel.style.display = string.IsNullOrEmpty(summary) ? DisplayStyle.None : DisplayStyle.Flex;
-		}
-
-		private Label summaryLabel;
-
-		/// <summary> 결말 한 덩어리 — 제목·요약·유물이 같은 판 위에 앉는다(버튼은 밖). </summary>
-		private VisualElement outcomeCard;
+		private Button outcomeRestartButton;
 
 		/// <summary> 결말 화면 껍데기 — 보임/숨김의 주인(안쪽 구조와 무관하게 이것만 토글한다). </summary>
 		private VisualElement bannerWrapper;
@@ -224,7 +143,7 @@ namespace WitchMendokusai
 			if (relicLabel == null)
 				return;
 
-			relicLabel.text = "유물 +" + relicsGained + "  (보유 " + relicBalance + ")";
+			relicLabel.text = "유물 +" + relicsGained + ", 보유 " + relicBalance;
 			relicLabel.style.display = DisplayStyle.Flex;
 			pullButton.SetEnabled(canPull);
 			pullButton.style.display = DisplayStyle.Flex;
@@ -237,8 +156,8 @@ namespace WitchMendokusai
 			if (relicLabel == null)
 				return;
 
-			relicLabel.text = (pulled != null ? "「" + pulled.DisplayName + "」 획득" : "인형 획득")
-				+ "  (유물 " + relicBalance + ")";
+			relicLabel.text = (pulled != null ? pulled.DisplayName + " 획득" : "인형 획득")
+				+ ", 유물 " + relicBalance;
 			pullButton.SetEnabled(canPull);
 		}
 
@@ -248,13 +167,12 @@ namespace WitchMendokusai
 			bestValue.text = bestScore > 0 ? FormatDuration(bestScore) : "-";
 		}
 
+		private bool IsBannerOpen => bannerWrapper.style.display == DisplayStyle.Flex;
+
 		private void SetBannerVisible(bool visible)
 		{
-			// ★ 「제목의 부모」로 잡으면 안 된다 — 실제로 그렇게 짜여 있다가, 제목·요약을 카드 한 장에
-			//   묶는 순간 부모가 카드로 바뀌어 *바깥 껍데기가 영영 숨은 채*로 남았다(결말 화면이 통째로
-			//   안 떴다). 껍데기는 이름으로 잡는다 — 안쪽 구조를 바꿔도 안 흔들린다.
 			if (bannerWrapper != null)
-				bannerWrapper.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+				TowerDefenseOverlay.SetOpen(bannerWrapper, visible, outcomeRestartButton);
 		}
 	}
 }

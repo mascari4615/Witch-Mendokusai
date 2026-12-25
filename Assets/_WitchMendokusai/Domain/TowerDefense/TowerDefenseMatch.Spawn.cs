@@ -210,6 +210,7 @@ namespace WitchMendokusai
 				UnitObject enemyUnitObject = spawned.UnitObject;
 				MatchCombatant enemyCombatant = spawned.Combatant;
 				enemyBountyById[enemyCombatant.CombatantId] = archetype != null ? archetype.Bounty : core.BountyPerKill;
+				enemyTintById[enemyCombatant.CombatantId] = archetype != null ? archetype.Tint : stage.EnemyTint;
 
 				// ★ 스탯 배수는 *켠 다음 프레임*에 씌운다. UnitObject.Start 가 UnitData 로 스탯을 통째 다시
 				//   세팅하므로(재-Init 규약), 켜기 전에 올려둔 체력은 첫 프레임에 조용히 원래대로 돌아간다

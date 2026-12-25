@@ -120,7 +120,7 @@ namespace WitchMendokusai
 				Variant = variant,
 			};
 			dollLabels.Add(doll);
-			PopWorldText("「" + name + "」 " + TowerDefenseNames.Greeting(MapSeed, ordinal), anchor.position.ToSim(), TextType.Heal);
+			PopWorldText(name + " " + TowerDefenseNames.Greeting(MapSeed, ordinal), anchor.position.ToSim(), TextType.Heal);
 		}
 
 		/// <summary>
@@ -163,15 +163,8 @@ namespace WitchMendokusai
 		}
 
 		/// <summary> 판이 끝난 뒤 화면이 그대로 읽는 한 덩어리 요약. </summary>
-		public string BuildSummary()
-		{
-			string newline = System.Environment.NewLine;
-			// 씨앗을 적어둔다 — 끝난 직후가 「이 판 해봐」를 건네기 가장 자연스러운 순간이다.
-			return "씨앗 " + MapSeed + newline
-				+ "지음 " + BuiltCount + "  ·  잃음 " + LostCount + newline
-				+ "잡음 " + KilledCount + "  ·  샌 마수 " + LeakedCount + newline
-				+ "한때 " + PeakEnemies + "마리까지  ·  마수 강도 x" + Pressure.ToString("0.0");
-		}
+		public TowerDefenseMatchSummary BuildSummary() =>
+			new(MapSeed, BuiltCount, LostCount, KilledCount, LeakedCount, PeakEnemies, Pressure);
 
 		/// <summary> 고른 건물의 성장 정보(없으면 null) — 화면이 선택지를 그릴 때 쓴다. </summary>
 		public TowerDefenseDollLabel FindDoll(MatchCombatant combatant)

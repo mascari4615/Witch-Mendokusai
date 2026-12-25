@@ -134,6 +134,9 @@ namespace WitchMendokusai
 				view.SetMenuOpen(false);
 				ResumeFromMenu();
 			}
+			if (placement != null && placement.SelectedBuilding != null)
+				placement.SelectBuilding(null);
+			RefreshSelectionPanel();
 		}
 
 		// 메뉴가 멈춘 판인지 — 메뉴 때문에 멈춘 것만 메뉴가 다시 풀어야 한다(사용자가 직접 멈춰 뒀으면 그대로).
@@ -237,7 +240,8 @@ namespace WitchMendokusai
 				return;
 
 			MatchCombatant selected = placement.SelectedBuilding;
-			if (selected == null || selected.IsAlive == false)
+			// 지도, 메뉴, 연구, 결과가 덮는 동안은 접어 둠. 닫으면 고른 것이 그대로 다시 보임
+			if (selected == null || selected.IsAlive == false || hud.IsCovered || IsResearchOpen)
 			{
 				hud.ShowSelection(null, canResearch: false, researchLevel: 0, researchCost: 0);
 				return;
@@ -267,7 +271,7 @@ namespace WitchMendokusai
 			if (isCore)
 			{
 				match.DescribeUnlockPath(unlockPath);
-				hud.ShowUnlockPath(unlockPath, match.LabCount);
+				hud.ShowUnlockPath(unlockPath, match.LabCount, stage.LabDamageBonus);
 			}
 		}
 

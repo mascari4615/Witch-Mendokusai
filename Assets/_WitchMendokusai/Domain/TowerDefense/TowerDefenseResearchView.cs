@@ -24,16 +24,23 @@ namespace WitchMendokusai
 
 		private VisualElement root;
 		private VisualElement canvas;
-		private Label titleLabel;
-		private Label detailLabel;
+		private Button closeButton;
 		private Vector2 panOffset;
 		private float zoom = 1f;
 		private bool dragging;
 		private Vector2 dragStart;
 		private Vector2 panAtDragStart;
 
-		private const float NODE_MAJOR = 58f;
-		private const float NODE_MINOR = 30f;
+		// 성좌 좌표 기준. 화면에서는 배율만큼 줄어듦
+		private const float NODE_MAJOR = 88f;
+		private const float NODE_MINOR = 62f;
+		private const int ICON_MAJOR = 36;
+		private const int ICON_MINOR = 26;
+		// 규칙층의 갈라진 두 길은 이웃 갈래와 8도까지 붙어 그림과 글이 들어갈 틈이 없음. 화면에서만 좁힘
+		private const float FORK_SPREAD = 0.6f;
+		// 큰 마디 이름이 화면 안에 들 자리
+		private const float LABEL_ROOM_X = 70f;
+		private const float LABEL_ROOM_Y = 36f;
 		private const float ZOOM_MIN = 0.45f;
 		private const float ZOOM_MAX = 1.8f;
 
@@ -45,6 +52,8 @@ namespace WitchMendokusai
 		/// <summary> 마디를 찍었다 — 값 치르기·효과 적용은 바깥(매치)이 한다. </summary>
 		public event System.Action<int> NodeChosen = delegate { };
 
+		public event System.Action CloseRequested = delegate { };
+
 		public void Build(VisualElement parent, int branchCount, int ringCount, float majorAmount, float minorAmount,
 			int nodeCost, int essenceFromRing, int resourceNodeCost, string[] branchNames = null)
 		{
@@ -54,69 +63,52 @@ namespace WitchMendokusai
 			taken.Clear();
 			taken.Add(TowerDefenseResearchGraph.CORE_ID); // 코어는 이미 있는 것 — 여기서 길이 시작한다.
 
-			root = new VisualElement { name = "ResearchScreen" };
-			root.style.position = Position.Absolute;
-			// 전체화면 — 네 변에 붙인다(크기를 숫자로 박으면 창 크기가 바뀔 때마다 어긋난다).
-			root.style.left = 0;
-			root.style.top = 0;
-			root.style.right = 0;
-			root.style.bottom = 0;
-			root.style.backgroundColor = new Color(0.03f, 0.04f, 0.07f, 1f); // 완전 불투명 (사용자 지시).
-			root.style.display = DisplayStyle.None;
+			root = TowerDefenseOverlay.Create("ResearchScreen");
+			root.AddToClassList("wm-td-overlay--solid"); // 뒤가 비치지 않게 (사용자 지시)
 			parent.Add(root);
 
-			// ★ 캔버스를 *먼저* 붙인다 — 나중에 붙는 글자가 위로 온다. 앞서는 반대라 마디가 제목을
-			//   덮어써서 「연구 성좌」가 읽히지 않았다(픽셀 확인에서 드러남).
 			canvas = new VisualElement { name = "ResearchCanvas" };
-			canvas.style.position = Position.Absolute;
-			canvas.style.left = 0;
-			canvas.style.top = 0;
-			canvas.style.right = 0;
-			canvas.style.bottom = 0;
+			canvas.AddToClassList("wm-td__cover");
 			canvas.generateVisualContent += DrawEdges;
 			root.Add(canvas);
 
-			titleLabel = new Label("연구 성좌");
-			titleLabel.style.position = Position.Absolute;
-			titleLabel.style.left = 36;
-			titleLabel.style.top = 26;
-			titleLabel.style.fontSize = 30;
-			titleLabel.style.color = Color.white;
-			root.Add(titleLabel);
-
-			Label help = new Label("끌어서 이동 · 휠 확대·축소 · 마디를 눌러 연구 · ESC 닫기");
-			help.style.position = Position.Absolute;
-			help.style.left = 36;
-			help.style.top = 66;
-			help.style.fontSize = 14;
-			help.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
+			MenuWindow.Text(root, "wm-td-research__title").text = "연구 성좌";
+			KeyHintBar help = KeyHint.KeyOnly(new KeyHintBar());
+			help.AddToClassList("wm-td-research__help");
+			help.Show(string.Empty, new KeyHintItem("이동", "끌기"), new KeyHintItem("확대", KeybindRegistry.GetCurrentPath(InputEventType.Scroll)));
 			root.Add(help);
+			BuildStateKey();
+			BuildDetail();
+			BuildWallet();
+			closeButton = MenuWindow.CreateCloseButton("닫기", () => CloseRequested());
+			closeButton.AddToClassList("wm-td-close");
+			closeButton.AddToClassList("wm-td-research__close");
+			root.Add(closeButton);
 
-			detailLabel = new Label(string.Empty);
-			detailLabel.style.position = Position.Absolute;
-			detailLabel.style.left = 36;
-			detailLabel.style.bottom = 30;
-			detailLabel.style.fontSize = 16;
-			detailLabel.style.color = new Color(1f, 0.86f, 0.5f, 1f);
-			detailLabel.style.whiteSpace = WhiteSpace.Normal;
-			detailLabel.style.maxWidth = 520;
-			root.Add(detailLabel);
-
-			essenceLabel = new Label(string.Empty);
-			essenceLabel.style.position = Position.Absolute;
-			essenceLabel.style.right = 36;
-			essenceLabel.style.top = 30;
-			essenceLabel.style.fontSize = 20;
-			essenceLabel.style.color = new Color(0.72f, 0.62f, 1f, 1f);
-			root.Add(essenceLabel);
-
-			BuildNodeElements();
+			LayNodes();
 			BuildBranchLabels();
+			BuildNodeElements();
 			RegisterPanZoom();
 		}
 
-		private Label essenceLabel;
 		private readonly List<(Label Label, Vector2 Position)> branchLabels = new();
+		private readonly Dictionary<int, Vector2> positions = new();
+
+		private void LayNodes()
+		{
+			positions.Clear();
+			foreach (TowerDefenseResearchGraph.Node node in nodes)
+			{
+				Vector2 position = node.Position.ToUnity();
+				if (node.Requires != null && node.Requires.Length == 1
+					&& TryFind(node.Requires[0], out TowerDefenseResearchGraph.Node from) && from.Id != TowerDefenseResearchGraph.CORE_ID)
+				{
+					float offset = Vector2.SignedAngle(from.Position.ToUnity(), position);
+					position = Quaternion.Euler(0f, 0f, offset * (FORK_SPREAD - 1f)) * position;
+				}
+				positions[node.Id] = position;
+			}
+		}
 
 		/// <summary>
 		/// 갈래 끝에 그 갈래의 이름을 붙인다.
@@ -133,15 +125,23 @@ namespace WitchMendokusai
 				if (node.IsMajor == false || node.Id == TowerDefenseResearchGraph.CORE_ID)
 					continue;
 
-				Label label = new Label(DisplayNameOf(node.Effect));
-				label.style.position = Position.Absolute;
-				label.style.fontSize = 15;
-				label.style.color = new Color(0.82f, 0.86f, 0.95f, 1f);
-				canvas.Add(label);
-				// 이름은 마디보다 *한 걸음 더 바깥*에 둔다 — 마디 위에 겹치면 둘 다 안 읽힌다.
-				branchLabels.Add((label, (node.Position * 1.16f).ToUnity()));
+				Label label = MenuWindow.Text(canvas, "wm-td-research__branch");
+				label.text = DisplayNameOf(node.Effect) + " " + AmountText(node);
+				// 위쪽 갈래는 마디 위, 아래쪽은 마디 아래, 옆 갈래는 마디 바깥 옆. 안쪽에는 선이 지나감
+				Vector2 position = positions[node.Id];
+				label.EnableInClassList("wm-td-research__branch--above", IsUpper(position));
+				label.EnableInClassList("wm-td-research__branch--left", IsSide(position) && position.x < 0f);
+				label.EnableInClassList("wm-td-research__branch--right", IsSide(position) && position.x > 0f);
+				branchLabels.Add((label, position));
 			}
 		}
+
+		private static string AmountText(in TowerDefenseResearchGraph.Node node) => "+" + Mathf.RoundToInt(node.Amount * 100f) + "%";
+
+		// 옆 갈래는 계산 오차로 0 이 아닐 수 있음
+		private static bool IsUpper(Vector2 position) => position.y < -1f;
+
+		private static bool IsSide(Vector2 position) => Mathf.Abs(position.y) <= 1f;
 
 		private string[] branchNames;
 
@@ -158,27 +158,29 @@ namespace WitchMendokusai
 		private void BuildNodeElements()
 		{
 			nodeElements.Clear();
+			shownStates.Clear();
 			foreach (TowerDefenseResearchGraph.Node node in nodes)
 			{
+				VisualElement dot = new VisualElement { name = "node-" + node.Id, focusable = true };
+				dot.AddToClassList("wm-td-node");
 				float size = node.IsMajor ? NODE_MAJOR : NODE_MINOR;
-				VisualElement dot = new VisualElement { name = "node-" + node.Id };
-				dot.style.position = Position.Absolute;
 				dot.style.width = size;
 				dot.style.height = size;
-				// 큰 마디는 각지게, 작은 마디는 동그랗게 — 크기만으로는 한눈에 안 갈린다.
-				float radius = node.IsMajor ? size * 0.22f : size * 0.5f;
-				dot.style.borderTopLeftRadius = radius;
-				dot.style.borderTopRightRadius = radius;
-				dot.style.borderBottomLeftRadius = radius;
-				dot.style.borderBottomRightRadius = radius;
-				dot.style.borderTopWidth = 2;
-				dot.style.borderBottomWidth = 2;
-				dot.style.borderLeftWidth = 2;
-				dot.style.borderRightWidth = 2;
+				MenuWindow.Part(dot, "wm-td-node__shape");
+				MenuWindow.Part(dot, "wm-td-node__icon");
+				// 큰 마디는 갈래 이름 옆에 적음
+				if (node.IsMajor == false)
+					MenuWindow.Text(MenuWindow.Part(dot, "wm-td-node__caption"), "wm-td-node__amount").text = AmountText(node);
 
 				int id = node.Id;
 				dot.RegisterCallback<ClickEvent>(_ => OnNodeClicked(id));
+				dot.RegisterCallback<NavigationSubmitEvent>(evt =>
+				{
+					OnNodeClicked(id);
+					evt.StopPropagation();
+				});
 				dot.RegisterCallback<MouseEnterEvent>(_ => ShowDetail(id));
+				dot.RegisterCallback<FocusInEvent>(_ => ShowDetail(id));
 
 				canvas.Add(dot);
 				nodeElements[node.Id] = dot;
@@ -196,13 +198,16 @@ namespace WitchMendokusai
 					return;
 				if (TowerDefenseResearchGraph.IsReachable(node, taken) == false)
 				{
-					detailLabel.text = "아직 못 간다 — 앞 마디를 먼저 뚫어야 한다.";
+					ShowDetail(id);
 					return;
 				}
 				taken.Add(id);
 				RefreshNodes();
 				canvas.MarkDirtyRepaint();
 				NodeChosen(id);
+				// 값이 모자라면 Undo 가 이미 까닭을 적음
+				if (taken.Contains(id))
+					ShowDetail(id);
 				return;
 			}
 		}
@@ -213,15 +218,160 @@ namespace WitchMendokusai
 			{
 				if (node.Id != id)
 					continue;
-				string state = taken.Contains(id)
-					? "찍음"
-					: TowerDefenseResearchGraph.IsReachable(node, taken) ? "지금 찍을 수 있다" : "잠김";
-				// ★ 무엇으로 사는지를 적는다 — 안쪽은 자원, 바깥은 정수라 값만 적으면 어느 지갑인지 모른다.
-				string currency = node.UsesEssence ? "정수 " : "자원 ";
-				detailLabel.text = DisplayNameOf(node.Effect) + " — " + node.Description
-					+ "  ·  " + currency + node.Cost + "  ·  " + state;
+				detailId = id;
+				// 설명에 이름이 이미 들어 있음. 무대가 정한 이름이 있으면 그것으로
+				effectLabel.text = node.Description.Replace(TowerDefenseResearchGraph.NameOf(node.Effect), DisplayNameOf(node.Effect));
+				bool isTaken = taken.Contains(id);
+				stateLabel.text = isTaken ? "이미 찍음"
+					: TowerDefenseResearchGraph.IsReachable(node, taken) ? "지금 찍을 수 있다"
+					: "이어진 앞 마디를 먼저 찍는다";
+				levelLabel.style.display = node.IsMajor && id != TowerDefenseResearchGraph.CORE_ID ? DisplayStyle.Flex : DisplayStyle.None;
+				priceRow.style.display = isTaken ? DisplayStyle.None : DisplayStyle.Flex;
+				priceIcon.Clear();
+				priceIcon.Add(node.UsesEssence ? TowerDefenseIcon.Essence(PRICE_ICON) : TowerDefenseIcon.Resource(PRICE_ICON));
+				priceLabel.text = node.Cost.ToString();
+				System.Func<int> wallet = node.UsesEssence ? essenceProvider : resourceProvider;
+				priceLabel.EnableInClassList("wm-td-research__price--short", wallet != null && wallet() < node.Cost);
+				detail.style.display = DisplayStyle.Flex;
+				PlaceDetail();
 				return;
 			}
+		}
+
+		private const int PRICE_ICON = 22;
+		private const int WALLET_ICON = 18;
+		// 설명 판. 폭은 USS 와 같음, 높이는 첫 배치 전에만 쓰는 어림값
+		private const float DETAIL_WIDTH = 250f;
+		private const float DETAIL_HEIGHT = 120f;
+		private const float DETAIL_EDGE = 16f;
+		private const float DETAIL_TOP = 110f;
+		private const float DETAIL_BOTTOM = 64f;
+		private const float DETAIL_GAP = 10f;
+		private const float MAJOR_LABEL_WIDTH = 140f;
+
+		private VisualElement detail;
+		private Label effectLabel;
+		private Label stateLabel;
+		private Label levelLabel;
+		private VisualElement priceRow;
+		private VisualElement priceIcon;
+		private Label priceLabel;
+		private int detailId = -1;
+		private readonly List<Rect> detailBlocks = new();
+
+		private void BuildDetail()
+		{
+			detail = MenuWindow.Part(root, "wm-td-research__detail");
+			detail.AddToClassList(MenuWindow.TILE_CLASS);
+			detail.style.display = DisplayStyle.None;
+			effectLabel = MenuWindow.Text(detail, "wm-td-research__effect");
+			levelLabel = MenuWindow.Text(detail, "wm-td-research__level");
+			levelLabel.text = "연구 단계가 하나 오른다";
+			priceRow = MenuWindow.Part(detail, "wm-td-research__price-row");
+			priceIcon = MenuWindow.Part(priceRow, "wm-td-research__price-icon");
+			priceLabel = MenuWindow.Text(priceRow, "wm-td-research__price");
+			stateLabel = MenuWindow.Text(detail, "wm-td-research__state");
+			// 글이 바뀌면 높이가 다음 배치에야 나옴
+			detail.RegisterCallback<GeometryChangedEvent>(_ => PlaceDetail());
+		}
+
+		// 보는 마디와 같은 높이, 성좌 바깥의 빈 옆자리. 마디 바로 옆이면 다음 마디를 가림
+		private void PlaceDetail()
+		{
+			if (positions.TryGetValue(detailId, out Vector2 position) == false)
+				return;
+
+			Rect area = canvas.contentRect;
+			Vector2 size = new(Mathf.Max(detail.layout.width, DETAIL_WIDTH), Mathf.Max(detail.layout.height, DETAIL_HEIGHT));
+			float left = position.x < 0f ? DETAIL_EDGE : area.width - DETAIL_EDGE - size.x;
+
+			// 화면이 좁으면 옆 갈래 끝이 이 자리까지 나옴
+			detailBlocks.Clear();
+			float half = NODE_MAJOR * 0.5f * zoom;
+			foreach ((Label _, Vector2 major) in branchLabels)
+			{
+				Vector2 center = ToScreen(major);
+				if (IsSide(major))
+				{
+					float outer = half + MAJOR_LABEL_WIDTH;
+					detailBlocks.Add(new Rect(center.x - (major.x < 0f ? outer : half), center.y - half, half + outer, half * 2f));
+					continue;
+				}
+				float width = Mathf.Max(half * 2f, MAJOR_LABEL_WIDTH);
+				float top = center.y - half - (IsUpper(major) ? LABEL_ROOM_Y : 0f);
+				detailBlocks.Add(new Rect(center.x - width * 0.5f, top, width, half * 2f + LABEL_ROOM_Y));
+			}
+
+			Rect wanted = new(new Vector2(left, ToScreen(position).y - size.y * 0.5f), size);
+			Rect inside = Rect.MinMaxRect(DETAIL_EDGE, DETAIL_TOP, area.width - DETAIL_EDGE, area.height - DETAIL_BOTTOM);
+			Rect placed = TowerDefenseMarkPlacement.Place(wanted, inside, detailBlocks, DETAIL_GAP);
+			detail.style.left = placed.x;
+			detail.style.top = placed.y;
+		}
+
+		// 마디 색이 무슨 뜻인지
+		private void BuildStateKey()
+		{
+			VisualElement key = MenuWindow.Part(root, "wm-td-research__key");
+			AddStateKey(key, "wm-td-node--taken", "찍음");
+			AddStateKey(key, "wm-td-node--open", "찍을 수 있음");
+			AddStateKey(key, "wm-td-node--locked", "잠김");
+		}
+
+		private static void AddStateKey(VisualElement key, string stateClass, string text)
+		{
+			VisualElement swatch = MenuWindow.Part(key, "wm-td-research__swatch");
+			swatch.AddToClassList(stateClass);
+			MenuWindow.Part(swatch, "wm-td-node__shape");
+			MenuWindow.Text(key, "wm-td-research__key-text").text = text;
+		}
+
+		private Label resourceLabel;
+		private Label essenceLabel;
+		private System.Func<int> resourceProvider;
+
+		private void BuildWallet()
+		{
+			VisualElement wallet = MenuWindow.Part(root, "wm-td-research__wallet");
+			resourceLabel = AddWalletCell(wallet, TowerDefenseIcon.Resource(WALLET_ICON));
+			essenceLabel = AddWalletCell(wallet, TowerDefenseIcon.Essence(WALLET_ICON));
+		}
+
+		private static Label AddWalletCell(VisualElement wallet, VisualElement icon)
+		{
+			VisualElement cell = MenuWindow.Part(wallet, "wm-td-resource");
+			cell.Add(icon);
+			return MenuWindow.Text(cell, "wm-td-resource__value");
+		}
+
+		private static readonly Color IconOnLight = new(0.08f, 0.07f, 0.04f, 1f);
+		private static readonly Color IconOnDark = new(0.55f, 0.57f, 0.62f, 1f);
+
+		// 마지막으로 그린 상태 (밝은 바탕인가). 끌 때마다 그림을 다시 만들지 않게
+		private readonly Dictionary<int, bool> shownStates = new();
+
+		private void RefreshIcon(in TowerDefenseResearchGraph.Node node, VisualElement dot, bool isLight)
+		{
+			if (shownStates.TryGetValue(node.Id, out bool shown) && shown == isLight)
+				return;
+			shownStates[node.Id] = isLight;
+			VisualElement holder = dot.Q(className: "wm-td-node__icon");
+			holder.Clear();
+			TowerDefenseIcon.Kind kind = node.Id == TowerDefenseResearchGraph.CORE_ID ? TowerDefenseIcon.Kind.Core : IconOf(node.Effect);
+			holder.Add(TowerDefenseIcon.Make(kind, isLight ? IconOnLight : IconOnDark, node.IsMajor ? ICON_MAJOR : ICON_MINOR));
+		}
+
+		private static TowerDefenseIcon.Kind IconOf(TowerDefenseResearchEffect effect)
+		{
+			return effect switch
+			{
+				TowerDefenseResearchEffect.TowerDamage => TowerDefenseIcon.Kind.Burst,
+				TowerDefenseResearchEffect.TowerRange => TowerDefenseIcon.Kind.Ring,
+				TowerDefenseResearchEffect.HarvestYield => TowerDefenseIcon.Kind.Leaf,
+				TowerDefenseResearchEffect.SupplyReach => TowerDefenseIcon.Kind.Beam,
+				TowerDefenseResearchEffect.CoreArmor => TowerDefenseIcon.Kind.Core,
+				_ => TowerDefenseIcon.Kind.Dot,
+			};
 		}
 
 		/// <summary> 마디 색·자리 갱신 — 찍은 것/찍을 수 있는 것/잠긴 것이 한눈에 갈려야 한다. </summary>
@@ -235,28 +385,26 @@ namespace WitchMendokusai
 				bool isTaken = taken.Contains(node.Id);
 				bool reachable = TowerDefenseResearchGraph.IsReachable(node, taken);
 
-				Color fill = isTaken
-					? new Color(1f, 0.78f, 0.32f, 1f)
-					: reachable ? new Color(0.22f, 0.32f, 0.46f, 1f) : new Color(0.11f, 0.13f, 0.18f, 1f);
-				Color line = isTaken
-					? new Color(1f, 0.9f, 0.6f, 1f)
-					: reachable ? new Color(0.55f, 0.75f, 1f, 1f) : new Color(0.2f, 0.23f, 0.3f, 1f);
-
-				dot.style.backgroundColor = fill;
-				dot.style.borderTopColor = line;
-				dot.style.borderBottomColor = line;
-				dot.style.borderLeftColor = line;
-				dot.style.borderRightColor = line;
-
+				dot.EnableInClassList("wm-td-node--taken", isTaken);
+				dot.EnableInClassList("wm-td-node--open", isTaken == false && reachable);
+				RefreshIcon(node, dot, isTaken || reachable);
 				PlaceNode(node, dot);
 			}
 
+			float half = NODE_MAJOR * 0.5f * zoom;
 			foreach ((Label label, Vector2 position) in branchLabels)
 			{
 				Vector2 center = ToScreen(position);
-				label.style.left = center.x - 34f;
-				label.style.top = center.y - 10f;
+				if (IsSide(position))
+				{
+					label.style.left = position.x < 0f ? center.x - half : center.x + half;
+					label.style.top = center.y;
+					continue;
+				}
+				label.style.left = center.x;
+				label.style.top = IsUpper(position) ? center.y - half : center.y + half;
 			}
+			PlaceDetail();
 
 			RefreshEssence();
 		}
@@ -275,7 +423,8 @@ namespace WitchMendokusai
 		{
 			if (essenceLabel == null)
 				return;
-			essenceLabel.text = essenceProvider != null ? "정수 " + essenceProvider() : string.Empty;
+			essenceLabel.text = essenceProvider != null ? essenceProvider().ToString() : "-";
+			resourceLabel.text = resourceProvider != null ? resourceProvider().ToString() : "-";
 		}
 
 		/// <summary> 지금 정수가 얼마인지 묻는 통로 — 값을 치르는 화면인데 잔량이 안 보이면 고를 수가 없다. </summary>
@@ -284,28 +433,20 @@ namespace WitchMendokusai
 			essenceProvider = provider;
 		}
 
+		/// <summary>자원 잔량을 묻는 통로. 안쪽 마디는 자원으로 삼</summary>
+		public void SetResourceProvider(System.Func<int> provider)
+		{
+			resourceProvider = provider;
+		}
+
 		private void PlaceNode(in TowerDefenseResearchGraph.Node node, VisualElement dot)
 		{
-			float size = (node.IsMajor ? NODE_MAJOR : NODE_MINOR) * zoom;
-			Vector2 center = ToScreen(node.Position.ToUnity());
-			dot.style.width = size;
-			dot.style.height = size;
+			// 그림과 글이 같이 줄도록 크기 대신 배율로
+			float size = node.IsMajor ? NODE_MAJOR : NODE_MINOR;
+			Vector2 center = ToScreen(positions[node.Id]);
+			dot.style.scale = new StyleScale(new Scale(new Vector2(zoom, zoom)));
 			dot.style.left = center.x - size * 0.5f;
 			dot.style.top = center.y - size * 0.5f;
-
-			// ★ 모서리 둥글기도 *지금 크기* 기준으로 다시 준다. 세울 때 한 번만 주면 확대·축소에 따라
-			//   비율이 어긋나, 각져야 할 큰 마디가 동그랗게 보인다(픽셀 확인에서 드러남 — 화면에서
-			//   「길 끝」과 「중간」이 구분되지 않았다).
-			float radius = node.IsMajor ? size * 0.22f : size * 0.5f;
-			dot.style.borderTopLeftRadius = radius;
-			dot.style.borderTopRightRadius = radius;
-			dot.style.borderBottomLeftRadius = radius;
-			dot.style.borderBottomRightRadius = radius;
-			float border = node.IsMajor ? 3f : 2f;
-			dot.style.borderTopWidth = border;
-			dot.style.borderBottomWidth = border;
-			dot.style.borderLeftWidth = border;
-			dot.style.borderRightWidth = border;
 		}
 
 		/// <summary> 성좌 좌표 → 화면 좌표. 화면 한가운데가 코어다. </summary>
@@ -334,11 +475,11 @@ namespace WitchMendokusai
 					// 이미 이어진 길은 밝게 — 「내가 어디까지 뚫었나」가 선으로 읽혀야 성좌가 된다.
 					bool lit = taken.Contains(requiredId) && taken.Contains(node.Id);
 					painter.strokeColor = lit
-						? new Color(1f, 0.8f, 0.4f, 0.95f)
-						: new Color(0.35f, 0.42f, 0.55f, 0.55f);
+						? new Color(0.95f, 0.7f, 0.23f, 0.95f)
+						: new Color(1f, 1f, 1f, 0.16f);
 					painter.BeginPath();
-					painter.MoveTo(ToScreen(from.Position.ToUnity()));
-					painter.LineTo(ToScreen(node.Position.ToUnity()));
+					painter.MoveTo(ToScreen(positions[from.Id]));
+					painter.LineTo(ToScreen(positions[node.Id]));
 					painter.Stroke();
 				}
 			}
@@ -399,8 +540,9 @@ namespace WitchMendokusai
 		{
 			if (taken.Remove(id) == false)
 				return;
-			detailLabel.text = "값이 모자라다.";
 			RefreshNodes();
+			ShowDetail(id);
+			stateLabel.text = "값이 모자라다";
 			canvas.MarkDirtyRepaint();
 		}
 
@@ -445,7 +587,7 @@ namespace WitchMendokusai
 		{
 			if (root == null)
 				return;
-			root.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+			TowerDefenseOverlay.SetOpen(root, open, FirstOpenNode());
 			if (open == false)
 			{
 				essenceTicker?.Pause(); // 닫힌 화면을 계속 갱신할 이유가 없다.
@@ -478,15 +620,26 @@ namespace WitchMendokusai
 			if (area.width <= 1f || area.height <= 1f)
 				return; // 아직 자리가 안 잡혔다 — 자리가 잡히면 다시 부른다.
 
-			float reach = 0f;
-			foreach (TowerDefenseResearchGraph.Node node in nodes)
-				reach = Mathf.Max(reach, node.Position.magnitude);
-			if (reach <= 0f)
-				return;
+			Vector2 reach = Vector2.zero;
+			foreach (Vector2 position in positions.Values)
+				reach = Vector2.Max(reach, new Vector2(Mathf.Abs(position.x), Mathf.Abs(position.y)));
+			reach += Vector2.one * (NODE_MAJOR * 0.5f);
 
-			// 가장 먼 마디가 화면 짧은 변의 절반 안쪽으로 들어오게. 여백은 마디 하나 크기만큼.
-			float half = Mathf.Min(area.width, area.height) * 0.5f - NODE_MAJOR;
-			zoom = Mathf.Clamp(half / reach, ZOOM_MIN, ZOOM_MAX);
+			// 가로와 세로를 따로 재 남는 쪽을 버리지 않음
+			float fitX = (area.width * 0.5f - LABEL_ROOM_X) / reach.x;
+			float fitY = (area.height * 0.5f - LABEL_ROOM_Y) / reach.y;
+			zoom = Mathf.Clamp(Mathf.Min(fitX, fitY), ZOOM_MIN, ZOOM_MAX);
+		}
+
+		// 지금 찍을 수 있는 첫 마디
+		private VisualElement FirstOpenNode()
+		{
+			foreach (TowerDefenseResearchGraph.Node node in nodes)
+			{
+				if (taken.Contains(node.Id) == false && TowerDefenseResearchGraph.IsReachable(node, taken))
+					return nodeElements[node.Id];
+			}
+			return closeButton;
 		}
 
 		public void Toggle() => SetOpen(IsOpen == false);

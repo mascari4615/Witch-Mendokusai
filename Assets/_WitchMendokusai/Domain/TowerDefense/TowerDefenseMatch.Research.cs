@@ -195,7 +195,7 @@ namespace WitchMendokusai
 
 		private string EssenceShortText(int cost)
 		{
-			return $"정수 부족 {core.Essence}/{cost} — 바깥 광맥 채집 · 둥지 부수기 · 서식지 소탕";
+			return $"정수 부족 {core.Essence}/{cost}. 바깥 광맥 채집, 둥지 부수기, 서식지 소탕";
 		}
 
 		public bool TryTakeResearchNode(TowerDefenseResearchEffect effect, float amount, int cost, bool usesEssence)

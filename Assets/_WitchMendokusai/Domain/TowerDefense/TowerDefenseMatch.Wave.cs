@@ -241,9 +241,9 @@ namespace WitchMendokusai
 			if (stage == null || stage.BorderInvasion == false || stageRoot == null)
 				return;
 
-			TowerDefenseWaveOrigin.Sample(
-				WaveIndex + 1,
-				MapSeed,
+			// 스폰과 같은 각. 씨앗만 보면 뚫린 자리로 끌린 파도에서 표식과 방향 글이 갈라짐
+			TowerDefenseWaveOrigin.SampleAt(
+				InvasionAngleAt(WaveIndex + 1),
 				stage.InvasionArcDegrees,
 				activeGroundWidth * 0.5f,
 				activeGroundLength * 0.5f,

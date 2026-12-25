@@ -32,11 +32,7 @@ namespace WitchMendokusai
 			FillLegend(stage);
 			FillHotbar(stage, null);
 			SetBannerVisible(false);
-
-			// ★ 「지금 설치 모드인가」가 화면 어디에도 없었다(사용자 실증: "확실히 지금이 설치 모드라는
-			//   걸 알려줘야함"). 칸을 골랐는지 아닌지로 클릭의 뜻이 통째로 달라지는데, 그걸 손이
-			//   기억해야 했다. 안내 줄 맨 앞에 상태를 박는다 — 색까지 바꿔 곁눈으로도 읽히게.
-			ApplyHintText(stage);
+			RefreshHint();
 		}
 
 		public void Hide()
@@ -49,7 +45,8 @@ namespace WitchMendokusai
 		/// <summary> 매 프레임 갱신 — 소유 컨트롤러가 TD 모드 동안 호출. </summary>
 		public void Tick(TowerDefenseMatch match, TowerDefenseStageSO stage)
 		{
-			RefreshDeviceHints();
+			// 마우스를 놓고 손가락을 대면 안내도 바뀜
+			RefreshHint();
 
 			if (match == null)
 				return;
@@ -81,11 +78,11 @@ namespace WitchMendokusai
 			string pressureText = "마수 강도 x" + match.Pressure.ToString("0.0");
 			string adaptationText = TowerDefenseAdaptation.Describe(match.Adaptation);
 			string heroText = match.HeroRespawnIn > 0f
-				? "  ·  영웅 " + Mathf.CeilToInt(match.HeroRespawnIn) + "초 뒤 복귀"
+				? "   영웅 " + Mathf.CeilToInt(match.HeroRespawnIn) + "초 뒤 복귀"
 				: string.Empty;
 
 			phaseValue.text = pressureText
-				+ (string.IsNullOrEmpty(adaptationText) ? string.Empty : "  ·  " + adaptationText)
+				+ (string.IsNullOrEmpty(adaptationText) ? string.Empty : "   " + adaptationText)
 				+ heroText;
 
 			// 실시간에는 국면이 없다 — 늘 교전 중이라 이 조건은 항상 참이었다(페이즈제 잔재).
@@ -94,7 +91,7 @@ namespace WitchMendokusai
 			// 「기본 + 채집 N기」로 쪼개 보여준다 — 총액만 보이면 그 숫자가 어디서 왔는지 알 수 없다.
 			// 끊긴 채집이 있으면 그 사실이 수입 옆에 붙어야 한다 — 안 그러면 「왜 수입이 줄었지」가 미스터리가 된다.
 			string supplyNote = match.DisconnectedHarvesters > 0
-				? "  ⚠ 보급 끊김 " + match.DisconnectedHarvesters
+				? "  보급 끊김 " + match.DisconnectedHarvesters
 				: string.Empty;
 
 			// ★ 「채집 N기」는 *실제로 버는* 수여야 한다. 지은 수를 말하면 다섯 채 중 둘만 일해도
@@ -139,7 +136,7 @@ namespace WitchMendokusai
 			waveModeButton.SetEnabled(over == false);
 
 			bool paused = match.SpeedScale <= 0f;
-			pauseButton.text = paused ? "▶ 재개" : "⏸ 멈춤";
+			pauseButton.text = paused ? "재개" : "멈춤";
 			pauseButton.SetEnabled(over == false);
 			speedButton.text = "배속 ×" + Mathf.Max(1f, match.SpeedScale).ToString("0");
 			speedButton.SetEnabled(over == false && paused == false);
@@ -153,7 +150,7 @@ namespace WitchMendokusai
 			//   이미 예약했으면 다시 못 누르게 한다 — 예약은 1회성이다.
 			nextWaveButton.SetEnabled(match.Outcome == TowerDefenseOutcome.InProgress
 				&& match.IsNextWaveRequested == false);
-			nextWaveButton.text = match.IsNextWaveRequested ? "곧 온다" : "다음 웨이브 ▶";
+			nextWaveButton.text = match.IsNextWaveRequested ? "곧 온다" : "다음 웨이브";
 		}
 
 		/// <summary>

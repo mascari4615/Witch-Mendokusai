@@ -58,7 +58,7 @@ namespace WitchMendokusai
 
 			// 여기 왔으면 셋 중 하나가 막은 것 — 어느 것인지만 골라 말한다.
 			if (IsInsideWindow(worldPosition) == false)
-				return Reject("판 끝이다 — 여기부터는 아직 열리지 않았다", worldPosition);
+				return Reject("여기부터는 아직 열리지 않았다", worldPosition);
 			if (IsObstacleAt(worldPosition))
 				return Reject("암반 위엔 못 짓는다", worldPosition);
 			return Reject("보급이 닿는 곳에만 지을 수 있다", worldPosition);

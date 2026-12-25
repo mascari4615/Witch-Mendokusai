@@ -27,70 +27,24 @@ namespace WitchMendokusai
 		/// </summary>
 		private static VisualElement BuildResourceBar(out Label resource, out Label income, out Label essence, out Label livesCell)
 		{
-			VisualElement bar = new VisualElement { name = "ResourceBar" };
-			bar.style.position = Position.Absolute;
-			bar.style.top = EDGE_GAP; // 공유 여백 — 조각마다 다른 숫자를 박지 않는다.
-			bar.style.left = 0;
-			bar.style.right = 0;
-			bar.style.flexDirection = FlexDirection.Row;
-			bar.style.justifyContent = Justify.Center;
-			bar.pickingMode = PickingMode.Ignore;
-
-			VisualElement inner = new VisualElement();
-			inner.style.flexDirection = FlexDirection.Row;
-			inner.style.alignItems = Align.Center;
-			inner.style.paddingLeft = 18;
-			inner.style.paddingRight = 18;
-			inner.style.paddingTop = 8;
-			inner.style.paddingBottom = 8;
-			inner.style.backgroundColor = new Color(0.04f, 0.05f, 0.08f, 0.82f);
-			SetRadius(inner, 8);
-			inner.pickingMode = PickingMode.Ignore;
-
-			// ★ 판이 도는 동안 필요한 것만 — 자원 · 정수 · 목숨. 「다음 수입」 같은 예측치는 결과 화면으로 뺀다
-			//   (사용자 지시). 계산은 계속 돌고 라벨도 살아 있지만 화면에는 안 붙는다.
-			inner.Add(MakeResourceCell(TowerDefenseIcon.Kind.Diamond, new Color(1f, 0.86f, 0.35f, 1f), out resource, 26));
+			VisualElement bar = new VisualElement { name = "ResourceBar", pickingMode = PickingMode.Ignore };
+			bar.AddToClassList("wm-td-top");
+			VisualElement inner = MenuWindow.Part(bar, "wm-td-resources");
+			inner.AddToClassList(MenuWindow.TILE_CLASS);
+			resource = AddResourceCell(inner, TowerDefenseIcon.Resource(RESOURCE_ICON));
 			income = MakeHiddenStat();
-			// 정수 — 자원 띠에 칸이 하나 붙는다. 「종류가 늘면 가로로 칸만 추가」로 설계해 둔 것이 여기서 회수된다.
-			inner.Add(MakeDivider());
-			inner.Add(MakeResourceCell(TowerDefenseIcon.Kind.Core, new Color(0.7f, 0.6f, 1f, 1f), out essence, 24));
-
-			inner.Add(MakeDivider());
-			inner.Add(MakeResourceCell(TowerDefenseIcon.Kind.Burst, new Color(1f, 0.45f, 0.45f, 1f), out livesCell, 22));
-
-			bar.Add(inner);
+			essence = AddResourceCell(inner, TowerDefenseIcon.Essence(RESOURCE_ICON));
+			livesCell = AddResourceCell(inner, TowerDefenseIcon.Make(TowerDefenseIcon.Kind.Burst, new Color(1f, 0.45f, 0.45f, 1f), RESOURCE_ICON));
 			return bar;
 		}
 
-		private static VisualElement MakeResourceCell(TowerDefenseIcon.Kind iconKind, Color color, out Label value, int fontSize)
+		private const int RESOURCE_ICON = 18;
+
+		private static Label AddResourceCell(VisualElement bar, VisualElement icon)
 		{
-			VisualElement cell = new VisualElement();
-			cell.style.flexDirection = FlexDirection.Row;
-			cell.style.alignItems = Align.Center;
-			cell.pickingMode = PickingMode.Ignore;
-
-			cell.Add(TowerDefenseIcon.Make(iconKind, color, 18));
-
-			value = new Label(string.Empty);
-			value.style.fontSize = fontSize;
-			value.style.color = color;
-			value.style.marginLeft = 8;
-			value.pickingMode = PickingMode.Ignore;
-
-			cell.Add(value);
-			return cell;
-		}
-
-		private static VisualElement MakeDivider()
-		{
-			VisualElement divider = new VisualElement();
-			divider.style.width = 1;
-			divider.style.height = 20;
-			divider.style.marginLeft = 16;
-			divider.style.marginRight = 16;
-			divider.style.backgroundColor = new Color(1f, 1f, 1f, 0.16f);
-			divider.pickingMode = PickingMode.Ignore;
-			return divider;
+			VisualElement cell = MenuWindow.Part(bar, "wm-td-resource");
+			cell.Add(icon);
+			return MenuWindow.Text(cell, "wm-td-resource__value");
 		}
 
 		/// <summary> 진행 정보 — 우상단. 「지금 무슨 일이 일어나는가」만 모은다. </summary>
@@ -102,16 +56,8 @@ namespace WitchMendokusai
 			out Button modeButton, out Button callButton)
 		{
 			VisualElement panel = new VisualElement { name = "ProgressPanel" };
-			panel.style.position = Position.Absolute;
-			panel.style.top = 18;
-			panel.style.right = 24;
-			panel.style.paddingLeft = 14;
-			panel.style.paddingRight = 14;
-			panel.style.paddingTop = 10;
-			panel.style.paddingBottom = 10;
-			panel.style.backgroundColor = new Color(0.04f, 0.05f, 0.08f, 0.78f);
-			SetRadius(panel, 8);
-			panel.style.alignItems = Align.FlexEnd;
+			panel.AddToClassList("wm-td-progress");
+			panel.AddToClassList(MenuWindow.TILE_CLASS);
 			panel.pickingMode = PickingMode.Ignore;
 
 			// 목숨이 맨 위 — 유출제에서는 이게 곧 남은 판의 길이다.
@@ -126,69 +72,15 @@ namespace WitchMendokusai
 			enemies = MakeHiddenStat();
 			best = MakeHiddenStat();
 
-			VisualElement buttons = new VisualElement();
-			buttons.style.flexDirection = FlexDirection.Row;
-			buttons.style.marginTop = 8;
-			buttons.pickingMode = PickingMode.Ignore;
+			VisualElement waveButtons = MenuWindow.Part(panel, "wm-td-button-row");
+			modeButton = AddActionButton(waveButtons, string.Empty, () => WaveModeToggleRequested());
+			callButton = AddActionButton(waveButtons, "다음 웨이브", () => NextWaveRequested());
 
-			modeButton = MakeActionButton(string.Empty, fontSize: 12, () => WaveModeToggleRequested());
-			modeButton.style.marginRight = 6;
-			callButton = MakeActionButton("다음 웨이브 ▶", fontSize: 12, () => NextWaveRequested());
-			buttons.Add(modeButton);
-			buttons.Add(callButton);
-			panel.Add(buttons);
-
-			// 시간 조작 — 화면이 말하는 걸 볼 시간이 없으면 정보가 있어도 못 쓴다.
-			VisualElement timeButtons = new VisualElement();
-			timeButtons.style.flexDirection = FlexDirection.Row;
-			timeButtons.style.marginTop = 6;
-			timeButtons.pickingMode = PickingMode.Ignore;
-
-			pauseButton = MakeActionButton("⏸ 멈춤", fontSize: 12, () => PauseToggleRequested());
-			pauseButton.style.marginRight = 6;
-			speedButton = MakeActionButton("배속 ×1", fontSize: 12, () => SpeedCycleRequested());
-			timeButtons.Add(pauseButton);
-			timeButtons.Add(speedButton);
-			panel.Add(timeButtons);
-
+			VisualElement timeButtons = MenuWindow.Part(panel, "wm-td-button-row");
+			pauseButton = AddActionButton(timeButtons, "멈춤", () => PauseToggleRequested());
+			speedButton = AddActionButton(timeButtons, "배속 ×1", () => SpeedCycleRequested());
 			return panel;
 		}
-
-		private static void SetRadius(VisualElement element, int radius)
-		{
-			element.style.borderTopLeftRadius = radius;
-			element.style.borderTopRightRadius = radius;
-			element.style.borderBottomLeftRadius = radius;
-			element.style.borderBottomRightRadius = radius;
-		}
-
-		// 「라벨   값」 한 줄 — 라벨은 흐리게, 값은 크고 밝게(스캔이 값으로 먼저 가게).
-		private static VisualElement MakeStatRow(string caption, out Label valueLabel, Color valueColor)
-		{
-			VisualElement row = new VisualElement();
-			row.style.flexDirection = FlexDirection.Row;
-			row.style.alignItems = Align.Center;
-			row.style.marginBottom = 2;
-			row.pickingMode = PickingMode.Ignore;
-
-			Label captionLabel = new Label(caption);
-			captionLabel.style.fontSize = 12;
-			captionLabel.style.color = new Color(0.62f, 0.66f, 0.74f, 1f);
-			captionLabel.style.width = 72;
-			captionLabel.style.flexShrink = 0;
-			captionLabel.pickingMode = PickingMode.Ignore;
-
-			valueLabel = new Label(string.Empty);
-			valueLabel.style.fontSize = 20;
-			valueLabel.style.color = valueColor;
-			valueLabel.pickingMode = PickingMode.Ignore;
-
-			row.Add(captionLabel);
-			row.Add(valueLabel);
-			return row;
-		}
-
-
 
 		// ── UI 배율 ───────────────────────────────────────────────────────────────
 		// ★ 왜 필요한가 (사용자 지시: "UI 배율 설정할 수 있으면 좋겠음"): 화면 해상도에 따라 글자가
@@ -216,17 +108,28 @@ namespace WitchMendokusai
 
 			foreach (VisualElement child in container.Children())
 			{
+				// 화면을 덮는 판은 키우면 화면 밖으로 나감
+				if (child.ClassListContains(TowerDefenseOverlay.USS_CLASS))
+					continue;
+
 				// 커서를 따라다니는 것(툴팁·월드 이름표)은 좌표를 직접 계산하므로 배율에서 뺀다 —
 				// 키우면 가리키는 자리가 어긋난다.
 				if (child == unitTooltip || child == worldLabelLayer)
 					continue;
 
 				child.style.transformOrigin = new StyleTransformOrigin(OriginFor(child.name));
-				child.style.scale = new StyleScale(new Scale(new Vector2(scale, scale).ToUnity()));
+				// 키 안내는 화면 너비를 거의 쓰므로 키우지 않음
+				float childScale = child == hintWrapper ? Mathf.Min(scale, 1f) : scale;
+				child.style.scale = new StyleScale(new Scale(new Vector2(childScale, childScale).ToUnity()));
 			}
 
+			RefreshUiScaleButton();
+		}
+
+		private void RefreshUiScaleButton()
+		{
 			if (uiScaleButton != null)
-				uiScaleButton.text = "UI ×" + scale.ToString("0.##");
+				uiScaleButton.text = "글자와 버튼 크기: " + UiScale.ToString("0.##") + "배";
 		}
 
 		// 붙은 모서리를 기준점으로 — 안 맞추면 키우는 순간 화면 밖으로 밀려난다.
@@ -236,8 +139,9 @@ namespace WitchMendokusai
 			{
 				"ProgressPanel" => new TransformOrigin(Length.Percent(100f), Length.Percent(0f)),
 				"LegendWrapper" => new TransformOrigin(Length.Percent(0f), Length.Percent(100f)),
-				"SelectionPanel" => new TransformOrigin(Length.Percent(0f), Length.Percent(100f)),
-				"TowerDefenseSelectionBar" => new TransformOrigin(Length.Percent(50f), Length.Percent(100f)),
+				"SelectionPanel" => new TransformOrigin(Length.Percent(0f), Length.Percent(0f)),
+				"RestartButton" or "Minimap" => new TransformOrigin(Length.Percent(100f), Length.Percent(100f)),
+				"TowerDefenseSelectionBar" or "HintBar" => new TransformOrigin(Length.Percent(50f), Length.Percent(100f)),
 				_ => new TransformOrigin(Length.Percent(50f), Length.Percent(0f)),
 			};
 		}

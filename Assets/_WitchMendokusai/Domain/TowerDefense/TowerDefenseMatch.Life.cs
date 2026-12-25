@@ -93,6 +93,7 @@ namespace WitchMendokusai
 			claimedNodes.Clear(); // 재진입 — 지난 매치의 노드 점유가 새 매치로 새는 것 방지.
 			bountyPaidEnemyIds.Clear();
 			enemyBountyById.Clear();
+			enemyTintById.Clear();
 			harvesterTransforms.Clear();
 			harvesterIsOuter.Clear();
 			supplyChain.Clear();

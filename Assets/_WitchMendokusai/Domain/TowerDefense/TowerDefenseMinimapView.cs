@@ -27,6 +27,14 @@ namespace WitchMendokusai
 		// 지도 한 변의 길이 — 미니맵은 작게, 펼친 지도는 크게. 그리는 규칙은 하나다.
 		private readonly float size;
 
+		// 땅 그림의 색. 금빛 자리와 바위는 범례도 같은 색을 씀
+		private static readonly Color GroundColor = new(0.16f, 0.19f, 0.28f, 1f);
+		public static readonly Color RockColor = new(0.30f, 0.32f, 0.38f, 1f);
+		public static readonly Color NodeColor = new(0.85f, 0.70f, 0.30f, 1f);
+
+		/// <summary>표식 크기 배수. 펼친 지도는 넓어서 같은 크기면 안 보임</summary>
+		public float MarkScale { get; set; } = 1f;
+
 		private readonly VisualElement root;
 		private readonly VisualElement dotLayer;
 		private readonly VisualElement viewRect;
@@ -49,16 +57,7 @@ namespace WitchMendokusai
 			}
 			root.style.width = size;
 			root.style.height = size;
-			root.style.backgroundColor = new Color(0.03f, 0.04f, 0.07f, 0.85f);
-			root.style.borderLeftWidth = 1;
-			root.style.borderRightWidth = 1;
-			root.style.borderTopWidth = 1;
-			root.style.borderBottomWidth = 1;
-			Color border = new Color(1f, 1f, 1f, 0.22f);
-			root.style.borderLeftColor = border;
-			root.style.borderRightColor = border;
-			root.style.borderTopColor = border;
-			root.style.borderBottomColor = border;
+			root.AddToClassList("wm-td-minimap");
 			root.pickingMode = PickingMode.Ignore;
 
 			dotLayer = new VisualElement();
@@ -73,15 +72,7 @@ namespace WitchMendokusai
 			// 지금 화면이 보고 있는 자리 — 미니맵의 어디를 보고 있는지 알아야 미니맵이 길잡이가 된다.
 			viewRect = new VisualElement();
 			viewRect.style.position = Position.Absolute;
-			viewRect.style.borderLeftWidth = 1;
-			viewRect.style.borderRightWidth = 1;
-			viewRect.style.borderTopWidth = 1;
-			viewRect.style.borderBottomWidth = 1;
-			Color viewColor = new Color(1f, 1f, 1f, 0.55f);
-			viewRect.style.borderLeftColor = viewColor;
-			viewRect.style.borderRightColor = viewColor;
-			viewRect.style.borderTopColor = viewColor;
-			viewRect.style.borderBottomColor = viewColor;
+			viewRect.AddToClassList("wm-td-minimap__view");
 			viewRect.pickingMode = PickingMode.Ignore;
 			root.Add(viewRect);
 		}
@@ -101,12 +92,12 @@ namespace WitchMendokusai
 
 			// 코어 — 가장 크게. 지켜야 할 것이 어디인지가 먼저 보여야 한다.
 			if (match.CoreCombatant != null)
-				PlaceDot(match, match.CoreCombatant.Position, stage.CoreTint, 7f, tip: "코어 — 부서지면 끝. 여기서 연구를 한다.");
+				PlaceDot(match, match.CoreCombatant.Position, TowerDefenseMapMark.Core(stage), tip: "코어. 부서지면 끝. 여기서 연구를 한다.");
 
 			foreach (Transform outpost in match.Outposts)
 			{
 				if (outpost != null)
-					PlaceDot(match, outpost.position.ToSim(), stage.OutpostTint, 6f, square: true, tip: "전초기지 — 새 보급 원점이자 새로 지켜야 할 곳.");
+					PlaceDot(match, outpost.position.ToSim(), TowerDefenseMapMark.Outpost(stage), tip: "전초기지. 새 보급 원점이자 새로 지켜야 할 곳.");
 			}
 
 			// 내 인형들 — 이름표가 있는 것이 곧 내가 세운 것이다(같은 목록을 쓰니 화면과 안 갈라진다).
@@ -115,8 +106,8 @@ namespace WitchMendokusai
 				if (doll.IsAlive == false)
 					continue;
 
-				Color tint = doll.Working ? doll.Tint : new Color(0.45f, 0.47f, 0.52f, 1f);
-				PlaceDot(match, doll.Anchor.position.ToSim(), tint, 4f, tip: doll.Text);
+				PlaceDot(match, doll.Anchor.position.ToSim(),
+					doll.Working ? TowerDefenseMapMark.Doll(doll.Tint) : TowerDefenseMapMark.StoppedDoll(), tip: doll.Text);
 			}
 
 			// 마수 — 밝힌 곳만. 안 가본 자리를 미니맵이 알려주면 시야가 무의미해진다.
@@ -133,7 +124,7 @@ namespace WitchMendokusai
 				if (match.IsSleepingLairGuard(enemy))
 					continue;
 
-				PlaceDot(match, enemy.Position, stage.EnemyTint, 3.5f, tip: "마수 — 코어로 오는 중.");
+				PlaceDot(match, enemy.Position, TowerDefenseMapMark.Enemy(match.EnemyTintOf(enemy)), tip: "마수. 코어로 오는 중.");
 			}
 
 			// ★ 둥지는 마수와 확실히 갈라 그린다(개선 목록 11번) — 같은 크기·색이면 「부술 것」이
@@ -143,7 +134,7 @@ namespace WitchMendokusai
 				if (match.IsExploredAt(nest) == false)
 					continue;
 
-				PlaceDot(match, nest, stage.NestTint, 10f, tip: "둥지 — 부수면 그 출구가 닫힌다.");
+				PlaceDot(match, nest, TowerDefenseMapMark.Nest(stage), tip: "둥지. 부수면 그 출구가 닫힌다.");
 			}
 
 			// 서식지 — 밝힌 곳만. 「저기 자고 있다」가 보여야 어느 쪽으로 넓힐지를 고를 수 있다.
@@ -153,13 +144,12 @@ namespace WitchMendokusai
 					continue;
 
 				PlaceDot(match, lair.Position,
-					lair.Awake ? stage.EnemyTint : stage.LairSleepTint,
-					8f, square: true,
-					tip: lair.Awake ? "서식지 — 깨어났다. 그 일대를 지킨다." : "서식지 — 잠들어 있다. 가까이 가면 깨어난다.");
+					lair.Awake ? TowerDefenseMapMark.AwakeLair(stage) : TowerDefenseMapMark.SleepingLair(stage),
+					tip: lair.Awake ? "서식지. 깨어났다. 그 일대를 지킨다." : "서식지. 잠들어 있다. 가까이 가면 깨어난다.");
 			}
 
 			if (match.HasHero)
-				PlaceDot(match, match.HeroPosition, stage.HeroTint, 6f, tip: "영웅 — 고르고 땅을 찍으면 그리로 간다.");
+				PlaceDot(match, match.HeroPosition, TowerDefenseMapMark.Hero(stage), tip: "영웅. 빈 땅을 찍으면 그리로 간다.");
 
 			// 남는 점은 감춘다(줄어든 프레임에 옛 점이 남으면 미니맵이 거짓말한다).
 			for (int index = usedDots; index < dots.Count; index++)
@@ -183,21 +173,31 @@ namespace WitchMendokusai
 				: camera.transform.position.y * 2f * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * camera.aspect;
 			float visibleLength = visibleWidth / Mathf.Max(0.01f, camera.aspect);
 
-			Vector2 center = ToNormalized(match, camera.transform.position.ToSim());
-			float width = Mathf.Clamp01(visibleWidth / match.GroundWidth) * this.size;
-			float length = Mathf.Clamp01(visibleLength / match.GroundLength) * this.size;
+			// 기울어진 카메라라 카메라 자리가 아니라 화면 가운데가 땅에 닿는 자리
+			UnityEngine.Vector3 looking = camera.transform.position;
+			UnityEngine.Vector3 forward = camera.transform.forward;
+			if (forward.y < -0.01f)
+				looking += forward * ((match.StageRoot.position.y - looking.y) / forward.y);
+			Vector2 center = ToNormalized(match, looking.ToSim());
+			float halfWidth = visibleWidth / match.GroundWidth * 0.5f;
+			float halfLength = visibleLength / match.GroundLength * 0.5f;
 
-			viewRect.style.display = DisplayStyle.Flex;
-			viewRect.style.width = width;
-			viewRect.style.height = length;
-			viewRect.style.left = center.x * this.size - width * 0.5f;
-			viewRect.style.top = (1f - center.y) * this.size - length * 0.5f;
+			// 지도 밖으로 나간 만큼은 자름. 판 밖만 보고 있으면 네모가 없음
+			float left = Mathf.Clamp01(center.x - halfWidth);
+			float right = Mathf.Clamp01(center.x + halfWidth);
+			float bottom = Mathf.Clamp01(center.y - halfLength);
+			float top = Mathf.Clamp01(center.y + halfLength);
+			bool isInside = right > left && top > bottom;
+			viewRect.style.display = isInside ? DisplayStyle.Flex : DisplayStyle.None;
+			viewRect.style.left = left * this.size;
+			viewRect.style.top = (1f - top) * this.size;
+			viewRect.style.width = (right - left) * this.size;
+			viewRect.style.height = (top - bottom) * this.size;
 		}
 
 		/// <summary>
 		/// 점 하나 — 색만으로 갈리면 색약인 사람에게는 전부 같은 점이다(개선 목록 16번).
-		/// 그래서 *모양*도 같이 갈린다: 둥근 것은 살아 있는 것, 네모난 것은 지어둔 것,
-		/// 큰 것은 지켜야 할 것/부술 것.
+		/// 그래서 *모양*도 같이 갈린다. 무엇이 어떤 모양인지는 TowerDefenseMapMark.
 		/// </summary>
 		// 마지막으로 그린 판 크기 — 판이 자라면 지형을 다시 굽는다(안 자라면 그대로 쓴다).
 		private int bakedWidth;
@@ -216,9 +216,9 @@ namespace WitchMendokusai
 				return;
 
 			terrain = TowerDefenseMapTexture.Bake(layout,
-				ground: new Color(0.16f, 0.19f, 0.28f, 1f),
-				obstacle: new Color(0.30f, 0.32f, 0.38f, 1f),
-				node: new Color(0.85f, 0.70f, 0.30f, 1f));
+				ground: GroundColor,
+				obstacle: RockColor,
+				node: NodeColor);
 			bakedWidth = layout.Width;
 			bakedLength = layout.Length;
 			if (terrain != null)
@@ -231,7 +231,7 @@ namespace WitchMendokusai
 		/// </summary>
 		public bool ShowTooltips { get; set; }
 
-		private void PlaceDot(TowerDefenseMatch match, Vector3 worldPosition, Color color, float size, bool square = false, string tip = null)
+		private void PlaceDot(TowerDefenseMatch match, Vector3 worldPosition, TowerDefenseMapMark mark, string tip = null)
 		{
 			Vector2 normalized = ToNormalized(match, worldPosition);
 			if (normalized.x < 0f || normalized.x > 1f || normalized.y < 0f || normalized.y > 1f)
@@ -242,17 +242,10 @@ namespace WitchMendokusai
 			//   하네스가 그 둘을 못 가려 「지도가 통째로 없다」와 구분이 안 된다(실측에서 겪었다).
 			dot.name = "MapDot";
 			dot.style.display = DisplayStyle.Flex;
-			dot.style.width = size;
-			dot.style.height = size;
-			dot.style.backgroundColor = color;
-			int radius = square ? 0 : Mathf.RoundToInt(size * 0.5f);
-			dot.style.borderTopLeftRadius = radius;
-			dot.style.borderTopRightRadius = radius;
-			dot.style.borderBottomLeftRadius = radius;
-			dot.style.borderBottomRightRadius = radius;
-			dot.style.left = normalized.x * this.size - size * 0.5f;
+			float side = mark.Draw(dot, MarkScale);
+			dot.style.left = normalized.x * this.size - side * 0.5f;
 			// 화면 세로는 위가 0 이고 판의 +z 는 위쪽이라 뒤집는다.
-			dot.style.top = (1f - normalized.y) * this.size - size * 0.5f;
+			dot.style.top = (1f - normalized.y) * this.size - side * 0.5f;
 
 			// ★ 「각 요소에 마우스 올리면 그거에 대한 정보가 나오고」(사용자 지시). 범례를 외우게 하는
 			//   대신 물어보게 한다 — 지도 위의 점이 곧 질문 대상이다.

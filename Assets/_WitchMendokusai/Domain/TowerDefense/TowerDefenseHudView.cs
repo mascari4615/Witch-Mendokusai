@@ -102,12 +102,8 @@ namespace WitchMendokusai
 		// ★ 글자 크기 사다리 — 세 단이 전부다. 조각마다 숫자를 박으면 기기가 바뀔 때 저마다 다르게
 		//   어긋난다(실측: 개척 HUD 에 고정 픽셀이 53곳, 비율은 7곳뿐이었다). 늘리고 줄이는 손잡이를
 		//   하나로 모아야 「해상도 바뀌면 다 같이」가 성립한다.
-		public const int TEXT_SMALL = 12;
-		public const int TEXT_BODY = 16;
-		public const int TEXT_TITLE = 22;
 
 		/// <summary> 화면 가장자리에서 띄우는 기본 여백 — 띠들이 공유한다(각자 박지 않는다). </summary>
-		public const int EDGE_GAP = 16;
 
 		/// <summary> 난이도를 한 단계 돌린다 — 다음 판부터 걸린다. </summary>
 		public event System.Action DifficultyCycleRequested = delegate { };
@@ -118,11 +114,7 @@ namespace WitchMendokusai
 			baseGameUI = new BaseGameUIVeil(uiRoot);
 
 			container = new VisualElement { name = nameof(TowerDefenseHudView) };
-			container.style.position = Position.Absolute;
-			container.style.left = 0;
-			container.style.right = 0;
-			container.style.top = 0;
-			container.style.bottom = 0;
+			container.AddToClassList("wm-td");
 			container.style.display = DisplayStyle.None;
 			container.pickingMode = PickingMode.Ignore;
 
@@ -131,6 +123,9 @@ namespace WitchMendokusai
 			// ★ 한 덩어리가 한 가지만 말한다 — 예전엔 전부 좌상단에 몰려 있어 무엇부터 봐야 할지 알 수 없었다
 			//   (사용자 실증: "정보는 전부 모여 있어서 복잡복잡"). 자원은 상단 가운데 독립 띠(종류가 늘어도
 			//   가로로 칸만 추가), 진행은 우상단, 범례는 좌하단 접기, 고르는 것은 하단 가운데.
+			// 뒤에서 앞으로: 세계 위의 글, HUD, 고른 것 판, 화면을 덮는 판 (지도, 결과, 늦게 붙는 메뉴)
+			worldLabelLayer = MenuWindow.Part(container, "wm-td__cover");
+			worldLabelLayer.name = "WorldLabels";
 			container.Add(Named(BuildResourceBar(out resourceValue, out incomeValue, out essenceValue, out livesTopValue), "ResourceBar"));
 			container.Add(Named(BuildProgressPanel(out livesValue, out waveValue, out phaseValue, out nextWaveValue, out enemyValue, out bestValue,
 				out waveModeButton, out nextWaveButton), "ProgressPanel"));
@@ -139,36 +134,27 @@ namespace WitchMendokusai
 			legendPanel = Named(BuildLegendPanel(), "LegendPanel");
 			mapPanel = new TowerDefenseMapPanel(legendPanel);
 			mapPanel.LookAtRequested += focus => LookAtRequested(focus);
-			container.Add(mapPanel.Root);
 			selectionBar = new ModeSelectionBar("TowerDefenseSelectionBar") { CardLayout = true };
 			selectionBar.Selected += index => SlotClicked(index);
+			selectionBar.Root.style.bottom = HOTBAR_BOTTOM;
 			container.Add(selectionBar.Root);
-			container.Add(Named(BuildHintBar(out hintLabel), "HintBar"));
-			container.Add(Named(BuildArmedBar(out armedLabel), "ArmedBar"));
-			worldLabelLayer = new VisualElement { name = "WorldLabels" };
-			worldLabelLayer.style.position = Position.Absolute;
-			worldLabelLayer.style.left = 0;
-			worldLabelLayer.style.right = 0;
-			worldLabelLayer.style.top = 0;
-			worldLabelLayer.style.bottom = 0;
-			worldLabelLayer.pickingMode = PickingMode.Ignore;
-			container.Add(worldLabelLayer);
-
-			container.Add(BuildBanner(out bannerLabel, out _));
+			hintWrapper = Named(BuildHintBar(out hintBar), "HintBar");
+			container.Add(hintWrapper);
 			container.Add(Named(BuildCornerRestartButton(), "RestartButton"));
 			container.Add(Named(BuildBoonSummary(out boonSummaryLabel), "BoonSummary"));
 			unitTooltip = Named(BuildUnitTooltip(out unitTooltipLabel), "UnitTooltip");
 			// ★ 툴팁은 HUD 안이 아니라 *최상단 층*에 산다 — 같은 층에 두면 핫바·패널 뒤로 숨는다
 			//   (사용자 실증: "툴팁이 핫바 뒤에 나오는데 이걸 왜 인지를 못하는지"). 층이 답이다.
 			uiRoot.TooltipLayer.Add(unitTooltip);
-			container.Add(BuildSelectionPanel(out selectionPanel, out selectionTitleLabel, out researchButton));
-			selectionPanel.name = "SelectionPanel";
-
 			// 미니맵 — 판이 무한으로 자라므로 「전체를 보는 눈」이 없으면 넓은 판이 넓지 않은 것과 같다.
 			minimap = new TowerDefenseMinimapView();
 			minimap.Clicked += focus => LookAtRequested(focus);
 			minimap.Root.name = "Minimap";
 			container.Add(minimap.Root);
+
+			container.Add(BuildSelectionPanel(out selectionPanel, out researchButton));
+			container.Add(mapPanel.Root);
+			container.Add(BuildBanner(out bannerLabel, out _));
 
 			// 본편 HUD(HudLayer)를 숨겨도 개척 HUD 는 살아있어야 하므로 한 단 위 레이어에 붙인다.
 			// ★ 개척 HUD 는 *모드 HUD 층*이다 — 본편 HUD 를 통째 숨겨도 살아남되, 사람이 여는 창
@@ -184,7 +170,6 @@ namespace WitchMendokusai
 
 		/// <summary> 지도·미니맵을 눌렀다 — 그 자리로 시점을 옮겨 달라(컨트롤러가 카메라를 쥔다). </summary>
 		public event System.Action<Vector3> LookAtRequested = delegate { };
-		private bool lastTouchMode;
 
 		private static bool IsTouch =>
 			InputManager.TryGetExistingInstance(out InputManager inputManager) && inputManager.IsTouchMode;

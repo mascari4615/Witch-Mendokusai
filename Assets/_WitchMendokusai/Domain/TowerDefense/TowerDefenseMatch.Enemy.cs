@@ -29,6 +29,13 @@ namespace WitchMendokusai
 		// 스폰 시점에 CombatantId → 보상액을 기록해 둔다.
 		private readonly Dictionary<int, int> enemyBountyById = new();
 
+		// 지도가 종류별 색으로 그리게. 표시에만 씀
+		private readonly Dictionary<int, Color> enemyTintById = new();
+
+		/// <summary>그 마수의 종류 색. 종류가 없는 마수 (서식지) 는 보통 마수 색</summary>
+		public Color EnemyTintOf(MatchCombatant enemy) =>
+			enemyTintById.TryGetValue(enemy.CombatantId, out Color tint) ? tint : stage.EnemyTint;
+
 		/// <summary>
 		/// 이번 웨이브 적 추적 목록(읽기 전용) — **진단용**. "다 잡은 것 같은데 안 넘어간다"는
 		/// 곧 "코어가 세는 생존자와 화면에서 보이는 것이 다르다"는 뜻이라, 무엇이 살아 있다고
@@ -146,7 +153,7 @@ namespace WitchMendokusai
 			if (combatant.TeamId == ATTACKER_TEAM)
 			{
 				string bounty = enemyBountyById.TryGetValue(combatant.CombatantId, out int reward)
-					? "  ·  잡으면 +" + Mathf.RoundToInt(reward * boons.BountyMultiplier)
+					? "   잡으면 +" + Mathf.RoundToInt(reward * boons.BountyMultiplier)
 					: string.Empty;
 				return "마수\n체력 " + currentHp + " / " + maxHp + bounty;
 			}
@@ -163,7 +170,7 @@ namespace WitchMendokusai
 				TowerDefenseWeapon coreWeapon = unit.GetComponent<TowerDefenseWeapon>();
 				return "코어\n체력 " + currentHp + " / " + maxHp
 					+ (coreWeapon != null
-						? "\n사거리 " + coreWeapon.Range.ToString("0.#") + "  ·  피해 " + coreWeapon.CurrentDamage
+						? "\n사거리 " + coreWeapon.Range.ToString("0.#") + "   피해 " + coreWeapon.CurrentDamage
 						: string.Empty)
 					+ "\n여기까지 새면 목숨이 준다";
 			}
@@ -175,8 +182,8 @@ namespace WitchMendokusai
 				bool isHero = HasHero && heroTransform == unit;
 				return (isHero ? name + " (영웅)" : name + (label != null && label.Level > 1 ? " ★" + label.Level : ""))
 					+ "\n체력 " + currentHp + " / " + maxHp
-					+ "\n사거리 " + weapon.Range.ToString("0.#") + "  ·  피해 " + weapon.CurrentDamage
-					+ (isHero ? "\n핫바에서 「영웅 이동」을 고르고 찍으면 그리 간다" : "\n같은 자리에 같은 종류를 또 지으면 승급");
+					+ "\n사거리 " + weapon.Range.ToString("0.#") + "   피해 " + weapon.CurrentDamage
+					+ (isHero ? "\n빈 땅을 찍으면 그리 간다" : "\n같은 자리에 같은 종류를 또 지으면 승급");
 			}
 
 			// 채집 인형 — 무엇을 얼마나 캐고, 이어져 있는지.
@@ -187,7 +194,7 @@ namespace WitchMendokusai
 				return name + " (채집 인형)"
 					+ "\n체력 " + currentHp + " / " + maxHp
 					+ "\n" + (outer ? "정수" : "자원") + " ×" + HarvesterMultiplierOf(unit).ToString("0.0")
-					+ "\n" + (connected ? "보급 이어짐" : "⚠ 보급 끊김 — 한 푼도 안 들어온다");
+					+ "\n" + (connected ? "보급 이어짐" : "보급 끊김. 한 푼도 안 들어온다");
 			}
 
 			return name + "\n체력 " + currentHp + " / " + maxHp;
