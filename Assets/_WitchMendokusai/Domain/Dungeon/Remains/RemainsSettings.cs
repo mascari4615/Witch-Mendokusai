@@ -42,6 +42,7 @@ namespace WitchMendokusai
 		[Tooltip("자국 도장 텍스처 (흰 둥근 얼룩, 알파가 모양)")] public Texture2D StampTexture;
 		[Range(0f, 1f), Tooltip("캔버스 전체 진하기")] public float CanvasOpacity = .85f;
 		[Range(1f, 4f), Tooltip("도장 알파를 키우는 배율 (가장자리 옅은 부분까지 보이게)")] public float CanvasAlphaGain = 1.8f;
+		[Min(1f), Tooltip("자국과 액체를 지형에 투영하는 높이 범위 (주인공 높이 가운데), 미터. 바깥 1/3 은 옅어짐")] public float CanvasProjectionHeight = 40f;
 
 		[Header("액체 (바닥 웅덩이)")]
 		[Min(.1f), Tooltip("액체 칸 한 변, 미터")] public float GoopCellSize = .5f;

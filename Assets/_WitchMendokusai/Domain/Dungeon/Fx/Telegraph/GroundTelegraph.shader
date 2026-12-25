@@ -1,4 +1,4 @@
-// 바닥 예고 판 (2차). 바닥에 눕힌 사각판 (XZ, UV 0~1) 에 원 또는 직사각 띠를 거리 함수로 그림
+// 바닥 예고 (3차). 투영 상자 (GroundProjectionMesh.Box) 로 되찾은 바닥 자리에 원 또는 직사각 띠를 거리 함수로 그림. 경사에서도 지형에 붙음
 // - 원: 중심에서 바깥으로 차오름. 띠: UV 의 v 가 0 인 쪽 (시작점) 에서 1 쪽으로 차오름
 // - 길이는 전부 월드 단위. 판 크기와 모양 반크기는 스크립트가 넘김 (판은 모양보다 바깥 빛과 충격파만큼 큼)
 // - 칠한 원판이 아니라 빛 선 위주. 겹 순서 (아래에서 위)
@@ -85,12 +85,14 @@ Shader "WM/Fx/GroundTelegraph"
 		_Alpha ("Master Alpha", Range(0, 1)) = 1
 		_PlateSize ("Plate Size (world x, z)", Vector) = (2, 2, 0, 0)
 		_ShapeHalfSize ("Shape Half Size (world x, z)", Vector) = (0.8, 0.8, 0, 0)
+		_NormalMin ("Slope Hidden Below (normal y)", Range(0, 1)) = 0.08
+		_NormalFull ("Slope Full Above (normal y)", Range(0, 1)) = 0.2
 	}
 
 	SubShader
 	{
 		// 유닛 스프라이트보다 먼저 그려서 유닛이 예고 위에 오게 함
-		Tags { "Queue" = "Transparent-50" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+		Tags { "Queue" = "Transparent-50" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" "DisableBatching" = "True" }
 
 		Pass
 		{
@@ -100,16 +102,17 @@ Shader "WM/Fx/GroundTelegraph"
 			// 곱한 알파. rgb 에 빛 성분을 얹어 밝은 선이 빛나게
 			Blend One OneMinusSrcAlpha
 			ZWrite Off
-			ZTest LEqual
-			// 바닥과 같은 높이에서 깜빡이지 않게 깊이를 카메라 쪽으로 당김 (스크립트의 띄움 높이와 같이 씀)
-			Offset -1, -1
-			Cull Off
+			// 투영 상자는 뒷면만, 깊이 검사 없이. 카메라가 상자 안이어도 그려짐
+			ZTest Always
+			Cull Front
+			Stencil { Ref 128 ReadMask 128 Comp NotEqual }
 
 			HLSLPROGRAM
 			#pragma vertex Vert
 			#pragma fragment Frag
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			#include "../../../../Core/Shaders/GroundProjection.hlsl"
 
 			CBUFFER_START(UnityPerMaterial)
 				float _Shape;
@@ -182,25 +185,24 @@ Shader "WM/Fx/GroundTelegraph"
 				float _Alpha;
 				float4 _PlateSize;
 				float4 _ShapeHalfSize;
+				float _NormalMin;
+				float _NormalFull;
 			CBUFFER_END
 
 			struct Attributes
 			{
 				float4 positionOS : POSITION;
-				float2 uv : TEXCOORD0;
 			};
 
 			struct Varyings
 			{
 				float4 positionCS : SV_POSITION;
-				float2 uv : TEXCOORD0;
 			};
 
 			Varyings Vert(Attributes input)
 			{
 				Varyings output;
 				output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-				output.uv = input.uv;
 				return output;
 			}
 
@@ -308,8 +310,9 @@ Shader "WM/Fx/GroundTelegraph"
 
 			float4 Frag(Varyings input) : SV_Target
 			{
-				// 판 중심 기준 월드 단위 좌표. y 가 차오르는 축 (띠)
-				float2 position = (input.uv - 0.5) * _PlateSize.xy;
+				GroundHit hit = ProjectToGround(input.positionCS, _NormalMin, _NormalFull);
+				// 상자 중심 기준 월드 단위 좌표. y 가 차오르는 축 (띠)
+				float2 position = (hit.uv - 0.5) * _PlateSize.xy;
 				float2 halfSize = _ShapeHalfSize.xy;
 				bool isCircle = _Shape < 0.5;
 				float radial = length(position);
@@ -355,7 +358,8 @@ Shader "WM/Fx/GroundTelegraph"
 				}
 
 				// 모든 선의 안티에일리어싱 폭: 화면 한 칸의 월드 길이
-				float aa = max(fwidth(shapeDistance), 1e-5);
+				// 앞뒤 물체의 경계에서는 미분이 튀므로 번짐 폭까지만
+				float aa = clamp(fwidth(shapeDistance), 1e-5, max(_GlowWidth, _EdgeWidth));
 				float appearFade = saturate(_Appear);
 				float shown = step(sweep, _Appear * 1.02);
 
@@ -441,7 +445,7 @@ Shader "WM/Fx/GroundTelegraph"
 
 				color.a *= _Alpha;
 				float3 premultiplied = color.rgb * color.a + light * _Alpha;
-				return float4(premultiplied, color.a);
+				return float4(premultiplied, color.a) * hit.fade;
 			}
 			ENDHLSL
 		}

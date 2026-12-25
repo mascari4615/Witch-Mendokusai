@@ -17,6 +17,7 @@ namespace WitchMendokusai
 		public void Refresh(DungeonManager dungeonManager, PlayerProvider playerProvider, CardManager cardManager)
 		{
 			Attach();
+			hud.AddToClassList(RunEquipmentHud.USS_DUNGEON);
 
 			RunLoadout loadout = dungeonManager.RunLoadout;
 			List<EquipmentData> equipments = loadout.Equipments();

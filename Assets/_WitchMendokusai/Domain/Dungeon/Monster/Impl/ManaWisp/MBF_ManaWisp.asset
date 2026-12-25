@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ef0717a8212424492b42ad5824ac3f3, type: 3}
   m_Name: MBF_ManaWisp
   m_EditorClassIdentifier:
-  <DiscMaterial>k__BackingField: {fileID: 2100000, guid: b74448617bc74b5997f7d2a589a751ac, type: 2}
+  <DiscMaterial>k__BackingField: {fileID: 2100000, guid: e3a97c4250bd4f1896d2c07b85fe1a34, type: 2}
   <GlowColor>k__BackingField: {r: 1, g: 0.62, b: 0.95, a: 0.75}
   <GlowRadius>k__BackingField: 1.2
   <GlowHeight>k__BackingField: 0.45

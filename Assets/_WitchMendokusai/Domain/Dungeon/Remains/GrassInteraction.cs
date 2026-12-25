@@ -51,7 +51,7 @@ namespace WitchMendokusai
 			Shader.SetGlobalVectorArray(BENDERS_ID, benders);
 			Shader.SetGlobalFloat(BENDER_COUNT_ID, count);
 
-			flatten.Tick(settings, settings.GrassRegrowSeconds, center, groundHeight, deltaTime);
+			flatten.Tick(settings, settings.GrassRegrowSeconds, center, deltaTime);
 			Shader.SetGlobalTexture(FLATTEN_TEX_ID, flatten.Texture);
 			Shader.SetGlobalVector(FLATTEN_RECT_ID, flatten.WorldRect);
 			Shader.SetGlobalVector(PARAMS_ID, new Vector4(settings.GrassBendStrength, settings.GrassHeight, settings.GrassFlattenAmount, groundHeight));

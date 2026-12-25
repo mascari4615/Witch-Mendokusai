@@ -1,40 +1,63 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace WitchMendokusai
 {
-	// 바닥에 눕힌 선 하나. 맵 오브젝트 표식, 머무름 진행 호, 판 경계가 같이 씀
-	// 공유 재질 (MapObjectSettings.MarkerMaterial), 개체별 새 재질 없음. 자식의 XY 평면이 월드 XZ 평면
-	public static class GroundLine
+	// 지형에 투영되는 바닥 선 하나. 맵 오브젝트 표식, 머무름 진행 호, 판 경계가 같이 씀
+	// 공유 재질 (MapObjectSettings.GroundLineMaterial), 개체별 값은 MaterialPropertyBlock
+	public sealed class GroundLine : MonoBehaviour
 	{
-		public static LineRenderer Make(Transform parent, string lineName, Material material, Color color, float width)
+		private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
+		private static readonly int RADIUS_ID = Shader.PropertyToID("_Radius");
+		private static readonly int WIDTH_ID = Shader.PropertyToID("_Width");
+		private static readonly int BOX_SIZE_ID = Shader.PropertyToID("_BoxSize");
+		private static readonly int CORNERS_ID = Shader.PropertyToID("_Corners");
+		private static readonly int START_ANGLE_ID = Shader.PropertyToID("_StartAngle");
+		private static readonly int ARC_ID = Shader.PropertyToID("_Arc");
+
+		private MaterialPropertyBlock block;
+		private MeshRenderer lineRenderer;
+		private Color color;
+		private float width;
+
+		public static GroundLine Make(Transform parent, string lineName, Material material, Color color, float width)
 		{
 			GameObject owner = new(lineName);
 			owner.transform.SetParent(parent, false);
-			// 면 법선 (자식 Z) 이 위
-			owner.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-			LineRenderer line = owner.AddComponent<LineRenderer>();
-			line.alignment = LineAlignment.TransformZ;
-			line.useWorldSpace = false;
-			line.sharedMaterial = material;
-			line.startColor = color;
-			line.endColor = color;
-			line.startWidth = width;
-			line.endWidth = width;
-			line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-			line.receiveShadows = false;
+			owner.AddComponent<MeshFilter>().sharedMesh = GroundProjectionMesh.Box;
+			GroundLine line = owner.AddComponent<GroundLine>();
+			line.lineRenderer = owner.AddComponent<MeshRenderer>();
+			line.lineRenderer.sharedMaterial = material;
+			line.lineRenderer.shadowCastingMode = ShadowCastingMode.Off;
+			line.lineRenderer.receiveShadows = false;
+			line.block = new MaterialPropertyBlock();
+			line.color = color;
+			line.width = width;
 			return line;
 		}
 
-		// 닫힌 정다각형. 꼭짓점이 많으면 원
-		public static void SetPolygon(LineRenderer line, int corners, float radius, float startAngle)
+		public void SetVisible(bool visible) => lineRenderer.enabled = visible;
+
+		// 닫힌 정다각형. 꼭짓점이 많으면 원. radius 는 중심에서 꼭짓점까지
+		// coversWholeMap 은 판 경계처럼 지형 높낮이를 다 덮는 큰 선
+		public void SetPolygon(int corners, float radius, float startAngle, bool coversWholeMap = false) => Apply(corners, radius, startAngle, 1f, coversWholeMap);
+
+		// 원의 일부. ratio 만큼 한 바퀴를 채움
+		public void SetArc(float radius, float ratio) => Apply(0, radius, 0f, ratio, false);
+
+		private void Apply(int corners, float radius, float startAngle, float arc, bool coversWholeMap)
 		{
-			line.loop = true;
-			line.positionCount = corners;
-			for (int i = 0; i < corners; i++)
-			{
-				float angle = startAngle + Mathf.PI * 2f * i / corners;
-				line.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius);
-			}
+			float reach = radius + width;
+			float height = coversWholeMap ? GroundProjectionHeight.Unlimited(reach) : GroundProjectionHeight.For(reach);
+			transform.localScale = new Vector3(reach * 2f, height, reach * 2f);
+			block.SetColor(COLOR_ID, color);
+			block.SetFloat(RADIUS_ID, radius);
+			block.SetFloat(WIDTH_ID, width);
+			block.SetFloat(BOX_SIZE_ID, reach * 2f);
+			block.SetFloat(CORNERS_ID, corners);
+			block.SetFloat(START_ANGLE_ID, startAngle);
+			block.SetFloat(ARC_ID, arc);
+			lineRenderer.SetPropertyBlock(block);
 		}
 	}
 }

@@ -4,14 +4,12 @@ using UnityEngine.Rendering;
 
 namespace WitchMendokusai
 {
-	// 등장 빛기둥과 바닥 기울기 맞춤
+	// 등장 빛기둥
 	// - 기둥: 위가 열린 원기둥 옆면 (WM/SpawnBeam). 땅에서 위로 자라며 밝은 띠가 올라가 높이 (Y 축) 를 읽게 함
-	// - 바닥 맞춤: 고리 판이 수평이면 경사에서 오르막쪽은 땅에 묻히고 내리막쪽은 뜸. 발밑과 두 방향 옆의 바닥 높이로 면의 기울기를 구해 판을 눕힘
 	public partial class MonsterLifeFxDriver
 	{
 		private const string BEAM_KEY = "MonsterSpawnBeam";
 		private const int BEAM_SEGMENTS = 24;
-		private const float MIN_TILT_PROBE = 0.05f;
 
 		private static readonly int BEAM_COLOR_ID = Shader.PropertyToID("_Color");
 		private static readonly int BEAM_SHAPE_ID = Shader.PropertyToID("_Shape");
@@ -142,19 +140,5 @@ namespace WitchMendokusai
 			mesh.RecalculateBounds();
 			return mesh;
 		}
-
-		/// <summary> 발밑 바닥 면의 위쪽 법선. 두 방향 옆 (probeDistance) 의 바닥 높이로 기울기를 구함. 옆 바닥을 못 찾으면 수평 </summary>
-		private static Vector3 FitGroundNormal(Vector3 ground, float probeDistance)
-		{
-			float probe = Mathf.Max(probeDistance, MIN_TILT_PROBE);
-			float slopeX = SampleGroundRise(ground, new Vector3(probe, 0f, 0f));
-			float slopeZ = SampleGroundRise(ground, new Vector3(0f, 0f, probe));
-			// dx = (probe, slopeX, 0), dz = (0, slopeZ, probe) 의 외적
-			return new Vector3(-slopeX * probe, probe * probe, -slopeZ * probe).normalized;
-		}
-
-		// 같은 층의 옆 바닥이 발밑보다 얼마나 높은가. 없으면 0 (수평으로 침)
-		private static float SampleGroundRise(Vector3 ground, Vector3 offset) =>
-			SpawnSites.TryNearHeight(ground + offset, ground.y, out SpawnSite side) ? side.Ground.y - ground.y : 0f;
 	}
 }

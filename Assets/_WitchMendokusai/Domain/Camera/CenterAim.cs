@@ -26,6 +26,9 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("적으로 판정하는 층 (조준선이 적 위에 있으면 십자선이 달라짐)")]
 		public LayerMask EnemyLayers { get; private set; } = 0;
 
+		[field: SerializeField, Min(0f), Tooltip("보이는 몸 가장자리에서 이만큼 (m) 벗어나도 그 적을 겨눈 것으로 봄")]
+		public float EnemyMargin { get; private set; } = 0.2f;
+
 		public CenterAimRules()
 		{
 		}
@@ -44,13 +47,18 @@ namespace WitchMendokusai
 		public readonly Vector3 Point;
 		public readonly bool IsIgnored;
 		public readonly bool IsEnemy;
+		// 탄이 향할 바닥 자리. 적이면 그 발밑, 지형이면 맞은 곳
+		public readonly Vector3 Foot;
+		public readonly Transform Target;
 
-		public CenterAimCandidate(float distance, Vector3 point, bool isIgnored, bool isEnemy = false)
+		public CenterAimCandidate(float distance, Vector3 point, bool isIgnored, bool isEnemy = false, Vector3? foot = null, Transform target = null)
 		{
 			Distance = distance;
 			Point = point;
 			IsIgnored = isIgnored;
 			IsEnemy = isEnemy;
+			Target = target;
+			Foot = foot ?? point;
 		}
 	}
 
@@ -60,12 +68,17 @@ namespace WitchMendokusai
 		public readonly Vector3 Point;
 		public readonly bool HitSurface;
 		public readonly bool HitEnemy;
+		public readonly Vector3 Foot;
+		// 겨눈 적. 없으면 null
+		public readonly Transform Target;
 
-		public CenterAimResult(Vector3 point, bool hitSurface, bool hitEnemy = false)
+		public CenterAimResult(Vector3 point, bool hitSurface, bool hitEnemy = false, Vector3? foot = null, Transform target = null)
 		{
 			Point = point;
 			HitSurface = hitSurface;
 			HitEnemy = hitEnemy;
+			Target = target;
+			Foot = foot ?? point;
 		}
 	}
 
@@ -98,7 +111,7 @@ namespace WitchMendokusai
 				}
 			}
 			return found
-				? new CenterAimResult(nearest.Point, true, nearest.IsEnemy)
+				? new CenterAimResult(nearest.Point, true, nearest.IsEnemy, nearest.Foot, nearest.Target)
 				: new CenterAimResult(origin + direction * maxAimDistance, false);
 		}
 
@@ -123,6 +136,16 @@ namespace WitchMendokusai
 		{
 			Vector3 toAim = aimPoint - muzzle;
 			return toAim.magnitude <= Vector3.kEpsilon ? fallbackDirection : toAim.normalized;
+		}
+
+		/// <summary> 수평 방향 flat 에 source 의 위아래 기울기를 입힘. 부채꼴로 벌린 탄도 조준한 높이로 날아가게 </summary>
+		public static Vector3 WithPitchOf(Vector3 flat, Vector3 source)
+		{
+			flat.y = 0f;
+			if (flat.sqrMagnitude <= Vector3.kEpsilon || source.sqrMagnitude <= Vector3.kEpsilon)
+				return flat;
+			float height = source.normalized.y;
+			return flat.normalized * Mathf.Sqrt(1f - height * height) + Vector3.up * height;
 		}
 
 		/// <summary> 발사 위치. 몸 원점에서 어깨 높이로 올리고 조준점 쪽 (수평) 으로 forwardDistance 앞. 수평 거리가 없으면 fallbackForward 쪽 </summary>

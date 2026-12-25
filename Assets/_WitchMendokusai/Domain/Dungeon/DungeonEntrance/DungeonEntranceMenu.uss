@@ -1,0 +1,786 @@
+/* 던전 입장 화면 (DungeonEntrancePanel.cs). 치수는 1920x1080 기준. 틀, 줄, 버튼은 MenuWindow.uss */
+
+/* ===== 배경 그림. 창 틀 전체를 덮음 ===== */
+
+/* 화면보다 조금 넓게. 무대 배율의 반올림으로 가장자리에 틈이 보임 */
+.wm-entrance__art {
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: -8px;
+    bottom: -8px;
+    display: none;
+    background-size: cover;
+    background-position-x: left;
+    background-position-y: center;
+    background-repeat: no-repeat;
+    -unity-background-image-tint-color: rgb(196, 196, 206);
+}
+
+.wm-entrance--key-art .wm-entrance__art {
+    display: flex;
+}
+
+.wm-entrance--constraints .wm-entrance__art {
+    -unity-background-image-tint-color: rgb(70, 70, 80);
+}
+
+.wm-entrance__main,
+.wm-constraints {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.wm-constraints {
+    display: none;
+}
+
+.wm-entrance--constraints .wm-constraints {
+    display: flex;
+}
+
+.wm-entrance--constraints .wm-entrance__main {
+    display: none;
+}
+
+.wm-entrance__title {
+    left: 80px;
+}
+
+/* ===== 그림 없는 던전. 목록과 정보 사이 가운데 마름모 ===== */
+
+.wm-entrance__hero {
+    position: absolute;
+    left: 440px;
+    right: 704px;
+    top: 150px;
+    bottom: 82px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-entrance--key-art .wm-entrance__hero {
+    display: none;
+}
+
+.wm-entrance__hero-diamond {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 380px;
+    height: 380px;
+    margin: -190px 0 0 -190px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+    background-color: rgba(9, 10, 15, 0.5);
+}
+
+/* 크기는 MenuWindow.SetPicture */
+.wm-entrance__hero-picture {
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ===== 왼쪽. 던전 목록, 고유 패시브, 일일 챌린지 ===== */
+
+.wm-entrance__left {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+    bottom: 82px;
+    width: 372px;
+}
+
+.wm-entrance__list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-bottom: 12px;
+}
+
+.wm-entrance-row {
+    flex-shrink: 0;
+    width: 360px;
+    height: 104px;
+    margin-bottom: 12px;
+    padding: 0 20px;
+}
+
+.wm-entrance-row__picture {
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+    margin-right: 16px;
+}
+
+.wm-entrance-row__texts,
+.wm-entrance-trait__texts {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.wm-menu .wm-entrance-row__name {
+    font-size: 26px;
+    white-space: normal;
+}
+
+.wm-entrance-row__record {
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    height: 26px;
+}
+
+.wm-entrance-row--cleared .wm-entrance-row__record {
+    display: flex;
+}
+
+.wm-entrance-row__check,
+.wm-constraints-cell__check,
+.wm-constraints-reward__check {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background-image: url("Art/entrance-check.png");
+    -unity-background-image-tint-color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-entrance-row__risk {
+    margin-left: 8px;
+    font-size: 20px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu-row--selected .wm-entrance-row__check {
+    -unity-background-image-tint-color: rgb(75, 58, 20);
+}
+
+.wm-menu .wm-menu-row--selected .wm-entrance-row__risk {
+    color: rgb(75, 58, 20);
+}
+
+.wm-entrance-trait,
+.wm-entrance-daily {
+    flex-shrink: 0;
+    width: 360px;
+    margin: 0;
+}
+
+.wm-entrance-trait {
+    flex-direction: row;
+    align-items: center;
+    min-height: 80px;
+    margin-bottom: 12px;
+    padding: 10px 20px;
+}
+
+.wm-entrance-trait__frame {
+    flex-shrink: 0;
+    width: 76px;
+    height: 56px;
+    margin-right: 16px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-entrance-trait__picture {
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-menu .wm-entrance-trait__name {
+    font-size: 22px;
+}
+
+.wm-menu .wm-entrance-trait__buff,
+.wm-menu .wm-entrance-daily__title {
+    font-size: 18px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-entrance-daily {
+    height: 80px;
+    padding: 0 28px;
+    justify-content: space-between;
+}
+
+.wm-menu .wm-entrance-daily__name {
+    font-size: 24px;
+}
+
+.wm-entrance-trait:focus,
+.wm-entrance-foe:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+/* ===== 오른쪽 판. 두 층이 같은 자리 ===== */
+
+.wm-entrance-detail {
+    position: absolute;
+    right: 80px;
+    top: 150px;
+    bottom: 82px;
+    width: 624px;
+    padding: 28px 40px;
+}
+
+.wm-entrance-detail__header {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.wm-entrance-detail .wm-menu-detail__name {
+    font-size: 46px;
+}
+
+.wm-menu .wm-entrance-detail__time {
+    margin-bottom: 10px;
+    font-size: 24px;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-entrance-detail__description {
+    flex-shrink: 0;
+    min-height: 60px;
+    font-size: 22px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-entrance-foes {
+    flex-shrink: 0;
+    height: 76px;
+    margin-top: 12px;
+}
+
+.wm-entrance-foes__scroll {
+    height: 76px;
+}
+
+/* 판의 옆 여백 (40) 안. 칸을 덮지 않음 */
+.wm-entrance-foes__arrow {
+    display: none;
+    position: absolute;
+    top: 26px;
+    width: 24px;
+    height: 24px;
+}
+
+.wm-entrance-foes__arrow--left {
+    left: -32px;
+    scale: -1 1;
+}
+
+.wm-entrance-foes__arrow--right {
+    right: -32px;
+}
+
+.wm-entrance-foes--more-left .wm-entrance-foes__arrow--left,
+.wm-entrance-foes--more-right .wm-entrance-foes__arrow--right {
+    display: flex;
+}
+
+/* 폭 544 에 딱 여섯. 일곱째가 반쯤 걸치지 않음 */
+.wm-entrance-foe {
+    flex-shrink: 0;
+    width: 82px;
+    height: 76px;
+    margin-right: 10.4px;
+    align-items: center;
+    justify-content: center;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--wm-menu-tile-inner);
+}
+
+.wm-entrance-foe:hover {
+    -unity-background-image-tint-color: rgb(56, 56, 64);
+}
+
+.wm-entrance-foe__picture {
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-entrance-foe__boss,
+.wm-entrance-foe__elite {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 22px;
+    height: 22px;
+    background-image: url("../../UI/Survival/Art/TermIcons/horned-skull.png");
+    -unity-background-image-tint-color: var(--wm-menu-short);
+}
+
+.wm-entrance-foe__elite {
+    background-image: url("../../UI/Survival/Art/TermIcons/laurel-crown.png");
+    -unity-background-image-tint-color: var(--wm-menu-ink);
+}
+
+/* 이름표와 고르는 칸들의 한 줄 */
+.wm-entrance__line {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    height: 54px;
+    /* 마지막 칸의 오른쪽 여백만큼 */
+    margin: 14px -8px 0 0;
+}
+
+.wm-menu .wm-entrance__caption {
+    flex-shrink: 0;
+    width: 76px;
+    font-size: 20px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 초점 테두리가 생길 때 칸이 넓어지지 않게 자리를 미리 둠 */
+.wm-entrance-choice.wm-menu-sub-action {
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.wm-entrance-choice.wm-menu-sub-action:focus {
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-entrance-choice {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 54px;
+    margin-right: 8px;
+}
+
+.wm-entrance-choice__label {
+    font-size: 22px;
+}
+
+/* 고른 칸은 밝은 판. 노란색은 던전과 입장 버튼만 */
+.wm-entrance-choice--on,
+.wm-entrance-choice--on:hover {
+    background-color: var(--wm-menu-ink);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-entrance-choice--on.wm-menu-sub-action:focus {
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-entrance__lock {
+    display: none;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    background-image: url("Art/entrance-lock.png");
+    -unity-background-image-tint-color: var(--wm-menu-ink-off);
+}
+
+.wm-entrance-threat {
+    flex-shrink: 0;
+}
+
+.wm-entrance-threat__level--locked .wm-entrance__lock,
+.wm-entrance-constraint--locked .wm-entrance__lock,
+.wm-constraints-cell--locked .wm-entrance__lock,
+.wm-constraints__unlock .wm-entrance__lock {
+    display: flex;
+}
+
+.wm-entrance-threat__level--locked .wm-entrance-choice__label {
+    display: none;
+}
+
+.wm-menu .wm-entrance-threat__effect {
+    height: 50px;
+    margin-top: 6px;
+    font-size: 18px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-entrance-constraint {
+    flex-shrink: 0;
+    height: 72px;
+    margin-top: 8px;
+    padding: 0 20px;
+    justify-content: flex-start;
+}
+
+.wm-entrance-detail .wm-menu-tile.wm-menu-sub-action {
+    -unity-background-image-tint-color: rgb(44, 44, 50);
+}
+
+.wm-entrance-detail .wm-menu-tile.wm-menu-sub-action:hover {
+    -unity-background-image-tint-color: rgb(64, 64, 72);
+}
+
+.wm-entrance-constraint__name {
+    font-size: 24px;
+}
+
+.wm-entrance-constraint__icons {
+    flex-direction: row;
+    flex-grow: 1;
+    margin-left: 20px;
+}
+
+.wm-entrance-constraint__icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-entrance-constraint__more {
+    font-size: 20px;
+}
+
+.wm-menu .wm-entrance-constraint__risk {
+    margin-left: 12px;
+    font-size: 22px;
+}
+
+.wm-menu .wm-entrance-constraint--warning .wm-entrance-constraint__risk {
+    color: var(--wm-menu-short);
+}
+
+.wm-entrance-constraint__arrow {
+    width: 26px;
+    height: 26px;
+    margin-left: 12px;
+}
+
+.wm-entrance-preset__load {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: 56px;
+    margin-right: 2px;
+}
+
+.wm-menu .wm-entrance-preset__load--empty .wm-entrance-choice__label {
+    color: rgb(150, 154, 166);
+}
+
+.wm-menu .wm-entrance-preset__save .wm-entrance-choice__label {
+    font-size: 18px;
+    -unity-font-definition: var(--wm-font);
+}
+
+.wm-entrance-detail__rewards {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    bottom: 128px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-entrance .wm-rewards {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.wm-entrance .wm-rewards .wm-slot {
+    flex-direction: row;
+    width: auto;
+    height: 48px;
+    margin: 0 12px 0 0;
+    padding: 0 6px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.wm-entrance .wm-rewards .wm-slot:focus {
+    border-width: 2px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-entrance .wm-rewards .wm-slot__icon {
+    width: 40px;
+    height: 40px;
+}
+
+.wm-entrance .wm-rewards .wm-slot__name {
+    display: none;
+}
+
+.wm-entrance .wm-rewards .wm-slot__amount {
+    position: relative;
+    margin-left: 8px;
+    font-size: 26px;
+    color: var(--wm-menu-ink);
+    -unity-text-outline-width: 0;
+}
+
+.wm-entrance-detail__enter {
+    left: 40px;
+    right: 40px;
+    bottom: 32px;
+    width: auto;
+}
+
+/* ===== 제약 층. 줄 70, 사이 9 라 열 묶음까지 스크롤 없이 ===== */
+
+.wm-constraints__table {
+    position: absolute;
+    left: 80px;
+    right: 728px;
+    top: 200px;
+    bottom: 82px;
+}
+
+.wm-constraints__row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    height: 70px;
+    margin: 0 12px 9px 0;
+    padding: 0 20px;
+}
+
+.wm-constraints__row-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin-right: 14px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-constraints__row-name {
+    flex-shrink: 0;
+    width: 150px;
+    font-size: 24px;
+}
+
+.wm-constraints-cell,
+.wm-constraints__blank {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 50px;
+    margin-left: 8px;
+}
+
+.wm-constraints-cell__effect {
+    font-size: 20px;
+}
+
+.wm-constraints-cell .wm-entrance__lock {
+    margin-right: 8px;
+}
+
+.wm-menu .wm-constraints-cell--locked .wm-constraints-cell__effect {
+    color: var(--wm-menu-ink-off);
+}
+
+.wm-constraints-cell__check {
+    display: none;
+    margin-left: 8px;
+}
+
+.wm-constraints-cell--cleared .wm-constraints-cell__check {
+    display: flex;
+}
+
+.wm-entrance-choice--on .wm-constraints-cell__check {
+    -unity-background-image-tint-color: var(--wm-menu-ink-dark);
+}
+
+.wm-constraints-risk {
+    flex-shrink: 0;
+}
+
+.wm-constraints-risk__header {
+    flex-direction: row;
+    align-items: flex-end;
+    height: 76px;
+}
+
+.wm-menu .wm-constraints-risk__caption,
+.wm-menu .wm-constraints-risk__best {
+    margin-bottom: 12px;
+    font-size: 22px;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-constraints-risk__best {
+    margin-left: auto;
+}
+
+.wm-menu .wm-constraints-risk__value {
+    height: 76px;
+    margin-left: 16px;
+    font-size: 64px;
+    -unity-text-align: middle-left;
+}
+
+.wm-menu .wm-constraints-risk--warning .wm-constraints-risk__value {
+    color: var(--wm-menu-short);
+}
+
+.wm-constraints-risk__meter {
+    flex-direction: row;
+    height: 10px;
+    margin-top: 10px;
+}
+
+.wm-constraints-risk__pip {
+    flex-grow: 1;
+    margin-right: 3px;
+    background-color: rgb(70, 70, 76);
+}
+
+.wm-constraints-risk__pip--on {
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-constraints-risk--warning .wm-constraints-risk__pip--on {
+    background-color: var(--wm-menu-short);
+}
+
+.wm-constraints-risk__rewards {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: 100px;
+    margin-top: 18px;
+}
+
+.wm-constraints-reward {
+    align-items: center;
+    /* 일곱이 판 안쪽 폭 (538) 의 한 줄에 */
+    width: 74px;
+    height: 100px;
+    margin: 0 2.4px 6px 0;
+    padding-top: 6px;
+    border-top-width: 2px;
+    border-top-color: rgb(70, 70, 76);
+    opacity: 0.55;
+}
+
+.wm-constraints-reward--reached {
+    border-top-color: var(--wm-menu-ink);
+    background-color: rgb(44, 44, 50);
+    opacity: 1;
+}
+
+.wm-constraints-reward__risk {
+    font-size: 24px;
+}
+
+.wm-constraints-reward__check {
+    display: none;
+    position: absolute;
+    right: 4px;
+    top: 8px;
+}
+
+.wm-constraints-reward--claimed .wm-constraints-reward__check {
+    display: flex;
+}
+
+.wm-entrance .wm-constraints-reward .wm-slot {
+    flex-direction: column;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+}
+
+.wm-entrance .wm-constraints-reward .wm-slot__icon {
+    width: 28px;
+    height: 28px;
+}
+
+.wm-entrance .wm-constraints-reward .wm-slot__amount {
+    margin: 0;
+    font-size: 18px;
+}
+
+.wm-menu .wm-constraints__name {
+    flex-shrink: 0;
+    margin-top: 36px;
+    font-size: 32px;
+}
+
+.wm-menu .wm-constraints__description {
+    flex-shrink: 0;
+    margin-top: 4px;
+    font-size: 22px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-constraints__unlock {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.wm-menu .wm-constraints__unlock-text {
+    flex-shrink: 1;
+    margin-left: 10px;
+    font-size: 20px;
+    white-space: normal;
+}
+
+/* 켠 제약을 더한 결과. 설명 길이와 상관없이 같은 자리, 두 열 일곱 줄 (다 켜면 14개) */
+.wm-constraints__summary {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    bottom: 134px;
+    height: 238px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+}
+
+.wm-constraints-effect {
+    flex-direction: row;
+    align-items: center;
+    width: 50%;
+    height: 34px;
+}
+
+.wm-constraints-effect__icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-right: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-menu .wm-constraints-effect__text {
+    font-size: 21px;
+}
+
+.wm-constraints__clear {
+    position: absolute;
+    left: 40px;
+    bottom: 32px;
+    width: 180px;
+    height: 88px;
+}
+
+.wm-constraints__save {
+    left: 232px;
+    right: 40px;
+    bottom: 32px;
+    width: auto;
+}
+
+/* 확인창 글은 창의 한 줄 규칙을 받지 않게 */
+.wm-menu .wm-confirm__title {
+    white-space: normal;
+}

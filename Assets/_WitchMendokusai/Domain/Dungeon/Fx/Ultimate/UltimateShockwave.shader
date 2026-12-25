@@ -1,4 +1,4 @@
-// 충격파 굴절 링. 바닥에 눕힌 사각판 (UV 0~1, 중심 0.5) 위의 고리 모양 띠 안에서 화면을 중심 바깥쪽으로 밀어 그림
+// 충격파 굴절 링. 투영 상자 (GroundProjectionMesh.Box) 로 되찾은 바닥 자리 (UV 0~1, 중심 0.5) 위의 고리 모양 띠 안에서 화면을 중심 바깥쪽으로 밀어 그림
 // - 화면 색은 _CameraOpaqueTexture (카메라의 Opaque Texture 를 스크립트가 켬). 불투명 물체만 담기므로 반투명 스프라이트는 굴절되지 않음
 // - _Ring: 고리 반지름 (UV 중심에서 가장자리 0.5 기준 0~1 비율), _Width: 띠 폭 (같은 비율)
 // - 굴절 방향은 화면에서 본 중심 (_ScreenCenter, 0~1 뷰포트) 에서 바깥쪽
@@ -16,11 +16,13 @@ Shader "WM/Fx/UltimateShockwave"
 		_RimStrength ("Rim Strength", Float) = 0.5
 		_ScreenCenter ("Screen Center", Vector) = (0.5, 0.5, 0, 0)
 		_Aspect ("Aspect", Float) = 1.7778
+		_NormalMin ("Slope hidden below (normal y)", Range(0, 1)) = 0.3
+		_NormalFull ("Slope full above (normal y)", Range(0, 1)) = 0.5
 	}
 
 	SubShader
 	{
-		Tags { "Queue" = "Transparent+10" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+		Tags { "Queue" = "Transparent+10" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" "DisableBatching" = "True" }
 
 		Pass
 		{
@@ -29,13 +31,15 @@ Shader "WM/Fx/UltimateShockwave"
 			Blend SrcAlpha OneMinusSrcAlpha
 			ZWrite Off
 			ZTest Always
-			Cull Off
+			Cull Front
+			Stencil { Ref 128 ReadMask 128 Comp NotEqual }
 
 			HLSLPROGRAM
 			#pragma vertex Vert
 			#pragma fragment Frag
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+			#include "../../../../Core/Shaders/GroundProjectionFrame.hlsl"
 
 			CBUFFER_START(UnityPerMaterial)
 				float _Ring;
@@ -47,33 +51,33 @@ Shader "WM/Fx/UltimateShockwave"
 				float _RimStrength;
 				float4 _ScreenCenter;
 				float _Aspect;
+				float _NormalMin;
+				float _NormalFull;
 			CBUFFER_END
 
 			struct Attributes
 			{
 				float4 positionOS : POSITION;
-				float2 uv : TEXCOORD0;
 			};
 
 			struct Varyings
 			{
 				float4 positionCS : SV_POSITION;
-				float2 uv : TEXCOORD0;
-				float4 screenPos : TEXCOORD1;
+				float4 screenPos : TEXCOORD0;
 			};
 
 			Varyings Vert(Attributes input)
 			{
 				Varyings output;
-				output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-				output.uv = input.uv;
+				output.positionCS = TransformWorldToHClip(GroundPlateVertex(input.positionOS.xyz));
 				output.screenPos = ComputeScreenPos(output.positionCS);
 				return output;
 			}
 
 			half4 Frag(Varyings input) : SV_Target
 			{
-				float2 local = (input.uv - 0.5) * 2.0;
+				GroundHit hit = ProjectToGroundPlate(input.positionCS, _NormalMin, _NormalFull);
+				float2 local = (hit.uv - 0.5) * 2.0;
 				float dist = length(local);
 				// 띠 안의 위치: -1 (안쪽) ~ 1 (바깥쪽)
 				float t = (dist - _Ring) / max(_Width, 0.0001);
@@ -97,7 +101,7 @@ Shader "WM/Fx/UltimateShockwave"
 
 				float rim = pow(band, 3.0) * saturate(t * 0.5 + 0.6);
 				color += _RimColor.rgb * rim * _RimStrength * _Fade;
-				float alpha = saturate(band * 1.4) * _Fade;
+				float alpha = saturate(band * 1.4) * _Fade * hit.fade;
 				return half4(color, alpha);
 			}
 			ENDHLSL

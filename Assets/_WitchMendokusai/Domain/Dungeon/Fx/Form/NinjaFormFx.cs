@@ -182,7 +182,7 @@ namespace WitchMendokusai
 			FxQuadBatch Batch(string label, Texture2D texture, int queue, bool onTop, int order) => new($"NinjaForm{label}", root, art.Shader, texture, art.Noise, queue, onTop, order);
 			Layers layers = new()
 			{
-				Ink = Batch("Ink", inkTexture, INK_QUEUE, false, 0),
+				Ink = FxQuadBatch.Ground("NinjaFormInk", root, art.Shader, inkTexture, art.Noise, INK_QUEUE),
 				// 아래쪽 구름이 바닥에 잘리지 않게 지형 위에
 				Cover = Batch("Cover", smokeSheet, FRONT_QUEUE, true, COVER_ORDER),
 				Back = Batch("Back", smokeSheet, BACK_QUEUE, true, 0),

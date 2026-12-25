@@ -8,7 +8,8 @@ namespace WitchMendokusai
 	[CreateAssetMenu(fileName = "MBF_0", menuName = "WM/Variable/" + nameof(MonsterBodyFxStyle))]
 	public class MonsterBodyFxStyle : ScriptableObject
 	{
-		[field: SerializeField, Tooltip("번짐과 바닥 재질 (WM/GroundPuff 셰이더)")] public Material DiscMaterial { get; private set; }
+		[field: SerializeField, Tooltip("번짐 재질 (WM/BodyGlow 셰이더, 카메라를 보는 판)")] public Material DiscMaterial { get; private set; }
+		[field: SerializeField, Tooltip("바닥 재질. 지형에 투영 (WM/GroundBlob 셰이더)")] public Material GroundMaterial { get; private set; }
 
 		[field: Header("번짐")]
 		[field: SerializeField, Tooltip("알파 0 이면 없음")] public Color GlowColor { get; private set; } = new(1f, 1f, 1f, 0f);
@@ -42,8 +43,10 @@ namespace WitchMendokusai
 
 		public void Validate(List<string> errors)
 		{
-			if ((HasGlow || HasGround) && DiscMaterial == null)
-				errors.Add($"{name}: 번짐이나 바닥이 있는데 {nameof(DiscMaterial)} 비어 있음");
+			if (HasGlow && DiscMaterial == null)
+				errors.Add($"{name}: 번짐이 있는데 {nameof(DiscMaterial)} 비어 있음");
+			if (HasGround && GroundMaterial == null)
+				errors.Add($"{name}: 바닥이 있는데 {nameof(GroundMaterial)} 비어 있음");
 			if (PieceCount > 0 && (PieceSprite == null || PieceMaterial == null))
 				errors.Add($"{name}: 조각이 있는데 그림이나 재질이 비어 있음");
 		}

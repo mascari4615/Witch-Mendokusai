@@ -72,6 +72,12 @@ namespace WitchMendokusai
 					allShown = false;
 					continue;
 				}
+				// 변신 카드의 0 은 스탯을 켜는 표시. 수치 줄 대신 설명 문장
+				if (ChangesNothing(effect))
+				{
+					allShown = false;
+					continue;
+				}
 				bool percent = card.Description != null && card.Description.Contains($"{{{i}}}%");
 				stats.Add(new StatLine(icon, Format(effect.ArithmeticOperator, effect.Value, percent), label));
 			}
@@ -109,6 +115,13 @@ namespace WitchMendokusai
 					conditions.Add(line.Trim());
 			return conditions.Count > 0 ? string.Join("\n", conditions) : null;
 		}
+
+		private static bool ChangesNothing(EffectInfo effect) => effect.ArithmeticOperator switch
+		{
+			ArithmeticOperator.Add or ArithmeticOperator.Subtract => effect.Value == 0,
+			ArithmeticOperator.Multiply or ArithmeticOperator.Divide => effect.Value == 1,
+			_ => false,
+		};
 
 		private static string Format(ArithmeticOperator op, int value, bool percent)
 		{

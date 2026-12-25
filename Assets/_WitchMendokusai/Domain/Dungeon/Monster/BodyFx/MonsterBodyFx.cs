@@ -10,10 +10,13 @@ namespace WitchMendokusai
 	{
 		private static readonly int COLOR_ID = Shader.PropertyToID("_Color");
 		private static readonly int SHAPE_ID = Shader.PropertyToID("_Shape");
+		private static readonly int BLOB_ID = Shader.PropertyToID("_Blob");
 		// GroundPuff 셰이더의 안쪽 빈 비율. 음수면 가운데까지 참
 		private const float FILLED = -1f;
 		// 번짐과 바닥은 모든 몸 그림보다 먼저. 거리 정렬에 맡기면 몸을 덮음
 		private const int UNDER_BODIES = -1;
+		// 투영한 바닥은 전리품 그림 (-2) 보다도 먼저. 그림은 깊이에 없어서 나중에 그리면 그 위에 칠해짐
+		private const int GROUND_ORDER = -10;
 		private const float GOLDEN = 0.618034f;
 
 		private static Mesh discMesh;
@@ -35,10 +38,10 @@ namespace WitchMendokusai
 			enabled = true;
 
 			if (style.HasGlow && glow == null)
-				glow = CreateDisc("BodyGlow");
+				glow = CreateDisc("BodyGlow", DiscMesh(), UNDER_BODIES);
 			SetShown(glow, style.HasGlow);
 			if (style.HasGround && ground == null)
-				ground = CreateDisc("BodyGround");
+				ground = CreateDisc("BodyGround", GroundProjectionMesh.Box, GROUND_ORDER);
 			SetShown(ground, style.HasGround);
 
 			int count = style.HasPieces ? style.PieceCount : 0;
@@ -77,16 +80,26 @@ namespace WitchMendokusai
 				DrawDisc(glow, center, view.rotation, style.GlowRadius, style.GlowColor, pulse);
 			}
 			if (style.HasGround)
-				DrawDisc(ground, GroundCenter(), Quaternion.Euler(90f, 0f, 0f), style.GroundRadius, style.GroundColor, 1f);
+				DrawGround();
 			if (style.HasPieces)
 				DrawPieces(view, time);
 		}
 
-		// 땅이 휜 만큼 내려, 먼 곳에서도 그림자가 바닥에 붙음
-		private Vector3 GroundCenter()
+		// 바닥 원은 상자로 지형에 투영. 땅이 휜 만큼은 셰이더가 되돌림
+		private void DrawGround()
 		{
-			Vector3 foot = transform.position;
-			return new Vector3(foot.x, foot.y + style.GroundLift - DungeonWorldBend.Drop(foot), foot.z);
+			Vector3 foot = transform.position + Vector3.up * style.GroundLift;
+			(float height, float drop) = new GroundBlobBox(style.GroundMaterial).Fit(style.GroundRadius);
+			Transform box = ground.transform;
+			box.SetPositionAndRotation(foot + Vector3.down * drop, Quaternion.identity);
+			float diameter = style.GroundRadius * 2f;
+			box.localScale = Vector3.Scale(ComputeSafeInverseScale(box.parent.lossyScale, 1f), new Vector3(diameter, height, diameter));
+			ground.sharedMaterial = style.GroundMaterial;
+			properties ??= new MaterialPropertyBlock();
+			properties.Clear();
+			properties.SetColor(COLOR_ID, style.GroundColor);
+			properties.SetVector(BLOB_ID, new Vector4(foot.y, style.Softness, 0f, 0f));
+			ground.SetPropertyBlock(properties);
 		}
 
 		private void DrawDisc(MeshRenderer disc, Vector3 center, Quaternion rotation, float radius, Color color, float alphaScale)
@@ -96,6 +109,7 @@ namespace WitchMendokusai
 			disc.sharedMaterial = style.DiscMaterial;
 			color.a *= alphaScale;
 			properties ??= new MaterialPropertyBlock();
+			properties.Clear();
 			properties.SetColor(COLOR_ID, color);
 			properties.SetVector(SHAPE_ID, new Vector4(FILLED, style.Softness, 0f, 0f));
 			disc.SetPropertyBlock(properties);
@@ -139,15 +153,15 @@ namespace WitchMendokusai
 			Mathf.Abs(parentScale.y) > 0.0001f ? size / parentScale.y : 0f,
 			Mathf.Abs(parentScale.z) > 0.0001f ? size / parentScale.z : 0f);
 
-		private MeshRenderer CreateDisc(string discName)
+		private MeshRenderer CreateDisc(string discName, Mesh mesh, int sortingOrder)
 		{
 			GameObject discObject = new(discName);
 			discObject.transform.SetParent(transform, false);
-			discObject.AddComponent<MeshFilter>().sharedMesh = DiscMesh();
+			discObject.AddComponent<MeshFilter>().sharedMesh = mesh;
 			MeshRenderer disc = discObject.AddComponent<MeshRenderer>();
 			disc.shadowCastingMode = ShadowCastingMode.Off;
 			disc.receiveShadows = false;
-			disc.sortingOrder = UNDER_BODIES;
+			disc.sortingOrder = sortingOrder;
 			return disc;
 		}
 

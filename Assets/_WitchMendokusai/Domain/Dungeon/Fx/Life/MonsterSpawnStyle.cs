@@ -50,8 +50,6 @@ namespace WitchMendokusai
 		public Color PuffColor { get; private set; } = new(1f, 0.98f, 0.92f, 0.7f);
 		[field: SerializeField, Range(0.01f, 1f), Tooltip("고리 가장자리의 부드러움")]
 		public float PuffSoftness { get; private set; } = 0.25f;
-		[field: SerializeField, Tooltip("바닥에서 띄우는 높이. 바닥과 겹쳐 깜빡이지 않게")]
-		public float PuffGroundOffset { get; private set; } = 0.03f;
 
 		[field: Header("솟는 빛기둥")]
 		[field: SerializeField, Tooltip("기둥을 그릴 재질 (WM/SpawnBeam 셰이더). 비우면 기둥 없음")]

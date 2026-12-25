@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace WitchMendokusai
 {
-	// 액체 그림. 칸 하나가 화소 하나인 텍스처 두 장 (색과 양, 불과 감전) 을 바닥 판이 부드럽게 그림
+	// 액체 그림. 칸 하나가 화소 하나인 텍스처 두 장 (색과 양, 불과 감전) 을 지형에 투영하는 상자가 부드럽게 그림
 	public sealed partial class GoopField
 	{
 		private static readonly int GOOP_TEX_ID = Shader.PropertyToID("_GoopTex");
@@ -22,15 +22,13 @@ namespace WitchMendokusai
 		private bool dirty = true;
 		private float redrawTimer;
 		private bool hidden;
-		private Mesh planeMesh;
 
 		private void CreateRenderer(Transform parent)
 		{
 			material = new Material(settings.GoopShader) { hideFlags = HideFlags.HideAndDontSave };
 			GameObject planeObject = new("Goop");
 			planeObject.transform.SetParent(parent, false);
-			planeMesh = GroundStainCanvas.BuildPlane();
-			planeObject.AddComponent<MeshFilter>().sharedMesh = planeMesh;
+			planeObject.AddComponent<MeshFilter>().sharedMesh = GroundProjectionMesh.Box;
 			MeshRenderer renderer = planeObject.AddComponent<MeshRenderer>();
 			renderer.sharedMaterial = material;
 			renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -54,7 +52,7 @@ namespace WitchMendokusai
 		}
 
 		// 마르는 칸은 양이 매 프레임 줄어서 간격마다 다시 씀. 칸이 없으면 판을 끔
-		private void TickRender(float deltaTime, Vector3 focus, float groundHeight)
+		private void TickRender(float deltaTime, Vector3 focus)
 		{
 			bool visible = cells.Count > 0 && hidden == false;
 			if (plane.gameObject.activeSelf != visible)
@@ -92,8 +90,8 @@ namespace WitchMendokusai
 			heatTexture.Apply(false);
 
 			float size = texels * settings.GoopCellSize;
-			plane.SetPositionAndRotation(new Vector3(origin.x * settings.GoopCellSize + size * .5f, groundHeight, origin.y * settings.GoopCellSize + size * .5f), Quaternion.identity);
-			plane.localScale = new Vector3(size, 1f, size);
+			plane.SetPositionAndRotation(new Vector3(origin.x * settings.GoopCellSize + size * .5f, focus.y, origin.y * settings.GoopCellSize + size * .5f), Quaternion.identity);
+			plane.localScale = new Vector3(size, settings.CanvasProjectionHeight, size);
 			material.SetTexture(GOOP_TEX_ID, goopTexture);
 			material.SetTexture(HEAT_TEX_ID, heatTexture);
 			material.SetColor(FIRE_COLOR_ID, settings.FireColor);
@@ -124,7 +122,6 @@ namespace WitchMendokusai
 			DestroyTextures();
 			fire.Dispose();
 			Object.Destroy(material);
-			Object.Destroy(planeMesh);
 			if (plane != null)
 				Object.Destroy(plane.gameObject);
 		}

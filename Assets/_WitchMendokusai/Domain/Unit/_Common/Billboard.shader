@@ -83,6 +83,7 @@ Shader "WitchMendokusai/BillboardShader"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../../Core/Shaders/WMWorldBend.hlsl"
 
             struct appdata
             {
@@ -261,6 +262,9 @@ Shader "WitchMendokusai/BillboardShader"
                     float shakeOffset = _HitShake.y * shakeDecay * shakeDecay * sin(shakeTime * _HitShake.w * 6.2831853);
                     positionWS.xyz += UNITY_MATRIX_V[0].xyz * shakeOffset;
                 }
+                // 둥근 지평선. 그림이 선 자리의 땅이 내려간 만큼 통째로 내림
+                float3 pivotWS = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+                positionWS.y += WMWorldBend(pivotWS).y - pivotWS.y;
                 float4 positionVS = mul(UNITY_MATRIX_V, positionWS);
                 float4 positionCS = mul(UNITY_MATRIX_P, positionVS);
                 

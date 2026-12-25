@@ -44,14 +44,13 @@ namespace WitchMendokusai
 
 		private void Prepare(PaintedFxSet art)
 		{
-			shadeBatch = Batch("Shade", art, art.Soft, 2991);
-			ringBatch = Batch("Ring", art, art.Shock, 2995);
-			burstBatch = Batch("Burst", art, art.Impact, 3125, true);
+			shadeBatch = Keep(FxQuadBatch.Ground("PaintedBurstShade", transform, art.Shader, art.Soft, art.Noise, 2991));
+			ringBatch = Keep(FxQuadBatch.Ground("PaintedBurstRing", transform, art.Shader, art.Shock, art.Noise, 2995));
+			burstBatch = Keep(new FxQuadBatch("PaintedBurstBurst", transform, art.Shader, art.Impact, art.Noise, 3125, true));
 		}
 
-		private FxQuadBatch Batch(string label, PaintedFxSet art, Texture texture, int queue, bool onTop = false)
+		private FxQuadBatch Keep(FxQuadBatch batch)
 		{
-			FxQuadBatch batch = new($"PaintedBurst{label}", transform, art.Shader, texture, art.Noise, queue, onTop);
 			batches.Add(batch);
 			return batch;
 		}

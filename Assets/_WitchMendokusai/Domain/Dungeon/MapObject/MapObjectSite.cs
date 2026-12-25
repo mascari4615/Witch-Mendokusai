@@ -31,7 +31,7 @@ namespace WitchMendokusai
 	public sealed class MapObjectSite : MonoBehaviour, IInteractable
 	{
 		private IMapObjectHost host;
-		private LineRenderer progressLine;
+		private GroundLine progressLine;
 		private float markerRadius;
 		private float cachedProgressRadiusRatio = -1f;
 		private float holdProgress;
@@ -162,7 +162,7 @@ namespace WitchMendokusai
 		private void SetProgressVisible(bool visible)
 		{
 			if (progressLine != null)
-				progressLine.enabled = visible;
+				progressLine.SetVisible(visible);
 		}
 
 		// 표식 원 안쪽 호. 진행 비율만큼 한 바퀴를 채움
@@ -170,44 +170,34 @@ namespace WitchMendokusai
 		{
 			if (progressLine == null)
 				return;
-			int segments = progressLine.positionCount;
-			if (segments <= 1)
-				return;
 			if (cachedProgressRadiusRatio < 0f)
 				cachedProgressRadiusRatio = MapObjectSettings.Load().HoldProgressRadiusRatio;
 			float ratio = Data.HoldSeconds > 0f ? Mathf.Clamp01(holdProgress / Data.HoldSeconds) : 0f;
-			float radius = markerRadius * cachedProgressRadiusRatio;
-			for (int i = 0; i < segments; i++)
-			{
-				float angle = Mathf.PI * 0.5f - Mathf.PI * 2f * ratio * i / (segments - 1);
-				progressLine.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius);
-			}
+			progressLine.SetArc(markerRadius * cachedProgressRadiusRatio, ratio);
 		}
 
 		// 선 표식 (GroundLine). 머무름 오브젝트는 같은 재질의 진행 호를 하나 더
 		public void BuildMarker(MapObjectSettings settings)
 		{
 			cachedProgressRadiusRatio = settings.HoldProgressRadiusRatio;
-			LineRenderer line = GroundLine.Make(transform, "Marker", settings.MarkerMaterial, Data.MarkerColor, Data.MarkerWidth);
+			GroundLine line = GroundLine.Make(transform, "Marker", settings.GroundLineMaterial, Data.MarkerColor, Data.MarkerWidth);
 			switch (Data.MarkerShape)
 			{
 				case MapObjectMarkerShape.Diamond:
-					GroundLine.SetPolygon(line, 4, markerRadius, 0f);
+					line.SetPolygon(4, markerRadius, 0f);
 					break;
 				case MapObjectMarkerShape.Square:
-					GroundLine.SetPolygon(line, 4, markerRadius, Mathf.PI * 0.25f);
+					line.SetPolygon(4, markerRadius, Mathf.PI * 0.25f);
 					break;
 				case MapObjectMarkerShape.Ring:
-					GroundLine.SetPolygon(line, settings.RingSegments, markerRadius, 0f);
+					line.SetPolygon(settings.RingSegments, markerRadius, 0f);
 					break;
 				default:
 					throw new InvalidOperationException($"{Data.name}: 표식 모양 {Data.MarkerShape} 처리 없음");
 			}
 			if (Data.HasHold == false)
 				return;
-			progressLine = GroundLine.Make(transform, "HoldProgress", settings.MarkerMaterial, settings.HoldProgressColor, Data.MarkerWidth * settings.HoldProgressWidthRatio);
-			progressLine.loop = false;
-			progressLine.positionCount = settings.RingSegments + 1;
+			progressLine = GroundLine.Make(transform, "HoldProgress", settings.GroundLineMaterial, settings.HoldProgressColor, Data.MarkerWidth * settings.HoldProgressWidthRatio);
 			UpdateProgressLine();
 			SetProgressVisible(false);
 		}

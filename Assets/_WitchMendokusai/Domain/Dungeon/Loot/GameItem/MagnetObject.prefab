@@ -135,6 +135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8990386566806089636}
   - component: {fileID: 1932963515185048505}
+  - component: {fileID: 1306918717452768089}
   m_Layer: 6
   m_Name: '[Sprite] Shadow'
   m_TagString: Untagged
@@ -217,6 +218,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
   m_BlendShapeWeights: []
+--- !u!114 &1306918717452768089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2121629773401167446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WM.Domain::WitchMendokusai.GroundBlob
+  material: {fileID: 2100000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d04, type: 2}
 --- !u!1 &2678269809200631940
 GameObject:
   m_ObjectHideFlags: 0

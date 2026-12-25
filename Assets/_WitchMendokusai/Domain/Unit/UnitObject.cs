@@ -120,6 +120,9 @@ namespace WitchMendokusai
 
 			UnitStat.Set(UnitData.InitStatInfos.GetUnitStat(ResourceManager.Instance.UnitBaseStats));
 			UpdateStat();
+			// 체력이 UnitHealth 를 거치지 않고 다시 찼음. 한 번도 켜지지 않은 유닛은 Awake 전이라 Health 도 구독자도 없음
+			if (Health != null)
+				Health.NotifyStatReset();
 
 			// if (NavMeshAgent)
 			// {

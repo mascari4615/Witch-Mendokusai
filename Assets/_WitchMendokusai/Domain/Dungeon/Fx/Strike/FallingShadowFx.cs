@@ -24,7 +24,7 @@ namespace WitchMendokusai
 		{
 			GameObject root = new(name);
 			root.transform.SetParent(runner.transform, false);
-			FxQuadBatch batch = new(name, root.transform, set.Shader, texture, set.Noise, SHADOW_QUEUE);
+			FxQuadBatch batch = FxQuadBatch.Ground(name, root.transform, set.Shader, texture, set.Noise, SHADOW_QUEUE);
 			return runner.Run(Routine(context, batch), () =>
 			{
 				batch.Destroy();

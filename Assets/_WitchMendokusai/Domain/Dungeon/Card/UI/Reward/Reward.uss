@@ -1,0 +1,71 @@
+/* 장비 고르기, 상자 보상, 보스 유물. 머리, 버튼, 안내 줄은 강화 카드 고르기 (wm-cardchoice), 카드는 wm-cardtip 그대로 */
+.wm-cardchoice.wm-reward { background-color: rgba(0, 0, 0, 0);
+	--wm-menu-ink: rgb(238, 240, 244); --wm-menu-ink-soft: rgb(195, 200, 210); --wm-menu-ink-dark: rgb(21, 17, 10);
+	--wm-menu-gold: rgb(242, 178, 58); --wm-menu-gold-hover: rgb(255, 197, 84); --wm-menu-tile: rgba(9, 10, 15, 0.86); --wm-menu-edge: rgba(255, 255, 255, 0.16); }
+.wm-reward > .wm-blur { --wm-blur-tint: rgba(3, 4, 10, 0.86); --wm-blur-strength: 1; --wm-blur-plain: rgba(3, 4, 10, 0.94); }
+
+.wm-reward__row { flex-direction: row; justify-content: center; align-items: center; align-self: stretch; height: 464px; margin: 0 24px; --wm-reward-gap: 30; }
+.wm-reward__slot { flex-shrink: 0; }
+.wm-reward__slot > .wm-cardtip { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 0 0; }
+.wm-reward__back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
+
+/* 그림 카드: 마름모 안의 큰 그림. 마름모 색은 장비 갈래 */
+.wm-iconcard { --wm-iconcard-icon: 156; }
+.wm-iconcard__art { flex-grow: 1; align-items: center; justify-content: center; }
+.wm-iconcard__ring { position: absolute; width: 194px; height: 194px; rotate: 45deg; opacity: 0.4; background-color: rgba(0, 0, 0, 0.35); }
+.wm-iconcard__diamond { position: absolute; width: 172px; height: 172px; rotate: 45deg; }
+.wm-iconcard__icon { width: 156px; height: 156px; -unity-background-scale-mode: scale-to-fit; }
+.wm-iconcard__new { width: 20px; height: 20px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--wm-cardtip-accent);
+	background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/sparkles.png"); }
+.wm-iconcard__caption { position: absolute; left: 0; right: 0; bottom: 30px; font-size: 40px; color: rgb(255, 220, 120); margin: 0; padding: 0;
+	-unity-text-align: middle-center; -unity-font-definition: var(--wm-font-bold); }
+/* 장비 이름은 강화 카드 이름과 같은 크기와 색 */
+.wm-iconcard--named .wm-iconcard__caption { font-size: 28px; color: var(--wm-cardtip-accent); }
+
+/* 보스 유물: 강화 카드에서 효과와 단계 칸이 없는 만큼 그림과 수치를 키움. 유물끼리는 등급이 없음 */
+.wm-reliccard .wm-cardtip__art { height: 250px; --wm-cardtip-art-size: 204; }
+.wm-reliccard .wm-cardtip__icon { width: 144px; height: 144px; }
+.wm-reliccard .wm-cardtip__body { padding-top: 12px; }
+.wm-reliccard .wm-cardtip__stats { height: 100px; margin-top: 8px; }
+.wm-reliccard .wm-cardtip__stat { height: 48px; }
+.wm-reliccard .wm-cardtip__stat-icon { width: 34px; height: 34px; margin-right: 14px; }
+.wm-reliccard .wm-cardtip__stat-value { font-size: 30px; }
+.wm-reliccard .wm-cardtip__stat-name { font-size: 22px; margin-left: 12px; }
+.wm-reliccard__icon--thunderdash { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/electric.png"); -unity-background-image-tint-color: rgb(245, 208, 66); }
+.wm-reliccard__icon--critcooldown { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/anticlockwise-rotation.png"); -unity-background-image-tint-color: rgb(86, 204, 224); }
+.wm-reliccard__icon--vampiricring { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/fangs.png"); -unity-background-image-tint-color: rgb(232, 72, 72); }
+.wm-reliccard__icon--goldenmagnet { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/two-coins.png"); -unity-background-image-tint-color: rgb(242, 178, 58); }
+.wm-reliccard__icon--berserkheart { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/techno-heart.png"); -unity-background-image-tint-color: rgb(236, 130, 180); }
+.wm-reliccard__icon--chronolens { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/glass-ball.png"); -unity-background-image-tint-color: rgb(190, 130, 240); }
+
+/* 상자: 이미 받은 카드라 진화 조건은 볼 일이 없음 */
+.wm-reward--chest .wm-cardtip__condition { visibility: hidden; }
+/* 다섯 장이면 카드가 0.7배까지 줄어 글자를 키움. 수치와 효과가 한 칸 (156) 을 나눠 써서 수치 없는 카드의 문장이 빈 수치 자리부터 시작 */
+.wm-reward--chest .wm-cardtip__body { height: 204px; }
+.wm-reward--chest .wm-cardtip__stats { height: auto; flex-shrink: 0; }
+.wm-reward--chest .wm-cardtip__effect { height: auto; flex-grow: 1; align-items: flex-start; }
+.wm-reward--chest .wm-cardtip__effect-text { font-size: 22px; }
+.wm-reward--chest .wm-cardtip__tag-text { font-size: 19px; }
+.wm-reward--chest .wm-cardchoice__badge { margin-right: 0; }
+.wm-menu-action.wm-reward__close { position: relative; right: auto; bottom: auto; width: 222px; height: 64px; }
+.wm-reward__close-label { font-size: 22px; margin: 0; padding: 0; color: rgb(21, 17, 10); -unity-font-definition: var(--wm-font-bold); }
+/* 저절로 닫히기까지 남은 시간. 버튼 밑에 떨어뜨려 버튼의 테두리로 안 보이게 */
+.wm-reward__timer { position: absolute; left: 0; bottom: -14px; height: 4px; background-color: rgb(195, 200, 210); }
+
+/* 공개 연출 */
+.wm-reveal { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.wm-reveal__veil, .wm-reveal__flash, .wm-reveal__sparks { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.wm-reveal__veil { background-color: rgb(1, 1, 4); }
+.wm-reveal__sparks { --wm-spark-speed: 900; --wm-spark-life: 0.75; --wm-spark-size: 8; --wm-spark-gravity: 420; --wm-spark-drag: 1.6; }
+/* 가운데가 카드 줄 가운데에 오게 크기의 절반만큼 당김 */
+.wm-reveal__glow { position: absolute; width: 620px; height: 620px; margin: -310px 0 0 -310px; }
+.wm-reveal__ring { position: absolute; width: 220px; height: 220px; margin: -110px 0 0 -110px; rotate: 45deg; }
+.wm-reveal__source { position: absolute; width: 260px; height: 260px; margin: -130px 0 0 -130px; }
+.wm-reveal__gem { position: absolute; left: 70px; top: 70px; width: 120px; height: 120px; rotate: 45deg; background-color: rgb(16, 18, 28); display: none; }
+.wm-reveal--gem .wm-reveal__gem { display: flex; }
+/* 한 장의 상자 그림을 뚜껑과 몸통으로 나눠 보임. 그림 칸은 둘 다 260 정사각 */
+.wm-reveal__body { position: absolute; left: 0; right: 0; top: 112px; bottom: 0; overflow: hidden; }
+.wm-reveal__lid { position: absolute; left: 0; right: 0; top: 0; height: 112px; overflow: hidden; transform-origin: 12% 100%; }
+.wm-reveal__body-image, .wm-reveal__lid-image { position: absolute; left: 0; width: 260px; height: 260px; -unity-background-scale-mode: scale-to-fit; }
+.wm-reveal__body-image { top: -112px; }
+.wm-reveal__lid-image { top: 0; }

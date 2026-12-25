@@ -114,7 +114,7 @@ namespace WitchMendokusai
 				return;
 
 			int seconds = Mathf.CeilToInt(leadSeconds);
-			string monsterName = monster == null ? string.Empty : monster.Name;
+			string monsterName = monster == null ? string.Empty : monster.DisplayName;
 			stops[line.Banner] = line.Banner.Play(new CombatFxContext
 			{
 				Title = FillPlaceholders(line.Title, seconds, monsterName, count, difficultyName),

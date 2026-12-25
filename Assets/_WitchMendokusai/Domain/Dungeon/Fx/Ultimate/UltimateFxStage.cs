@@ -9,7 +9,6 @@ namespace WitchMendokusai
 	/// </summary>
 	public static class UltimateFxStage
 	{
-		private static Mesh groundQuad;
 		private static Mesh standingQuad;
 		private static Mesh centerQuad;
 
@@ -26,21 +25,15 @@ namespace WitchMendokusai
 			return material;
 		}
 
-		/// <summary> 바닥과 나란한 정사각 (XZ, 한 변 1, 중심 원점, UV 0~1) </summary>
-		public static Mesh GroundQuad
+		// 판 배율의 세로가 1 이어도 투영 높이만큼 화면 밖 판정을 넓힘 (GroundProjectionHeight 의 상한)
+		private static readonly Bounds GROUND_BOUNDS = new(Vector3.zero, new Vector3(1f, 24f, 1f));
+
+		/// <summary> 바닥 판. 크기는 (가로, 1, 세로) 배율로. 셰이더가 상자로 키워 지형에 투영 </summary>
+		public static GameObject CreateGroundObject(string name, Transform parent, Material material)
 		{
-			get
-			{
-				if (groundQuad != null)
-					return groundQuad;
-				groundQuad = new Mesh { name = "UltimateGroundQuad" };
-				groundQuad.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) };
-				groundQuad.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
-				groundQuad.colors = new[] { Color.white, Color.white, Color.white, Color.white };
-				groundQuad.triangles = new[] { 0, 1, 2, 0, 2, 3 };
-				groundQuad.RecalculateBounds();
-				return groundQuad;
-			}
+			GameObject groundObject = CreateMeshObject(name, parent, GroundProjectionMesh.Box, material);
+			groundObject.GetComponent<MeshRenderer>().localBounds = GROUND_BOUNDS;
+			return groundObject;
 		}
 
 		/// <summary> 세운 정사각 (XY, 가로 1, 높이 1, 발 중심 원점, UV 0~1). 빛기둥용 </summary>

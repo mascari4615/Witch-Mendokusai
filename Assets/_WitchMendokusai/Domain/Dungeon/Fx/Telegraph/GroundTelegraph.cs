@@ -6,12 +6,12 @@ using UnityEngine.Rendering;
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 바닥 예고의 공통 부분. 바닥에 눕힌 사각판 하나에 GroundTelegraph 셰이더로 모양을 그림
+	/// 바닥 예고의 공통 부분. 바닥 투영 상자 하나에 GroundTelegraph 셰이더로 모양을 그림. 경사와 턱을 따라 지형에 붙음
 	/// - 차오름: Seconds 동안 진행도 0 -> 1 (채움 곡선). 게임 시간 (판정과 맞아야 함)
 	/// - 끝: 진행도 1 이 되는 순간 번쩍이고 겉모습의 FlashSeconds 동안 사라짐
 	/// - Turn 이 있으면 매 프레임 Direction 에서 그만큼 돌림 (따라 도는 조준). 없으면 방향은 재생 시작 값으로 고정
 	/// - Follow 가 있으면 그 자리를 따라가고, Follow 가 꺼지거나 없어지면 바로 치움 (시전자 사망)
-	/// - 판은 늘 시전자 발밑 바닥 (SpawnSites.TryFloorBelow) 에 놓음. 공중에서 시전해도 허공에 뜨지 않고 아래 바닥에 그려짐 (사용자 2026-12-05)
+	/// - 상자 중심은 늘 시전자 발밑 바닥 (SpawnSites.TryFloorBelow). 공중에서 시전해도 아래 바닥에 그려짐 (사용자 2026-12-05)
 	/// - 판은 실행기의 Rent, Return 으로 재사용. 값은 MaterialPropertyBlock (재질 에셋은 하나를 같이 씀)
 	/// 모양 (원, 띠) 은 파생 클래스, 색과 굵기와 채움 방식은 겉모습 에셋 (TelegraphStyle) 이 정함
 	/// </summary>
@@ -64,7 +64,6 @@ namespace WitchMendokusai
 		private static readonly int PlateSizeId = Shader.PropertyToID("_PlateSize");
 		private static readonly int ShapeHalfSizeId = Shader.PropertyToID("_ShapeHalfSize");
 
-		private static Mesh plateMesh;
 		private static MaterialPropertyBlock propertyBlock;
 		private static readonly Action NoStop = delegate { };
 
@@ -77,7 +76,6 @@ namespace WitchMendokusai
 		private static void ResetState()
 		{
 			activePlates.Clear();
-			plateMesh = null;
 			propertyBlock = null;
 		}
 
@@ -93,7 +91,6 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("색, 굵기, 채움 방식, 끝 번쩍임 한 벌. 원과 띠가 같은 겉모습 에셋을 같이 씀")] private TelegraphStyle style;
 
 		[Header("놓기")]
-		[SerializeField, Tooltip("바닥에서 띄우는 높이. 바닥과 겹쳐 깜빡이면 올림")] private float liftHeight = 0.03f;
 		[SerializeField, Min(0f), Tooltip("발밑 바닥을 찾을 때 시전 자리 위에서 시작하는 높이. 발이 바닥에 닿은 몸도 바닥을 놓치지 않게")] private float groundProbeLift = 0.25f;
 		[SerializeField, Min(1), Tooltip("동시에 띄울 수 있는 판 수. 넘으면 새 예고는 생략")] private int maxConcurrentPlates = 24;
 		[SerializeField, Tooltip("Seconds 를 안 넘겼을 때 차오르는 시간 (초)")] private float defaultSeconds = 1f;
@@ -140,7 +137,7 @@ namespace WitchMendokusai
 			plateRenderer.sharedMaterial = style.Material;
 
 			bool hasFollow = context.Follow != null;
-			float groundHeight = ResolveGroundHeight(hasFollow ? context.Follow.position : context.Position, context.Position.y + liftHeight);
+			float groundHeight = ResolveGroundHeight(hasFollow ? context.Follow.position : context.Position, context.Position.y);
 			Vector2 halfSize = GetShapeHalfSize(context);
 			Vector3 centerOffset = GetCenterOffset(context, direction);
 			// 판은 번짐, 반짝이는 점, 충격파와 그 빛이 다 들어갈 만큼 모양보다 큼
@@ -148,7 +145,9 @@ namespace WitchMendokusai
 			Vector2 plateSize = (halfSize + new Vector2(margin, margin)) * 2f;
 
 			plate.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
-			Vector3 fullScale = new(plateSize.x, 1f, plateSize.y);
+			// 높이를 잰 자리는 시전자 발밑. 띠는 중심이 앞으로 나가 있어 그만큼 더 멀리 닿음
+			float reach = centerOffset.magnitude + Mathf.Max(plateSize.x, plateSize.y) * 0.5f;
+			Vector3 fullScale = new(plateSize.x, GroundProjectionHeight.For(reach), plateSize.y);
 
 			float seconds = context.Seconds > 0f ? context.Seconds : defaultSeconds;
 			float elapsed = 0f;
@@ -216,9 +215,9 @@ namespace WitchMendokusai
 			return GetCenterOffset(context, turned);
 		}
 
-		// 시전 자리 발밑 바닥 높이 (판 높이). 바닥을 못 찾으면 받은 기본 높이
+		// 시전 자리 발밑 바닥 높이 (상자 중심). 바닥을 못 찾으면 받은 기본 높이
 		private float ResolveGroundHeight(Vector3 origin, float fallbackHeight)
-			=> SpawnSites.TryFloorBelow(origin + Vector3.up * groundProbeLift, out SpawnSite floor) ? floor.Ground.y + liftHeight : fallbackHeight;
+			=> SpawnSites.TryFloorBelow(origin + Vector3.up * groundProbeLift, out SpawnSite floor) ? floor.Ground.y : fallbackHeight;
 
 		private static Vector3 GetSoundPosition(CombatFxContext context, bool hasFollow) => hasFollow ? context.Follow.position : context.Position;
 
@@ -299,43 +298,13 @@ namespace WitchMendokusai
 		private static GameObject CreatePlate()
 		{
 			GameObject plate = new(PLATE_KEY);
-			plate.AddComponent<MeshFilter>().sharedMesh = GetPlateMesh();
+			plate.AddComponent<MeshFilter>().sharedMesh = GroundProjectionMesh.Box;
 			MeshRenderer plateRenderer = plate.AddComponent<MeshRenderer>();
 			plateRenderer.shadowCastingMode = ShadowCastingMode.Off;
 			plateRenderer.receiveShadows = false;
 			plateRenderer.lightProbeUsage = LightProbeUsage.Off;
 			plateRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
 			return plate;
-		}
-
-		/// <summary> 바닥 (XZ) 에 누운 한 변 1 의 사각판. UV 의 v 가 +Z (향하는 쪽) </summary>
-		private static Mesh GetPlateMesh()
-		{
-			if (plateMesh != null)
-				return plateMesh;
-
-			plateMesh = new Mesh
-			{
-				name = PLATE_KEY,
-				hideFlags = HideFlags.HideAndDontSave,
-				vertices = new Vector3[]
-				{
-					new(-0.5f, 0f, -0.5f),
-					new(-0.5f, 0f, 0.5f),
-					new(0.5f, 0f, 0.5f),
-					new(0.5f, 0f, -0.5f),
-				},
-				uv = new Vector2[]
-				{
-					new(0f, 0f),
-					new(0f, 1f),
-					new(1f, 1f),
-					new(1f, 0f),
-				},
-				triangles = new int[] { 0, 1, 2, 0, 2, 3 },
-			};
-			plateMesh.RecalculateBounds();
-			return plateMesh;
 		}
 	}
 }

@@ -105,7 +105,7 @@ namespace WitchMendokusai
 		public int ThreatLevel;
 		public long TotalDamage;
 		public int MaxSingleHit;
-		public bool IsNewRecord;
+		public DungeonNewRecords NewRecords;
 		public EquipmentDamageSummary[] EquipmentDamages;
 	}
 
@@ -162,7 +162,7 @@ namespace WitchMendokusai
 				EquipmentDamages = DungeonDamageTracker.BuildTopSummaries(playTime.TotalSeconds, 3),
 			};
 			if (dungeonManager.CurDungeon != null)
-				result.IsNewRecord = DungeonRecordRules.HasAnyNewRecord(dungeonManager.CurDungeon.Bests, result);
+				result.NewRecords = DungeonRecordRules.FindNewRecords(dungeonManager.CurDungeon.Bests, result);
 
 			ResultRecord = result;
 			return result;

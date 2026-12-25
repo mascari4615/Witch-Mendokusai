@@ -46,7 +46,7 @@ namespace WitchMendokusai
 		{
 			GameObject root = new(name);
 			root.transform.SetParent(runner.transform, false);
-			FxQuadBatch shadow = new("Shadow", root.transform, set.Shader, headBack, set.Noise, SHADOW_QUEUE);
+			FxQuadBatch shadow = FxQuadBatch.Ground("Shadow", root.transform, set.Shader, headBack, set.Noise, SHADOW_QUEUE);
 			FxQuadBatch cord = new("Cord", root.transform, set.Shader, link, set.Noise, CORD_QUEUE);
 			FxQuadBatch outward = new("Out", root.transform, set.Shader, headOut, set.Noise, HEAD_QUEUE);
 			FxQuadBatch back = new("Back", root.transform, set.Shader, headBack, set.Noise, HEAD_QUEUE);
@@ -94,6 +94,8 @@ namespace WitchMendokusai
 			}
 		}
 
+		private static float FlatDistance(Vector3 from, Vector3 to) => new Vector2(from.x - to.x, from.z - to.z).magnitude;
+
 		private float HeadLength(Texture2D texture) => texture.width / headPixelsPerUnit;
 
 		// 시전자가 사라져도 놓인 자리에서 마저 움직임
@@ -127,7 +129,7 @@ namespace WitchMendokusai
 				float headLength = HeadLength(texture);
 				Vector3 half = direction * (headLength * 0.5f);
 				Vector3 ground = new(head.x, context.Position.y + 0.06f, head.z);
-				batches[0].Add(ground, half, Vector3.Cross(direction, Vector3.up) * (headLength * 0.3f), FxQuadLook.Of(shadowColor, 1f));
+				batches[0].Add(ground, half, Vector3.Cross(direction, Vector3.up) * (headLength * 0.3f), FxQuadLook.Of(shadowColor, 1f), FlatDistance(head, context.Position));
 				// 머리 폭은 그림 비율대로
 				float width = headLength * texture.height / texture.width;
 				batches[isOut ? 2 : 3].AddStrip(head - half, head + half, width, forward, new Rect(0f, 0f, 1f, 1f), plain);

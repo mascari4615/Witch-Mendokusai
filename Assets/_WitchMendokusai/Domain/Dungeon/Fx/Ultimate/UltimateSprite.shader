@@ -2,6 +2,7 @@
 // - 텍스처 x 색 x 꼭짓점 색. 합성 방식은 재질의 _SrcBlend, _DstBlend (더하기 One, 알파 OneMinusSrcAlpha)
 // - _Dither: 0 보다 크면 화면 화소 격자 (4x4 순서 디더) 로 알파를 점 무늬로 끊음. 점으로 서서히 나타나고 녹는 물체용. _DitherScale 은 점 한 칸의 화소 수
 // - _ClipLine: 판 UV 위의 직선 (xy 법선, z 거리, w 켜짐). 직선 바깥쪽 화소를 버림. 달을 두 쪽으로 가르는 데 씀
+// - _GroundProjection: 바닥 판. 상자 (GroundProjectionMesh.Box) 를 그려 깊이로 지형에 투영. UltimateFxStage.CreateGroundObject 가 켬
 // - 값은 UltimateFx 가 코드로 재질을 만들어 넣음 (프로젝트 재질 에셋 없음)
 Shader "WM/Fx/UltimateSprite"
 {
@@ -12,6 +13,11 @@ Shader "WM/Fx/UltimateSprite"
 		[Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend", Float) = 5
 		[Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 1
 		[Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
+		[Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
+		[Enum(UnityEngine.Rendering.CompareFunction)] _BodyComp ("Body stencil (6 = ground mark skips bodies)", Float) = 8
+		[ToggleUI] _GroundProjection ("Project onto ground (set by script)", Float) = 0
+		_NormalMin ("Slope hidden below (normal y)", Range(0, 1)) = 0.3
+		_NormalFull ("Slope full above (normal y)", Range(0, 1)) = 0.5
 		_Dither ("Dither", Range(0, 1)) = 0
 		_DitherScale ("Dither Scale", Float) = 3
 		_ClipLine ("Clip Line", Vector) = (1, 0, 0, 0)
@@ -19,7 +25,7 @@ Shader "WM/Fx/UltimateSprite"
 
 	SubShader
 	{
-		Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+		Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" "DisableBatching" = "True" }
 
 		Pass
 		{
@@ -28,12 +34,14 @@ Shader "WM/Fx/UltimateSprite"
 			Blend [_SrcBlend] [_DstBlend]
 			ZWrite Off
 			ZTest [_ZTest]
-			Cull Off
+			Cull [_Cull]
+			Stencil { Ref 128 ReadMask 128 Comp [_BodyComp] }
 
 			HLSLPROGRAM
 			#pragma vertex Vert
 			#pragma fragment Frag
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			#include "../../../../Core/Shaders/GroundProjectionFrame.hlsl"
 
 			TEXTURE2D(_MainTex);
 			SAMPLER(sampler_MainTex);
@@ -43,6 +51,9 @@ Shader "WM/Fx/UltimateSprite"
 				float _Dither;
 				float _DitherScale;
 				float4 _ClipLine;
+				float _GroundProjection;
+				float _NormalMin;
+				float _NormalFull;
 			CBUFFER_END
 
 			struct Attributes
@@ -63,8 +74,10 @@ Shader "WM/Fx/UltimateSprite"
 			Varyings Vert(Attributes input)
 			{
 				Varyings output;
-				output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-				output.color = input.color;
+				bool isGround = _GroundProjection > 0.5;
+				output.positionCS = isGround ? TransformWorldToHClip(GroundPlateVertex(input.positionOS.xyz)) : TransformObjectToHClip(input.positionOS.xyz);
+				// 투영 상자 메시에는 꼭짓점 색이 없음
+				output.color = isGround ? float4(1, 1, 1, 1) : input.color;
 				output.uv = TRANSFORM_TEX(input.uv, _MainTex);
 				output.screenPos = ComputeScreenPos(output.positionCS);
 				return output;
@@ -79,11 +92,21 @@ Shader "WM/Fx/UltimateSprite"
 
 			half4 Frag(Varyings input) : SV_Target
 			{
-				half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+				float2 uv = input.uv;
+				float shown = 1.0;
+				if (_GroundProjection > 0.5)
+				{
+					GroundHit hit = ProjectToGroundPlate(input.positionCS, _NormalMin, _NormalFull);
+					uv = TRANSFORM_TEX(hit.uv, _MainTex);
+					shown = hit.fade;
+				}
+				half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
 				half4 color = tex * _Color * input.color;
+				// 합성 방식 (더하기, 알파) 이 모두 SrcAlpha 를 곱하므로 알파만 낮춤
+				color.a *= shown;
 				if (_ClipLine.w > 0.5)
 				{
-					float side = dot(input.uv - 0.5, _ClipLine.xy) - _ClipLine.z;
+					float side = dot(uv - 0.5, _ClipLine.xy) - _ClipLine.z;
 					clip(side);
 				}
 				if (_Dither > 0.001)

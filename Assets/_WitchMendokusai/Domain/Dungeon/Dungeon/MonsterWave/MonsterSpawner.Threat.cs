@@ -82,12 +82,11 @@ namespace WitchMendokusai
 			arenaRoot = new GameObject("ArenaBoundary").transform;
 			arenaRoot.position = center;
 			MapObjectSettings settings = MapObjectSettings.Load();
-			LineRenderer line = GroundLine.Make(arenaRoot, "Line", settings.MarkerMaterial, arena.LineColor, arena.LineWidth);
-			line.transform.localPosition = Vector3.up * settings.GroundLift;
+			GroundLine line = GroundLine.Make(arenaRoot, "Line", settings.GroundLineMaterial, arena.LineColor, arena.LineWidth);
 			if (arena.Shape == ArenaBoundaryShape.Circle)
-				GroundLine.SetPolygon(line, arena.CircleSegments, arena.HalfSize, 0f);
+				line.SetPolygon(arena.CircleSegments, arena.HalfSize, 0f, true);
 			else
-				GroundLine.SetPolygon(line, 4, arena.HalfSize * Mathf.Sqrt(2f), Mathf.PI * 0.25f);
+				line.SetPolygon(4, arena.HalfSize * Mathf.Sqrt(2f), Mathf.PI * 0.25f, true);
 			nextHazardTime = ElapsedSeconds + arena.HazardInterval;
 			if (arena.Mode == ArenaBoundaryMode.Wall)
 			{

@@ -1,13 +1,14 @@
 /* 오른쪽 아래 스킬창 (RunEquipmentHud). 마을은 스킬 칸만, 던전은 스킬 칸 + 장비
-   대표 모양은 마름모 (사용자 2026-12-21). 역할마다 크기와 모양이 다름: 스킬은 큰 마름모, 장비는 위아래가 뾰족한 육각, 빈 칸은 같은 자리의 옅은 윤곽, 레벨은 꼭지의 작은 마름모
-   칸은 한 칸씩 엇갈려 올라가 빗변끼리 나란히 맞물림 (--raised). 모양은 DiamondPlate, 값은 여기
+   아래 가운데 체력 묶음 (PlayerVitalsHud.uss) 과 같은 결: 뒤가 비치는 검은 네모는 칸 자리에만, 흰색이 기본, 색은 뜻이 있을 때만. 전체를 감싸는 판과 칸마다 두른 테 없음
+   모든 칸의 아래 끝이 한 줄이고 체력 묶음의 아래 끝과 같은 높이 (24px)
    값은 패널 기준 세로 800 (1080 값 x 0.7407)
    구조: .wm-run-equipment (자리)
            __skills (스킬 칸: Shift 이동, 좌클릭, 우클릭)
            __slots (고유 장비 + 보유 장비 칸)
-             __slot > __outline (윤곽, 테, 바탕)
-                    > __frame (테 안쪽) > __icon, __cooldown (위에서 덮은 어둠. 아래부터 걷힘), __flash (준비 순간 번쩍임)
-                    > __remain (남은 초, 가운데), __level-plate > __level, __key-plate > __key (스킬 칸의 누르는 키)
+             __slot > __outline (바탕과 위아래 상태 줄)
+                    > __frame (상태 줄 사이) > __icon, __cooldown (위에서 덮은 어둠. 아래부터 걷힘), __flash (준비 순간 번쩍임)
+                    > __remain (남은 초, 가운데), __level-plate > __level (오른쪽 아래), __key-plate > __key (칸 위의 누르는 키)
+   상태 줄: 아래 흰 줄은 지금 쓸 수 있는 스킬, 아래 호박색은 고유 장비, 위 민트는 대기 없이 늘 작동하는 장비
    대기 표시는 스킬 칸과 장비 칸이 같은 부품 (사용자 2026-11-21 "얻은 장비들 스킬 칸에서 쿨타임 표시가 없잖아요") */
 
 .wm-run-equipment {
@@ -19,10 +20,11 @@
     --wm-run-equipment-subsecond-format: "0.0";
 
     position: absolute;
-    /* 오른쪽 끝의 재화 띠 (uGUI) 왼쪽 옆 */
+    /* 마을은 오른쪽 끝의 재화 표시 왼쪽 옆 */
     right: 268px;
-    bottom: 22px;
-    flex-direction: row;
+    bottom: 24px;
+    /* 스킬 칸이 오른쪽 끝. 장비는 왼쪽으로 늘어나 스킬 칸이 안 움직임 */
+    flex-direction: row-reverse;
     align-items: flex-end;
 }
 
@@ -32,114 +34,93 @@
     align-items: flex-end;
 }
 
-/* 폭은 일곱 칸이 다 찼을 때. 장비가 늘어도 스킬 칸이 안 움직이고, 장비가 없는 마을에서도 자리를 비워 둬 스킬 칸이 던전과 같은 자리 */
+/* 던전은 재화 표시가 숨어서 오른쪽 끝까지 */
+.wm-run-equipment--dungeon {
+    right: 24px;
+}
+
 .wm-run-equipment__slots {
-    margin-left: 55px;
-    width: 175px;
+    margin-right: 8px;
 }
 
 .wm-run-equipment__slot {
-    width: 40px;
-    height: 56px;
-    margin-left: -15px;
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    flex-shrink: 0;
     scale: 1 1;
     transition-property: scale;
     transition-duration: 0.18s;
     transition-timing-function: ease-out-back;
 }
 
-.wm-run-equipment__slot--raised {
-    margin-bottom: 42px;
+.wm-run-equipment__slot--skill {
+    width: 44px;
+    height: 44px;
 }
 
-.wm-run-equipment__slot--skill.wm-run-equipment__slot--filled {
-    width: 80px;
-    height: 80px;
-    margin-left: -35px;
-}
-
-.wm-run-equipment__slot--skill.wm-run-equipment__slot--filled.wm-run-equipment__slot--raised {
-    margin-bottom: 45px;
-}
-
-/* 빈 칸은 장비가 들어올 자리의 옅은 윤곽 */
+/* 빈 칸은 장비가 들어올 자리의 짧은 줄만. 빈 상자를 늘어놓지 않음 */
 .wm-run-equipment__outline {
-    /* 어두운 바위 위에서도 자리가 보이게 테는 밝게, 속은 어둡게 깔아 대비를 만듦 */
-    --wm-diamond-outline: rgba(9, 13, 19, 0.6);
-    --wm-diamond-outline-width: 1.5;
-    --wm-diamond-rim: rgba(214, 220, 222, 0.75);
-    --wm-diamond-rim-shade: rgba(130, 138, 144, 0.75);
-    --wm-diamond-rim-width: 1.5;
-    --wm-diamond-fill: rgba(9, 13, 19, 0.5);
     position: absolute;
     left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: rgba(255, 255, 255, 0.4);
 }
 
 .wm-run-equipment__slot--filled .wm-run-equipment__outline {
-    --wm-diamond-outline: rgb(9, 13, 19);
-    --wm-diamond-rim: rgb(190, 196, 198);
-    --wm-diamond-rim-shade: rgb(96, 104, 110);
-    --wm-diamond-fill: rgb(38, 66, 76);
-    --wm-diamond-fill-shade: rgb(20, 42, 51);
+    top: 0;
+    height: auto;
+    background-color: rgba(9, 10, 15, 0.52);
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: rgba(0, 0, 0, 0);
+    border-bottom-color: rgba(0, 0, 0, 0);
 }
 
 /* 대기 없이 늘 작동 */
 .wm-run-equipment__slot--always .wm-run-equipment__outline {
-    --wm-diamond-rim: rgb(120, 226, 200);
-    --wm-diamond-rim-shade: rgb(38, 128, 116);
+    border-top-color: rgb(120, 226, 200);
 }
 
 .wm-run-equipment__slot--signature .wm-run-equipment__outline {
-    --wm-diamond-rim: rgb(255, 214, 120);
-    --wm-diamond-rim-shade: rgb(170, 112, 44);
-    --wm-diamond-rim-width: 2.5;
+    border-bottom-color: rgb(255, 196, 92);
 }
 
+/* 지금 쓸 수 있는 스킬 */
 .wm-run-equipment__slot--skill .wm-run-equipment__outline {
-    --wm-diamond-outline-width: 2;
-    --wm-diamond-rim: rgb(246, 238, 218);
-    --wm-diamond-rim-shade: rgb(142, 128, 112);
-    --wm-diamond-rim-width: 3.5;
+    border-bottom-color: rgba(255, 255, 255, 0.9);
 }
 
-/* 대기 중인 스킬은 길이와 상관없이 테가 어두움. 숫자는 긴 대기만 */
-.wm-run-equipment__slot--waiting .wm-run-equipment__outline {
-    --wm-diamond-rim: rgb(104, 112, 118);
-    --wm-diamond-rim-shade: rgb(62, 70, 76);
+/* 대기 중인 스킬은 길이와 상관없이 줄이 꺼짐. 숫자는 긴 대기만 */
+.wm-run-equipment__slot--skill.wm-run-equipment__slot--waiting .wm-run-equipment__outline {
+    border-bottom-color: rgba(0, 0, 0, 0);
 }
 
 .wm-run-equipment__frame {
     position: absolute;
-    left: 3px;
-    top: 4.2px;
-    right: 3px;
-    bottom: 4.2px;
-}
-
-.wm-run-equipment__slot--skill .wm-run-equipment__frame {
-    left: 7.8px;
-    top: 7.8px;
-    right: 7.8px;
-    bottom: 7.8px;
+    left: 0;
+    top: 2px;
+    right: 0;
+    bottom: 2px;
+    overflow: hidden;
 }
 
 .wm-run-equipment__icon {
     position: absolute;
-    left: 4px;
-    top: 9px;
-    right: 4px;
-    bottom: 13px;
+    left: 3px;
+    top: 1px;
+    right: 3px;
+    bottom: 1px;
     -unity-background-scale-mode: scale-to-fit;
 }
 
 .wm-run-equipment__slot--skill .wm-run-equipment__icon {
-    left: 13px;
-    top: 13px;
-    right: 13px;
-    bottom: 13px;
+    left: 7px;
+    top: 5px;
+    right: 7px;
+    bottom: 5px;
 }
 
 /* 숫자가 흰 아이콘 위에서도 읽히게 */
@@ -149,23 +130,21 @@
 
 /* 남은 재사용 시간. 높이 % 는 코드가 매김. 위에서 덮고 아래부터 걷힘 */
 .wm-run-equipment__cooldown {
-    --wm-diamond-fill: rgba(6, 9, 14, 0.55);
     position: absolute;
     left: 0;
     right: 0;
     top: 0;
     height: 0;
+    background-color: rgba(9, 10, 15, 0.6);
 }
 
 .wm-run-equipment__slot--skill .wm-run-equipment__cooldown {
-    --wm-diamond-fill: rgba(6, 9, 14, 0.8);
-    --wm-diamond-cut-line: rgba(246, 238, 218, 0.8);
-    --wm-diamond-line-width: 1.5;
+    background-color: rgba(9, 10, 15, 0.7);
 }
 
 /* 충전형 (걸어서 차는 수첩, 멈춰서 차는 베개) 은 푸른 덮개 */
 .wm-run-equipment__cooldown--charge {
-    --wm-diamond-fill: rgba(24, 58, 104, 0.82);
+    background-color: rgba(24, 58, 104, 0.82);
 }
 
 /* 새 장비 등장. 커졌다가 전환이 끝나면 클래스가 빠져 원래 크기로 */
@@ -175,52 +154,42 @@
 
 /* 스킬을 쓴 순간. 바로 작아지고 천천히 돌아옴 */
 .wm-run-equipment__slot--press {
-    scale: 0.86 0.86;
+    scale: 0.9 0.9;
     transition-duration: 0s;
 }
 
 .wm-run-equipment__level-plate {
-    --wm-diamond-outline: rgb(9, 13, 19);
-    --wm-diamond-outline-width: 1.5;
-    --wm-diamond-rim: rgb(190, 196, 198);
-    --wm-diamond-rim-shade: rgb(96, 104, 110);
-    --wm-diamond-rim-width: 1;
-    --wm-diamond-fill: rgb(30, 60, 70);
-    --wm-diamond-fill-shade: rgb(15, 38, 47);
     position: absolute;
-    left: 9px;
-    bottom: -6px;
-    width: 22px;
-    height: 22px;
+    right: 2px;
+    bottom: 1px;
 }
 
-.wm-run-equipment__level {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+.wm-run-equipment__level,
+.wm-run-equipment__key,
+.wm-run-equipment__remain {
     margin: 0;
     padding: 0;
-    -unity-text-align: middle-center;
-    font-size: 12px;
-    -unity-font-definition: var(--wm-font-bold);
     color: rgb(255, 255, 255);
 }
 
-/* 스킬 칸 아래 꼭지의 누르는 키. 가로로 긴 띠 */
+.wm-run-equipment__key,
+.wm-run-equipment__remain {
+    text-shadow: 0 1px 3px rgba(9, 10, 15, 0.9);
+}
+
+/* 레벨은 SoftShadowLabel. 밝은 배경에서도 읽히는 번진 그림자 */
+.wm-run-equipment__level {
+    -unity-text-align: lower-right;
+    font-size: 11px;
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+/* 스킬 칸 위의 누르는 키. 바탕 없이 글자만 */
 .wm-run-equipment__key-plate {
-    --wm-diamond-outline: rgb(9, 13, 19);
-    --wm-diamond-outline-width: 1.5;
-    --wm-diamond-rim: rgb(190, 196, 198);
-    --wm-diamond-rim-shade: rgb(96, 104, 110);
-    --wm-diamond-rim-width: 1;
-    --wm-diamond-fill: rgb(30, 60, 70);
-    --wm-diamond-fill-shade: rgb(15, 38, 47);
     position: absolute;
-    left: 19px;
-    bottom: -7px;
-    width: 42px;
+    left: -8px;
+    right: -8px;
+    top: -18px;
     height: 16px;
 }
 
@@ -230,12 +199,10 @@
     top: 0;
     right: 0;
     bottom: 0;
-    margin: 0;
-    padding: 0;
     -unity-text-align: middle-center;
-    font-size: 10px;
-    -unity-font-definition: var(--wm-font-bold);
-    color: rgb(255, 255, 255);
+    font-size: 12px;
+    -unity-font-definition: var(--wm-font);
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .wm-run-equipment__key-plate--empty {
@@ -247,16 +214,14 @@
     display: none;
 }
 
-/* 준비 순간 번쩍임. 테가 빛나고 속은 옅게 (숫자와 아이콘을 안 가림). --on 이 붙는 순간 바로 켜지고, 빠지면 0.35초에 걸쳐 사라짐 */
+/* 준비 순간 번쩍임. --on 이 붙는 순간 바로 켜지고, 빠지면 0.35초에 걸쳐 사라짐 */
 .wm-run-equipment__flash {
-    --wm-diamond-rim: rgb(255, 226, 140);
-    --wm-diamond-rim-width: 5;
-    --wm-diamond-fill: rgba(255, 204, 92, 0.4);
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
+    background-color: rgba(255, 255, 255, 0.5);
     opacity: 0;
     transition-property: opacity;
     transition-duration: 0.35s;
@@ -268,33 +233,29 @@
     transition-duration: 0s;
 }
 
-/* 남은 초. 칸 가운데, 멀리서도 읽히게 크게 */
+/* 남은 초. 칸 가운데 */
 .wm-run-equipment__remain {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
-    margin: 0;
-    padding: 0;
     -unity-text-align: middle-center;
-    font-size: 18px;
-    -unity-font-definition: var(--wm-font-bold);
-    color: rgb(255, 255, 255);
-    text-shadow: 0 1px 3px rgb(9, 13, 19);
+    font-size: 16px;
+    -unity-font-definition: var(--wm-font);
 }
 
 .wm-run-equipment__slot--skill .wm-run-equipment__remain {
-    font-size: 30px;
+    font-size: 24px;
 }
 
 /* 1초 아래 "0.4" 는 글자가 셋이라 칸 안에 들어가게 줄임 */
-.wm-run-equipment__slot--skill .wm-run-equipment__remain--subsecond {
-    font-size: 20px;
-}
-
 .wm-run-equipment__remain--subsecond {
     font-size: 13px;
+}
+
+.wm-run-equipment__slot--skill .wm-run-equipment__remain--subsecond {
+    font-size: 18px;
 }
 
 .wm-run-equipment__remain--empty {

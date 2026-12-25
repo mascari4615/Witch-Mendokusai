@@ -120,8 +120,6 @@ namespace WitchMendokusai
 		public Color RingColor { get; private set; } = new(1f, 0.96f, 0.82f, 0.85f);
 		[field: SerializeField, Range(0.01f, 1f), Tooltip("고리 가장자리의 부드러움")]
 		public float RingSoftness { get; private set; } = 0.06f;
-		[field: SerializeField, Tooltip("바닥에서 띄우는 높이. 바닥과 겹쳐 깜빡이지 않게")]
-		public float RingGroundOffset { get; private set; } = 0.03f;
 
 		[Header("미리보기")]
 		[SerializeField, Tooltip("미리보기에서 녹일 그림")] private Sprite previewSprite;
@@ -138,7 +136,6 @@ namespace WitchMendokusai
 		AnimationCurve IGroundPuffStyle.PuffAlphaCurve => RingAlphaCurve;
 		Color IGroundPuffStyle.PuffColor => RingColor;
 		float IGroundPuffStyle.PuffSoftness => RingSoftness;
-		float IGroundPuffStyle.PuffGroundOffset => RingGroundOffset;
 
 		/// <summary> 처치 순간의 파편과 발밑 고리. 잔상과 별개. 재질이 빈 쪽은 생략. 고리 번호 (없으면 NONE) 를 돌려줌 </summary>
 		public int PlayBurst(in MonsterDeathGhostPose pose, Vector3 groundPosition, float sizeMultiplier)

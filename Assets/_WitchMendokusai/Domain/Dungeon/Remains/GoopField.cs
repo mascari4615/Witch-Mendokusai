@@ -208,7 +208,7 @@ namespace WitchMendokusai
 				ApplyEffects(effectTimer);
 				effectTimer = 0f;
 			}
-			TickRender(deltaTime, focus, groundHeight);
+			TickRender(deltaTime, focus);
 			TickParticles(deltaTime, groundHeight);
 			fire.Tick(deltaTime, burningCells, groundHeight, player);
 		}

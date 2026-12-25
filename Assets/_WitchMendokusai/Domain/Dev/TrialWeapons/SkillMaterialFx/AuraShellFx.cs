@@ -52,7 +52,7 @@ namespace WitchMendokusai
 				throw new InvalidOperationException($"{name}: 그림 벌 미연결");
 			GameObject root = new(name);
 			root.transform.SetParent(runner.transform, false);
-			FxQuadBatch ground = new(name + "Ground", root.transform, art.Shader, art.Shock, art.Noise, GROUND_QUEUE);
+			FxQuadBatch ground = FxQuadBatch.Ground(name + "Ground", root.transform, art.Shader, art.Shock, art.Noise, GROUND_QUEUE);
 			FxQuadBatch back = new(name + "Back", root.transform, art.Shader, art.Soft, art.Noise, BACK_QUEUE, true);
 			FxQuadBatch front = new(name + "Front", root.transform, art.Shader, art.Shock, art.Noise, FRONT_QUEUE, true);
 			FxQuadBatch motes = new(name + "Mote", root.transform, art.Shader, art.Spark, art.Noise, MOTE_QUEUE, true);

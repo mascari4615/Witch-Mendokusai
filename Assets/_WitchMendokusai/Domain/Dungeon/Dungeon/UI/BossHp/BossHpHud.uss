@@ -1,0 +1,143 @@
+/* 위 가운데 보스 체력 (BossHpHudBinder, BossHpEntry). 체력 묶음 (PlayerVitalsHud.uss) 과 같은 결
+   글자 뒤 판 없음. 뒤가 비치는 검은 네모는 막대의 빈 자리에만
+   값은 패널 기준 세로 800. 아래 끝 61px 로 왼쪽 위 시너지 줄 (top 64px) 과 겹치지 않음
+   구조: .wm-boss-hp > __entry (보스마다) > __head (__name, __pips > __pip), __bar > __trail, __fill
+   상태: --shared (둘 이상), __entry--out, --hit, --phase, --low */
+
+.wm-boss-hp {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    width: 520px;
+    margin-left: -260px;
+    flex-direction: row;
+}
+
+.wm-boss-hp__entry {
+    /* 코드가 읽는 값 */
+    --wm-boss-hp-hit-milliseconds: 70;
+    --wm-boss-hp-phase-milliseconds: 320;
+    --wm-boss-hp-out-milliseconds: 500;
+    --wm-boss-hp-low-ratio: 0.25;
+
+    flex-grow: 1;
+    flex-basis: 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out-cubic;
+}
+
+/* 가장 좁은 패널 (너비 1280) 에서도 오른쪽 위 묶음의 왼쪽 끝 1026px 안 */
+.wm-boss-hp--shared {
+    width: 720px;
+    margin-left: -360px;
+}
+
+.wm-boss-hp--shared .wm-boss-hp__entry {
+    margin: 0 8px;
+}
+
+.wm-boss-hp__entry--out {
+    opacity: 0;
+    translate: 0 -24px;
+    transition-duration: 0.5s;
+}
+
+.wm-boss-hp__head {
+    height: 26px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.wm-boss-hp__name {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    -unity-font-definition: var(--wm-font-bold);
+    font-size: 20px;
+    white-space: nowrap;
+    -unity-text-align: lower-left;
+    color: rgb(255, 255, 255);
+}
+
+.wm-boss-hp--shared .wm-boss-hp__name {
+    font-size: 17px;
+}
+
+.wm-boss-hp__pips {
+    height: 20px;
+    margin-left: 10px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+/* 단계 하나. 빈 것은 막대의 빈 자리와 같은 어둠 */
+.wm-boss-hp__pip {
+    width: 8px;
+    height: 8px;
+    margin: 0 3px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.8);
+    background-color: rgba(9, 10, 15, 0.52);
+    transition-property: background-color, scale;
+    transition-duration: 0.35s;
+}
+
+.wm-boss-hp__pip--on {
+    background-color: rgb(255, 255, 255);
+}
+
+.wm-boss-hp__bar {
+    height: 7px;
+    margin-top: 4px;
+    background-color: rgba(9, 10, 15, 0.52);
+}
+
+.wm-boss-hp__trail,
+.wm-boss-hp__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.wm-boss-hp__fill {
+    background-color: rgb(226, 52, 62);
+    transition-property: width, background-color;
+    transition-duration: 0.04s, 0.14s;
+}
+
+/* 잃은 만큼 잠깐 남았다가 줄어듦 */
+.wm-boss-hp__trail {
+    background-color: rgba(255, 150, 150, 0.6);
+    transition-property: width;
+    transition-delay: 0.22s;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-in-out;
+}
+
+.wm-boss-hp__entry--low .wm-boss-hp__bar {
+    background-color: rgba(96, 12, 18, 0.6);
+}
+
+.wm-boss-hp__entry--low .wm-boss-hp__fill {
+    background-color: rgb(255, 59, 59);
+}
+
+.wm-boss-hp__entry--hit .wm-boss-hp__fill {
+    background-color: rgb(255, 235, 184);
+    transition-duration: 0.04s, 0s;
+}
+
+.wm-boss-hp__entry--phase .wm-boss-hp__fill {
+    background-color: rgb(255, 140, 70);
+    transition-duration: 0.04s, 0s;
+}
+
+.wm-boss-hp__entry--phase .wm-boss-hp__pip--on {
+    background-color: rgb(255, 178, 64);
+    scale: 1.5;
+    transition-duration: 0s;
+}

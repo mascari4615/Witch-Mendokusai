@@ -1,4 +1,4 @@
-// 바닥 액체. 칸 텍스처를 부드럽게 읽고 잡음으로 가장자리를 물방울처럼, 불은 일렁이는 빛, 감전은 깜빡이는 선
+// 바닥 액체. 투영 상자 (GroundProjectionMesh.Box) 로 지형에 그림. 칸 텍스처를 부드럽게 읽고 잡음으로 가장자리를 물방울처럼, 불은 일렁이는 빛, 감전은 깜빡이는 선
 Shader "WM/Remains/Goop"
 {
 	Properties
@@ -8,26 +8,30 @@ Shader "WM/Remains/Goop"
 		[HDR] _FireColor ("Fire", Color) = (3, 1.2, 0.3, 1)
 		[HDR] _ShockColor ("Shock", Color) = (0.8, 1.6, 3, 1)
 		_TexelCount ("Texels", Float) = 96
-		_Lift ("Lift above ground", Float) = 0.02
+		_NormalMin ("Slope hidden below (normal y)", Range(0, 1)) = 0.3
+		_NormalFull ("Slope full above (normal y)", Range(0, 1)) = 0.5
 		_EdgeNoise ("Edge noise", Range(0, 1)) = 0.35
 		_Sheen ("Sheen", Range(0, 1)) = 0.06
 	}
 	SubShader
 	{
-		Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-390" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
+		Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-390" "RenderType" = "Transparent" "IgnoreProjector" = "True" "DisableBatching" = "True" }
 		Pass
 		{
 			Name "Goop"
 			Tags { "LightMode" = "UniversalForward" }
 			Blend SrcAlpha OneMinusSrcAlpha
 			ZWrite Off
-			Cull Off
+			ZTest Always
+			Cull Front
+			Stencil { Ref 128 ReadMask 128 Comp NotEqual }
 
 			HLSLPROGRAM
 			#pragma vertex Vert
 			#pragma fragment Frag
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+			#include "../../../Core/Shaders/GroundProjection.hlsl"
 
 			TEXTURE2D(_GoopTex); SAMPLER(sampler_GoopTex);
 			TEXTURE2D(_HeatTex); SAMPLER(sampler_HeatTex);
@@ -35,7 +39,8 @@ Shader "WM/Remains/Goop"
 				float4 _FireColor;
 				float4 _ShockColor;
 				float _TexelCount;
-				float _Lift;
+				float _NormalMin;
+				float _NormalFull;
 				float _EdgeNoise;
 				float _Sheen;
 			CBUFFER_END
@@ -43,14 +48,11 @@ Shader "WM/Remains/Goop"
 			struct Attributes
 			{
 				float4 positionOS : POSITION;
-				float2 uv : TEXCOORD0;
 			};
 
 			struct Varyings
 			{
 				float4 positionCS : SV_POSITION;
-				float2 uv : TEXCOORD0;
-				float3 positionWS : TEXCOORD1;
 			};
 
 			float Hash(float2 p)
@@ -69,19 +71,16 @@ Shader "WM/Remains/Goop"
 			Varyings Vert(Attributes input)
 			{
 				Varyings output;
-				float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
-				positionWS.y += _Lift;
-				output.positionWS = positionWS;
-				output.positionCS = TransformWorldToHClip(positionWS);
-				output.uv = input.uv;
+				output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
 				return output;
 			}
 
 			half4 Frag(Varyings input) : SV_Target
 			{
-				half4 goop = SAMPLE_TEXTURE2D(_GoopTex, sampler_GoopTex, input.uv);
-				half4 heat = SAMPLE_TEXTURE2D(_HeatTex, sampler_HeatTex, input.uv);
-				float2 world = input.positionWS.xz;
+				GroundHit hit = ProjectToGround(input.positionCS, _NormalMin, _NormalFull);
+				half4 goop = SAMPLE_TEXTURE2D(_GoopTex, sampler_GoopTex, hit.uv);
+				half4 heat = SAMPLE_TEXTURE2D(_HeatTex, sampler_HeatTex, hit.uv);
+				float2 world = hit.positionWS.xz;
 				float noise = ValueNoise(world * 2.3) * 0.6 + ValueNoise(world * 6.1) * 0.4;
 				// 칸 경계 대신 둥근 웅덩이: 양을 잡음으로 흔든 뒤 문턱
 				float shaped = goop.a * (1.0 + (noise - 0.5) * 2.0 * _EdgeNoise);
@@ -97,7 +96,7 @@ Shader "WM/Remains/Goop"
 				float arc = step(0.92, frac(ValueNoise(world * 5.0 + _Time.y * 30.0) * 7.0));
 				half3 shock = _ShockColor.rgb * heat.g * (0.25 + arc);
 				float alpha = max(coverage * goop.a * 1.4, saturate(heat.r * 1.2 + heat.g * arc));
-				return half4(color * (1.0 - heat.r * 0.6) + fire + shock, saturate(alpha));
+				return half4(color * (1.0 - heat.r * 0.6) + fire + shock, saturate(alpha) * hit.fade);
 			}
 			ENDHLSL
 		}

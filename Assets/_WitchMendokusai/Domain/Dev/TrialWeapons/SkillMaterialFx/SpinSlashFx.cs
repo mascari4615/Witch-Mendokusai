@@ -100,10 +100,16 @@ namespace WitchMendokusai
 				batches.Add(batch);
 				return batch;
 			}
+			FxQuadBatch GroundLayer(string layerName, Texture texture, int queue)
+			{
+				FxQuadBatch batch = FxQuadBatch.Ground(name + layerName, root.transform, art.Shader, texture, art.Noise, queue);
+				batches.Add(batch);
+				return batch;
+			}
 			Layers layers = new()
 			{
-				Shade = Layer("Shade", art.Soft, SHADE_QUEUE, false),
-				Ring = Layer("Ring", art.Shock, RING_QUEUE, false),
+				Shade = GroundLayer("Shade", art.Soft, SHADE_QUEUE),
+				Ring = GroundLayer("Ring", art.Shock, RING_QUEUE),
 				Wind = Layer("Wind", art.Streaks, WIND_QUEUE, true),
 				Echo = Layer("Echo", art.CrescentThin, ECHO_QUEUE, true),
 				Wave = Layer("Wave", art.Crescent, WAVE_QUEUE, true),

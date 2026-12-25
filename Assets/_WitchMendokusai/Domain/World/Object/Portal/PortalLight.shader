@@ -23,6 +23,7 @@ Shader "WM/PortalLight"
         _PoolDensity ("Ground pool density", Range(0, 60)) = 16
         _GroundGlow ("Ground glow density", Range(0, 10)) = 3
         _MoteSize ("Mote size", Range(0, 0.1)) = 0.018
+        _PlayerAlpha ("Alpha while covering the player", Range(0, 1)) = 0.22
     }
     SubShader
     {
@@ -40,10 +41,12 @@ Shader "WM/PortalLight"
             #pragma fragment frag
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../../../../Core/Shaders/WMWorldBend.hlsl"
+            #include "../../../../Core/Shaders/WMOcclusionCutout.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             float4 _CoreColor; float4 _EdgeColor; float4 _TopColor; float4 _SplashColor;
-            float _Intensity; float _Radius; float _Speed; float _RayDensity; float _HazeDensity; float _NeedleDensity; float _NeedleLength; float _NeedleWidth; float _PoolDensity; float _GroundGlow; float _MoteSize;
+            float _Intensity; float _Radius; float _Speed; float _RayDensity; float _HazeDensity; float _NeedleDensity; float _NeedleLength; float _NeedleWidth; float _PoolDensity; float _GroundGlow; float _MoteSize; float _PlayerAlpha;
             CBUFFER_END
 
             // 치수는 높이 3.4 m 를 기준으로 맞춘 값. 물체가 커지면 비율대로 커짐
@@ -61,13 +64,39 @@ Shader "WM/PortalLight"
             // 한 픽셀에 모인 빛. color 와 distance 는 depth 로 나누기 전 합
             struct Gather { float3 color; float depth; float distance; };
 
+            // 포털이 선 바닥. 둥근 지평선만큼 땅과 같이 내려감. 빛은 곧게 서므로 상자 전체를 한 값으로 내림
+            float3 GroundPoint()
+            {
+                return WMWorldBend(float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23));
+            }
+
             Varyings vert(Attributes input)
             {
                 Varyings output;
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionWS.y += GroundPoint().y - UNITY_MATRIX_M._m13;
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
+            }
+
+            // 포털이 캐릭터를 덮는 정도. 0 안 덮음, 1 덮음. 빛 속이나 빛 너머에 선 캐릭터가 하얗게 묻히지 않게 기둥 전체를 한 값으로 옅게
+            // 캐릭터 자리는 가림 컷아웃의 전역 값 (CameraOcclusionCutout). 게임 카메라가 아니면 반지름 0 이라 안 옅어짐
+            float PlayerCover(float3 base, float columnRadius)
+            {
+                float eyeDepth = max(-TransformWorldToView(base).z, 0.5);
+                // 캐릭터보다 뒤로 1 m 넘게 물러난 포털은 그대로
+                float nearer = 1 - smoothstep(_WM_CutoutDepth + 1, _WM_CutoutDepth + 2.2, eyeDepth);
+                float4 clipPosition = TransformWorldToHClip(base);
+                float side = abs(clipPosition.x / max(clipPosition.w, 0.5) * 0.5 + 0.5 - _WM_CutoutCenter.x) * _ScreenParams.x / _ScreenParams.y;
+                float halfWidth = columnRadius * abs(UNITY_MATRIX_P._m11) * 0.5 / (unity_OrthoParams.w > 0.5 ? 1 : eyeDepth);
+                return nearer * (1 - smoothstep(halfWidth, halfWidth + 0.15, side)) * step(1e-4, _WM_CutoutRadius);
+            }
+
+            // 캐릭터를 따라 카메라가 기둥 속을 지나는 동안 화면이 뿌옇게 덮이지 않게. 1.5 m 안이면 0
+            float CameraClear(float3 base)
+            {
+                return smoothstep(1.5, 3.5, length(base.xz - _WorldSpaceCameraPos.xz));
             }
 
             float Hash(float n)
@@ -149,7 +178,7 @@ Shader "WM/PortalLight"
             half4 frag(Varyings input, out float outDepth : SV_Depth) : SV_Target
             {
                 // 물체 자리 (바닥) 와 높이에서 설계 치수 (3.4 m) 공간으로
-                float3 base = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+                float3 base = GroundPoint();
                 float worldHeight = length(float3(UNITY_MATRIX_M._m01, UNITY_MATRIX_M._m11, UNITY_MATRIX_M._m21)) * 0.5;
                 float unit = worldHeight / DESIGN_HEIGHT;
                 float3 direction = -GetWorldSpaceNormalizeViewDir(input.positionWS);
@@ -241,7 +270,7 @@ Shader "WM/PortalLight"
                     Add(gather, _CoreColor.rgb, (0.4 + 0.6 * Hash(m + 15)) * exp(-gap * gap) * sin(life * PI) * 2, t);
                 }
 
-                float alpha = 1 - exp(-gather.depth);
+                float alpha = (1 - exp(-gather.depth)) * lerp(1, _PlayerAlpha * CameraClear(base), PlayerCover(base, outerRadius * unit));
                 clip(alpha - 0.004);
                 float3 color = gather.color / max(gather.depth, 1e-4) * _Intensity;
                 float meanDistance = max(min(gather.distance / max(gather.depth, 1e-4), rayEnd), 0.05);

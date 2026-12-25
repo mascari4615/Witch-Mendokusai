@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: D_9019_Roost
   m_EditorClassIdentifier: 
   <ID>k__BackingField: 9019
-  <Name>k__BackingField: "\uB178\uC744 \uB2A5\uC120 (\uC2DC\uD5D8)"
-  <Description>k__BackingField: "\uAD6C\uB984\uBC14\uB2E4 \uC704\uC5D0 \uB72C \uC138 \uB2E8\uC758 \uC12C\uC744 \uB2EC\uB9AC\uBA70 \uC0DD\uC874\uD558\uC138\uC694."
+  <Name>k__BackingField: "\uB178\uC744 \uB2A5\uC120"
+  <Description>k__BackingField: "\uAD6C\uB984\uBC14\uB2E4 \uC704 \uC12C\uC5D0\uC11C 10\uBD84\uC744 \uBC84\uD2F0\uACE0 \uBCF4\uC2A4\uB97C \uC4F0\uB7EC\uB728\uB824\uB77C."
   <Sprite>k__BackingField: {fileID: 21300000, guid: c7a51b0d85c056048b11aa66440abaad, type: 3}
   <Sprites>k__BackingField: []
   <GroundObstacles>k__BackingField: {fileID: 0}
@@ -47,34 +47,189 @@ MonoBehaviour:
     <ExpFollow>k__BackingField: 1
     <ClearMobsOnBossSpawn>k__BackingField: 0
     <ClearMobsDelay>k__BackingField: 0.5
-  <ObjectiveType>k__BackingField: 0
+  <ObjectiveType>k__BackingField: 3
   <MapType>k__BackingField: 0
   <ClearValue>k__BackingField: 1
-  <TimeBySecond>k__BackingField: 150
-  <Constraints>k__BackingField: []
+  <TimeBySecond>k__BackingField: 600
+  <Constraints>k__BackingField:
+  - {fileID: 11400000, guid: c5df60f552d80b54786d60d96c339214, type: 2}
+  - {fileID: 11400000, guid: 6bb1bcb5ba0345a19be564902819427d, type: 2}
+  - {fileID: 11400000, guid: fef4d6911bae41aaa7bbe9231975b3c2, type: 2}
+  - {fileID: 11400000, guid: fc549d676aeac8044bf686b52196e891, type: 2}
+  - {fileID: 11400000, guid: e50e340318ef42d49938afaf89142f24, type: 2}
+  - {fileID: 11400000, guid: b3f5879423a6472e8163808bbc19a5a4, type: 2}
+  - {fileID: 11400000, guid: 2d63efb33b5a0ef45b4d6d2077774871, type: 2}
+  - {fileID: 11400000, guid: 1a3554a60d2e454788798dda0b547fda, type: 2}
+  - {fileID: 11400000, guid: 85a2c72b226d400bb0635e5f65c5f59e, type: 2}
+  - {fileID: 11400000, guid: 37ae29411c23468f9d3fa8825960bee5, type: 2}
+  - {fileID: 11400000, guid: 46153c87693d47a6979a99aa0e23bda2, type: 2}
+  - {fileID: 11400000, guid: eef0b482e815480c803f1b16ae0fbaaa, type: 2}
+  - {fileID: 11400000, guid: 76be5535b60e4f3bb5ecd3134a518400, type: 2}
+  - {fileID: 11400000, guid: 1f46ba39a22c4672bf30b3611e1d9290, type: 2}
+  - {fileID: 11400000, guid: 1328969656e34368b4e70b427f1692e8, type: 2}
+  - {fileID: 11400000, guid: 4d0ac6fca1a54ec3862535b0a6d23c82, type: 2}
+  - {fileID: 11400000, guid: a0f4816dbc7449689472d2a61a97829e, type: 2}
+  - {fileID: 11400000, guid: 7cfd660831d548b4bc9088c62352302a, type: 2}
+  - {fileID: 11400000, guid: 0737c98ae4d44d2abfbb4f4febd6fe6f, type: 2}
+  - {fileID: 11400000, guid: b8ef9bf1cc854d329c3315e079479cf4, type: 2}
+  - {fileID: 11400000, guid: ddcb2503f5564432a802e8c961782d3f, type: 2}
+  - {fileID: 11400000, guid: b689070f21e14d79b61042332ad0eafe, type: 2}
+  - {fileID: 11400000, guid: 9ecd6d40c96f41cb956d387109a84b0e, type: 2}
+  - {fileID: 11400000, guid: 559dee59294d4139a51897ec90f6e786, type: 2}
+  - {fileID: 11400000, guid: 060b72665dd0483da0512d7fe1ad20c0, type: 2}
   <Stages>k__BackingField:
   - {fileID: 11400000, guid: 79216fbc9fbb6c94db6b75edb3c351a9, type: 2}
   <MonsterWaves>k__BackingField:
   - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: 2ceb99060a689664cac66fc04dc07a75, type: 2}
+    <StartTime>k__BackingField: 600
+    <EndTime>k__BackingField: 3600
+    <SpawnDelay>k__BackingField: 0.5
+    <Once>k__BackingField: 1
+    <MinOnScreen>k__BackingField: 0
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: 4f25ead5ae81f4645a28cf31239e5a74, type: 2}
+    <StartTime>k__BackingField: 0
+    <EndTime>k__BackingField: 600
+    <SpawnDelay>k__BackingField: 8
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 0
+  - <Monsters>k__BackingField:
     - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
     <StartTime>k__BackingField: 0
-    <EndTime>k__BackingField: 150
+    <EndTime>k__BackingField: 60
     <SpawnDelay>k__BackingField: 0.55
     <Once>k__BackingField: 0
-    <MinOnScreen>k__BackingField: 9
+    <MinOnScreen>k__BackingField: 15
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: 473eb54ca0151684ca8411fd1914123f, type: 2}
+    - {fileID: 11400000, guid: bbe0583fb36c49c7b7b3bd45af8fdd94, type: 2}
+    <StartTime>k__BackingField: 60
+    <EndTime>k__BackingField: 120
+    <SpawnDelay>k__BackingField: 0.25
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 40
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: 473eb54ca0151684ca8411fd1914123f, type: 2}
+    - {fileID: 11400000, guid: ab24c2555a737204a9520c2fcf5da203, type: 2}
+    - {fileID: 11400000, guid: c6db0cbafde144a6bc4ffca716da44fb, type: 2}
+    - {fileID: 11400000, guid: 5ebfe6165c9041a2ac22d05bc68ba5fe, type: 2}
+    <StartTime>k__BackingField: 120
+    <EndTime>k__BackingField: 180
+    <SpawnDelay>k__BackingField: 0.55
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 12
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: ab24c2555a737204a9520c2fcf5da203, type: 2}
+    - {fileID: 11400000, guid: ab005c86dd7da954680b3ab4602b255b, type: 2}
+    - {fileID: 11400000, guid: 3a798427415847758aa2714e6d47837d, type: 2}
+    <StartTime>k__BackingField: 180
+    <EndTime>k__BackingField: 240
+    <SpawnDelay>k__BackingField: 0.15
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 70
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: ab005c86dd7da954680b3ab4602b255b, type: 2}
+    - {fileID: 11400000, guid: efd01aa3488c358488a9c5b03a759d41, type: 2}
+    - {fileID: 11400000, guid: e7e6851b6110468099e7abd941ee9644, type: 2}
+    - {fileID: 11400000, guid: ee1282ae3f9e4b30ad48b5bfd5f57ad1, type: 2}
+    <StartTime>k__BackingField: 240
+    <EndTime>k__BackingField: 300
+    <SpawnDelay>k__BackingField: 0.45
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 15
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: efd01aa3488c358488a9c5b03a759d41, type: 2}
+    - {fileID: 11400000, guid: ba0d0ca203d10ee4c8882ef82f118415, type: 2}
+    <StartTime>k__BackingField: 300
+    <EndTime>k__BackingField: 360
+    <SpawnDelay>k__BackingField: 0.15
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 90
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: efd01aa3488c358488a9c5b03a759d41, type: 2}
+    - {fileID: 11400000, guid: ba0d0ca203d10ee4c8882ef82f118415, type: 2}
+    <StartTime>k__BackingField: 300
+    <EndTime>k__BackingField: 360
+    <SpawnDelay>k__BackingField: 0.45
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 0
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: ba0d0ca203d10ee4c8882ef82f118415, type: 2}
+    - {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    <StartTime>k__BackingField: 360
+    <EndTime>k__BackingField: 420
+    <SpawnDelay>k__BackingField: 0.45
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 15
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: ba0d0ca203d10ee4c8882ef82f118415, type: 2}
+    - {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    - {fileID: 11400000, guid: 44760449275eb004db761ffc958fcd85, type: 2}
+    <StartTime>k__BackingField: 420
+    <EndTime>k__BackingField: 480
+    <SpawnDelay>k__BackingField: 0.15
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 110
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    - {fileID: 11400000, guid: 44760449275eb004db761ffc958fcd85, type: 2}
+    <StartTime>k__BackingField: 420
+    <EndTime>k__BackingField: 480
+    <SpawnDelay>k__BackingField: 0.35
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 0
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    - {fileID: 11400000, guid: 44760449275eb004db761ffc958fcd85, type: 2}
+    <StartTime>k__BackingField: 480
+    <EndTime>k__BackingField: 540
+    <SpawnDelay>k__BackingField: 0.35
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 20
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: d3b4b260c0d5fcd478b6ccbf48fc8d43, type: 2}
+    - {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    - {fileID: 11400000, guid: 44760449275eb004db761ffc958fcd85, type: 2}
+    <StartTime>k__BackingField: 540
+    <EndTime>k__BackingField: 600
+    <SpawnDelay>k__BackingField: 0.15
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 130
+  - <Monsters>k__BackingField:
+    - {fileID: 11400000, guid: c8298ef2b0feb5440a349bcb395b8ab0, type: 2}
+    - {fileID: 11400000, guid: 44760449275eb004db761ffc958fcd85, type: 2}
+    <StartTime>k__BackingField: 540
+    <EndTime>k__BackingField: 600
+    <SpawnDelay>k__BackingField: 0.25
+    <Once>k__BackingField: 0
+    <MinOnScreen>k__BackingField: 0
   - <Monsters>k__BackingField:
     - {fileID: 11400000, guid: ba81b4cedffb421abe18329dd80d7ee5, type: 2}
-    <StartTime>k__BackingField: 30
-    <EndTime>k__BackingField: 150
-    <SpawnDelay>k__BackingField: 3
+    - {fileID: 11400000, guid: 474bbf1a7d124067a6da9006b53af87a, type: 2}
+    - {fileID: 11400000, guid: 25abc5db2f2b4df48a690bde1dca3df7, type: 2}
+    <StartTime>k__BackingField: 150
+    <EndTime>k__BackingField: 600
+    <SpawnDelay>k__BackingField: 6
     <Once>k__BackingField: 0
-    <MinOnScreen>k__BackingField: 2
+    <MinOnScreen>k__BackingField: 0
   <ResourceNodeWaves>k__BackingField: []
-  <Rewards>k__BackingField: []
-  <EventTable>k__BackingField: {fileID: 0}
-  <DefeatNyangPerKill>k__BackingField: 0
-  <DefeatNyangMax>k__BackingField: 0
-  <HasThreatLevels>k__BackingField: 0
+  <Rewards>k__BackingField:
+  - Type: 1
+    DataSO: {fileID: 0}
+    Amount: 500
+  <EventTable>k__BackingField: {fileID: 11400000, guid: 4ee083008e854ab5a9ea7ecd891d7f8d, type: 2}
+  <DefeatNyangPerKill>k__BackingField: 0.05
+  <DefeatNyangMax>k__BackingField: 300
+  <HasThreatLevels>k__BackingField: 1
   <DevBuildOnly>k__BackingField: 0
   <KeyArt>k__BackingField: {fileID: 0}
-  <ConstraintRewardRule>k__BackingField: {fileID: 0}
+  <ConstraintRewardRule>k__BackingField: {fileID: 11400000, guid: 4d2e52acaa0646b1ae5d4a09aa5c29f0, type: 2}

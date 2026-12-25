@@ -61,7 +61,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   cellPathNoise: 0.22
-  cellPathRange: {x: 0.02, y: 0.34}
   cellWornRange: {x: 0, y: 0.9}
   cellWorn: 0
   grassMargin: 0.06
@@ -70,12 +69,13 @@ MonoBehaviour:
   shaftEdge: {x: -3, y: 5}
   shaftLength: {x: 9, y: 15}
   shaftHalfWidth: {x: 0.5, y: 1.3}
-  waterMaxDepth: 1.2
+  waterMaxDepth: 0.6
   waterLevel: 0.2
   bankWidth: 2.4
   bankNoiseScale: 0.45
   bankNoiseStrength: 1.1
   waterCell: 0.35
+  floorCell: 2
   bedRange: {x: -0.4, y: 0.7}
   clearing:
     serializedVersion: 2
@@ -119,6 +119,11 @@ MonoBehaviour:
   grassCellSize: 16
   bladeHeight: {x: 0.24, y: 0.4}
   grassWidth: {x: 0.026, y: 0.045}
+  tuftBlades: {x: 6, y: 10}
+  tuftRadius: 0.12
+  tuftPatchSharpness: 2
+  tuftEdgeReach: 4
+  tuftBlockReach: 0.6
   settled:
     serializedVersion: 2
     x: -24
@@ -146,6 +151,7 @@ MonoBehaviour:
   grassDryRoot:
     serializedVersion: 2
     rgba: 4280447588
+  grassShade: {x: 0.92, y: 1.04}
   grassDryTip:
     serializedVersion: 2
     rgba: 4281505420
@@ -307,21 +313,38 @@ MonoBehaviour:
   lampRange: 7
   lampIntensity: 2.4
   lampLightOffset: {x: 0.4, y: 1.6, z: 0}
+  propScales:
+  - Model: Lamp
+    Scale: 1.35
+  - Model: Bench
+    Scale: 1.35
   doorAhead: 0.45
   starModelScale: 1.8
   starModelYaw: 200
   starSpotAhead: 0.9
-  pondWalls: 44
+  stepHeight: 0.6
+  tileCornerRadius: 0.4
+  tileFilletRadius: 0.5
+  tileArcSteps: 6
+  soilTile: 2
+  stepTopTint: {r: 1.07, g: 1.06, b: 1, a: 1}
+  fringeDepth: 0.1
+  fringeOverhang: 0.05
+  fringeShadeTint: {r: 0.8, g: 0.86, b: 0.72, a: 1}
+  maskDensity: 16
+  maskMargin: 4
+  stepShadeReach: 0.55
+  contactReach: 0.45
+  cliffFootShade: 0.86
+  cliffGrassHeight: 0.1
+  cliffGrassGap: 0.48
   streamFrom: {x: 24, y: 0, z: -5}
   streamTo: {x: 33, y: 0, z: 6}
   streamWidth: 3.6
   streamSpot: {x: 24.4, y: 0, z: -1.4}
   dockHalfWidth: 0.72
   dockLength: 5.5
-  wallHeight: 3
-  wallThickness: 0.4
-  wallInset: 0.2
-  dockLanding: 1.2
+  dockThickness: 0.3
   resultSeconds: 1.6
   pondCast: {x: 0, y: -0.16, z: 0.6}
   streamCast: {x: 2, y: -0.16, z: 0.8}

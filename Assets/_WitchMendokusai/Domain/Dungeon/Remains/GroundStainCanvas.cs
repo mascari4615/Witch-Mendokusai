@@ -8,7 +8,7 @@ namespace WitchMendokusai
 	/// 카메라 주변 바닥을 덮는 렌더 텍스처 한 장. 처치 얼룩, 누운 조각 자국, 그을음을 도장으로 찍고 유지 시간에 걸쳐 옅어짐
 	/// - 개체 수 0. 도장은 프레임마다 모아서 한 번 그림
 	/// - 중심은 화소 격자에 맞춰 옮기고, 옮긴 만큼 텍스처를 밀어 바깥은 지움
-	/// - 보이는 것은 바닥 위 얇은 판 하나 (셰이더 WM/Remains/GroundStain). 판 없이 다른 셰이더가 읽는 용도 (풀 눌림) 로도 씀
+	/// - 보이는 것은 지형에 투영하는 상자 하나 (셰이더 WM/Remains/GroundStain). 상자 없이 다른 셰이더가 읽는 용도 (풀 눌림) 로도 씀
 	/// </summary>
 	public sealed class GroundStainCanvas
 	{
@@ -48,7 +48,6 @@ namespace WitchMendokusai
 
 		private readonly int resolutionOverride;
 		private readonly RenderTextureFormat format;
-		private Mesh planeMesh;
 
 		// resolution 이 0 이면 설정의 CanvasResolution. 판 없는 캔버스 (풀 눌림) 는 낮은 해상도와 한 채널로
 		public GroundStainCanvas(Transform parent, Shader utilityShader, Shader displayShader, int resolution = 0, RenderTextureFormat format = RenderTextureFormat.ARGB32)
@@ -62,25 +61,12 @@ namespace WitchMendokusai
 			GameObject planeObject = new("GroundStain");
 			planeObject.transform.SetParent(parent, false);
 			MeshFilter filter = planeObject.AddComponent<MeshFilter>();
-			planeMesh = BuildPlane();
-			filter.sharedMesh = planeMesh;
+			filter.sharedMesh = GroundProjectionMesh.Box;
 			MeshRenderer renderer = planeObject.AddComponent<MeshRenderer>();
 			renderer.sharedMaterial = display;
 			renderer.shadowCastingMode = ShadowCastingMode.Off;
 			renderer.receiveShadows = false;
 			plane = planeObject.transform;
-		}
-
-		// 가로세로 1 짜리 바닥 판. 크기는 transform 으로
-		internal static Mesh BuildPlane()
-		{
-			Mesh mesh = new() { name = "GroundStainPlane" };
-			mesh.vertices = new[] { new Vector3(-.5f, 0f, -.5f), new Vector3(.5f, 0f, -.5f), new Vector3(-.5f, 0f, .5f), new Vector3(.5f, 0f, .5f) };
-			mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
-			mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
-			mesh.triangles = new[] { 0, 2, 1, 1, 2, 3 };
-			mesh.bounds = new Bounds(Vector3.zero, new Vector3(1f, .1f, 1f));
-			return mesh;
 		}
 
 		private int Resolution(RemainsSettings settings) => resolutionOverride > 0 ? resolutionOverride : settings.CanvasResolution;
@@ -123,11 +109,11 @@ namespace WitchMendokusai
 			pending.Add(new Stamp { Position = position, Radius = radius, Rotation = Random.Range(0f, 360f), Color = color });
 		}
 
-		public void Tick(RemainsSettings settings, float lingerSeconds, Vector3 focus, float groundHeight, float deltaTime)
+		public void Tick(RemainsSettings settings, float lingerSeconds, Vector3 focus, float deltaTime)
 		{
 			EnsureTextures(settings);
 			texelSize = settings.CanvasSize / Resolution(settings);
-			Recenter(settings, focus, groundHeight);
+			Recenter(settings, focus);
 			Fade(lingerSeconds, deltaTime);
 			DrawStamps(settings);
 			Vector2 origin = centerTexel * texelSize - Vector2.one * settings.CanvasSize * .5f;
@@ -139,7 +125,7 @@ namespace WitchMendokusai
 			display.SetFloat(ALPHA_GAIN_ID, settings.CanvasAlphaGain);
 		}
 
-		private void Recenter(RemainsSettings settings, Vector3 focus, float groundHeight)
+		private void Recenter(RemainsSettings settings, Vector3 focus)
 		{
 			Vector2 nextTexel = new(Mathf.Round(focus.x / texelSize), Mathf.Round(focus.z / texelSize));
 			if (centerValid && nextTexel != centerTexel)
@@ -154,8 +140,8 @@ namespace WitchMendokusai
 			centerValid = true;
 			if (plane == null)
 				return;
-			plane.SetPositionAndRotation(new Vector3(centerTexel.x * texelSize, groundHeight, centerTexel.y * texelSize), Quaternion.identity);
-			plane.localScale = new Vector3(settings.CanvasSize, 1f, settings.CanvasSize);
+			plane.SetPositionAndRotation(new Vector3(centerTexel.x * texelSize, focus.y, centerTexel.y * texelSize), Quaternion.identity);
+			plane.localScale = new Vector3(settings.CanvasSize, settings.CanvasProjectionHeight, settings.CanvasSize);
 		}
 
 		// 알파를 시간에 비례해 빼서 유지 시간이면 0. 8비트라 한 번에 한 칸 이상 뺄 때만 그림
@@ -244,8 +230,6 @@ namespace WitchMendokusai
 			Object.Destroy(utility);
 			if (display != null)
 				Object.Destroy(display);
-			if (planeMesh != null)
-				Object.Destroy(planeMesh);
 			if (plane != null)
 				Object.Destroy(plane.gameObject);
 		}

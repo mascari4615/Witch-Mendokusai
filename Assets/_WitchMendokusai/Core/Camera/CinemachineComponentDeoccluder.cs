@@ -41,6 +41,10 @@ namespace WitchMendokusai
 		[SerializeField, Min(0f)] private float groundClearance = 1.5f;
 		[Tooltip("땅 높이를 재는 광선 시작 높이. 카메라 위로 (m)")]
 		[SerializeField, Min(0f)] private float groundProbeHeight = 40f;
+		[Tooltip("이보다 가파른 면은 벽으로 봄 (도). 벽은 위로 넘지 않고 카메라를 앞으로 당김")]
+		[SerializeField, Range(0f, 89f)] private float liftMaxSlope = 50f;
+		[Tooltip("언덕 위로 올라가는 데 걸리는 시간 (초). 그동안은 당기기가 땅을 막음")]
+		[SerializeField, Range(0f, 1f)] private float liftRiseTime = 0.12f;
 
 		[Header("Look up")]
 		[Tooltip("올려다볼 때 땅 위로 남길 높이 (m). 이보다 낮아지지 않게 카메라를 대상 쪽으로 당김")]
@@ -102,16 +106,17 @@ namespace WitchMendokusai
 			Vector3 target = ResolveTarget(state.ReferenceLookAt, probeRadius);
 			bool hasState = stateByVcam.TryGetValue(vcam, out VcamState vcamState);
 
-			// 언덕 땅 위로 올림. 올림은 즉시, 내림만 보간
-			float lift = GroundLift(state.RawPosition);
-			if (hasState == false || lift >= vcamState.currentLift || deltaTime <= 0f || smoothingTime <= 0.0001f)
+			// 언덕 땅 위로 올림. 오를 때 짧게, 내릴 때 길게 보간
+			float lift = GroundLift(target, state.RawPosition);
+			float liftTime = lift > vcamState.currentLift ? liftRiseTime : smoothingTime;
+			if (hasState == false || deltaTime <= 0f || liftTime <= 0.0001f)
 			{
 				vcamState.currentLift = lift;
 				vcamState.liftVelocity = 0f;
 			}
 			else
 			{
-				vcamState.currentLift = Mathf.SmoothDamp(vcamState.currentLift, lift, ref vcamState.liftVelocity, smoothingTime, Mathf.Infinity, deltaTime);
+				vcamState.currentLift = Mathf.SmoothDamp(vcamState.currentLift, lift, ref vcamState.liftVelocity, liftTime, Mathf.Infinity, deltaTime);
 			}
 
 			// 올려다볼 때 (카메라가 대상보다 아래) 위로 띄우면 대상이 화면 밖으로 밀림. 띄우기를 줄이고 아래에서 거리를 당김
@@ -261,19 +266,51 @@ namespace WitchMendokusai
 			return Mathf.Min(desired, Mathf.Max(minimum, limit));
 		}
 
-		// 카메라 자리 위아래의 CameraLiftGround 중 가장 높은 땅 기준, 띄울 높이 (m). 없으면 0
-		private float GroundLift(Vector3 position)
+		// 카메라 자리의 CameraLiftGround 땅 기준, 띄울 높이 (m). 없으면 0
+		// - 대상에서 카메라까지 트여 있으면 발밑 여유만 봄. 머리 위 지붕이나 다리는 안 셈
+		// - 벽 (가파른 면) 이 막으면 0. 꼭대기로 튀지 않고 당기기가 맡음
+		// - 언덕 (완만한 면) 이 막으면 그 언덕이 올라올 수 있는 높이까지만 봄
+		private float GroundLift(Vector3 target, Vector3 position)
 		{
-			Vector3 origin = position + (Vector3.up * groundProbeHeight);
-			int count = Physics.RaycastNonAlloc(origin, Vector3.down, HIT_BUFFER, groundProbeHeight * 2f, broadMask, QueryTriggerInteraction.Ignore);
-			float lift = 0f;
+			float probeHeight = 0.05f;
+			Vector3 toCamera = position - target;
+			if (TryGetLiftGround(target, toCamera, toCamera.magnitude, out RaycastHit blocking))
+			{
+				if (blocking.normal.y < Mathf.Cos(liftMaxSlope * Mathf.Deg2Rad))
+					return 0f;
+				Vector3 remaining = position - blocking.point;
+				remaining.y = 0f;
+				float highest = blocking.point.y + (remaining.magnitude * Mathf.Tan(liftMaxSlope * Mathf.Deg2Rad)) + 0.05f;
+				probeHeight = Mathf.Min(groundProbeHeight, highest - position.y);
+			}
+			if (probeHeight <= 0f)
+				return 0f;
+			return TryGetLiftGround(position + (Vector3.up * probeHeight), Vector3.down, probeHeight + groundClearance, out RaycastHit ground)
+				? Mathf.Max(0f, ground.point.y + groundClearance - position.y)
+				: 0f;
+		}
+
+		// 가장 먼저 닿는 CameraLiftGround
+		private bool TryGetLiftGround(Vector3 origin, Vector3 direction, float distance, out RaycastHit nearest)
+		{
+			nearest = default;
+			RaycastHit[] hits = HIT_BUFFER;
+			int count = Physics.RaycastNonAlloc(origin, direction, hits, distance, broadMask, QueryTriggerInteraction.Ignore);
+			// NonAlloc 포화 시 전체 표본 재조회
+			if (count == hits.Length)
+			{
+				hits = Physics.RaycastAll(origin, direction, distance, broadMask, QueryTriggerInteraction.Ignore);
+				count = hits.Length;
+			}
+			bool found = false;
 			for (int index = 0; index < count; index++)
 			{
-				if (HIT_BUFFER[index].collider.GetComponentInParent<CameraLiftGround>() == null)
+				if ((found && hits[index].distance >= nearest.distance) || hits[index].collider.GetComponentInParent<CameraLiftGround>() == null)
 					continue;
-				lift = Mathf.Max(lift, HIT_BUFFER[index].point.y + groundClearance - position.y);
+				nearest = hits[index];
+				found = true;
 			}
-			return lift;
+			return found;
 		}
 
 		private static bool FadeInsteadOfPull(Collider surface, bool requestFade)

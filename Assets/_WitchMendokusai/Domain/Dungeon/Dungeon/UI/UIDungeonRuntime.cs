@@ -1,32 +1,17 @@
 using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.UIElements;
 using VContainer;
-using Image = UnityEngine.UI.Image;
 
 namespace WitchMendokusai
 {
 	public class UIDungeonRuntime : UIPanel
 	{
 		[field: Header("_" + nameof(UIDungeonRuntime))]
-		[SerializeField] private GameObject header; // UI 상단 헤더
-
-		[SerializeField] private Image progressBar;
-		[SerializeField] private TextMeshProUGUI timeText;
-		[SerializeField] private TextMeshProUGUI difficultyText;
-		[SerializeField] private UIRing difficultyRing;
-		[SerializeField] private TextMeshProUGUI difficultyRemainText;
-		[SerializeField] private Image difficultyHalo;
-		[SerializeField] private float haloPulseSpeed = 2.5f;
-		[SerializeField] private float haloMinAlpha = 0.1f;
-		[SerializeField] private float haloMaxAlpha = 0.3f;
-		[SerializeField] private float hardFontSize = 44f;
-		[SerializeField] private float normalFontSize = 52f;
+		// 옛 uGUI 머리. 목표 목록 (UIQuestGrid) 의 갱신만 쓰고 실행 중에는 투명하게
+		[SerializeField] private GameObject header;
 		[SerializeField] private SurvivalUITheme theme;
-		[SerializeField] private UIBurst difficultyBurst;
 		private static readonly WaitForSeconds LoopWait = new(.05f);
 
 		private DungeonDifficulty lastDifficulty;
@@ -38,15 +23,9 @@ namespace WitchMendokusai
 		private int lastNextEventSeconds = int.MinValue;
 		private SurvivalEventType lastNextEventType;
 		private bool lastNextEventVisible;
-		[SerializeField] private TextMeshProUGUI nextEventText;
 		[SerializeField] private string eliteLabel = "다음 정예";
 		[SerializeField] private string swarmLabel = "다음 웨이브";
-		[SerializeField] private Color nextEventNormalColor = new(0.902f, 0.902f, 0.914f, 1f);
-		[SerializeField] private Color nextEventSoonColor = new(0.878f, 0.604f, 0.18f, 1f);
-		[SerializeField, Tooltip("연쇄 처치 피버 활성 시 상단 시간 글자 강조 색")] private Color feverTimeColor = new(1f, 0.86f, 0.24f, 1f);
-		private Color timeTextBaseColor = Color.white;
 		private bool lastFeverActive;
-		private int lastOvertimeSeconds = -1;
 		private int lastChallengeBellSeconds = -1;
 		private VisualElement telemetryHud;
 		private VisualElement synergyChipRow;
@@ -59,11 +38,10 @@ namespace WitchMendokusai
 		public bool ShowLiveDpsMeter { get; private set; }
 		[SerializeField, Range(0f, 0.25f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 크기 비율")] private float nextEventSoonPulseAmplitude = 0.08f;
 		[SerializeField, Min(0f), Tooltip("다음 정예와 웨이브 임박 시 글자 맥동 속도 (초당 라디안)")] private float nextEventSoonPulseSpeed = 6f;
-		private Vector3 nextEventRestScale = Vector3.one;
 		private MonsterSpawner monsterSpawner;
+		[SerializeField, Min(0f), Tooltip("숙련 조각이 HUD 로 날아 나오는 높이 (인물 발에서 m)")] private float masteryPickupHeight = 0.6f;
 		[SerializeField] private string battleHudObjectName = "[Block] Lower";
 		private CardManager cardManager;
-		private CanvasGroup headerGroup;
 		private CanvasGroup battleHudGroup;
 		private bool isSelecting;
 		private UIQuestGrid questGrid;
@@ -71,6 +49,12 @@ namespace WitchMendokusai
 		// VisualElement 는 MonoBehaviour 생성 때 못 만들어서 처음 쓸 때 만듦
 		private RunEquipmentHudBinder runEquipmentBinder;
 		private RunEquipmentHudBinder RunEquipment => runEquipmentBinder ??= new RunEquipmentHudBinder();
+		// 오른쪽 위 시간, 난이도, 목표, 다음 정예
+		private DungeonRunHud runHud;
+		private DungeonRunHud RunHud => runHud ??= new DungeonRunHud();
+		// 위 가운데 보스 체력
+		private BossHpHudBinder bossHp;
+		private BossHpHudBinder BossHp => bossHp ??= new BossHpHudBinder();
 		private DollMasteryHud masteryHud;
 		private DollMasteryHud MasteryHud => masteryHud ??= new DollMasteryHud();
 
@@ -91,12 +75,7 @@ namespace WitchMendokusai
 			questGrid = GetComponentInChildren<UIQuestGrid>(true);
 			questGrid.Init();
 			questGrid.SetFilter(QuestType.Dungeon);
-			// 판의 목표 (보스) 아래에 지금 채우는 마도서 페이지의 재료 목표. 승리 조건은 아니고 표시만
-			questGrid.SetAlsoShow(quest => quest.Type == QuestType.MagicBookPage);
-			if (nextEventText != null)
-				nextEventRestScale = nextEventText.transform.localScale;
-			if (timeText != null)
-				timeTextBaseColor = timeText.color;
+			HideHeader();
 			CacheSceneRefs();
 		}
 
@@ -110,7 +89,6 @@ namespace WitchMendokusai
 			lastNextEventSeconds = int.MinValue;
 			lastNextEventVisible = false;
 			lastFeverActive = false;
-			lastOvertimeSeconds = -1;
 			lastChallengeBellSeconds = -1;
 			lastLiveDpsSecond = int.MinValue;
 			lastSynergyHudText = string.Empty;
@@ -119,8 +97,7 @@ namespace WitchMendokusai
 			SetLiveDpsMeterVisible(LiveDpsMeterSettings.IsEnabled());
 			if (synergyChipRow != null)
 				synergyChipRow.Clear();
-			if (timeText != null)
-				timeText.color = timeTextBaseColor;
+			BossHp.Attach();
 			StartLoop();
 		}
 
@@ -132,6 +109,8 @@ namespace WitchMendokusai
 			RunEquipment.Hide();
 			HideMasteryHud();
 			HideTelemetryHud();
+			runHud?.RemoveFromHierarchy();
+			bossHp?.Detach();
 		}
 
 		// 던전 도중 로비 이동으로 씬이 내려가면 OnClose 없이 파괴됨
@@ -141,6 +120,8 @@ namespace WitchMendokusai
 			runEquipmentBinder?.Hide();
 			HideMasteryHud();
 			HideTelemetryHud();
+			runHud?.RemoveFromHierarchy();
+			bossHp?.Detach();
 		}
 
 		private void Update()
@@ -150,6 +131,7 @@ namespace WitchMendokusai
 				bool paused = TimeManager.Instance != null && TimeManager.Instance.IsPaused;
 				telemetryHud.EnableInClassList("wm-run-telemetry--hidden", isSelecting || paused || UIBossRelicChoice.IsOpen);
 			}
+			BossHp.Refresh();
 			EnsureCardManager();
 			if (cardManager == null)
 				return;
@@ -162,11 +144,18 @@ namespace WitchMendokusai
 
 		private void CacheSceneRefs()
 		{
-			if (headerGroup == null && header != null)
-				headerGroup = EnsureGroup(header);
 			CacheBattleHudGroup();
 			EnsureCardManager();
 			EnsureMonsterSpawner();
+		}
+
+		// 끄면 그 안의 목표 목록 (UIQuestGrid) 갱신이 멈춰서 투명하게만
+		private void HideHeader()
+		{
+			CanvasGroup headerGroup = EnsureGroup(header);
+			headerGroup.alpha = 0f;
+			headerGroup.interactable = false;
+			headerGroup.blocksRaycasts = false;
 		}
 
 		private void CacheBattleHudGroup()
@@ -180,14 +169,7 @@ namespace WitchMendokusai
 
 		private void SetHudVisible(bool isVisible)
 		{
-			if (headerGroup == null && header != null)
-				headerGroup = EnsureGroup(header);
 			CacheBattleHudGroup();
-			if (headerGroup != null)
-			{
-				headerGroup.alpha = isVisible ? 1f : 0f;
-				headerGroup.interactable = isVisible;
-			}
 			if (battleHudGroup != null)
 			{
 				battleHudGroup.alpha = isVisible ? 1f : 0f;
@@ -196,6 +178,8 @@ namespace WitchMendokusai
 			}
 			RunEquipment.SetVisible(isVisible);
 			MasteryHud.SetVisible(isVisible);
+			RunHud.SetVisible(isVisible);
+			BossHp.SetVisible(isVisible);
 			if (telemetryHud != null)
 				telemetryHud.EnableInClassList("wm-run-telemetry--hidden", isVisible == false);
 		}
@@ -208,16 +192,31 @@ namespace WitchMendokusai
 				HideMasteryHud();
 				return;
 			}
+			// 체력 묶음의 맨 아래 줄. 묶음이 아직 안 떴으면 다음 갱신에
 			if (MasteryHud.parent == null)
-				UIRoot.Instance.HudLayer.Add(MasteryHud);
-			MasteryHud.Refresh(DollMasteryRun.Data, DollMasteryRun.Active, DollMasteryRun.Version);
+			{
+				PlayerVitalsHud vitalsHud = UIRoot.Instance.HudLayer.Q<PlayerVitalsHud>();
+				if (vitalsHud == null)
+					return;
+				vitalsHud.AttachExtraRow(MasteryHud);
+			}
+			MasteryHud.Refresh(DollMasteryRun.Data, DollMasteryRun.Active, DollMasteryRun.Version, MasteryPickupOrigin(), Time.unscaledTime);
+		}
+
+		// 조각이 HUD 로 날아 나올 자리. 인물 몸 가운데의 패널 좌표
+		private Vector2 MasteryPickupOrigin()
+		{
+			Vector3 body = PlayerProvider.Instance.CurrentObject.transform.position + Vector3.up * masteryPickupHeight;
+			Vector3 screen = Camera.main.WorldToScreenPoint(body);
+			return RuntimePanelUtils.ScreenToPanel(MasteryHud.panel, new Vector2(screen.x, Screen.height - screen.y));
 		}
 
 		private void HideMasteryHud()
 		{
 			if (masteryHud == null)
 				return;
-			masteryHud.RemoveFromHierarchy();
+			if (masteryHud.parent is PlayerVitalsHud vitalsHud)
+				vitalsHud.DetachExtraRow(masteryHud);
 			masteryHud.ResetShown();
 		}
 
@@ -226,6 +225,8 @@ namespace WitchMendokusai
 		{
 			EnsureCardManager();
 			RunEquipment.Refresh(dungeonManager, playerProvider, cardManager);
+			// 건축 막대가 이 자리를 씀. 마을 스킬 바 (UISkillBar) 와 같은 조건
+			RunEquipment.SetVisible(isSelecting == false && UIHideWhileChatting.IsHidden == false);
 		}
 
 		private void EnsureCardManager()
@@ -321,11 +322,8 @@ namespace WitchMendokusai
 			chip.AddToClassList("wm-run-telemetry__chip");
 			if (string.IsNullOrEmpty(modifierClass) == false)
 				chip.AddToClassList(modifierClass);
-			VisualElement diamond = new() { pickingMode = PickingMode.Ignore };
-			diamond.AddToClassList("wm-run-telemetry__diamond");
 			label = new Label(text) { pickingMode = PickingMode.Ignore };
 			label.AddToClassList("wm-run-telemetry__text");
-			chip.Add(diamond);
 			chip.Add(label);
 			return chip;
 		}
@@ -398,11 +396,9 @@ namespace WitchMendokusai
 		{
 			UpdateLiveDpsMeter();
 			UpdateSynergyHud();
-			progressBar.fillAmount = 1 - (float)(timeSpan.TotalSeconds / dungeonManager.Context.InitialDungeonTime.TotalSeconds);
 			bool isBoss = timeSpan == TimeSpan.Zero && dungeonManager.CurDungeon.ObjectiveType == DungeonObjectiveType.Boss;
 			bool isFever = SurvivalFeel.Instance != null && SurvivalFeel.Instance.IsFeverActive;
-			int overtimeSeconds = dungeonManager.Context.IsOvertime ? (int)dungeonManager.Context.OvertimeSeconds : 0;
-			if (overtimeSeconds > 0 && overtimeAnnounced == false)
+			if (dungeonManager.Context.IsOvertime && overtimeAnnounced == false)
 			{
 				overtimeAnnounced = true;
 				if (UIManager.TryGetExistingInstance(out UIManager otUi) && playerProvider != null && playerProvider.Current != null)
@@ -410,28 +406,25 @@ namespace WitchMendokusai
 			}
 			int challengeSeconds = monsterSpawner != null && monsterSpawner.IsChallengeBellActive ? monsterSpawner.ChallengeBellRemainingWholeSeconds : 0;
 			int displaySeconds = (int)timeSpan.TotalSeconds;
-			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds || isFever != lastFeverActive || overtimeSeconds != lastOvertimeSeconds || challengeSeconds != lastChallengeBellSeconds)
+			if (isBoss != lastDisplayedBossText || displaySeconds != lastDisplayedTimeSeconds || isFever != lastFeverActive || challengeSeconds != lastChallengeBellSeconds)
 			{
 				bool tickCountdown = displaySeconds != lastDisplayedTimeSeconds && isBoss == false && displaySeconds > 0 && displaySeconds <= 10;
 				lastDisplayedBossText = isBoss;
 				lastDisplayedTimeSeconds = displaySeconds;
 				lastFeverActive = isFever;
-				lastOvertimeSeconds = overtimeSeconds;
 				lastChallengeBellSeconds = challengeSeconds;
 				string baseText = isBoss ? "보스전" : timeSpan.ToString(@"mm\:ss");
 				if (isFever)
-					timeText.text = $"{baseText}  FEVER";
+					RunHud.SetTime(baseText, "FEVER", isFever: true);
 				else if (challengeSeconds > 0)
-					timeText.text = $"{baseText}  BELL {challengeSeconds}s";
-				else if (overtimeSeconds > 0)
-					timeText.text = $"OT +{TimeSpan.FromSeconds(overtimeSeconds):mm\\:ss}";
+					RunHud.SetTime(baseText, $"BELL {challengeSeconds}s", isFever: false);
 				else
-					timeText.text = baseText;
-				timeText.color = isFever ? feverTimeColor : timeTextBaseColor;
+					RunHud.SetTime(baseText, string.Empty, isFever: false);
 				if (tickCountdown)
 				{
 					UiSfx.Play(UiSfxEvent.Confirm);
-					UIEffects.Punch(timeText.transform, 0.12f, 0.15f);
+					if (UIEffects.Enabled)
+						RunHud.PulseTime();
 				}
 			}
 		}
@@ -439,10 +432,7 @@ namespace WitchMendokusai
 		private void UpdateDifficulty(DungeonDifficulty curDifficulty)
 		{
 			bool isHard = curDifficulty == DungeonDifficulty.Hard;
-			Color difficultyColor = theme.Difficulty(curDifficulty);
-			difficultyRing.color = difficultyColor;
-			difficultyRing.SetFill(isHard ? 1f : dungeonManager.Context.DifficultyProgress);
-			difficultyText.fontSize = isHard ? hardFontSize : normalFontSize;
+			RunHud.SetDifficultyProgress(isHard ? 1f : dungeonManager.Context.DifficultyProgress);
 			double elapsedSeconds = dungeonManager.Context.ElapsedTime.TotalSeconds;
 			double stepSeconds = dungeonManager.Context.DifficultyStepSeconds;
 			double remainSeconds = stepSeconds - elapsedSeconds % stepSeconds;
@@ -451,64 +441,61 @@ namespace WitchMendokusai
 			{
 				lastDifficultyHard = isHard;
 				lastDifficultyRemainSeconds = remainWholeSeconds;
-				difficultyRemainText.text = isHard ? string.Empty : TimeSpan.FromSeconds(remainSeconds).ToString(@"m\:ss");
+				RunHud.SetDifficultyRemain(isHard ? string.Empty : TimeSpan.FromSeconds(remainSeconds).ToString(@"m\:ss"));
 			}
-			Color haloColor = difficultyColor;
-			haloColor.a = UIEffects.Enabled ? Mathf.Lerp(haloMinAlpha, haloMaxAlpha, Mathf.PingPong(Time.unscaledTime * haloPulseSpeed, 1f)) : haloMinAlpha;
-			difficultyHalo.color = haloColor;
-			if (curDifficulty != lastDifficulty)
-			{
-				lastDifficulty = curDifficulty;
-				difficultyBurst.Play(difficultyColor);
-				UIEffects.Punch(difficultyText.transform, theme.PunchAmount, theme.PunchDuration);
-				difficultyText.text = DungeonDifficultyText.Name(curDifficulty);
-			}
-			else if (difficultyInitialized == false)
-			{
-				difficultyText.text = DungeonDifficultyText.Name(curDifficulty);
-			}
+			bool changed = curDifficulty != lastDifficulty;
+			if (changed || difficultyInitialized == false)
+				RunHud.SetDifficulty(DungeonDifficultyText.Name(curDifficulty), theme.Difficulty(curDifficulty));
+			if (changed && UIEffects.Enabled)
+				RunHud.PulseDifficulty();
+			lastDifficulty = curDifficulty;
 			difficultyInitialized = true;
 		}
 
 		private void UpdateNextEvent()
 		{
 			EnsureMonsterSpawner();
-			if (monsterSpawner == null)
-				return;
-			SurvivalEventEntry nextEvent = monsterSpawner.NextEvent;
-			bool hasEvent = nextEvent != null;
-			if (hasEvent == false)
+			SurvivalEventEntry nextEvent = monsterSpawner != null ? monsterSpawner.NextEvent : null;
+			if (nextEvent == null)
 			{
-				if (lastNextEventVisible)
-				{
-					lastNextEventVisible = false;
-					lastNextEventSeconds = int.MinValue;
-					nextEventText.transform.localScale = nextEventRestScale;
-				}
-				nextEventText.gameObject.SetActive(false);
+				lastNextEventVisible = false;
+				lastNextEventSeconds = int.MinValue;
+				RunHud.HideNextEvent();
 				return;
 			}
-			if (lastNextEventVisible == false)
-				nextEventText.gameObject.SetActive(true);
 			float remain = Mathf.Max(0f, nextEvent.Time - (float)dungeonManager.Context.ElapsedTime.TotalSeconds);
 			int remainWholeSeconds = (int)remain;
-			bool isElite = nextEvent.Type == SurvivalEventType.Elite;
-			bool typeChanged = lastNextEventVisible == false || nextEvent.Type != lastNextEventType;
-			if (typeChanged || remainWholeSeconds != lastNextEventSeconds)
+			if (lastNextEventVisible == false || nextEvent.Type != lastNextEventType || remainWholeSeconds != lastNextEventSeconds)
 			{
 				lastNextEventVisible = true;
 				lastNextEventType = nextEvent.Type;
 				lastNextEventSeconds = remainWholeSeconds;
-				string label = isElite ? eliteLabel : swarmLabel;
-				if (typeChanged)
-					UITermIcon.Attach(nextEventText, theme, isElite ? SurvivalTerm.NextElite : SurvivalTerm.NextWave);
-				string remainText = TimeSpan.FromSeconds(remain).ToString(@"m\:ss");
-				nextEventText.text = $"{label} {remainText}";
+				bool isElite = nextEvent.Type == SurvivalEventType.Elite;
+				RunHud.SetNextEvent(theme.TermIcon(isElite ? SurvivalTerm.NextElite : SurvivalTerm.NextWave), isElite ? eliteLabel : swarmLabel,
+					TimeSpan.FromSeconds(remain).ToString(@"m\:ss"));
 			}
 			bool isSoon = remain <= nextEvent.AnnounceLead;
-			nextEventText.color = isSoon ? nextEventSoonColor : nextEventNormalColor;
-			float pulse = ComputeNextEventPulseScale(isSoon, UIEffects.Enabled, Time.unscaledTime, nextEventSoonPulseAmplitude, nextEventSoonPulseSpeed);
-			nextEventText.transform.localScale = nextEventRestScale * pulse;
+			RunHud.SetNextEventSoon(isSoon, ComputeNextEventPulseScale(isSoon, UIEffects.Enabled, Time.unscaledTime, nextEventSoonPulseAmplitude, nextEventSoonPulseSpeed));
+		}
+
+		// 목표 목록. 고르는 규칙은 UIQuestGrid 것을 그대로 받아 이름과 달성만 보임
+		private void UpdateObjectives()
+		{
+			questGrid.UpdateUI();
+			int count = Mathf.Min(questGrid.ShownQuests.Count, questGrid.Slots.Count);
+			RunHud.SetObjectiveCount(count);
+			for (int i = 0; i < count; i++)
+			{
+				RuntimeQuest quest = questGrid.ShownQuests[i];
+				QuestSO data = quest.QuestSOID == -1 ? null : SOHelper.GetQuestSO(quest.QuestSOID);
+				RunHud.SetObjective(i, data != null ? data.Name : quest.Name, quest.State >= RuntimeQuestState.CanComplete);
+			}
+		}
+
+		private void AttachRunHud()
+		{
+			if (RunHud.parent == null && UIRoot.Instance != null && UIRoot.Instance.HudLayer != null)
+				UIRoot.Instance.HudLayer.Add(RunHud);
 		}
 
 		// 다음 정예와 웨이브 임박 시 글자 맥동 크기 배율
@@ -521,12 +508,13 @@ namespace WitchMendokusai
 
 		public override void UpdateUI()
 		{
+			AttachRunHud();
 			UpdateDifficulty(dungeonManager.Context.CurDifficulty);
 			UpdateTime(dungeonManager.Context.DungeonCurTime);
 			UpdateNextEvent();
 			UpdateRunEquipment();
 			UpdateMasteryHud();
-			questGrid.UpdateUI();
+			UpdateObjectives();
 		}
 	}
 }

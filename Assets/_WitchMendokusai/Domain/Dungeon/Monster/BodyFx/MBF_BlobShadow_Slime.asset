@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MBF_BlobShadow_Slime
   m_EditorClassIdentifier: 
   <DiscMaterial>k__BackingField: {fileID: 2100000, guid: b74448617bc74b5997f7d2a589a751ac, type: 2}
+  <GroundMaterial>k__BackingField: {fileID: 2100000, guid: 5b0d6f3c1a924e7d8c60f2a917be4d04, type: 2}
   <GlowColor>k__BackingField: {r: 1, g: 1, b: 1, a: 0}
   <GlowRadius>k__BackingField: 0.8
   <GlowHeight>k__BackingField: 0.5

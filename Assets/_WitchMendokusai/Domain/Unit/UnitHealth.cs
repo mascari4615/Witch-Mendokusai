@@ -49,6 +49,12 @@ namespace WitchMendokusai
 			OnHealthChanged?.Invoke(Unit.UnitStat[UnitStatType.HP_CUR], Unit.UnitStat[UnitStatType.HP_MAX]);
 		}
 
+		/// <summary>
+		/// 스탯을 통째로 다시 채운 뒤 (UnitObject.Init) 지금 체력을 구독자에게 알림.
+		/// 스탯 쓰기는 이 컴포넌트를 거치지 않아서, 안 알리면 죽은 자세 같은 상태를 든 쪽이 되살아난 것을 모름
+		/// </summary>
+		public void NotifyStatReset() => OnHealthChanged?.Invoke(Unit.UnitStat[UnitStatType.HP_CUR], Unit.UnitStat[UnitStatType.HP_MAX]);
+
 		// 마지막으로 받은 피해 (무적에 막힌 것 제외). 사망 반응이 죽인 타격의 종류와 방향을 읽음
 		public DamageInfo LastDamage { get; private set; }
 

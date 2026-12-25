@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 namespace WitchMendokusai
 {
 	// 그린 플립북 덩이. 하나면 터짐, 여럿에 travelRatio 가 있으면 시전자에서 뿜어 나가는 숨, alongPath 면 길을 따라 차례로 놓이는 먼지
-	// isFlat 이면 바닥에 누워 Direction 을 향하고 크기가 Radius 의 배 (휘두른 자국, 울림)
+	// isFlat 이면 바닥에 투영돼 Direction 을 향하고 크기가 Radius 의 배 (휘두른 자국, 울림)
 	[CreateAssetMenu(fileName = "Puffs_0", menuName = "WM/CombatFx/" + nameof(PaintedPuffsFx))]
 	public class PaintedPuffsFx : CombatFx
 	{
@@ -41,7 +41,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("길 (Direction, Length) 위에 고르게 놓고 emitSeconds (0 이면 Seconds) 동안 차례로")] private bool alongPath;
 		[SerializeField, Tooltip("바닥에 눕힘. halfSize 는 Radius 의 배")] private bool isFlat;
 		[SerializeField, Tooltip("눕힌 그림을 Direction 에서 돌리는 각도 (도)")] private float flatTurn;
-		[SerializeField, Tooltip("바닥을 파묻히지 않게 지형에 안 가려짐")] private bool onTop;
+		[SerializeField, Tooltip("세운 덩이가 지형에 안 가려짐. isFlat 은 늘 지형에 투영되어 안 씀")] private bool onTop;
 
 		[SerializeField, Tooltip("안이 빈 고리 (InnerRadius) 를 때릴 때 고리 위 덩이 수"), Min(1)] private int ringPuffCount = 12;
 		[SerializeField, Tooltip("고리 위 덩이 크기. 고리 폭의 배"), Min(0.1f)] private float ringPuffScale = 0.75f;
@@ -70,8 +70,10 @@ namespace WitchMendokusai
 		{
 			GameObject root = new(name);
 			root.transform.SetParent(runner.transform, false);
-			FxQuadBatch puffBatch = new(name, root.transform, set.Shader, sheet, set.Noise, PUFF_QUEUE, onTop);
-			FxQuadBatch ringBatch = ringRatio > 0f ? new("Ring", root.transform, set.Shader, set.Shock, set.Noise, RING_QUEUE) : null;
+			FxQuadBatch puffBatch = isFlat
+				? FxQuadBatch.Ground(name, root.transform, set.Shader, sheet, set.Noise, PUFF_QUEUE)
+				: new FxQuadBatch(name, root.transform, set.Shader, sheet, set.Noise, PUFF_QUEUE, onTop);
+			FxQuadBatch ringBatch = ringRatio > 0f ? FxQuadBatch.Ground("Ring", root.transform, set.Shader, set.Shock, set.Noise, RING_QUEUE) : null;
 			return runner.Run(Routine(context, puffBatch, ringBatch), () =>
 			{
 				puffBatch.Destroy();
@@ -126,7 +128,14 @@ namespace WitchMendokusai
 				float half = Mathf.Lerp(halfSize.x, halfSize.y, eased) * puff.Scale * unit;
 				Rect cell = FxQuadBatch.Cell(frames.x + Mathf.Min(span - 1, (int)(progress * span)), columns, rows);
 				FxQuadLook look = FxQuadLook.Of(color, cover, Mathf.Clamp01((progress - 0.75f) * 3f), puff.Seed);
-				batch.Add(Vector3.Lerp(puff.From, puff.To, eased), right * half, up * half, cell, look);
+				Vector3 place = Vector3.Lerp(puff.From, puff.To, eased);
+				float heightOffset = 0f;
+				if (isFlat)
+				{
+					place.y = context.Position.y;
+					heightOffset = (place - context.Position).magnitude;
+				}
+				batch.Add(place, right * half, up * half, cell, look, heightOffset);
 			}
 			batch.Commit();
 		}

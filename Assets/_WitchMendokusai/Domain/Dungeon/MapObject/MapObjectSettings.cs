@@ -28,7 +28,8 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("경로 지면 높이 허용 차이 (m)"), Min(0f)] public float RouteGroundDeviation { get; private set; } = 0.2f;
 
 		[field: Header("표식")]
-		[field: SerializeField, Tooltip("선 표식 공유 재질. 외형의 빛 부품도 이 재질 (정점 색)")] public Material MarkerMaterial { get; private set; }
+		[field: SerializeField, Tooltip("외형의 빛 부품 공유 재질 (정점 색)")] public Material MarkerMaterial { get; private set; }
+		[field: SerializeField, Tooltip("바닥 선 공유 재질 (표식, 진행 호, 판 경계). 지형에 투영")] public Material GroundLineMaterial { get; private set; }
 		[field: SerializeField, Tooltip("외형의 돌 부품 재질. 지면 바위와 같은 텍스처")] public Material StoneMaterial { get; private set; }
 		[field: SerializeField, Tooltip("외형 텍스처 밀도. 1m 당 텍스처 반복 수"), Min(0.01f)] public float ModelUvPerMeter { get; private set; } = 0.5f;
 		[field: SerializeField, Tooltip("빛 부품 면마다 밝기 차이 (0 이면 한 색). 표식 재질은 조명이 없어 각진 결을 정점 색으로"), Range(0f, 1f)] public float ModelGlowFacetShade { get; private set; } = 0.35f;
@@ -108,6 +109,8 @@ namespace WitchMendokusai
 		{
 			if (MarkerMaterial == null)
 				errors.Add($"{name}: {nameof(MarkerMaterial)} 미연결");
+			if (GroundLineMaterial == null)
+				errors.Add($"{name}: {nameof(GroundLineMaterial)} 미연결");
 			if (StoneMaterial == null)
 				errors.Add($"{name}: {nameof(StoneMaterial)} 미연결");
 			if (ObstacleMask.value == 0)

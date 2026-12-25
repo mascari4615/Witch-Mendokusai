@@ -81,6 +81,56 @@ namespace WitchMendokusai
 		// 자동 조준이 거를 것. 숨은 몸이 없으면 바로 끝
 		public static bool IsHiddenMonster(GameObject candidate) => hiddenMonsters.Count > 0 && hiddenMonsters.Contains(candidate);
 
+		[Header("Visible shape")]
+		[SerializeField, Range(0.1f, 1f), Tooltip("플레이어 탄이 맞는 몸 크기. 보이는 몸을 감싼 상자에 대한 비율. 상자 끝은 뿔이나 불꽃 끝이라 비어 있음")] private float visibleShapeFill = 0.9f;
+		private BodyShape visibleShape;
+		private int visibleShapeFrame = -1;
+		private Collider bodyCollider;
+
+		/// <summary> 지금 보이는 몸의 모양. 플레이어 조준과 탄이 씀. 프레임마다 한 번만 잼 </summary>
+		public BodyShape VisibleShape
+		{
+			get
+			{
+				if (visibleShapeFrame != Time.frameCount)
+				{
+					visibleShapeFrame = Time.frameCount;
+					visibleShape = MeasureVisibleShape();
+				}
+				return visibleShape;
+			}
+		}
+
+		/// <summary> 플레이어 탄이 from 에서 to 로 가며 보이는 몸이나 충돌체에 닿았는지 </summary>
+		public bool IsTouchedByShot(Vector3 from, Vector3 to, float radius)
+			=> VisibleShape.IsTouched(from, to, radius) || ColliderShape().IsTouched(from, to, radius);
+
+		private BodyShape ColliderShape()
+		{
+			if (bodyCollider == null)
+				bodyCollider = GetComponent<Collider>();
+			return new BodyShape(bodyCollider.bounds.center, bodyCollider.bounds.extents);
+		}
+
+		private BodyShape MeasureVisibleShape()
+		{
+			bool isMeshShown = meshBody != null && meshBody.Dummy != null;
+			Renderer[] bodies = isMeshShown ? meshBody.BodyRenderers : StatusBodies;
+			Bounds bounds = default;
+			bool hasBounds = false;
+			foreach (Renderer body in bodies)
+			{
+				if (body == null || body.enabled == false || body.gameObject.activeInHierarchy == false || body is ParticleSystemRenderer or TrailRenderer)
+					continue;
+				if (hasBounds)
+					bounds.Encapsulate(body.bounds);
+				else
+					bounds = body.bounds;
+				hasBounds = true;
+			}
+			return hasBounds ? new BodyShape(bounds.center, bounds.extents * visibleShapeFill) : ColliderShape();
+		}
+
 		private HpBarView HpBarView
 		{
 			get
@@ -142,7 +192,12 @@ namespace WitchMendokusai
 
 		// 나올 때와 몬스터 표현 설정이 바뀔 때 (나와 있는 몬스터가 그 자리에서 몸을 바꿔 끼움)
 		private void ApplyMeshBody()
-			=> meshBody = MonsterMeshBody.Apply(meshBody, MonsterViewSettings.ResolveBody(UnitData.BodyPrefab3D), SpriteRenderer);
+		{
+			meshBody = MonsterMeshBody.Apply(meshBody, MonsterViewSettings.ResolveBody(UnitData.BodyPrefab3D), SpriteRenderer);
+			// 체력 바가 가림을 잴 몸. 2D 로 돌아간 3D 몸은 꺼진 채 남아 있고 더미가 비어 있음
+			bool isMeshShown = meshBody != null && meshBody.Dummy != null;
+			HpBarView.SetBody(isMeshShown ? meshBody.BodyRenderers : StatusBodies);
+		}
 
 		// 생김새 변종: 자료의 Sprites 에 그림이 있으면 나올 때마다 하나를 고름.
 		// 프레임 애니메이션이 그림을 덮어쓰므로 변종이 있으면 애니메이터를 끄고, 움직임은 재질 셰이더의 젤 출렁임이 맡음

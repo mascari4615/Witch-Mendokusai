@@ -163,6 +163,7 @@ namespace WitchMendokusai
 				gameModeManager.OnModeChanged -= ApplyGameModeCamera;
 			playerSpawnedSub?.Dispose();
 			playerDespawnedSub?.Dispose();
+			ReleaseTalkFocus();
 			DisposeCombatView();
 
 			if (Instance == this)
@@ -313,6 +314,7 @@ namespace WitchMendokusai
 			// 위치 ≠ enum (CityView=2→Camera_NPC, Arena=3→Camera_Tab 오선택 잠복버그). 필드 기반은 계층 순서 무관 +
 			// content 카메라 추가/재배치에 견고. Normal/Dungeon 은 필드로도 동일 카메라(동작 무변경). TASK-WM-165 item9.
 			ReleaseShoulderView(true);
+			ReleaseTalkFocus();
 			if (curCamera != null)
 				curCamera.SetOrbitProfile(null);
 			MCamera previousCamera = curCamera;
@@ -365,6 +367,7 @@ namespace WitchMendokusai
 			UpdateWheelZoom();
 			suppressLookFrame = false;
 			TickDialogueFocus(Time.unscaledDeltaTime);
+			TickTalkFocus();
 			ApplyShoulderPose();
 			// 입력, 리그 회전, 보간된 대상 위치 뒤에 최종 카메라 계산 한 번. 외부 임대 중에는 그쪽이 카메라 주인
 			if (IsExternallyControlled == false) cinemachineBrain.ManualUpdate();
@@ -413,7 +416,7 @@ namespace WitchMendokusai
 
 		public void Zoom()
 		{
-			if (shoulderProgress > 0f)
+			if (shoulderProgress > 0f || CanWheelZoom())
 				return;
 			curCamera.Zoom();
 		}

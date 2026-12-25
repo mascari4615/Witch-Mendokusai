@@ -1,0 +1,162 @@
+/* 던전 오른쪽 위 묶음 (DungeonRunHud). 체력 묶음 (PlayerVitalsHud.uss) 과 같은 결
+   전체를 감싸는 판 없음. 뒤가 비치는 검은 네모는 막대의 빈 자리에만. 글자 줄과 막대의 양쪽 끝이 같음
+   색은 뜻이 있을 때만: 난이도 (SurvivalUITheme), 피버, 다음 정예나 웨이브 임박
+   자리: 위 24px 부터 목표 셋까지 약 170px. 그 아래는 작은 지도 자리라 200px 를 넘기지 않음
+   구조: .wm-run-hud > __time-row (__state, __time)
+                     > __row.__difficulty (__name, __value), __step-bar > __fill
+                     > __objectives > __row (__check, __name)
+                     > __row.__next (__next-icon, __name, __value) */
+
+.wm-run-hud {
+    /* 코드가 읽는 값 */
+    --wm-run-hud-pulse-milliseconds: 60;
+
+    --wm-run-hud-empty: rgba(9, 10, 15, 0.52);
+    --wm-run-hud-fever: rgb(255, 219, 61);
+    --wm-run-hud-soon: rgb(255, 178, 64);
+
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    width: 230px;
+}
+
+.wm-run-hud__time-row {
+    height: 36px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.wm-run-hud__state,
+.wm-run-hud__time,
+.wm-run-hud__name,
+.wm-run-hud__value {
+    margin: 0;
+    padding: 0;
+    -unity-font-definition: var(--wm-font);
+    color: rgb(255, 255, 255);
+}
+
+.wm-run-hud__state {
+    flex-grow: 1;
+    font-size: 14px;
+    margin-bottom: 3px;
+    -unity-text-align: lower-left;
+}
+
+.wm-run-hud__time {
+    font-size: 36px;
+    margin-bottom: -4px;
+    -unity-text-align: lower-right;
+    transform-origin: right bottom;
+    transition-property: scale;
+    transition-duration: 0.15s;
+}
+
+.wm-run-hud--fever .wm-run-hud__state,
+.wm-run-hud--fever .wm-run-hud__time {
+    color: var(--wm-run-hud-fever);
+}
+
+.wm-run-hud__step-bar {
+    height: 2px;
+    margin-top: 3px;
+    background-color: var(--wm-run-hud-empty);
+}
+
+.wm-run-hud__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+.wm-run-hud__row {
+    height: 20px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-run-hud__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 14px;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+
+/* 줄임은 글자에만. 줄 전체를 자르면 번진 그림자가 잘림 */
+.wm-run-hud__name > .wm-soft-shadow__shadow,
+.wm-run-hud__name > .wm-soft-shadow__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wm-run-hud__value {
+    font-size: 14px;
+    -unity-text-align: middle-right;
+    transform-origin: right center;
+}
+
+.wm-run-hud__difficulty {
+    margin-top: 8px;
+}
+
+.wm-run-hud__difficulty > .wm-run-hud__name {
+    transform-origin: left center;
+    transition-property: scale;
+    transition-duration: 0.3s;
+}
+
+.wm-run-hud__objectives {
+    margin-top: 8px;
+    max-height: 60px;
+    overflow: hidden;
+}
+
+.wm-run-hud__check {
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.85);
+    background-color: var(--wm-run-hud-empty);
+}
+
+.wm-run-hud__objective--done > .wm-run-hud__check {
+    background-color: rgb(255, 255, 255);
+}
+
+.wm-run-hud__objective--done > .wm-run-hud__name {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.wm-run-hud__next {
+    margin-top: 4px;
+}
+
+.wm-run-hud__next-icon {
+    width: 14px;
+    height: 14px;
+    margin-left: -2px;
+    margin-right: 4px;
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.wm-run-hud__next--soon > .wm-run-hud__name,
+.wm-run-hud__next--soon > .wm-run-hud__value {
+    color: var(--wm-run-hud-soon);
+}
+
+.wm-run-hud__next--soon > .wm-run-hud__next-icon {
+    -unity-background-image-tint-color: var(--wm-run-hud-soon);
+}
+
+/* 켜는 순간 바로 커지고, 끄면 위의 전환 시간으로 돌아옴 */
+.wm-run-hud__time.wm-run-hud__pulse,
+.wm-run-hud__difficulty > .wm-run-hud__name.wm-run-hud__pulse {
+    scale: 1.12 1.12;
+    transition-duration: 0s;
+}

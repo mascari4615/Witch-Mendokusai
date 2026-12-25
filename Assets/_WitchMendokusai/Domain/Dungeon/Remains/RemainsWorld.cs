@@ -65,7 +65,7 @@ namespace WitchMendokusai
 			Debris.Tick(Settings, linger, deltaTime, focus, player.UnitMovement.Velocity, true);
 			Stains.SetVisible(Enabled);
 			if (Enabled)
-				Stains.Tick(Settings, linger, focus, GroundHeight, deltaTime);
+				Stains.Tick(Settings, linger, focus, deltaTime);
 			Goop.SetVisible(true);
 			Goop.Tick(deltaTime, focus, GroundHeight, player);
 			Grass.Tick(Settings, player, GroundHeight, deltaTime);

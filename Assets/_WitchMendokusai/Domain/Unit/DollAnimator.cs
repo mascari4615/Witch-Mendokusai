@@ -25,9 +25,13 @@ namespace WitchMendokusai
 
 		[SerializeField] private AvatarAirPose.Settings airPose = new();
 
+		[Header("조준 중 다리")]
+		[SerializeField] private AvatarAimLegs.Settings aimLegs = new();
+
 		private static readonly int MOVE_ID = Animator.StringToHash("MOVE");
 		private static readonly int RUN_ID = Animator.StringToHash("RUN");
 		private static readonly int CHANNELING_ID = Animator.StringToHash("CHANNELING");
+		private static readonly int LEG_DIRECTION_ID = Animator.StringToHash("LEG_DIRECTION");
 		private static readonly int WALK_STATE_ID = Animator.StringToHash("Walk");
 		private static readonly int RUN_STATE_ID = Animator.StringToHash("Run");
 
@@ -39,6 +43,9 @@ namespace WitchMendokusai
 		// 3D 모델의 컨트롤러가 RUN (달리기), CHANNELING (공격 자세) 불을 가졌을 때만 구동. 모델마다 컨트롤러가 달라 없는 파라미터에 쓰면 경고가 남
 		private bool modelHasRun;
 		private bool modelHasChanneling;
+		// 걷기와 달리기의 재생 방향 (1 앞, -1 거꾸로). Animator.speed 는 음수를 못 받아 상태의 속도 배수 파라미터로 줌
+		private bool modelHasLegDirection;
+		private AvatarAimLegs modelAimLegs;
 
 		/// <summary>3D 모델의 발이 땅에 닿는 순간. 인자는 달리기 여부</summary>
 		public event Action<bool> Stepped = delegate { };
@@ -59,8 +66,30 @@ namespace WitchMendokusai
 			animatorOf3DModel = modelAnimator;
 			modelHasRun = HasParameter(modelAnimator, RUN_ID);
 			modelHasChanneling = HasParameter(modelAnimator, CHANNELING_ID);
-			if (modelAnimator != null && modelAnimator.TryGetComponent(out AvatarAirPose _) == false)
+			modelHasLegDirection = HasParameter(modelAnimator, LEG_DIRECTION_ID);
+			modelAimLegs = null;
+			if (modelAnimator == null)
+				return;
+			if (modelAnimator.TryGetComponent(out AvatarAirPose _) == false)
 				modelAnimator.gameObject.AddComponent<AvatarAirPose>().Bind(airPose, () => playerProvider.CurrentObject.UnitMovement.Velocity.y);
+			if (modelAnimator.TryGetComponent(out modelAimLegs) == false)
+			{
+				modelAimLegs = modelAnimator.gameObject.AddComponent<AvatarAimLegs>();
+				modelAimLegs.Bind(aimLegs, CanSteerLegs, () => playerProvider.CurrentObject.UnitMovement.Velocity);
+			}
+		}
+
+		// 몸이 조준 방향을 보며 땅에서 걷거나 달릴 때만 다리를 틂. 점프, 대시와 넉백, 벽 타기, 패배와 공격 동작은 원래 자세 그대로
+		private bool CanSteerLegs()
+		{
+			if (playerProvider.Current.Rotation.IsBodyAiming == false)
+				return false;
+			UnitMovement movement = playerProvider.CurrentObject.UnitMovement;
+			if (movement.IsGrounded() == false || movement.IsExternallyDriven || movement.Traversal.Mode != TraversalMode.None)
+				return false;
+			// 넘어가는 중이면 도착할 동작 기준. 죽거나 멈추는 순간부터 다리가 풀리게
+			AnimatorStateInfo info = animatorOf3DModel.IsInTransition(0) ? animatorOf3DModel.GetNextAnimatorStateInfo(0) : animatorOf3DModel.GetCurrentAnimatorStateInfo(0);
+			return info.shortNameHash == WALK_STATE_ID || info.shortNameHash == RUN_STATE_ID;
 		}
 
 		private static bool HasParameter(Animator animator, int parameterId)
@@ -105,7 +134,8 @@ namespace WitchMendokusai
 			}
 			bool isRun = state == RUN_STATE_ID;
 			int count = Mathf.FloorToInt((info.normalizedTime - (isRun ? runContactPhase : walkContactPhase)) * 2f);
-			if (state == lastStepState && count > lastStepCount)
+			// 거꾸로 재생하면 세기가 줄어듦. 어느 쪽이든 접지 지점을 지나면 한 걸음
+			if (state == lastStepState && count != lastStepCount)
 				Stepped(isRun);
 			lastStepState = state;
 			lastStepCount = count;
@@ -124,6 +154,8 @@ namespace WitchMendokusai
 					animatorOf3DModel.SetBool(RUN_ID, isMoving && playerProvider.CurrentObject.UnitStat[UnitStatType.IS_SPRINTING] > 0);
 				if (modelHasChanneling)
 					animatorOf3DModel.SetBool(CHANNELING_ID, isChanneling);
+				if (modelHasLegDirection)
+					animatorOf3DModel.SetFloat(LEG_DIRECTION_ID, modelAimLegs.PlayDirection);
 				animatorOf3DModel.speed = ResolvePlaybackSpeed(new Vector2(velocity.x, velocity.z).magnitude);
 				DetectStep();
 			}

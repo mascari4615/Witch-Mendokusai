@@ -80,7 +80,7 @@ namespace WitchMendokusai
 			{
 				if (shockObject == null)
 				{
-					shockObject = UltimateFxStage.CreateMeshObject("Shock", root.transform, UltimateFxStage.GroundQuad, shock);
+					shockObject = UltimateFxStage.CreateGroundObject("Shock", root.transform, shock);
 					shock.renderQueue = 2931;
 					shockObject.transform.position = origin + Vector3.up * 0.1f;
 					shockObject.transform.localScale = new Vector3(diameter, 1f, diameter);

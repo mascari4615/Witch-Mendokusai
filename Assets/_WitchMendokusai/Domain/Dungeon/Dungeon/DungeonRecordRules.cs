@@ -13,6 +13,18 @@ namespace WitchMendokusai
 		BestRisk = 5,
 	}
 
+	/// <summary>이번 판이 최고 기록을 갈아치운 값. 결과창이 그 값 옆에 배지를 붙임</summary>
+	[System.Flags]
+	public enum DungeonNewRecords
+	{
+		None = 0,
+		// 최장 생존 또는 최단 클리어
+		PlayTime = 1 << 0,
+		Kills = 1 << 1,
+		Level = 1 << 2,
+		Nyang = 1 << 3,
+	}
+
 	/// <summary>
 	/// 던전 하나의 세부 최고 기록. Json.NET 저장 DTO (DungeonSaveData.Bests). 0 은 기록 없음, 옛 저장은 전부 0
 	/// 최고 위험도는 이 묶음 밖 Dungeon.BestRisk (위험도 보상과 같이 쓰므로)
@@ -60,21 +72,22 @@ namespace WitchMendokusai
 
 		public static string RecordKey(int dungeonId, DungeonRecordStat stat) => "Dungeon." + dungeonId + "." + stat;
 
-		/// <summary>이번 판 결과가 기존 최고 기록 항목 중 하나라도 갱신했는지 판정</summary>
-		public static bool HasAnyNewRecord(DungeonBestRecords previousBest, DungeonRecord result)
+		/// <summary>이번 판 결과가 기존 최고 기록보다 나은 값들. 기록을 합치기 전에 부름</summary>
+		public static DungeonNewRecords FindNewRecords(DungeonBestRecords previousBest, DungeonRecord result)
 		{
+			DungeonNewRecords records = DungeonNewRecords.None;
 			int seconds = (int)result.PlayTime.TotalSeconds;
-			if (seconds > previousBest.LongestSurvivalSeconds)
-				return true;
-			if (result.IsCleared && seconds > 0 && (previousBest.FastestClearSeconds <= 0 || seconds < previousBest.FastestClearSeconds))
-				return true;
+			bool isLongest = seconds > previousBest.LongestSurvivalSeconds;
+			bool isFastest = result.IsCleared && seconds > 0 && (previousBest.FastestClearSeconds <= 0 || seconds < previousBest.FastestClearSeconds);
+			if (isLongest || isFastest)
+				records |= DungeonNewRecords.PlayTime;
 			if (result.KillCount > previousBest.MostKills)
-				return true;
+				records |= DungeonNewRecords.Kills;
 			if (result.Level > previousBest.HighestLevel)
-				return true;
+				records |= DungeonNewRecords.Level;
 			if (result.Nyang > previousBest.MostNyang)
-				return true;
-			return false;
+				records |= DungeonNewRecords.Nyang;
+			return records;
 		}
 
 		private static int Higher(int best, int value) => value > best ? value : best;

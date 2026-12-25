@@ -5,11 +5,13 @@ using UnityEngine.UIElements;
 namespace WitchMendokusai
 {
 	// 오른쪽 아래 스킬창. 앞에 스킬 칸 (Shift 이동, 좌클릭, 우클릭. 2026-11-21 클릭 공격 복구), 던전에서는 뒤에 보유 장비와 레벨 (사용자 2026-11-18 "스킬창에는 장비들")
-	// 스킬은 큰 마름모, 장비는 작은 육각, 빈 칸은 작은 마름모. 한 칸씩 엇갈려 올려 빗변끼리 맞물림. 테는 쓸 수 있을 때만 밝음. 마을은 UISkillBar, 던전은 UIDungeonRuntime 이 띄움. 스타일은 RunEquipmentHud.uss
-	// 모든 칸이 같은 대기 표시 (아이콘을 덮은 어둠이 걷힘, 남은 초, 준비 순간 번쩍임). 대기 없는 장비는 테 색으로 구분 (사용자 2026-11-21)
+	// 스킬은 큰 네모, 장비는 작은 네모, 빈 칸은 짧은 줄. 아래 끝이 한 줄. 상태는 칸 위아래의 가는 줄로 표시. 마을은 UISkillBar, 던전은 UIDungeonRuntime 이 띄움. 스타일은 RunEquipmentHud.uss
+	// 모든 칸이 같은 대기 표시 (아이콘을 덮은 어둠이 걷힘, 남은 초, 준비 순간 번쩍임). 대기 없는 장비는 위 줄 색으로 구분 (사용자 2026-11-21)
 	public class RunEquipmentHud : VisualElement
 	{
 		public const string USS_ROOT = "wm-run-equipment";
+		// 던전 자리 (오른쪽 끝)
+		public const string USS_DUNGEON = USS_ROOT + "--dungeon";
 		public const string USS_SKILLS = USS_ROOT + "__skills";
 		public const string USS_SLOTS = USS_ROOT + "__slots";
 		public const string USS_SLOT = USS_ROOT + "__slot";
@@ -17,13 +19,11 @@ namespace WitchMendokusai
 		public const string USS_SLOT_SIGNATURE = USS_SLOT + "--signature";
 		public const string USS_SLOT_SKILL = USS_SLOT + "--skill";
 		public const string USS_SLOT_POP = USS_SLOT + "--pop";
-		// 엇갈려 위로 올린 칸
-		public const string USS_SLOT_RAISED = USS_SLOT + "--raised";
 		// 대기 중인 스킬. 숫자가 없는 짧은 대기도 포함
 		public const string USS_SLOT_WAITING = USS_SLOT + "--waiting";
 		// 대기 없이 늘 작동하는 장비
 		public const string USS_SLOT_ALWAYS = USS_SLOT + "--always";
-		// 대기 중 (숫자가 보이는 긴 대기). 테가 어두워짐
+		// 대기 중 (숫자가 보이는 긴 대기). 아이콘이 흐려짐
 		public const string USS_SLOT_COOLING = USS_SLOT + "--cooling";
 		// 스킬을 쓴 순간 눌림
 		public const string USS_SLOT_PRESS = USS_SLOT + "--press";
@@ -32,7 +32,7 @@ namespace WitchMendokusai
 		public const string USS_ICON = USS_ROOT + "__icon";
 		public const string USS_LEVEL = USS_ROOT + "__level";
 		public const string USS_LEVEL_PLATE = USS_ROOT + "__level-plate";
-		// 스킬 칸 아래 꼭지의 누르는 키
+		// 스킬 칸 위의 누르는 키
 		public const string USS_KEY_PLATE = USS_ROOT + "__key-plate";
 		public const string USS_KEY = USS_ROOT + "__key";
 		public const string USS_KEY_EMPTY = USS_KEY_PLATE + "--empty";
@@ -202,7 +202,6 @@ namespace WitchMendokusai
 			while (list.Count < count)
 			{
 				HudSlot slot = new(isSkill);
-				slot.Root.EnableInClassList(USS_SLOT_RAISED, list.Count % 2 == 1);
 				list.Add(slot);
 				parent.Add(slot.Root);
 			}
@@ -231,18 +230,18 @@ namespace WitchMendokusai
 		private class HudSlot
 		{
 			public readonly VisualElement Root = new() { pickingMode = PickingMode.Ignore };
-			// 테 안쪽. 덮개와 번쩍임이 이 칸의 모양을 따라 그려짐
+			// 위아래 상태 줄 사이. 덮개와 번쩍임이 이 안에서만 그려짐
 			private readonly VisualElement frame = new() { pickingMode = PickingMode.Ignore };
-			private readonly VisualElement outline = new DiamondPlate();
+			private readonly VisualElement outline = new VisualElement { pickingMode = PickingMode.Ignore };
 			private readonly VisualElement icon = new() { pickingMode = PickingMode.Ignore };
-			private readonly VisualElement cooldown = new DiamondPlate(isCover: true);
-			private readonly VisualElement levelPlate = new DiamondPlate();
-			private readonly Label level = new() { pickingMode = PickingMode.Ignore };
+			private readonly VisualElement cooldown = new VisualElement { pickingMode = PickingMode.Ignore };
+			private readonly VisualElement levelPlate = new VisualElement { pickingMode = PickingMode.Ignore };
+			private readonly SoftShadowLabel level = new();
 			private readonly Label remain = new() { pickingMode = PickingMode.Ignore };
 			// 손가락 조작에서는 KeyHint 규칙으로 숨음
-			private readonly VisualElement keyPlate = KeyHint.KeyOnly(new DiamondPlate());
+			private readonly VisualElement keyPlate = KeyHint.KeyOnly(new VisualElement { pickingMode = PickingMode.Ignore });
 			private readonly Label key = new() { pickingMode = PickingMode.Ignore };
-			private readonly VisualElement flash = new DiamondPlate();
+			private readonly VisualElement flash = new VisualElement { pickingMode = PickingMode.Ignore };
 			// 지난 갱신의 남은 비율. 준비 순간 판정과 같은 값 다시 쓰기 생략
 			private float previousRatio = -1f;
 			private string shownRemainText = string.Empty;
@@ -347,7 +346,7 @@ namespace WitchMendokusai
 				previousRatio = ratio;
 			}
 
-			// 대기 없이 늘 붙어 있는 장비. 테 색으로 구분
+			// 대기 없이 늘 붙어 있는 장비. 위 줄 색으로 구분
 			public void SetAlways()
 			{
 				ClearCooldown();
@@ -401,7 +400,7 @@ namespace WitchMendokusai
 
 			private void SetLevel(string text)
 			{
-				level.text = text;
+				level.Text = text;
 				levelPlate.EnableInClassList(USS_LEVEL_EMPTY, string.IsNullOrEmpty(text));
 			}
 		}

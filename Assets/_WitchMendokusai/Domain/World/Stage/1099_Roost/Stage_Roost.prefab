@@ -5864,6 +5864,9 @@ MonoBehaviour:
   targetSampleRadius: 3
   repathSeconds: 0.3
   cornerReachDistance: 0.16
+  detourSampleRadius: 12
+  chasePatienceSeconds: 1.5
+  chaseWaitSeconds: 1
 --- !u!1 &1941859029597992039
 GameObject:
   m_ObjectHideFlags: 0
@@ -23307,6 +23310,7 @@ MonoBehaviour:
     FogColor: {r: 0.9647059, g: 0.7647059, b: 0.627451, a: 1}
     FogStart: 60
     FogEnd: 260
+    CameraFarClip: 1000
     AmbientSky: {r: 0.56078434, g: 0.63529414, b: 0.84705883, a: 1}
     AmbientEquator: {r: 0.9490196, g: 0.7058824, b: 0.5764706, a: 1}
     AmbientGround: {r: 0.7058824, g: 0.5411765, b: 0.6117647, a: 1}

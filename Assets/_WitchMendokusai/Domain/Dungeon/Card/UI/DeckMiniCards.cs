@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace WitchMendokusai
 {
-	// 장비 하나의 작은 카드 칸에 보일 카드. 레벨업 덱 칸 (UIDeckChoiceView) 과 카드 고르기 덱 탭 (UIDeckTabs) 이 같이 씀
+	// 장비 하나의 작은 카드 칸에 보일 카드. 레벨업 장비 툴팁 (UISelectDeck) 과 카드 고르기 덱 탭 (UIDeckTabs) 이 같이 씀
 	// 트리 카드가 상한 이하면 전부 (지금까지와 같음). 넘으면 받은 카드와 지금 열린 카드만, 받은 것 먼저 (알리사 반짇고리 46장이 칸 밖으로 넘친 것, 2026-11-23)
 	public static class DeckMiniCards
 	{

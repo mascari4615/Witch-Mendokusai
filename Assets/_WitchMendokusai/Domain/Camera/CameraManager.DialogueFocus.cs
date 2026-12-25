@@ -51,6 +51,7 @@ namespace WitchMendokusai
 
 		private void BeginDialogueLease(float blendSeconds)
 		{
+			ReleaseTalkFocus();
 			if (isDialogueRestoring)
 				FinishDialogueRestore();
 

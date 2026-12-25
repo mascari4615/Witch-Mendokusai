@@ -29,6 +29,19 @@ namespace WitchMendokusai
 			&& IsDialogueFocused == false
 			&& IsExternallyControlled == false;
 
+		// 몬스터는 충돌체보다 보이는 몸이 커서 보이는 몸으로도 잼. 앞을 가린 땅이 더 가까우면 Resolve 가 땅을 고름
+		private void AddVisibleBodies(Vector3 origin, Vector3 forward)
+		{
+			List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
+			for (int i = 0; i < monsters.Count; i++)
+			{
+				if (monsters[i].TryGetComponent(out MonsterObject monster) == false || monster.IsHidden || monster.IsAlive == false)
+					continue;
+				if (monster.VisibleShape.Raycast(origin, forward, centerAimRules.EnemyMargin, out float entry, out Vector3 point) && entry <= centerAimRules.MaxAimDistance)
+					centerAimCandidates.Add(new CenterAimCandidate(entry, point, false, true, monster.transform.position, monster.transform));
+			}
+		}
+
 		/// <summary> 화면 중앙 조준점. 중앙 조준 중이 아니면 거짓. 직전 LateUpdate 가 낸 카메라 자세로 계산 (플레이어 Update 가 카메라보다 앞) </summary>
 		public bool TryGetCenterAim(out CenterAimResult result)
 		{
@@ -52,9 +65,11 @@ namespace WitchMendokusai
 			for (int i = 0; i < hitCount; i++)
 			{
 				RaycastHit hit = centerAimHits[i];
+				bool isEnemy = (EnemyAimMask & (1 << hit.collider.gameObject.layer)) != 0;
 				centerAimCandidates.Add(new CenterAimCandidate(hit.distance, hit.point, hit.collider.transform.IsChildOf(target),
-					(EnemyAimMask & (1 << hit.collider.gameObject.layer)) != 0));
+					isEnemy, isEnemy ? hit.collider.transform.position : hit.point, isEnemy ? hit.collider.transform : null));
 			}
+			AddVisibleBodies(origin, forward);
 
 			result = CenterAim.Resolve(origin, forward, centerAimCandidates, centerAimRules.MinHitDistance, centerAimRules.MaxAimDistance);
 			if (IsShoulderViewActive == false && result.HitEnemy == false)

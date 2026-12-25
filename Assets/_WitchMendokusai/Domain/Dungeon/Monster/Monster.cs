@@ -39,6 +39,11 @@ namespace WitchMendokusai
 		[PropertyOrder(31)][field: SerializeField, Tooltip("3D 몸 프리팹 (MonsterMeshBody 가 붙은 것). 있으면 나올 때 몸 그림 자리에 만들고 몸 그림은 안 보이는 더미가 됨. 비우면 2D 몸 그대로")] public GameObject BodyPrefab3D { get; private set; }
 		[PropertyOrder(32)][field: SerializeField, Tooltip("출현 로스터의 분류 (잡몹, 중간, 보스급). 보스 종류는 이 값과 상관없이 보스급으로 셈")] public MonsterCategory Category { get; private set; } = MonsterCategory.Basic;
 
+		private const string MESH_NAME_SUFFIX = " 3D";
+
+		/// <summary>화면에 보일 이름. 3D 몸 짝 자산은 이름이 원본과 같고 끝에 " 3D" 만 붙어 있어 그 꼬리를 뗌</summary>
+		public string DisplayName => Name.EndsWith(MESH_NAME_SUFFIX, System.StringComparison.Ordinal) ? Name[..^MESH_NAME_SUFFIX.Length] : Name;
+
 		public MonsterCategory EffectiveCategory => Type == MonsterType.Boss ? MonsterCategory.Champion : Category;
 	}
 }

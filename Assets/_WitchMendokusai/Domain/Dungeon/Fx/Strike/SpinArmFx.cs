@@ -34,7 +34,7 @@ namespace WitchMendokusai
 		{
 			GameObject root = new(name);
 			root.transform.SetParent(runner.transform, false);
-			FxQuadBatch shadow = new("Shadow", root.transform, set.Shader, texture, set.Noise, SHADOW_QUEUE);
+			FxQuadBatch shadow = FxQuadBatch.Ground("Shadow", root.transform, set.Shader, texture, set.Noise, SHADOW_QUEUE);
 			FxQuadBatch trail = new("Trail", root.transform, set.Shader, texture, set.Noise, TRAIL_QUEUE);
 			FxQuadBatch arm = new("Arm", root.transform, set.Shader, texture, set.Noise, ARM_QUEUE);
 			return runner.Run(Routine(context, shadow, trail, arm), () =>
@@ -89,7 +89,7 @@ namespace WitchMendokusai
 			float inner = Mathf.Max(startOffset, context.InnerRadius);
 			float length = (context.Length - inner) * grown;
 			Vector3 center = context.Follow.position + direction * (inner + length * 0.5f) + Vector3.up * lift;
-			batch.Add(center, direction * (length * 0.5f), -side * (context.Width * widthRatio * 0.5f), look);
+			batch.Add(center, direction * (length * 0.5f), -side * (context.Width * widthRatio * 0.5f), look, inner + length * 0.5f);
 		}
 	}
 }

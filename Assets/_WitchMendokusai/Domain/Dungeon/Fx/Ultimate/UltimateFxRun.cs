@@ -214,10 +214,14 @@ namespace WitchMendokusai
 			return material;
 		}
 
-		/// <summary> 바닥에 눕힌 판. order 가 클수록 나중에 그림. 인물 (큐 3000) 보다 먼저 그려 인물이 위에 옴 </summary>
+		/// <summary> 바닥 판. 지형에 투영되어 경사를 따름. order 가 클수록 나중에 그림. 인물 (큐 3000) 보다 먼저 그려 인물이 위에 옴 </summary>
 		public GameObject Plate(string name, Material material, Vector3 position, float size, int order)
 		{
-			GameObject plate = UltimateFxStage.CreateMeshObject(name, root.transform, UltimateFxStage.GroundQuad, material);
+			GameObject plate = UltimateFxStage.CreateGroundObject(name, root.transform, material);
+			material.SetFloat("_GroundProjection", 1f);
+			material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
+			material.SetFloat("_BodyComp", (float)UnityEngine.Rendering.CompareFunction.NotEqual);
+			material.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.Always);
 			material.renderQueue = 2940 + order;
 			plate.transform.position = position;
 			plate.transform.localScale = new Vector3(size, 1f, size);

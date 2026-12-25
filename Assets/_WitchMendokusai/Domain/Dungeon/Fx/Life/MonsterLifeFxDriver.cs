@@ -20,8 +20,6 @@ namespace WitchMendokusai
 
 		private const string GHOST_KEY = "MonsterDeathGhost";
 		private const string PUFF_KEY = "MonsterSpawnPuff";
-		// 바닥 기울기를 재는 옆 거리. 고리 반지름에 대한 비율
-		private const float GROUND_FIT_RATIO = 0.6f;
 
 		private static readonly int TINT_ID = Shader.PropertyToID("_Tint");
 		private static readonly int FLIP_ID = Shader.PropertyToID("_Flip");
@@ -90,7 +88,6 @@ namespace WitchMendokusai
 		private MaterialPropertyBlock properties;
 		private Func<GameObject> createGhostObject;
 		private Func<GameObject> createPuffObject;
-		private Mesh puffMesh;
 		private int lastId = NONE;
 
 		public int GhostCount => ghosts.Count;
@@ -108,8 +105,6 @@ namespace WitchMendokusai
 		{
 			if (instance == this)
 				instance = null;
-			if (puffMesh != null)
-				Destroy(puffMesh);
 			if (beamMesh != null)
 				Destroy(beamMesh);
 			// 판이 끝남. 그림 색 기억을 비움
@@ -263,9 +258,8 @@ namespace WitchMendokusai
 				return NONE;
 
 			GameObject rented = runner.Rent(PUFF_KEY, createPuffObject);
-			// 경사에서는 판을 바닥 면에 눕힘. 반지름의 일부 거리 옆 바닥으로 기울기를 잼
-			Vector3 groundNormal = FitGroundNormal(groundPosition, style.PuffRadius * sizeMultiplier * GROUND_FIT_RATIO);
-			rented.transform.SetPositionAndRotation(groundPosition + groundNormal * style.PuffGroundOffset, Quaternion.FromToRotation(Vector3.up, groundNormal));
+			// 기울기는 셰이더가 깊이로 맞춤
+			rented.transform.SetPositionAndRotation(groundPosition, Quaternion.identity);
 
 			MeshRenderer meshRenderer = rented.GetComponent<MeshRenderer>();
 			meshRenderer.sharedMaterial = style.PuffMaterial;
@@ -335,7 +329,8 @@ namespace WitchMendokusai
 			IGroundPuffStyle style = puff.Style;
 			float progress = puff.Elapsed / style.PuffSeconds;
 
-			puff.Object.transform.localScale = Vector3.one * (puff.Radius * style.PuffRadiusCurve.Evaluate(progress));
+			float radius = puff.Radius * style.PuffRadiusCurve.Evaluate(progress);
+			puff.Object.transform.localScale = new Vector3(radius * 2f, GroundProjectionHeight.For(radius), radius * 2f);
 
 			Color color = style.PuffColor;
 			color.a *= style.PuffAlphaCurve.Evaluate(progress);
@@ -378,31 +373,14 @@ namespace WitchMendokusai
 			return ghostObject;
 		}
 
-		private GameObject CreatePuffObject()
+		private static GameObject CreatePuffObject()
 		{
-			if (puffMesh == null)
-				puffMesh = BuildGroundQuad();
-
 			GameObject puffObject = new(PUFF_KEY);
-			puffObject.AddComponent<MeshFilter>().sharedMesh = puffMesh;
+			puffObject.AddComponent<MeshFilter>().sharedMesh = GroundProjectionMesh.Box;
 			MeshRenderer meshRenderer = puffObject.AddComponent<MeshRenderer>();
 			meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
 			meshRenderer.receiveShadows = false;
 			return puffObject;
-		}
-
-		// 바닥에 누운 한 변 2 짜리 판. 크기 배율이 곧 반지름
-		private static Mesh BuildGroundQuad()
-		{
-			Mesh mesh = new()
-			{
-				name = PUFF_KEY,
-				vertices = new Vector3[] { new(-1f, 0f, -1f), new(-1f, 0f, 1f), new(1f, 0f, 1f), new(1f, 0f, -1f) },
-				uv = new Vector2[] { new(0f, 0f), new(0f, 1f), new(1f, 1f), new(1f, 0f) },
-				triangles = new int[] { 0, 1, 2, 0, 2, 3 },
-			};
-			mesh.RecalculateBounds();
-			return mesh;
 		}
 	}
 }

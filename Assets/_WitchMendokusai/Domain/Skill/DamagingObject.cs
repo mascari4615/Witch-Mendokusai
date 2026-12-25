@@ -39,6 +39,11 @@ namespace WitchMendokusai
 		// 아레나 매치 중이면 공격자의 MatchCombatant(팀 판정용). 비-아레나면 null → 레거시 적아판정.
 		private MatchCombatant ownerCombatant = null;
 		private readonly HitLedger hitLedger = new();
+		// 날아가는 플레이어 탄이면 몬스터는 충돌체가 아니라 보이는 몸으로 맞힘 (ShotBodySweep)
+		private ShotBodySweep bodySweep;
+		private bool sweepsBodies;
+		private readonly HashSet<GameObject> sweptInside = new();
+		private static readonly List<MonsterObject> sweepTouched = new();
 		private IHitEffect[] hitEffects;
 		private IDamageModifier[] damageModifiers;
 		private BulletMovement hitMovement;
@@ -58,20 +63,55 @@ namespace WitchMendokusai
 		private void OnDisable()
 		{
 			hitLedger.Clear();
+			sweptInside.Clear();
 		}
+
+		// 몸 안에 머무는 동안에도 다시 맞히는지. 간격은 Rule 이 정함
+		protected virtual bool HitsWhileInside => false;
 
 		// 판정 규칙. 서브클래스가 재적중 간격을 덮음
 		protected virtual HitRule Rule => new(hitOncePerTarget, hitReenterToRehit, 0f);
 
 		private static long EntityKey(GameObject target) => (long)EntityId.ToULong(target.GetEntityId());
 
-		private void OnTriggerExit(Collider other) => hitLedger.Leave(EntityKey(other.gameObject));
+		private void OnTriggerExit(Collider other)
+		{
+			if (IsSwept(other) == false)
+				hitLedger.Leave(EntityKey(other.gameObject));
+		}
+
+		private bool IsSwept(Collider other) => sweepsBodies && other.TryGetComponent(out MonsterObject _);
+
+		/// <summary> 탄이 지나온 길 (from 에서 to) 에 닿은 몬스터를 맞힘 </summary>
+		internal void SweepBodies(Vector3 from, Vector3 to, float radius)
+		{
+			if (sweepsBodies == false || valid == false)
+				return;
+			// 맞은 몬스터가 죽으면 목록이 바뀌어서 닿은 것부터 모음
+			sweepTouched.Clear();
+			List<GameObject> monsters = ObjectBufferManager.GetObjects(ObjectType.Monster);
+			for (int i = 0; i < monsters.Count; i++)
+			{
+				if (monsters[i].TryGetComponent(out MonsterObject monster) == false || monster.IsHidden || monster.IsAlive == false)
+					continue;
+				if (monster.IsTouchedByShot(from, to, radius))
+					sweepTouched.Add(monster);
+				else if (sweptInside.Remove(monsters[i]))
+					hitLedger.Leave(EntityKey(monsters[i]));
+			}
+			for (int i = 0; i < sweepTouched.Count && valid && isActiveAndEnabled; i++)
+			{
+				GameObject monster = sweepTouched[i].gameObject;
+				if (sweptInside.Add(monster) || HitsWhileInside)
+					TryDamage(monster);
+			}
+		}
 
 		private void OnCollisionExit(Collision collision) => hitLedger.Leave(EntityKey(collision.gameObject));
 
 		public void OnTriggerEnter(Collider other)
 		{
-			if (isTrigger == false || valid == false)
+			if (isTrigger == false || valid == false || IsSwept(other))
 				return;
 
 			TryDamage(other.gameObject);
@@ -120,7 +160,7 @@ namespace WitchMendokusai
 				Vector3 target = LayeredDungeonTerrain.BodyTarget(victim.Unit.transform.position);
 				UnitObject owner = skillObject.Context.User;
 				Vector3 origin = isProjectileHit
-					? transform.position : LayeredDungeonTerrain.BodyTarget(owner.transform.position);
+					? ProjectileCenter() : LayeredDungeonTerrain.BodyTarget(owner.transform.position);
 				if (LayeredDungeonTerrain.BlocksSegment(origin, target))
 					return;
 			}
@@ -176,8 +216,18 @@ namespace WitchMendokusai
 		public override void InitContext(SkillObject skillObject)
 		{
 			hitLedger.Clear();
+			sweptInside.Clear();
 			this.skillObject = skillObject;
 			usedByPlayer = skillObject.UsedByPlayer;
+			sweepsBodies = usedByPlayer && isTrigger && TryGetComponent(out Collider _) && TryGetComponent(out IFlyingShot flying) && flying.IsFlying;
+			if (sweepsBodies)
+			{
+				if (bodySweep == null)
+					bodySweep = gameObject.AddComponent<ShotBodySweep>();
+				bodySweep.Begin(this);
+			}
+			else if (bodySweep != null)
+				bodySweep.enabled = false;
 			valid = true;
 			curHitCount = hitCount;
 			damageBonus = 0;
@@ -296,16 +346,25 @@ namespace WitchMendokusai
 			return selfUnitObject;
 		}
 
-		// 넉백 방향 종류. 기본 (공격자 반대) 이거나 정할 수 없으면 null 로 두어 기존 계산을 씀
-		private Vector3? ResolveKnockbackDirection(UnitObject victim)
+		private BulletMovement FindHitMovement()
 		{
-			if (knockbackDirectionKind == KnockbackDirectionKind.AwayFromAttacker || victim == null)
-				return null;
 			if (hitMovementSearched == false)
 			{
 				hitMovement = GetComponent<BulletMovement>();
 				hitMovementSearched = true;
 			}
+			return hitMovement;
+		}
+
+		// 탄이면 충돌체 중심. 원점은 땅에 묻힐 수 있어 가림 검사에 쓰지 않음
+		private Vector3 ProjectileCenter() => FindHitMovement() != null ? hitMovement.BodyCenter : transform.position;
+
+		// 넉백 방향 종류. 기본 (공격자 반대) 이거나 정할 수 없으면 null 로 두어 기존 계산을 씀
+		private Vector3? ResolveKnockbackDirection(UnitObject victim)
+		{
+			if (knockbackDirectionKind == KnockbackDirectionKind.AwayFromAttacker || victim == null)
+				return null;
+			FindHitMovement();
 			Vector3 center = transform.position;
 			Vector3 target = victim.transform.position;
 			Vector3 forward = transform.forward;
