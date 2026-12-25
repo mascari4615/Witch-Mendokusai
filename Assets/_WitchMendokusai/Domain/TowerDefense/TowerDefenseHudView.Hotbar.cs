@@ -52,7 +52,7 @@ namespace WitchMendokusai
 				case TowerDefensePlaceableKind.Harvester:
 					return new ModeSelectionBar.Entry("채집 인형", cost, stage.HarvesterTint,
 						icon: UnitSprite(stage.HarvesterUnit),
-						tooltip: SlotTip("채집 인형", "자원 노드 위에만 선다. 코어까지 보급이 이어져야 수입이 들어온다.\n바깥 노드는 정수를 낸다."));
+						tooltip: SlotTip("채집 인형", "광맥 위에만 선다. 코어까지 보급이 이어져야 수입이 들어온다.\n바깥 광맥은 정수를 낸다."));
 				case TowerDefensePlaceableKind.Wall:
 					return new ModeSelectionBar.Entry("벽", cost, stage.WallTint,
 						tooltip: SlotTip("벽", "마수의 길을 휘게 한다. 길을 완전히 막는 자리에는 못 세운다."));
@@ -71,9 +71,9 @@ namespace WitchMendokusai
 					//   그런데 설명은 「고르고 땅을 찍으면」이라는 *없어진 조작*을 그대로 말하고 있었다.
 					//   가지를 지우지는 않는다(칸이 돌아오면 기본 가지로 떨어져 포탑처럼 그려진다) —
 					//   대신 지금 규칙과 같은 말을 하게 둔다.
-					return new ModeSelectionBar.Entry("영웅 부르기", 0, stage.HeroTint,
+					return new ModeSelectionBar.Entry("영웅 보내기", 0, stage.HeroTint,
 						icon: UnitSprite(stage.HeroUnit),
-						tooltip: SlotTip("영웅 부르기", "빈 땅을 누르면 영웅이 그리로 걸어간다."));
+						tooltip: SlotTip("영웅 보내기", "빈 땅을 누르면 영웅이 그리로 걸어간다."));
 				default:
 					TowerDefenseTowerArchetype tower = stage.TowerArchetypes != null && slot.TowerIndex < stage.TowerArchetypes.Length
 						? stage.TowerArchetypes[slot.TowerIndex]
@@ -115,7 +115,7 @@ namespace WitchMendokusai
 				else
 					hintBar.Show(string.Empty,
 						new KeyHintItem("영웅 보내기", "빈 땅 톡"),
-						new KeyHintItem("살펴보기", "건물 톡"),
+						new KeyHintItem("건물 보기", "건물 톡"),
 						new KeyHintItem("시점", "끌기"),
 						new KeyHintItem("확대", "오므리기"),
 						new KeyHintItem("회전", "비틀기"));

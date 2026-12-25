@@ -422,11 +422,11 @@ namespace WitchMendokusai
 				return false;
 			}
 			if (TryFindPlaceableNode(worldPosition, out int nodeIndex, out Vector3 nodeWorldPosition) == false)
-				return Reject("자원 노드 위에만 선다", worldPosition); // 자원 무변경(스펙#C).
+				return Reject("광맥 위에만 선다", worldPosition); // 자원 무변경(스펙#C).
 
 			Vector3Int cellKey = ToCellKey(nodeWorldPosition);
 			if (occupiedCells.Contains(cellKey))
-				return Reject("이 노드는 이미 잡혔다", nodeWorldPosition);
+				return Reject("이 광맥은 이미 잡혔다", nodeWorldPosition);
 
 			if (IsInBuildableRange(nodeWorldPosition) == false)
 				return Reject("보급이 닿는 곳에만 지을 수 있다", nodeWorldPosition);

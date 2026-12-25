@@ -112,6 +112,7 @@ namespace WitchMendokusai
 			dollLabels.Clear();
 			soldDolls.Clear();
 			nextDollOrdinal = 0;
+			dollCountByKind.Clear();
 			// 연구로 쌓은 것도 판과 함께 끝난다 — 안 지우면 다음 판이 지난 판의 연구를 물고 시작한다
 			// (코어 성장과 같은 병. 「새 판」이라면 아무것도 안 남아야 한다).
 			ClearResearch();

@@ -9,22 +9,16 @@ namespace WitchMendokusai
 	/// ★ 왜 *임의로 지은 이름*이 아닌가 (사용자 지시): 세계관·설정·명명은 사용자 영역이다.
 	///   프로토타입 단계에서 그럴듯한 이름을 미리 박으면, 나중에 진짜 이름이 정해질 때
 	///   「이미 있는 것 같은 착각」과 충돌한다. 그래서 자리만 잡아두는 번호 표식을 쓴다.
-	///   진짜 명명이 정해지면 이 파일의 두 함수만 갈아끼우면 된다.
+	///   지금은 종류 이름과 번호. 진짜 명명이 정해지면 이 파일의 함수만 교체
 	///
 	/// 순수 정적 — 씬·RNG 0.
 	/// </summary>
 	public static class TowerDefenseNames
 	{
-		/// <summary> 이번 판 ordinal 번째로 세운 인형의 표식. 같은 판·같은 순서면 같은 표식. </summary>
-		public static string For(int seed, int ordinal)
+		/// <summary> 그 종류로 ordinal 번째 (0부터) 세운 인형의 표식. 예: 채집 인형 3 </summary>
+		public static string For(string kindName, int ordinal)
 		{
-			return "유닛이름" + (ordinal + 1);
-		}
-
-		/// <summary> 세워질 때 한 마디 — 자리만 잡아둔 것(문안은 사용자 영역). </summary>
-		public static string Greeting(int seed, int ordinal)
-		{
-			return "대사" + (ordinal + 1);
+			return kindName + " " + (ordinal + 1);
 		}
 	}
 }

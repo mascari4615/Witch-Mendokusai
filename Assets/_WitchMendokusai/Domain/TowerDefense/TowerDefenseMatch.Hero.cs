@@ -142,7 +142,7 @@ namespace WitchMendokusai
 			SlotsChanged();
 
 			// 영웅에게도 이름이 있어야 「데려간 아이」가 된다 — 이름 없는 영웅은 커서다.
-			RegisterDoll(heroTransform, stage.HeroTint);
+			RegisterDoll(heroTransform, "영웅", stage.HeroTint);
 			RefreshHeroVision();
 		}
 

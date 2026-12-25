@@ -180,7 +180,7 @@ namespace WitchMendokusai
 			if (weapon != null)
 			{
 				bool isHero = HasHero && heroTransform == unit;
-				return (isHero ? name + " (영웅)" : name + (label != null && label.Level > 1 ? " ★" + label.Level : ""))
+				return (isHero ? name : name + (label != null && label.Level > 1 ? " ★" + label.Level : ""))
 					+ "\n체력 " + currentHp + " / " + maxHp
 					+ "\n사거리 " + weapon.Range.ToString("0.#") + "   피해 " + weapon.CurrentDamage
 					+ (isHero ? "\n빈 땅을 찍으면 그리 간다" : "\n같은 자리에 같은 종류를 또 지으면 승급");
@@ -191,7 +191,7 @@ namespace WitchMendokusai
 			{
 				bool outer = harvesterIsOuter.TryGetValue(unit, out bool isOuter) && isOuter;
 				bool connected = label == null || label.Disconnected == false;
-				return name + " (채집 인형)"
+				return name
 					+ "\n체력 " + currentHp + " / " + maxHp
 					+ "\n" + (outer ? "정수" : "자원") + " ×" + HarvesterMultiplierOf(unit).ToString("0.0")
 					+ "\n" + (connected ? "보급 이어짐" : "보급 끊김. 한 푼도 안 들어온다");

@@ -30,7 +30,7 @@ namespace WitchMendokusai
 				TowerDefensePlaceableKind.Trap => "함정",
 				TowerDefensePlaceableKind.Outpost => "전초기지",
 				TowerDefensePlaceableKind.Generator => "발전 인형",
-				TowerDefensePlaceableKind.Hero => "영웅 부르기",
+				TowerDefensePlaceableKind.Hero => "영웅 보내기",
 				_ => "포탑 인형",
 			};
 		}
@@ -45,6 +45,9 @@ namespace WitchMendokusai
 			// ★ 취소 키의 뜻 = 「지금 열린 것을 닫는다. 닫을 게 없으면 메뉴를 연다」 (TASK-WM-200).
 			//   사용자 지시("X 로 게임 탈출 안 되게 · ESC 로 메뉴창")를 한 규칙으로 만족시킨다 —
 			//   취소가 곧 판 끝내기였던 예전 동작은 되돌릴 수 없는 일이 가장 누르기 쉬운 자리에 있던 것이다.
+			if (view.TryCancelConfirm())
+				return;
+
 			if (view.IsMenuOpen)
 			{
 				ToggleMenu();
@@ -127,6 +130,7 @@ namespace WitchMendokusai
 			TowerDefenseHudView view = hud;
 			if (view == null)
 				return;
+			view.DismissConfirm();
 			if (view.IsMapOpen)
 				view.ToggleMap();
 			if (view.IsMenuOpen)

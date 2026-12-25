@@ -378,6 +378,9 @@ namespace WitchMendokusai
 			// 세운 인형에게 이름 — 벽·함정은 물건이지만 인형은 아이다(이 경로로 오는 것은 전부 인형).
 			BuiltCount++;
 			RegisterDoll(unitGameObject.transform,
+				isGenerator ? "발전 인형"
+					: isHarvester ? "채집 인형"
+					: (towerArchetype != null ? towerArchetype.DisplayName : "포탑 인형"),
 				isGenerator ? stage.GeneratorTint
 					: isHarvester ? stage.HarvesterTint
 					: (towerArchetype != null ? towerArchetype.Tint : stage.TowerTint),

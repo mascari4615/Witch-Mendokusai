@@ -12,14 +12,14 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void 같은_판_같은_순서면_같은_이름()
 		{
-			Assert.AreEqual(TowerDefenseNames.For(777, 3), TowerDefenseNames.For(777, 3));
+			Assert.AreEqual(TowerDefenseNames.For("채집 인형", 3), TowerDefenseNames.For("채집 인형", 3));
 		}
 
 		[Test]
 		public void 이름이_비어있지_않다()
 		{
 			for (int ordinal = 0; ordinal < 40; ordinal++)
-				Assert.IsNotEmpty(TowerDefenseNames.For(12, ordinal));
+				Assert.IsNotEmpty(TowerDefenseNames.For("채집 인형", ordinal));
 		}
 
 		[Test]
@@ -28,7 +28,7 @@ namespace WitchMendokusai.Tests
 			// 처음 몇 개가 다 같은 이름이면 「이름」이 정체가 아니라 장식이 된다.
 			HashSet<string> names = new();
 			for (int ordinal = 0; ordinal < 6; ordinal++)
-				names.Add(TowerDefenseNames.For(2026, ordinal));
+				names.Add(TowerDefenseNames.For("채집 인형", ordinal));
 
 			Assert.AreEqual(6, names.Count, "여섯 아이는 서로 구분되는 표식을 가져야 한다(개체 식별이 기능이다).");
 		}
@@ -38,16 +38,8 @@ namespace WitchMendokusai.Tests
 		{
 			// 프로토타입 단계의 계약 — 그럴듯한 이름을 미리 박지 않는다(명명은 사용자 영역).
 			// 「몇 번째로 세운 아이인가」만 말한다.
-			Assert.AreEqual("유닛이름1", TowerDefenseNames.For(0, 0));
-			Assert.AreEqual("유닛이름3", TowerDefenseNames.For(999, 2));
-			Assert.AreEqual("대사1", TowerDefenseNames.Greeting(0, 0));
-		}
-
-		[Test]
-		public void 인사말도_결정적이고_비어있지_않다()
-		{
-			Assert.AreEqual(TowerDefenseNames.Greeting(5, 1), TowerDefenseNames.Greeting(5, 1));
-			Assert.IsNotEmpty(TowerDefenseNames.Greeting(5, 1));
+			Assert.AreEqual("채집 인형 1", TowerDefenseNames.For("채집 인형", 0));
+			Assert.AreEqual("채집 인형 3", TowerDefenseNames.For("채집 인형", 2));
 		}
 	}
 }

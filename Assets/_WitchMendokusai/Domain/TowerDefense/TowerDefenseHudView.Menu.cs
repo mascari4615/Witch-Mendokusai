@@ -119,7 +119,7 @@ namespace WitchMendokusai
 			AddLegendRow(TowerDefenseMapMark.Nest(stage), "둥지", "마수가 샌다, 부수면 닫힌다");
 			AddLegendRow(TowerDefenseMapMark.SleepingLair(stage), "잠든 서식지", "가까이 가면 깬다");
 			AddLegendRow(TowerDefenseMapMark.AwakeLair(stage), "깬 서식지", "그 둘레를 지킨다");
-			AddLegendRow(TowerDefenseMapMark.Ground(TowerDefenseMinimapView.NodeColor), "금빛 자리", "채집 인형 자리, 바깥은 정수도");
+			AddLegendRow(TowerDefenseMapMark.Ground(TowerDefenseMinimapView.NodeColor), "광맥", "채집 인형 자리, 바깥은 정수도");
 			AddLegendRow(TowerDefenseMapMark.Ground(TowerDefenseMinimapView.RockColor), "바위", "못 지나간다");
 			MenuWindow.Part(AddLegendRow("지금 화면", "누른 곳으로 옮긴다"), "wm-td-legend__view");
 		}
@@ -201,7 +201,7 @@ namespace WitchMendokusai
 			difficultyButton = AddActionButton(card, "난이도", () => DifficultyCycleRequested());
 			uiScaleButton = AddActionButton(card, string.Empty, () => UiScaleCycleRequested());
 			RefreshUiScaleButton();
-			AddActionButton(card, "처음부터", () => RestartRequested());
+			AddActionButton(card, "처음부터", AskRestart);
 			AddActionButton(card, "판 나가기", () =>
 			{
 				SetMenuOpen(false);
@@ -209,6 +209,21 @@ namespace WitchMendokusai
 			});
 			container.Add(menuPanel);
 		}
+
+		/// <summary> 진행 중인 판이 사라지므로 한 번 확인. 결과 화면의 다시 도전은 잃을 판이 없어 바로 시작 </summary>
+		private void AskRestart()
+			=> uiRoot.MenuConfirmView.Ask("처음부터 할까요?", "지금 판은 사라집니다.", "처음부터", () => RestartRequested());
+
+		/// <summary> 취소 키. 확인 창이 떠 있으면 그것만 닫고 메뉴로 복귀 </summary>
+		public bool TryCancelConfirm()
+		{
+			if (uiRoot.MenuConfirmView.IsOpen == false)
+				return false;
+			uiRoot.MenuConfirmView.Cancel();
+			return true;
+		}
+
+		public void DismissConfirm() => uiRoot.MenuConfirmView.Dismiss();
 
 
 	}

@@ -18,6 +18,7 @@ namespace WitchMendokusai
 	public partial class TowerDefenseMatch
 	{
 		private int nextDollOrdinal;
+		private readonly Dictionary<string, int> dollCountByKind = new();
 
 		// 부서진 자리를 알리려면 *부서지기 전* 자리를 알아야 한다 — 사라진 뒤엔 물어볼 데가 없다.
 		private readonly Dictionary<Transform, Vector3> lastBuildingPositions = new();
@@ -102,15 +103,17 @@ namespace WitchMendokusai
 			return true;
 		}
 
-		/// <summary> 세워진 인형에게 이름을 준다 + 한 마디 시킨다. 같은 판·같은 순서면 같은 이름. </summary>
-		private void RegisterDoll(Transform anchor, Color tint, bool isHarvester = false,
+		/// <summary> 세워진 인형의 표식 등록. 종류 이름과 종류별 번호, 같은 순서면 같은 번호. 영웅은 하나라 번호 없음 </summary>
+		private void RegisterDoll(Transform anchor, string kindName, Color tint, bool isHarvester = false,
 			bool isPlacedBuilding = false, int variant = 0)
 		{
 			if (anchor == null)
 				return;
 
 			int ordinal = nextDollOrdinal++;
-			string name = TowerDefenseNames.For(MapSeed, ordinal);
+			int kindOrdinal = dollCountByKind.TryGetValue(kindName, out int built) ? built : 0;
+			dollCountByKind[kindName] = kindOrdinal + 1;
+			string name = isPlacedBuilding ? TowerDefenseNames.For(kindName, kindOrdinal) : kindName;
 			TowerDefenseDollLabel doll = new(anchor, name, tint,
 				stage.BuildingLevelBaseCost, stage.BuildingLevelGrowth)
 			{
@@ -120,7 +123,7 @@ namespace WitchMendokusai
 				Variant = variant,
 			};
 			dollLabels.Add(doll);
-			PopWorldText(name + " " + TowerDefenseNames.Greeting(MapSeed, ordinal), anchor.position.ToSim(), TextType.Heal);
+			PopWorldText(name, anchor.position.ToSim(), TextType.Heal);
 		}
 
 		/// <summary>
