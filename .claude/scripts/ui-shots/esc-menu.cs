@@ -21,7 +21,7 @@ if (action == "setting" || action == "guide" || action == "unstuck")
 	string text = WMLoc.UI(action == "guide" ? "setting.keys.open_guide" : "setting.general.unstuck");
 	Button target = uiRoot.ScreenLayer.Query<Button>().ToList().FirstOrDefault(button => button.text == text);
 	if (target == null) return "NO BUTTON " + text;
-	if (action == "guide") { submit(target); return "SHOWN guide settingsOpen=" + uiRoot.SettingView.IsOpen + " window=" + uiRoot.WindowsLayer.Query<Label>().ToList().Any(label => label.text.Contains("(F1)") && label.worldBound.width > 0f); }
+	if (action == "guide") { submit(target); return "SHOWN guide settingsOpen=" + uiRoot.SettingView.IsOpen + " window=" + uiRoot.WindowsLayer.Q<VisualElement>(className: "wm-keys").GetFirstAncestorOfType<MenuWindow>().IsOpen; }
 	uiRoot.ScreenLayer.schedule.Execute(() => target.Focus()).ExecuteLater(200);
 	return "SHOWN settings button=" + target.text + " enabled=" + target.enabledSelf + " settle=2500";
 }
