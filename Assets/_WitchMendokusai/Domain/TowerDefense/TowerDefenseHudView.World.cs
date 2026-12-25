@@ -146,8 +146,6 @@ namespace WitchMendokusai
 
 		// 화면 밖에서 난 일을 가장자리에 붙여 알리는 표식.
 		private readonly System.Collections.Generic.List<Label> alertMarks = new();
-		private const float ALERT_WIDTH = 120f;
-		private const float ALERT_HEIGHT = 24f;
 		// USS 의 wm-td-doll-label 폭
 		private const float DOLL_LABEL_WIDTH = 96f;
 
@@ -193,7 +191,7 @@ namespace WitchMendokusai
 
 				mark.style.display = DisplayStyle.Flex;
 				mark.text = active[index].Label;
-				Rect placed = PlaceMark(ToPanel(mark, screenPosition).ToUnity(), TextSize(mark, ALERT_WIDTH, ALERT_HEIGHT), panelBox);
+				Rect placed = PlaceMark(ToPanel(mark, screenPosition).ToUnity(), TextSize(mark, MenuWindowSettings.Load().AlertSize.x, MenuWindowSettings.Load().AlertSize.y), panelBox);
 				mark.style.left = placed.x;
 				mark.style.top = placed.y;
 				// 다음 알림이 이 위에 얹히지 않게

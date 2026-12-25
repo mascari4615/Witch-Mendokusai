@@ -12,7 +12,6 @@ namespace WitchMendokusai
 		private const string QUEST_LABEL = "퀘스트";
 		private const string BACK_LABEL = "뒤로";
 		private const string QUEST_ACTIVE_NOTE = "진행 중";
-		private const float NOTICE_HEIGHT = 1.6f;
 
 		[SerializeField, Tooltip("릴리스 빌드에서 메뉴에 안 띄우는 개발 중 패널")]
 		private NPCPanelType[] devBuildOnlyPanels = { NPCPanelType.CauldronMap, NPCPanelType.Hub, NPCPanelType.AspectPuzzle };
@@ -210,7 +209,7 @@ namespace WitchMendokusai
 					string notice = string.IsNullOrEmpty(progressText)
 						? $"{questData.Name} 진행 중"
 						: $"{questData.Name} 진행 중 ({progressText})";
-					uiManager.PopText(notice, TextType.Normal, curNPC.transform.position + (Vector3.up * NOTICE_HEIGHT));
+					uiManager.PopText(notice, TextType.Normal, curNPC.transform.position + (Vector3.up * MenuWindowSettings.Load().NpcNoticeHeight));
 					break;
 				case QuestState.Completed:
 				default:

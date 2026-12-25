@@ -16,7 +16,6 @@ namespace WitchMendokusai
 		private const float PICTURE_SIZE = 96f;
 		// 이보다 길면 값이 수량 단추에 닿음
 		private const int LONG_PRICE_LENGTH = 6;
-		private const int LONG_AMOUNT = 999;
 
 		/// <summary>담기 또는 빼기</summary>
 		public Button OneButton { get; }
@@ -128,7 +127,7 @@ namespace WitchMendokusai
 			OneButton.SetEnabled(isAdded || canAddMore);
 			oneLabel.text = isAdded ? "빼기" : "담기";
 			countLabel.text = offer.Amount.ToString();
-			countLabel.EnableInClassList(USS_COUNT_LONG, offer.Amount > LONG_AMOUNT);
+			countLabel.EnableInClassList(USS_COUNT_LONG, offer.Amount > MenuWindowSettings.Load().LongAmount);
 			MoreButton.SetEnabled(canAddMore);
 			MaxButton.SetEnabled(canAddMore);
 		}

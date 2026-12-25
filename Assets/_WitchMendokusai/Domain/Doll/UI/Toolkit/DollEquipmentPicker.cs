@@ -10,7 +10,6 @@ namespace WitchMendokusai
 	public class DollEquipmentPicker : VisualElement
 	{
 		private const string USS_BLOCKED = "wm-menu-doll-picker__blocked";
-		private const float PICTURE_SCALE = 4f;
 		private const float PICTURE_MAX_SIZE = 104f;
 
 		private readonly Inventory bag;
@@ -43,7 +42,7 @@ namespace WitchMendokusai
 			ScrollView scroll = new(ScrollViewMode.Vertical);
 			scroll.AddToClassList("wm-menu-doll-picker__list");
 			Add(scroll);
-			grid = new MenuItemGrid(PICTURE_SCALE, PICTURE_MAX_SIZE) { HasTooltips = false, ShowsEmptySlots = false };
+			grid = new MenuItemGrid(MenuWindowSettings.Load().EquipmentPictureScale, PICTURE_MAX_SIZE) { HasTooltips = false, ShowsEmptySlots = false };
 			scroll.Add(grid);
 
 			VisualElement info = MenuWindow.Part(this, "wm-menu-doll-picker__info");

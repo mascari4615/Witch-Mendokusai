@@ -6,10 +6,10 @@ namespace WitchMendokusai
 {
 	public enum CraftBlock
 	{
-		None,
-		Ingredient,
-		Nyang,
-		BagFull
+		None = 0,
+		Ingredient = 1,
+		Nyang = 2,
+		BagFull = 3
 	}
 
 	/// <summary>

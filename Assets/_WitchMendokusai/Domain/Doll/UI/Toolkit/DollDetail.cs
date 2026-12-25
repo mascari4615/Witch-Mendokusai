@@ -7,7 +7,6 @@ namespace WitchMendokusai
 	/// <summary>인형 화면 오른쪽의 정보. 이름, 레벨, 고유 장비, 장비 세 칸, 능력치, 전환 버튼</summary>
 	public class DollDetail : VisualElement
 	{
-		private const float PICTURE_SCALE = 4f;
 		private const float PICTURE_MAX_SIZE = 72f;
 
 		public DollEquipmentInventory Equipment { get; }
@@ -36,7 +35,7 @@ namespace WitchMendokusai
 			MenuWindow.Text(this, "wm-menu-doll-info__caption").text = "장비";
 			Equipment = ScriptableObject.CreateInstance<DollEquipmentInventory>();
 			Equipment.name = "DollEquipmentInventory(runtime)";
-			EquipmentGrid = new MenuItemGrid(PICTURE_SCALE, PICTURE_MAX_SIZE);
+			EquipmentGrid = new MenuItemGrid(MenuWindowSettings.Load().EquipmentPictureScale, PICTURE_MAX_SIZE);
 			EquipmentGrid.AddToClassList("wm-menu-doll-info__equipment");
 			Add(EquipmentGrid);
 
@@ -66,7 +65,7 @@ namespace WitchMendokusai
 			Equipment.BindDoll(doll);
 			nameLabel.text = doll.Name;
 			levelLabel.text = doll.Exp > 0 ? $"Lv.{doll.Level}  Exp.{doll.Exp:N0}" : $"Lv.{doll.Level}";
-			MenuItemGrid.SetPicture(signaturePicture, doll.SignatureEquipment.Sprite, PICTURE_SCALE, PICTURE_MAX_SIZE);
+			MenuItemGrid.SetPicture(signaturePicture, doll.SignatureEquipment.Sprite, MenuWindowSettings.Load().EquipmentPictureScale, PICTURE_MAX_SIZE);
 			signatureName.text = doll.SignatureEquipment.Name;
 			Stats.ScrollToTop();
 		}

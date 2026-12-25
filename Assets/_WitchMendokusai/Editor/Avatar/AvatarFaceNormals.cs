@@ -21,10 +21,6 @@ namespace WitchMendokusai.EditorTools
 		public const float UP_TILT = 0.3f;
 		public const float HALF_WIDTH = 0.15f;
 
-		// 머리뼈 자리에서 잰 얼굴 살의 범위
-		private const float REGION_CENTER_UP = 0.13f;
-		private const float REGION_HALF_HEIGHT = 0.2f;
-		private const float REGION_HALF_WIDTH = 0.18f;
 		// 기준색을 읽는 볼의 범위 (눈 아래, 입 옆)
 		private const float CHEEK_UP_MIN = 0.04f;
 		private const float CHEEK_UP_MAX = 0.09f;
@@ -111,8 +107,9 @@ namespace WitchMendokusai.EditorTools
 		// 범위 안쪽 80% 는 1, 가장자리에서 0 으로
 		private static float Region(Vector3 position, Vector3 head)
 		{
-			float side = position.x / REGION_HALF_WIDTH;
-			float up = (position.z - head.z - REGION_CENTER_UP) / REGION_HALF_HEIGHT;
+			AvatarFaceRegionSettings region = AvatarFaceRegionSettings.instance;
+			float side = position.x / region.HalfWidth;
+			float up = (position.z - head.z - region.CenterUp) / region.HalfHeight;
 			return position.y < 0f ? Mathf.InverseLerp(1f, 0.8f, Mathf.Sqrt(side * side + up * up)) : 0f;
 		}
 

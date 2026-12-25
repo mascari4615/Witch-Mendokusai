@@ -7,15 +7,15 @@ namespace WitchMendokusai
 	// 공개 연출의 마름모 불꽃. 시간은 부르는 쪽이 넘김
 	public class RewardSparkLayer : VisualElement
 	{
-		private const float MIN_SPEED_RATIO = 0.25f;
 		private const float MIN_LIFE_RATIO = 0.55f;
-		private const float LENGTH_PER_SPEED = 0.02f;
 
 		private static readonly CustomStyleProperty<float> SpeedProperty = new("--wm-spark-speed");
 		private static readonly CustomStyleProperty<float> LifeProperty = new("--wm-spark-life");
 		private static readonly CustomStyleProperty<float> SizeProperty = new("--wm-spark-size");
 		private static readonly CustomStyleProperty<float> GravityProperty = new("--wm-spark-gravity");
 		private static readonly CustomStyleProperty<float> DragProperty = new("--wm-spark-drag");
+		private static readonly CustomStyleProperty<float> MinSpeedProperty = new("--wm-spark-min-speed");
+		private static readonly CustomStyleProperty<float> StretchProperty = new("--wm-spark-stretch");
 
 		private struct Spark
 		{
@@ -33,6 +33,8 @@ namespace WitchMendokusai
 		private float size;
 		private float gravity;
 		private float drag;
+		private float minSpeedRatio;
+		private float lengthPerSpeed;
 
 		public bool IsEmpty => sparks.Count == 0;
 
@@ -47,6 +49,8 @@ namespace WitchMendokusai
 				evt.customStyle.TryGetValue(SizeProperty, out size);
 				evt.customStyle.TryGetValue(GravityProperty, out gravity);
 				evt.customStyle.TryGetValue(DragProperty, out drag);
+				evt.customStyle.TryGetValue(MinSpeedProperty, out minSpeedRatio);
+				evt.customStyle.TryGetValue(StretchProperty, out lengthPerSpeed);
 			});
 		}
 
@@ -58,7 +62,7 @@ namespace WitchMendokusai
 				sparks.Add(new Spark
 				{
 					Position = center,
-					Velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (speed * Random.Range(MIN_SPEED_RATIO, 1f)),
+					Velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (speed * Random.Range(minSpeedRatio, 1f)),
 					Life = life * Random.Range(MIN_LIFE_RATIO, 1f),
 					Size = size * Random.Range(0.5f, 1f),
 					Tint = tint,
@@ -106,7 +110,7 @@ namespace WitchMendokusai
 				tint.a *= 1f - spark.Age / spark.Life;
 				Vector2 forward = spark.Velocity.sqrMagnitude > 0f ? spark.Velocity.normalized : Vector2.up;
 				Vector2 side = new Vector2(-forward.y, forward.x) * (spark.Size * 0.5f);
-				Vector2 reach = forward * (spark.Size + spark.Velocity.magnitude * LENGTH_PER_SPEED);
+				Vector2 reach = forward * (spark.Size + spark.Velocity.magnitude * lengthPerSpeed);
 				// 진행 방향으로 긴 마름모. 꼭짓점은 화면에서 시계 방향
 				AddVertex(mesh, spark.Position + reach, tint);
 				AddVertex(mesh, spark.Position + side, tint);

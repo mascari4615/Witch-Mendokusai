@@ -56,7 +56,7 @@
 .wm-reveal { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .wm-reveal__veil, .wm-reveal__flash, .wm-reveal__sparks { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .wm-reveal__veil { background-color: rgb(1, 1, 4); }
-.wm-reveal__sparks { --wm-spark-speed: 900; --wm-spark-life: 0.75; --wm-spark-size: 8; --wm-spark-gravity: 420; --wm-spark-drag: 1.6; }
+.wm-reveal__sparks { --wm-spark-speed: 900; --wm-spark-life: 0.75; --wm-spark-size: 8; --wm-spark-gravity: 420; --wm-spark-drag: 1.6; --wm-spark-min-speed: 0.25; --wm-spark-stretch: 0.02; }
 /* 가운데가 카드 줄 가운데에 오게 크기의 절반만큼 당김 */
 .wm-reveal__glow { position: absolute; width: 620px; height: 620px; margin: -310px 0 0 -310px; }
 .wm-reveal__ring { position: absolute; width: 220px; height: 220px; margin: -110px 0 0 -110px; rotate: 45deg; }

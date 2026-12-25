@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82d61faa4df643d39d3f431b3870a42f, type: 3}
+  m_Name: MenuWindowSettings
+  m_EditorClassIdentifier: 
+  <BagPictureScale>k__BackingField: 4
+  <BagDetailPictureScale>k__BackingField: 9
+  <EquipmentPictureScale>k__BackingField: 4
+  <LongAmount>k__BackingField: 999
+  <FoeDragPixels>k__BackingField: 6
+  <NpcNoticeHeight>k__BackingField: 1.6
+  <ResearchDetailSize>k__BackingField: {x: 250, y: 120}
+  <AlertSize>k__BackingField: {x: 120, y: 24}
+  <OverlayNavOverlapTolerance>k__BackingField: 4
+  <OverlayNavAcrossWeight>k__BackingField: 2

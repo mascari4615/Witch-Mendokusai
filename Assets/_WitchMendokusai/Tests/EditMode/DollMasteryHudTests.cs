@@ -7,7 +7,7 @@ namespace WitchMendokusai.Tests
 	// 숙련 막대 HUD 의 칸 수와 상태 (참, 확정)
 	public class DollMasteryHudTests
 	{
-		private const int THRESHOLD = 6;
+		private const int CELL_COUNT = 6;
 		// 나는 조각이 꽂히고 터지는 움직임까지 끝나는 시간
 		private const float SETTLE_SECONDS = 2f;
 
@@ -21,8 +21,8 @@ namespace WitchMendokusai.Tests
 		public void SetUp()
 		{
 			data = ScriptableObject.CreateInstance<DollMasteryData>();
-			data.Tracks.Add(new DollMasteryTrackData { Threshold = THRESHOLD, HudColor = Color.yellow });
-			data.Tracks.Add(new DollMasteryTrackData { Threshold = THRESHOLD, HudColor = Color.blue });
+			data.Tracks.Add(new DollMasteryTrackData { Threshold = CELL_COUNT, HudColor = Color.yellow });
+			data.Tracks.Add(new DollMasteryTrackData { Threshold = CELL_COUNT, HudColor = Color.blue });
 			mastery = new DollMastery(data.Thresholds());
 			hud = new DollMasteryHud();
 			version = 0;
@@ -36,8 +36,8 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void Each_track_has_one_cell_per_shard_and_second_track_is_mirrored()
 		{
-			Assert.AreEqual(THRESHOLD, Side(0).Query(null, DollMasteryHud.USS_CELL).ToList().Count);
-			Assert.AreEqual(THRESHOLD, Side(1).Query(null, DollMasteryHud.USS_CELL).ToList().Count);
+			Assert.AreEqual(CELL_COUNT, Side(0).Query(null, DollMasteryHud.USS_CELL).ToList().Count);
+			Assert.AreEqual(CELL_COUNT, Side(1).Query(null, DollMasteryHud.USS_CELL).ToList().Count);
 			Assert.IsFalse(Side(0).ClassListContains(DollMasteryHud.USS_SIDE_MIRRORED));
 			Assert.IsTrue(Side(1).ClassListContains(DollMasteryHud.USS_SIDE_MIRRORED));
 		}
@@ -62,7 +62,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void Only_the_last_empty_cell_is_marked_next()
 		{
-			mastery.AddShard(0, THRESHOLD - 2);
+			mastery.AddShard(0, CELL_COUNT - 2);
 			Refresh();
 			Assert.AreEqual(0, NextCount(0));
 			mastery.AddShard(0, 1);
@@ -76,7 +76,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void Settled_cells_return_to_their_resting_shape()
 		{
-			mastery.AddShard(0, THRESHOLD);
+			mastery.AddShard(0, CELL_COUNT);
 			mastery.AddShard(1, 4);
 			Refresh();
 			mastery.Confirm(0);
@@ -92,8 +92,8 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void Full_track_is_ready_and_confirming_dims_the_other()
 		{
-			mastery.AddShard(0, THRESHOLD);
-			mastery.AddShard(1, THRESHOLD);
+			mastery.AddShard(0, CELL_COUNT);
+			mastery.AddShard(1, CELL_COUNT);
 			Refresh();
 			Assert.IsTrue(Side(0).ClassListContains(DollMasteryHud.USS_SIDE_READY));
 			Assert.IsTrue(Side(1).ClassListContains(DollMasteryHud.USS_SIDE_READY));
@@ -107,7 +107,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void New_run_starts_empty()
 		{
-			mastery.AddShard(0, THRESHOLD);
+			mastery.AddShard(0, CELL_COUNT);
 			Refresh();
 			hud.ResetShown();
 			mastery = new DollMastery(data.Thresholds());

@@ -100,6 +100,9 @@ namespace WitchMendokusai
 		[field: SerializeField, Range(0f, 1f), Tooltip("공개 뒤 희귀 이상 오라 밝기")] public float IdleAuraAlpha { get; private set; } = 0.5f;
 		[field: SerializeField, Min(0.1f), Tooltip("영웅 오라 숨쉬기 주기")] public float IdleAuraPeriod { get; private set; } = 1.2f;
 
+		[field: Header("Reward Window")]
+		[field: SerializeField, Tooltip("장비 고르기와 상자 보상 창의 크기와 떨림")] public RewardRevealMotion RewardMotion { get; private set; } = new();
+
 		[field: Header("Sound")]
 		[field: SerializeField] public UiSfxEvent TickSfx { get; private set; } = UiSfxEvent.FocusMove;
 		[field: SerializeField] public UiSfxEvent WhooshSfx { get; private set; } = UiSfxEvent.WindowOpen;

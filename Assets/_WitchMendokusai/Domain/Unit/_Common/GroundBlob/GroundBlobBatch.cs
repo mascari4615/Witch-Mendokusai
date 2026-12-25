@@ -31,7 +31,7 @@ namespace WitchMendokusai
 
 			public override bool Equals(object other) => other is Key key && Equals(key);
 
-			public override int GetHashCode() => HashCode.Combine(Material, Texture, SortingLayer, SortingOrder, Layer);
+			public override int GetHashCode() => (Material, Texture, SortingLayer, SortingOrder, Layer).GetHashCode();
 		}
 
 		private static readonly int MAIN_TEX_ID = Shader.PropertyToID("_MainTex");

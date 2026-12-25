@@ -13,7 +13,6 @@ namespace WitchMendokusai
 		private const string USS_LONG = "wm-shop-cell--long";
 		private const float PICTURE_SIZE = 64f;
 		// 이보다 크면 가진 수와 담은 수가 한 줄에서 겹침
-		private const int LONG_AMOUNT = 999;
 
 		private readonly VisualElement coin;
 		private readonly Label priceLabel;
@@ -46,7 +45,7 @@ namespace WitchMendokusai
 			EnableInClassList(USS_SELL, offer.IsSell);
 			EnableInClassList(USS_DIMMED, offer.IsDimmed);
 			EnableInClassList(USS_SHORT, offer.IsShort);
-			EnableInClassList(USS_LONG, offer.IsSell && offer.Goods.OwnedAmount > LONG_AMOUNT);
+			EnableInClassList(USS_LONG, offer.IsSell && offer.Goods.OwnedAmount > MenuWindowSettings.Load().LongAmount);
 
 			coin.style.display = offer.IsFree ? DisplayStyle.None : DisplayStyle.Flex;
 			priceLabel.text = offer.IsFree ? "무료" : offer.Price.ToString("N0");

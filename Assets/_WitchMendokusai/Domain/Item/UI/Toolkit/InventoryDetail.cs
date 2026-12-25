@@ -7,7 +7,6 @@ namespace WitchMendokusai
 	public class InventoryDetail : VisualElement
 	{
 		private const string USS_HIDDEN = "wm-menu-detail--hidden";
-		private const float PICTURE_SCALE = 9f;
 		private const float PICTURE_MAX_SIZE = 300f;
 
 		private readonly VisualElement picture;
@@ -45,7 +44,7 @@ namespace WitchMendokusai
 			// 0 은 팔 수 없는 물건
 			priceLabel.text = item != null && item.SalePrice > 0 ? FactOf("판매가", item.SalePrice) : string.Empty;
 			if (item != null)
-				MenuItemGrid.SetPicture(picture, item.Sprite, PICTURE_SCALE, PICTURE_MAX_SIZE);
+				MenuItemGrid.SetPicture(picture, item.Sprite, MenuWindowSettings.Load().BagDetailPictureScale, PICTURE_MAX_SIZE);
 			else
 				picture.style.backgroundImage = StyleKeyword.None;
 		}

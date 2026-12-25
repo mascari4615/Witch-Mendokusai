@@ -10,8 +10,6 @@ namespace WitchMendokusai
 	{
 		public const string USS_CLASS = "wm-td-overlay";
 
-		private const float OVERLAP_TOLERANCE = 4f;
-		private const float ACROSS_WEIGHT = 2f;
 		private const long FOCUS_DELAY_MS = 50;
 
 		/// <summary>닫힌 채로 만듦. 뒤를 못 누르게 화면을 다 덮음</summary>
@@ -56,7 +54,8 @@ namespace WitchMendokusai
 					.Where(element => element.focusable && element.enabledInHierarchy
 						&& element.resolvedStyle.display != DisplayStyle.None && element.worldBound.width > 0f)
 					.ToList();
-				VisualElement next = WMFocusNavigation.FindNext(evt.target as VisualElement, targets, evt.direction, OVERLAP_TOLERANCE, ACROSS_WEIGHT);
+				MenuWindowSettings settings = MenuWindowSettings.Load();
+				VisualElement next = WMFocusNavigation.FindNext(evt.target as VisualElement, targets, evt.direction, settings.OverlayNavOverlapTolerance, settings.OverlayNavAcrossWeight);
 				if (next != null)
 					WMFocusNavigation.MoveFocus(next);
 			});

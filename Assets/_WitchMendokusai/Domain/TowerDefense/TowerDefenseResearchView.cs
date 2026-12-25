@@ -240,9 +240,7 @@ namespace WitchMendokusai
 
 		private const int PRICE_ICON = 22;
 		private const int WALLET_ICON = 18;
-		// 설명 판. 폭은 USS 와 같음, 높이는 첫 배치 전에만 쓰는 어림값
-		private const float DETAIL_WIDTH = 250f;
-		private const float DETAIL_HEIGHT = 120f;
+		// 설명 판의 자리
 		private const float DETAIL_EDGE = 16f;
 		private const float DETAIL_TOP = 110f;
 		private const float DETAIL_BOTTOM = 64f;
@@ -282,7 +280,7 @@ namespace WitchMendokusai
 				return;
 
 			Rect area = canvas.contentRect;
-			Vector2 size = new(Mathf.Max(detail.layout.width, DETAIL_WIDTH), Mathf.Max(detail.layout.height, DETAIL_HEIGHT));
+			Vector2 size = Vector2.Max(detail.layout.size, MenuWindowSettings.Load().ResearchDetailSize);
 			float left = position.x < 0f ? DETAIL_EDGE : area.width - DETAIL_EDGE - size.x;
 
 			// 화면이 좁으면 옆 갈래 끝이 이 자리까지 나옴

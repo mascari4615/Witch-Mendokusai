@@ -12,7 +12,6 @@ namespace WitchMendokusai
 	{
 		public const string WINDOW_ID = "Inventory";
 		private const long WALLET_INTERVAL_MS = 200;
-		private const float PICTURE_SCALE = 4f;
 		private const float PICTURE_MAX_SIZE = 128f;
 		private const float HOTBAR_PICTURE_SIZE = 44f;
 
@@ -73,7 +72,7 @@ namespace WitchMendokusai
 			detail = new InventoryDetail();
 			window.Stage.Add(detail);
 
-			grid = AddGrid(scroll, inventory, PICTURE_SCALE, PICTURE_MAX_SIZE);
+			grid = AddGrid(scroll, inventory, MenuWindowSettings.Load().BagPictureScale, PICTURE_MAX_SIZE);
 			grid.AddToClassList("wm-menu-bag__grid");
 			if (KeybindRegistry.IsEnabledInThisBuild(InputEventType.HotbarSlot1))
 				BuildHotbar();
@@ -121,7 +120,7 @@ namespace WitchMendokusai
 		{
 			VisualElement row = MenuWindow.Part(window.Stage, "wm-menu-bag__hotbar");
 			MenuWindow.Text(row, "wm-menu-bag__hotbar-label").text = "핫바";
-			hotbarGrid = AddGrid(row, soManager.Hotbar, PICTURE_SCALE, HOTBAR_PICTURE_SIZE);
+			hotbarGrid = AddGrid(row, soManager.Hotbar, MenuWindowSettings.Load().BagPictureScale, HOTBAR_PICTURE_SIZE);
 		}
 
 		// 가리킨 칸이 곧 고른 칸. 포커스가 집은 그림을 칸 가운데로 옮기므로 다시 포인터 자리로

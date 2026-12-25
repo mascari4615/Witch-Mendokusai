@@ -38,8 +38,11 @@ namespace WitchMendokusai.EditorTools
 		public override uint GetVersion() => 3;
 
 		[InitializeOnLoadMethod]
-		private static void RegisterFaceVersion()
-			=> AssetDatabase.RegisterCustomDependency(FACE_VERSION_DEPENDENCY, Hash128.Compute(AvatarFaceNormals.VERSION));
+		internal static void RegisterFaceVersion()
+		{
+			AvatarFaceRegionSettings region = AvatarFaceRegionSettings.instance;
+			AssetDatabase.RegisterCustomDependency(FACE_VERSION_DEPENDENCY, Hash128.Compute($"{AvatarFaceNormals.VERSION} {region.CenterUp:R} {region.HalfHeight:R} {region.HalfWidth:R}"));
+		}
 
 		private void OnPostprocessModel(GameObject root)
 		{

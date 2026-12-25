@@ -16,7 +16,6 @@ namespace WitchMendokusai
 		private const string USS_FOE = "wm-entrance-foe";
 		private const float PICTURE_SIZE = 60f;
 		private const float SECONDS_PER_MINUTE = 60f;
-		private const float DRAG_THRESHOLD = 6f;
 		private const float EDGE_TOLERANCE = 1f;
 		private const int NO_POINTER = -1;
 
@@ -115,7 +114,7 @@ namespace WitchMendokusai
 			float delta = evt.position.x - dragX;
 			if (scroll.HasPointerCapture(evt.pointerId) == false)
 			{
-				if (Mathf.Abs(delta) < DRAG_THRESHOLD)
+				if (Mathf.Abs(delta) < MenuWindowSettings.Load().FoeDragPixels)
 					return;
 				scroll.CapturePointer(evt.pointerId);
 			}

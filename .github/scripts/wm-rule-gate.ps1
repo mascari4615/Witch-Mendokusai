@@ -193,7 +193,7 @@ $rules = @(
             if ($line -notmatch '\.text\s*=\s*"([^"]*)"') { return $false }
             $text = $Matches[1]
             if ($text -match '\(') { return $true }
-            return ($text -match '(등급|구역|조각|보유 \+|축|코어|다음 조각|지금은|판 전체)')
+            return ($text -match '(등급|구역|조각|보유 \+|(?<!단)축|코어|다음 조각|지금은|판 전체)')
         }
     }
 )

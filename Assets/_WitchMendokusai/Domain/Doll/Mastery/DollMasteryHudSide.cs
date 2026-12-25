@@ -11,12 +11,7 @@ namespace WitchMendokusai
 		private const float SETTLED_SECONDS = 5f;
 		private const float NEVER = float.PositiveInfinity;
 		private const float HOT_WHITE = 0.78f;
-		private const float NEIGHBOR_DELAY = 0.028f;
-		private const float GATHERED_HEIGHT = 0.45f;
 		private const float FIRST_GLINT_SECONDS = 0.8f;
-		private const float GLINT_SPEED = 14.5f;
-		private const float READY_ICON_SCALE = 1.35f;
-		private const float ICON_SHADE_SCALE = 1.12f;
 
 		public readonly VisualElement Root = MakePart(DollMasteryHud.USS_SIDE);
 		public readonly VisualElement Icon = MakePart(DollMasteryHud.USS_ICON);
@@ -114,13 +109,13 @@ namespace WitchMendokusai
 				(float height, float heat) = CellLook(i, filled, now);
 				if (gather > 0f)
 				{
-					height = Mathf.Lerp(height, GATHERED_HEIGHT, gather);
+					height = Mathf.Lerp(height, motion.GatheredHeight, gather);
 					heat = Mathf.Lerp(heat, 1f, gather);
 				}
 				else if (isReady)
 				{
 					float cellAge = burstAge - motion.BurstCellGapSeconds * (cells.Count - 1 - i);
-					height = cellAge >= 0f ? 1f + Spring(cellAge, motion.BurstStretch, 15f, 7f) : GATHERED_HEIGHT;
+					height = cellAge >= 0f ? 1f + Spring(cellAge, motion.BurstStretch, 15f, 7f) : motion.GatheredHeight;
 					heat = Mathf.Max(cellAge >= 0f ? Decay(cellAge, 3.2f) : 1f, Glint(i, readyAge));
 				}
 				height += Spring(winAge, motion.WinStretch, 15f, 8f);
@@ -144,7 +139,7 @@ namespace WitchMendokusai
 			float heat = Decay(age, 7f);
 			for (int i = index + 1; i < filled; i++)
 			{
-				float waveAge = now - fillTimes[i] - NEIGHBOR_DELAY * (i - index);
+				float waveAge = now - fillTimes[i] - motion.NeighborDelaySeconds * (i - index);
 				float strength = Mathf.Exp(-(i - index) * 0.35f);
 				height += Spring(waveAge, motion.NeighborStretch * strength, 17f, 10f);
 				heat = Mathf.Max(heat, 0.45f * strength * Decay(waveAge, 9f));
@@ -157,7 +152,7 @@ namespace WitchMendokusai
 		{
 			if (readyAge < FIRST_GLINT_SECONDS)
 				return 0f;
-			float position = Mathf.Repeat(readyAge - FIRST_GLINT_SECONDS, motion.GlintGapSeconds) * GLINT_SPEED - 1f;
+			float position = Mathf.Repeat(readyAge - FIRST_GLINT_SECONDS, motion.GlintGapSeconds) * motion.GlintSpeed - 1f;
 			return 0.85f * Mathf.Exp(-(position - index) * (position - index) * 0.9f);
 		}
 
@@ -174,12 +169,12 @@ namespace WitchMendokusai
 			if (readyAge >= 0f)
 			{
 				float burst = Mathf.Clamp01(burstAge / 0.7f);
-				scale = Mathf.Lerp(1f, READY_ICON_SCALE, Mathf.Clamp01(readyAge / 0.2f)) + Spring(burstAge, 0.65f, 12f, 6f);
+				scale = Mathf.Lerp(1f, motion.ReadyIconScale, Mathf.Clamp01(readyAge / 0.2f)) + Spring(burstAge, 0.65f, 12f, 6f);
 				degrees = 45f * (1f - Mathf.Pow(1f - burst, 3f)) + readyAge * motion.ReadyIconSpin;
 			}
 			scale += Spring(winAge, 0.45f, 13f, 7f);
 			Icon.style.scale = new Scale(new Vector3(scale, scale, 1f));
-			iconShade.style.scale = new Scale(new Vector3(scale * ICON_SHADE_SCALE, scale * ICON_SHADE_SCALE, 1f));
+			iconShade.style.scale = new Scale(new Vector3(scale * motion.IconShadeScale, scale * motion.IconShadeScale, 1f));
 			Icon.style.rotate = UIFxTween.Degrees(degrees);
 			iconShade.style.rotate = UIFxTween.Degrees(degrees);
 		}

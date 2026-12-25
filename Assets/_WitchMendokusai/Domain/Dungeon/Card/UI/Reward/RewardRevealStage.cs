@@ -9,15 +9,11 @@ namespace WitchMendokusai
 	{
 		private const string ROOT = "wm-reveal";
 		private const float ENTER_OVERSHOOT = 1.7f;
-		private const float CHARGE_SCALE = 0.14f;
 		private const float TREMBLE_PIXELS = 7f;
-		private const float TREMBLE_SPEED = 62f;
-		// 멈춤 동안 움츠린 크기와 어두워짐
-		private const float HOLD_SCALE = 0.93f;
+		// 멈춤 동안 어두워짐
 		private const float VEIL_OPACITY = 0.55f;
 		private const float GLOW_OPACITY = 0.75f;
 		private const float SOURCE_OUT_SECONDS = 0.28f;
-		private const float SOURCE_OUT_SCALE = 1.25f;
 		private const float LID_RISE_PERCENT = -55f;
 		private const float RING_SECONDS = 0.42f;
 		private const float RING_FROM = 0.25f;
@@ -33,6 +29,7 @@ namespace WitchMendokusai
 		private readonly VisualElement lidImage;
 		private readonly VisualElement ring;
 		private readonly VisualElement flash;
+		private RewardRevealMotion motion;
 
 		public RewardSparkLayer Sparks { get; }
 
@@ -56,8 +53,9 @@ namespace WitchMendokusai
 			Hide();
 		}
 
-		public void Prepare(Color tint, Sprite sourceSprite)
+		public void Prepare(Color tint, Sprite sourceSprite, RewardRevealMotion motion)
 		{
+			this.motion = motion;
 			bool hasSprite = sourceSprite != null;
 			EnableInClassList($"{ROOT}--gem", hasSprite == false);
 			StyleBackground image = hasSprite ? new StyleBackground(sourceSprite) : new StyleBackground(StyleKeyword.None);
@@ -91,12 +89,12 @@ namespace WitchMendokusai
 			float sourceOut = Mathf.Clamp01(sinceBurst / SOURCE_OUT_SECONDS);
 
 			float enter = UIFxTween.OutBack(Mathf.Clamp01(time / enterSeconds), ENTER_OVERSHOOT);
-			float scale = isBurst ? Mathf.Lerp(1f + CHARGE_SCALE, SOURCE_OUT_SCALE, UIFxTween.OutCubic(sourceOut))
-				: isHeld ? HOLD_SCALE
-				: enter * (1f + CHARGE_SCALE * charge);
+			float scale = isBurst ? Mathf.Lerp(1f + motion.ChargeScale, motion.SourceOutScale, UIFxTween.OutCubic(sourceOut))
+				: isHeld ? motion.HoldScale
+				: enter * (1f + motion.ChargeScale * charge);
 			float tremble = isHeld ? 0f : charge * TREMBLE_PIXELS;
 			source.style.scale = new Scale(new Vector3(scale, scale, 1f));
-			source.style.translate = new Translate(Mathf.Sin(time * TREMBLE_SPEED) * tremble, Mathf.Cos(time * TREMBLE_SPEED * 1.3f) * tremble * 0.5f);
+			source.style.translate = new Translate(Mathf.Sin(time * motion.TrembleSpeed) * tremble, Mathf.Cos(time * motion.TrembleSpeed * 1.3f) * tremble * 0.5f);
 			source.style.opacity = isBurst ? 1f - sourceOut * sourceOut : Mathf.Clamp01(time / enterSeconds);
 
 			float open = isBurst ? UIFxTween.OutCubic(sourceOut) : 0f;

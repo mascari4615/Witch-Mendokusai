@@ -9,12 +9,10 @@ namespace WitchMendokusai
 	public sealed class RewardReveal
 	{
 		private const string BACK_CLASS = "wm-reward__back";
-		private const float FLY_START_SCALE = 0.4f;
 		private const float FLY_TILT = 16f;
 		private const float FLY_ARC = 60f;
 		private const float FLY_OVERSHOOT = 1.2f;
 		private const float SHAKE_SECONDS = 0.3f;
-		private const float SHAKE_SPEED = 74f;
 		private const float HELD_SWELL = 0.07f;
 		private const float HELD_TREMBLE = 3f;
 		private const float PUNCH_SECONDS = 0.2f;
@@ -23,8 +21,6 @@ namespace WitchMendokusai
 		private const float PUNCH_EPIC = 0.14f;
 		// 카드 한 장이 드러날 때의 불꽃. 터질 때 불꽃 수 대비
 		private const float CARD_SPARK_RATIO = 0.4f;
-		// 배치가 이 시간 안에 안 잡히면 연출을 버리고 카드를 보임. 상자 자동 닫기가 공개 끝을 기다리므로 끝나지 않으면 안 됨
-		private const float LAYOUT_TIMEOUT_SECONDS = 1f;
 
 		private readonly struct Cue
 		{
@@ -94,7 +90,7 @@ namespace WitchMendokusai
 			beats = new RewardRevealBeats(timing, tiers, AddBacks());
 			foreach (VisualElement slot in slots)
 				slot.style.opacity = 0f;
-			stage.Prepare(skin.TierColor(beats.Best), sourceSprite);
+			stage.Prepare(skin.TierColor(beats.Best), sourceSprite, skin.RewardMotion);
 			BuildCues();
 
 			elapsed = 0f;
@@ -231,7 +227,7 @@ namespace WitchMendokusai
 			{
 				if (TryPlace())
 					Pose();
-				else if (Time.unscaledTime - startedAt > LAYOUT_TIMEOUT_SECONDS)
+				else if (Time.unscaledTime - startedAt > skin.RewardMotion.LayoutTimeoutSeconds)
 				{
 					Debug.LogError("보상 카드 배치가 잡히지 않아 공개 연출을 건너뜀");
 					Finish();
@@ -271,7 +267,7 @@ namespace WitchMendokusai
 			float shake = ShakeAt(beats.BurstAt, RewardRevealTiming.ByTier(timing.Shake, beats.Best));
 			if (beats.HeldIndex >= 0)
 				shake += ShakeAt(beats.RevealAt(beats.HeldIndex), RewardRevealTiming.ByTier(timing.Shake, CardRevealTier.Epic));
-			shaken.style.translate = new Translate(Mathf.Sin(elapsed * SHAKE_SPEED) * shake, Mathf.Cos(elapsed * SHAKE_SPEED * 1.2f) * shake);
+			shaken.style.translate = new Translate(Mathf.Sin(elapsed * skin.RewardMotion.ShakeSpeed) * shake, Mathf.Cos(elapsed * skin.RewardMotion.ShakeSpeed * 1.2f) * shake);
 			for (int i = 0; i < slots.Count; i++)
 				PoseCard(i);
 		}
@@ -289,13 +285,13 @@ namespace WitchMendokusai
 			float remain = 1f - UIFxTween.OutCubic(fly);
 			Vector2 move = offsets[index] * remain;
 			move.y -= Mathf.Sin(fly * Mathf.PI) * FLY_ARC;
-			float scale = Mathf.LerpUnclamped(FLY_START_SCALE, 1f, UIFxTween.OutBack(fly, FLY_OVERSHOOT));
+			float scale = Mathf.LerpUnclamped(skin.RewardMotion.FlyStartScale, 1f, UIFxTween.OutBack(fly, FLY_OVERSHOOT));
 
 			if (index == beats.HeldIndex && elapsed >= beats.HeldAt && elapsed < beats.FlipAt(index))
 			{
 				float held = Mathf.InverseLerp(beats.HeldAt, beats.FlipAt(index), elapsed);
 				scale *= 1f + HELD_SWELL * held;
-				move.x += Mathf.Sin(elapsed * SHAKE_SPEED) * HELD_TREMBLE * held;
+				move.x += Mathf.Sin(elapsed * skin.RewardMotion.ShakeSpeed) * HELD_TREMBLE * held;
 			}
 
 			float sinceReveal = elapsed - beats.RevealAt(index);
