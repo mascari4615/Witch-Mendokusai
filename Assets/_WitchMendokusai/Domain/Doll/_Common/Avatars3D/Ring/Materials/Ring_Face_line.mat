@@ -26,6 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientStrength: 0.13
+    - _CoverDistance: 0
     - _LightBound: 1
     - _LightStrength: 0.66
     - _LineSoft: 0.8
@@ -46,6 +47,6 @@ Material:
     - _WM_AvatarFade: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _ShadowColor: {r: 0.84, g: 0.82, b: 0.9, a: 1}
+    - _ShadowColor: {r: 0.8399999, g: 0.82, b: 0.9, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

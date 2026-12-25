@@ -13,6 +13,9 @@ namespace WitchMendokusai.Tests
 		private const string FOLDER = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/Ring/";
 		private const string PREFAB_PATH = FOLDER + "RingChibiRig.prefab";
 
+		private static readonly string[] POSES = { "happy", "joy", "sparkle", "smug", "surprised", "determined", "angry", "hurt", "sad", "sweat", "sleepy" };
+		private static readonly string[] SYMBOLS = { "sparkle", "angry", "sweat", "sleepy" };
+
 		private static GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
 
 		private static List<SkinnedMeshRenderer> Parts(GameObject root) => root.GetComponent<AvatarFaceShapeDriver>().Parts.ToList();
@@ -32,8 +35,8 @@ namespace WitchMendokusai.Tests
 		public void Every_part_sits_under_the_head_bone_hidden_with_its_layer_material_before_the_tear()
 		{
 			List<SkinnedMeshRenderer> parts = Parts(Prefab());
-			// 눈 둘 x (흰자, 홍채, 동공, 하이라이트, 윗눈꺼풀, 마스크, 선) + 입 + 눈썹 둘 + 주름 둘
-			Assert.That(parts.Count, Is.EqualTo(19));
+			// 눈 둘 x (흰자, 홍채, 동공, 하이라이트, 윗눈꺼풀, 마스크, 선) + 입 + 눈썹 둘 + 주름 둘 + 기호 넷
+			Assert.That(parts.Count, Is.EqualTo(23));
 			foreach (SkinnedMeshRenderer part in parts)
 			{
 				Assert.That(part.transform.parent.parent.name, Is.EqualTo("Head"), part.name);
@@ -41,7 +44,7 @@ namespace WitchMendokusai.Tests
 				string layer = AvatarShapeFaceSetup.LayerOf(part.name);
 				Assert.That(part.sharedMaterial, Is.SameAs(AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(FOLDER, "ring", layer))), part.name);
 				Assert.That(part.sharedMaterial.shader.name, Is.EqualTo(layer == "mask" ? "WM/Face Stencil Mask" : "WM/Avatar Face Part"), part.name);
-				Assert.That(part.sharedMaterial.renderQueue, Is.InRange(2501, 2510), part.name + " 은 불투명 뒤, 효과 앞");
+				Assert.That(part.sharedMaterial.renderQueue, Is.InRange(2501, 2511), part.name + " 은 불투명 뒤, 효과 앞");
 				Assert.That(part.sharedMesh.colors32.Length, Is.EqualTo(part.sharedMesh.vertexCount), part.name + " 정점 색");
 			}
 			int Queue(string layer) => AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(FOLDER, "ring", layer)).renderQueue;
@@ -65,7 +68,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void The_shapes_the_driver_writes_are_on_the_parts_that_need_them_and_move_them()
 		{
-			string[] poses = { "determined", "sad", "surprised" };
+			string[] poses = POSES;
 			foreach (SkinnedMeshRenderer part in Parts(Prefab()))
 			{
 				string layer = AvatarShapeFaceSetup.LayerOf(part.name);
@@ -84,13 +87,13 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Ring_shows_all_twelve_expressions_the_three_it_has_and_the_base_face_for_the_rest()
+		public void Ring_shows_all_twelve_expressions_each_with_its_own_shape()
 		{
 			GameObject instance = Object.Instantiate(Prefab());
 			try
 			{
 				AvatarFaceShapeDriver driver = instance.GetComponent<AvatarFaceShapeDriver>();
-				string[] poses = { "determined", "sad", "surprised" };
+				string[] poses = POSES;
 				foreach (AvatarExpression expression in (AvatarExpression[])System.Enum.GetValues(typeof(AvatarExpression)))
 				{
 					string own = AvatarFaceShapeDriver.DefaultShapeName(expression);
@@ -109,6 +112,29 @@ namespace WitchMendokusai.Tests
 			finally
 			{
 				Object.DestroyImmediate(instance);
+			}
+		}
+
+		// 프리팹을 다시 만들면 비기 쉬운 값. 비면 깜빡일 때 감은 선이 찢어짐
+		[Test]
+		public void The_expressions_with_shut_eyes_do_not_blink()
+		{
+			SerializedProperty closed = new SerializedObject(Prefab().GetComponent<AvatarFaceShapeDriver>()).FindProperty("closedEyeExpressions");
+			List<AvatarExpression> listed = Enumerable.Range(0, closed.arraySize).Select(index => (AvatarExpression)closed.GetArrayElementAtIndex(index).intValue).ToList();
+			Assert.That(listed, Is.EquivalentTo(new[] { AvatarExpression.Happy, AvatarExpression.Joy, AvatarExpression.Hurt, AvatarExpression.Sparkle }));
+		}
+
+		[Test]
+		public void The_symbols_are_folded_to_a_point_until_their_expression_and_grow_with_it()
+		{
+			List<SkinnedMeshRenderer> parts = Parts(Prefab());
+			foreach (string key in SYMBOLS)
+			{
+				SkinnedMeshRenderer part = parts.Single(candidate => candidate.name == "symbol_" + key);
+				Assert.That(AvatarShapeFaceSetup.LayerOf(part.name), Is.EqualTo("symbol"), part.name);
+				Assert.That(LargestMove(part.sharedMesh, key), Is.GreaterThan(0.005f), part.name + " 은 표정에서 커짐 (미터, 도형 크기)");
+				for (int index = 0; index < part.sharedMesh.blendShapeCount; index++)
+					Assert.That(part.sharedMesh.GetBlendShapeName(index), Is.EqualTo(key), part.name + " 키는 자기 표정 하나");
 			}
 		}
 
@@ -141,6 +167,9 @@ namespace WitchMendokusai.Tests
 					Matrix4x4 local = Matrix4x4.TRS(part.transform.parent.localPosition, part.transform.parent.localRotation, part.transform.parent.localScale);
 					for (int i = 0; i < 16; i++)
 						Assert.That(local[i], Is.EqualTo(bindPose[i]).Within(1e-3f * Mathf.Max(1f, Mathf.Abs(bindPose[i]))), part.name + " 행렬 " + i);
+					// 기호는 머리 앞이나 옆에 떠 있는 설계. 몸에 얹힌 부품만 거리를 잼
+					if (AvatarShapeFaceSetup.LayerOf(part.name) == "symbol")
+						continue;
 					Vector3 center = part.sharedMesh.bounds.center;
 					Assert.That(bodyVertices.Min(vertex => Vector3.Distance(vertex, center)), Is.LessThan(tolerance), part.name);
 

@@ -26,6 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Milk: 0.55
+    - _WM_AvatarFade: 0
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
