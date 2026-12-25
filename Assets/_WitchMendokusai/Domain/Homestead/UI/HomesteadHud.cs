@@ -9,6 +9,8 @@ namespace WitchMendokusai
 	public sealed class HomesteadHud : MonoBehaviour
 	{
 		private const string BLOCK = "wm-hs-hud";
+		/// <summary>기본 글 여백을 지움. 요소마다의 여백이 이기도록 타입 규칙 대신 클래스로</summary>
+		public const string LABEL_CLASS = "wm-hs-label";
 
 		[SerializeField] private int feedLimit = 6;
 		[SerializeField] private int feedMilliseconds = 2600;
@@ -18,6 +20,7 @@ namespace WitchMendokusai
 		[SerializeField] private int digestMilliseconds = 9000;
 
 		private HomesteadManager manager;
+		private GameModeManager gameModeManager;
 		private VisualElement root;
 		private VisualElement feed;
 		private VisualElement notices;
@@ -51,15 +54,18 @@ namespace WitchMendokusai
 			firstFinds = new HomesteadFirstFinds(Sim);
 			root = new VisualElement { name = "HomesteadHud", pickingMode = PickingMode.Ignore };
 			root.AddToClassList(BLOCK);
-			// 상점 값 (--wm-shop-*) 을 건설 막대가 씀. 생활 USS 가 뒤에 와서 같은 칸을 덮음
-			root.styleSheets.Add(Art.ShopStyleSheet);
 			root.styleSheets.Add(Art.StyleSheet);
 			uiRoot.ModeHudLayer.Add(root);
+			if (GameModeManager.TryGetExistingInstance(out gameModeManager))
+			{
+				gameModeManager.OnModeChanged += OnGameModeChanged;
+				OnGameModeChanged(gameModeManager.CurrentMode);
+			}
 
 			feed = Make("feed", root);
 			notices = Make("notices", root);
 			digest = Make("digest", root);
-			goal = Make("goal", root);
+			goal = MakeCard("goal", root);
 			BuildDecorate();
 			ShowGoal(false);
 			BuildDuel();
@@ -76,8 +82,17 @@ namespace WitchMendokusai
 			Sim.FirstExperienceReached += OnFirstExperience;
 		}
 
+		// 개척, 증강 디펜스, 투기장은 마을 위에서 열려도 자기 HUD 만 보임. 같은 층이라 BaseGameUIVeil 이 못 가림
+		private void OnGameModeChanged(GameMode mode)
+		{
+			bool isOtherGame = mode is GameMode.TowerDefense or GameMode.AugmentDefense or GameMode.Arena;
+			root.style.display = isOtherGame ? DisplayStyle.None : DisplayStyle.Flex;
+		}
+
 		private void OnDestroy()
 		{
+			if (gameModeManager != null)
+				gameModeManager.OnModeChanged -= OnGameModeChanged;
 			baseHud.Restore();
 			root?.RemoveFromHierarchy();
 			if (manager == null || manager.Sim == null)
@@ -99,9 +114,17 @@ namespace WitchMendokusai
 			return made;
 		}
 
+		private static VisualElement MakeCard(string element, VisualElement parent)
+		{
+			VisualElement card = Make(element, parent);
+			card.AddToClassList(MenuWindow.TILE_CLASS);
+			return card;
+		}
+
 		private static Label MakeLabel(string element, VisualElement parent, string text = "")
 		{
 			Label label = new(text) { pickingMode = PickingMode.Ignore };
+			label.AddToClassList(LABEL_CLASS);
 			label.AddToClassList($"{BLOCK}__{element}");
 			parent.Add(label);
 			return label;
@@ -151,7 +174,7 @@ namespace WitchMendokusai
 				shownRows[gain.GoodsId] = (shown.Count, total, shown.Row);
 				return;
 			}
-			VisualElement row = Make("feed-row", feed);
+			VisualElement row = MakeCard("feed-row", feed);
 			row.EnableInClassList($"{BLOCK}__feed-row--new", gain.IsNew);
 			VisualElement icon = Make("feed-icon", row);
 			icon.style.backgroundImage = new StyleBackground(Art.IconOf(goods));
@@ -180,7 +203,7 @@ namespace WitchMendokusai
 		private HomesteadFirstFinds firstFinds;
 		private bool firstFindQueued;
 
-		private bool IsBusy => duel.ClassListContains($"{BLOCK}--none") == false || mine.ClassListContains($"{BLOCK}--none") == false;
+		private bool IsBusy => duelShown || mineShown;
 
 		private void QueueFirstFind()
 		{
@@ -203,7 +226,7 @@ namespace WitchMendokusai
 
 		public void Notice(string title, string text, Sprite icon)
 		{
-			VisualElement card = Make("notice", notices);
+			VisualElement card = MakeCard("notice", notices);
 			VisualElement image = Make("notice-icon", card);
 			image.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground(StyleKeyword.None);
 			VisualElement texts = Make("notice-texts", card);
@@ -263,7 +286,7 @@ namespace WitchMendokusai
 				RefreshDecorate();
 				return;
 			}
-			VisualElement card = Make("digest-card", digest);
+			VisualElement card = MakeCard("digest-card", digest);
 			MakeLabel("digest-title", card, "그동안 마을에서는");
 			foreach (string residentId in news.NewResidents)
 				AddNews(card, residentId, $"{Sim.Catalog.Get<ResidentDef>(residentId).Name}이 새로 왔습니다");
@@ -350,6 +373,7 @@ namespace WitchMendokusai
 		{
 			decorate = new Button(() => onDecorate?.Invoke()) { focusable = false, text = "꾸미기" };
 			decorate.ClearClassList();
+			decorate.AddToClassList(MenuWindow.TILE_CLASS);
 			decorate.AddToClassList($"{BLOCK}__decorate");
 			KeyHint.TouchOnly(decorate);
 			root.Add(decorate);
@@ -370,7 +394,7 @@ namespace WitchMendokusai
 
 		private void BuildDuel()
 		{
-			duel = Make("duel", root);
+			duel = MakeCard("duel", root);
 			duelHint = MakeLabel("duel-hint", duel);
 			VisualElement progress = Make("duel-progress", duel);
 			progressFill = Make("duel-progress-fill", progress);
@@ -383,10 +407,18 @@ namespace WitchMendokusai
 		public void ShowDuel(bool visible)
 		{
 			duelShown = visible;
-			duel.EnableInClassList($"{BLOCK}--none", visible == false);
+			duelHint.text = string.Empty;
+			RefreshCards();
 			RefreshDecorate();
 			if (visible == false)
 				QueueFirstFind();
+		}
+
+		// 내용 (SetDuel, SetCook, SetMine) 이 오기 전에는 빈 막대만 보이므로 판도 숨김
+		private void RefreshCards()
+		{
+			duel.EnableInClassList($"{BLOCK}--none", duelShown == false || string.IsNullOrEmpty(duelHint.text));
+			mine.EnableInClassList($"{BLOCK}--none", mineShown == false || string.IsNullOrEmpty(mineDepth.text));
 		}
 
 		public void SetDuel(FishingDuel state)
@@ -395,6 +427,7 @@ namespace WitchMendokusai
 			progressFill.parent.EnableInClassList($"{BLOCK}--none", inDuel == false);
 			tensionFill.parent.EnableInClassList($"{BLOCK}--none", inDuel == false);
 			duelHint.text = DuelHint(state);
+			RefreshCards();
 			duelHint.EnableInClassList($"{BLOCK}__duel-hint--bite", state.Phase == FishingPhase.Bite);
 			if (inDuel == false)
 				return;
@@ -419,6 +452,7 @@ namespace WitchMendokusai
 			duel.EnableInClassList($"{BLOCK}__duel--surge", false);
 			duelHint.EnableInClassList($"{BLOCK}__duel-hint--bite", finished == false && state.IsSweet);
 			duelHint.text = finished ? $"{dishName}: {resultLine}" : $"{dishName}: 바늘이 초록 칸일 때 누르면 하나 더";
+			RefreshCards();
 			sweetZone.style.left = Length.Percent(state.SweetFrom * 100f);
 			sweetZone.style.width = Length.Percent((state.SweetTo - state.SweetFrom) * 100f);
 			tensionFill.style.width = Length.Percent(state.Needle * 100f);
@@ -444,7 +478,7 @@ namespace WitchMendokusai
 
 		private void BuildMine()
 		{
-			mine = Make("mine", root);
+			mine = MakeCard("mine", root);
 			mineDepth = MakeLabel("mine-depth", mine);
 			VisualElement lantern = Make("mine-lantern", mine);
 			lanternFill = Make("mine-lantern-fill", lantern);
@@ -455,7 +489,8 @@ namespace WitchMendokusai
 		public void ShowMine(bool visible)
 		{
 			mineShown = visible;
-			mine.EnableInClassList($"{BLOCK}--none", visible == false);
+			mineDepth.text = string.Empty;
+			RefreshCards();
 			RefreshDecorate();
 			if (visible == false)
 				QueueFirstFind();
@@ -463,7 +498,8 @@ namespace WitchMendokusai
 
 		public void SetMine(MineRun run)
 		{
-			mineDepth.text = $"{run.Depth}층  {run.Band.Name}";
+			mineDepth.text = $"{run.Depth}층 {run.Band.Name}";
+			RefreshCards();
 			lanternFill.style.width = Length.Percent(run.Lantern * 100f / run.LanternMax);
 			lanternText.text = $"등불 {run.Lantern}";
 			mineHint.text = run.Lantern == 0 ? "등불이 다했습니다. 승강기로" : run.PassageOpen ? "내리막이 열렸습니다" : "바위 아래 내리막이 숨어 있습니다";

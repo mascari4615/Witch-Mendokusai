@@ -16,36 +16,19 @@ namespace WitchMendokusai
 				Id = festival.Id,
 				Icon = Art.Icon(HomesteadSim.HALL),
 				Name = festival.Name,
-				Sub = isToday ? "오늘 축제" : canOpen ? "열 수 있음" : BlockText(festival),
+				State = StateText(festival, isToday),
 				IsDim = isLocked,
 				IsMarked = canOpen || (isToday && CheerableCount() > 0),
 				Detail = () => FestivalDetail(festival),
 			};
 		}
 
-		// 목록 한 줄. 열기를 막는 첫 이유 (조건, 기다림, 오늘 다른 축제, 준비물 순)
-		private string BlockText(FestivalDef festival)
+		private string StateText(FestivalDef festival, bool isToday)
 		{
-			foreach (FestivalNeed need in Sim.FestivalNeeds(festival))
-			{
-				if (need.IsMet == false)
-					return NeedText(need);
-			}
-			if (Sim.Day < Sim.FestivalReadyDay(festival.Id))
-				return $"{Sim.FestivalReadyDay(festival.Id) - Sim.Day}일 뒤 다시 열림";
-			if (Sim.TryGetFestivalToday(out FestivalDef _))
-				return "오늘은 다른 축제";
-			int full = 0;
-			int needed = 0;
-			for (int slot = 0; slot < festival.Slots.Count; slot++)
-			{
-				if (festival.Slots[slot].Optional)
-					continue;
-				needed++;
-				if (Sim.IsSlotFull(festival.Id, slot))
-					full++;
-			}
-			return $"준비 {full} / {needed}";
+			if (isToday)
+				return "오늘";
+			long wait = Sim.FestivalReadyDay(festival.Id) - Sim.Day;
+			return wait > 0 ? $"{wait}일 뒤" : string.Empty;
 		}
 
 		private int CheerableCount() => Catalog.Residents.FindAll(resident => Sim.CanCheer(resident.Id)).Count;
@@ -56,48 +39,51 @@ namespace WitchMendokusai
 			HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.HALL), Title = festival.Name, Note = festival.Note };
 			if (Sim.TryGetFestivalToday(out FestivalDef today) && today.Id == festival.Id)
 			{
-				detail.Lines.Add("오늘은 축제 날입니다. 회관 앞에 모인 주민에게 말을 걸어 축하 인사를 건네세요.");
-				detail.Lines.Add($"인사 한 번에 호감 +{festival.CheerPoints}. 남은 주민 {CheerableCount()}");
+				detail.Lines.Add($"회관 앞 주민에게 말을 걸면 호감 +{festival.CheerPoints}");
+				detail.Lines.Add($"남은 주민 {CheerableCount()}");
 				return detail;
 			}
-			detail.Lines.Add("여는 조건");
+			RewardDef reward = state.Times == 0 ? festival.FirstReward : festival.Reward;
+			detail.Lines.Add($"{(state.Times == 0 ? "첫 보상" : "보상")} {HomesteadText.Reward(reward, Catalog)}");
+			HomesteadResult canOpen = Sim.CanOpenFestival(festival.Id);
+			AddAction(detail, "축제 열기", canOpen, () => Sim.OpenFestival(festival.Id), UiSfxEvent.LevelUp, blockedText: BlockedText(festival, canOpen));
 			foreach (FestivalNeed need in Sim.FestivalNeeds(festival))
-				detail.Lines.Add($"  {(need.IsMet ? "다 됨" : "아직")}  {NeedText(need)}");
-			if (state.Times > 0 && Sim.Day < Sim.FestivalReadyDay(festival.Id))
-				detail.Lines.Add($"  다시 열기까지 {Sim.FestivalReadyDay(festival.Id) - Sim.Day}일");
-			detail.Lines.Add("준비물 (나눠 바쳐도 남습니다)");
+				detail.Costs.Add(new HomesteadCostLine { Icon = Art.Icon(NeedIcon(need.Kind)), Name = NeedName(need.Kind), Have = need.Now, Need = need.Need });
 			for (int slot = 0; slot < festival.Slots.Count; slot++)
 			{
 				FestivalSlotDef def = festival.Slots[slot];
-				string optional = def.Optional ? $" (선택, 채우면 온 주민 호감 +{festival.FeastPoints})" : string.Empty;
-				detail.Lines.Add($"  {def.Name} {Sim.Given(festival.Id, slot)} / {def.Amount}{optional}");
 				int captured = slot;
-				AddAction(detail, $"{def.Name} 바치기", Sim.CanOffer(festival.Id, slot), () => Sim.Offer(festival.Id, captured), UiSfxEvent.Purchase);
+				if (def.Optional)
+					detail.Lines.Add($"{def.Name}까지 채우면 온 주민 호감 +{festival.FeastPoints}");
+				AddAction(detail, $"{def.Name} 바치기 {Sim.Given(festival.Id, slot)} / {def.Amount}", Sim.CanOffer(festival.Id, slot), () => Sim.Offer(festival.Id, captured), UiSfxEvent.Purchase);
 			}
-			RewardDef reward = state.Times == 0 ? festival.FirstReward : festival.Reward;
-			detail.Lines.Add($"여는 보상: {HomesteadText.Reward(reward, Catalog)}{(state.Times == 0 ? " (처음)" : string.Empty)}");
-			AddAction(detail, "축제 열기", OpenCheck(festival), () => Sim.OpenFestival(festival.Id), UiSfxEvent.LevelUp);
 			return detail;
 		}
 
-		// 주민 부족 (NobodyThere) 과 꾸밈 부족 (Locked) 의 공용 글은 축제에 맞지 않아 아직으로. 자세한 것은 조건 줄이 보임
-		private HomesteadResult OpenCheck(FestivalDef festival)
+		// 규칙의 공용 사유는 축제에 맞지 않아 따로. 몇이 모자란지는 조건 칸의 붉은 수가 보임
+		private string BlockedText(FestivalDef festival, HomesteadResult can) => can.Failure switch
 		{
-			HomesteadResult result = Sim.CanOpenFestival(festival.Id);
-			return result.Failure == HomesteadFailure.Locked || result.Failure == HomesteadFailure.NobodyThere ? HomesteadResult.Fail(HomesteadFailure.NotReady) : result;
-		}
+			HomesteadFailure.TownHallTooLow => $"회관 {festival.TownHall}단 필요",
+			HomesteadFailure.NobodyThere => "주민 부족",
+			HomesteadFailure.Locked => "마을 꾸밈 부족",
+			HomesteadFailure.NotEnoughGoods => "바칠 것 부족",
+			HomesteadFailure.NotReady => $"{Sim.FestivalReadyDay(festival.Id) - Sim.Day}일 뒤",
+			HomesteadFailure.DailyLimit => "다른 축제 중",
+			_ => string.Empty,
+		};
 
-		private static string NeedText(FestivalNeed need)
+		private static string NeedName(FestivalNeedKind kind) => kind switch
 		{
-			switch (need.Kind)
-			{
-				case FestivalNeedKind.TownHall:
-					return $"회관 {need.Need}단 (지금 {need.Now}단)";
-				case FestivalNeedKind.Residents:
-					return $"온 주민 {need.Need}명 (지금 {need.Now}명)";
-				default:
-					return $"마을 꾸밈 {need.Need}개 (지금 {need.Now}개)";
-			}
-		}
+			FestivalNeedKind.TownHall => "회관 단계",
+			FestivalNeedKind.Residents => "온 주민",
+			_ => "마을 꾸밈",
+		};
+
+		private static string NeedIcon(FestivalNeedKind kind) => kind switch
+		{
+			FestivalNeedKind.TownHall => HomesteadSim.HALL,
+			FestivalNeedKind.Residents => "r_shop",
+			_ => "flowerbed",
+		};
 	}
 }

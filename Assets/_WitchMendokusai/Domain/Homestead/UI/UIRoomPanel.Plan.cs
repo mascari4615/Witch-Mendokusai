@@ -9,6 +9,8 @@ namespace WitchMendokusai
 	// UIRoomPanel.cs 의 Plan 조각. 같은 클래스의 partial. 상태(필드)는 원본 파일에. 방 평면. 가구 들기, 옮기기, 놓기, 되돌리기
 	public sealed partial class UIRoomPanel
 	{
+		private const float GRID_LINE_WIDTH = 2f;
+
 		// 방 비율 그대로 칸에 가득
 		private float PixelsPerMeter => plan.resolvedStyle.width / Sim.HouseTier.Width;
 
@@ -20,7 +22,33 @@ namespace WitchMendokusai
 			float scale = Mathf.Min(box.layout.width / Sim.HouseTier.Width, box.layout.height / Sim.HouseTier.Depth);
 			plan.style.width = Sim.HouseTier.Width * scale;
 			plan.style.height = Sim.HouseTier.Depth * scale;
+			planGrid.MarkDirtyRepaint();
 			plan.schedule.Execute(RebuildPieces);
+		}
+
+		// 방 가운데가 좌표의 0 이라 가운데에서 양쪽으로. 색은 USS 의 color
+		private void DrawGrid(MeshGenerationContext context)
+		{
+			float gap = gridStep * PixelsPerMeter;
+			Rect rect = planGrid.contentRect;
+			if (gap <= 0f || rect.width <= 0f)
+				return;
+			Vector2 center = new Vector2(Sim.HouseTier.Width, Sim.HouseTier.Depth) * PixelsPerMeter / 2f;
+			Painter2D painter = context.painter2D;
+			painter.strokeColor = planGrid.resolvedStyle.color;
+			painter.lineWidth = GRID_LINE_WIDTH;
+			painter.BeginPath();
+			for (float x = center.x % gap; x < rect.width; x += gap)
+			{
+				painter.MoveTo(new Vector2(x, 0f));
+				painter.LineTo(new Vector2(x, rect.height));
+			}
+			for (float y = center.y % gap; y < rect.height; y += gap)
+			{
+				painter.MoveTo(new Vector2(0f, y));
+				painter.LineTo(new Vector2(rect.width, y));
+			}
+			painter.Stroke();
 		}
 
 		private void RebuildPieces()
@@ -51,6 +79,8 @@ namespace WitchMendokusai
 				if (Sim.Catalog.Get<FurnitureDef>(piece.Id).Layer == FurnitureLayer.Rug)
 					pieceElements[piece.Uid].SendToBack();
 			}
+			// 격자는 바닥 바로 위, 깔개보다도 아래
+			planGrid.SendToBack();
 			heldElement?.BringToFront();
 			MarkPalette();
 		}
@@ -192,6 +222,8 @@ namespace WitchMendokusai
 
 		private void PickUpAll()
 		{
+			if (Sim.State.Placed.Count == 0)
+				return;
 			undo.Push(Snapshot());
 			Drop();
 			Sim.PickUpAll();
@@ -246,6 +278,8 @@ namespace WitchMendokusai
 				pieceUid = best.Uid;
 			else if (direction.x < 0f)
 				focus = Focus.Palette;
+			else if (direction.y < 0f)
+				focus = Focus.Buttons;
 			UiSfx.Play(UiSfxEvent.FocusMove);
 			MarkPalette();
 		}

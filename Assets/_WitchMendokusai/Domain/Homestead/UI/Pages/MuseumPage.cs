@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using WitchMendokusai.DomainSDK.Homestead;
 
 namespace WitchMendokusai
@@ -6,6 +7,7 @@ namespace WitchMendokusai
 	// 박물관. 관마다 받침대 격자, 마지막 탭은 유물 손질
 	public sealed class MuseumPage : HomesteadPage
 	{
+		private const string NOTHING_TO_DONATE = "기증할 것 없음";
 		private const string RESTORE_ID = "restore";
 		private const string FRAGMENT_ID = "fragments";
 
@@ -21,6 +23,7 @@ namespace WitchMendokusai
 		public override string Title => "박물관";
 		protected override string IconKey => HomesteadSim.MUSEUM;
 		public override IReadOnlyList<string> Tabs => tabs;
+		public override Sprite TabIcon(int tab) => tab < Catalog.Wings.Count ? Art.IconOf(Sim.ExhibitsOf(Catalog.Wings[tab])[0]) : Art.Icon("relic_dirty");
 		public override bool IsGrid(int tab) => tab < Catalog.Wings.Count;
 
 		public override string Status
@@ -30,7 +33,7 @@ namespace WitchMendokusai
 				int total = 0;
 				foreach (WingDef wing in Catalog.Wings)
 					total += Sim.ExhibitsOf(wing).Count;
-				return $"기증 {Sim.State.Donated.Count} / {total}";
+				return $"{Sim.State.Donated.Count} / {total}";
 			}
 		}
 
@@ -64,19 +67,18 @@ namespace WitchMendokusai
 				IsMarked = canDonate,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = known ? Art.IconOf(goods) : null, Title = known ? goods.Name : "???", Note = wing.Note };
-					detail.Lines.Add(StateLine(goods));
+					HomesteadDetail detail = new() { Icon = Art.IconOf(goods), Title = known ? goods.Name : "???", Note = donated ? DonatedText(goods) : string.Empty };
 					AddRecord(detail, goods);
 					AddWingProgress(detail, wing);
 					if (donated == false)
 					{
 						HomesteadResult can = canDonate ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotEnoughGoods);
-						AddAction(detail, "기증하기", can, () => Sim.Donate(goods.Id), UiSfxEvent.Chest);
+						AddAction(detail, "기증하기", can, () => Sim.Donate(goods.Id), UiSfxEvent.Chest, blockedText: NOTHING_TO_DONATE);
 					}
 					else if (Sim.HasLargerFish(goods.Id))
 					{
 						HomesteadResult can = Sim.Count(goods.Id) > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotEnoughGoods);
-						AddAction(detail, $"더 큰 것으로 바꾸기 (+{Sim.LargerFishNyang(goods.Id)}냥)", can, () => Sim.Donate(goods.Id), UiSfxEvent.Chest);
+						AddAction(detail, "더 큰 것으로", can, () => Sim.Donate(goods.Id), UiSfxEvent.Chest, Sim.LargerFishNyang(goods.Id), NOTHING_TO_DONATE);
 					}
 					AddClaim(detail, wing);
 					return detail;
@@ -84,18 +86,13 @@ namespace WitchMendokusai
 			};
 		}
 
-		private string StateLine(GoodsDef goods) => Sim.ExhibitStateOf(goods.Id) switch
-		{
-			ExhibitState.Donated => goods.Kind == GoodsKind.Fish && Sim.IsExhibitMeasured(goods.Id) ? $"받침대에 놓여 있습니다. {Sim.ExhibitSize(goods.Id)}cm" : "받침대에 놓여 있습니다.",
-			ExhibitState.Held => "가지고 있습니다. 기증할 수 있습니다.",
-			ExhibitState.Seen => "본 적은 있지만 지금 가진 것이 없습니다.",
-			_ => "아직 모르는 것입니다.",
-		};
+		private string DonatedText(GoodsDef goods) =>
+			goods.Kind == GoodsKind.Fish && Sim.IsExhibitMeasured(goods.Id) ? $"전시 중, {Sim.ExhibitSize(goods.Id)}cm" : "전시 중";
 
 		private void AddRecord(HomesteadDetail detail, GoodsDef goods)
 		{
 			if (goods.Kind == GoodsKind.Fish && Sim.State.FishRecords.TryGetValue(goods.Id, out FishRecord record))
-				detail.Lines.Add($"낚은 수 {record.Count}, 가장 큰 것 {record.BestSize}cm");
+				detail.Lines.Add($"{record.Count}마리 낚음, 가장 큰 것 {record.BestSize}cm");
 			if (goods.Kind == GoodsKind.Relic && Sim.IsKnown(goods.Id))
 				detail.Lines.Add($"{Catalog.Get<RelicDef>(goods.Id).Set} 벌");
 		}
@@ -107,13 +104,13 @@ namespace WitchMendokusai
 			if (claimed >= wing.Milestones.Count)
 			{
 				detail.Bar = 1f;
-				detail.BarText = $"{wing.Name} 관 {count} / {Sim.ExhibitsOf(wing).Count}";
+				detail.BarText = $"{count} / {Sim.ExhibitsOf(wing).Count}";
 				return;
 			}
 			MilestoneDef next = wing.Milestones[claimed];
 			detail.Bar = count / (float)next.Count;
-			detail.BarText = $"{wing.Name} 관 {count} / {next.Count}";
-			detail.Lines.Add($"{next.Count}점이 되면: {HomesteadText.Reward(next.Reward, Catalog)}");
+			detail.BarText = $"{count} / {next.Count}";
+			detail.Lines.Add($"다음 보상 {HomesteadText.Reward(next.Reward, Catalog)}");
 		}
 
 		private void AddClaim(HomesteadDetail detail, WingDef wing)
@@ -131,18 +128,16 @@ namespace WitchMendokusai
 			{
 				Id = FRAGMENT_ID,
 				Icon = Art.Icon(HomesteadSim.MUSEUM),
-				Name = "유물 조각 합치기",
-				Sub = $"어느 조각이든 {need}개를 미손질 유물 1점으로",
-				Count = $"{have} / {need}",
+				Name = "유물 조각",
+				State = $"{have} / {need}",
 				IsDim = can.Ok == false,
 				IsMarked = can.Ok,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.MUSEUM), Title = "유물 조각 합치기", Note = $"조각 {have} / {need}" };
-					detail.Bar = need > 0 ? UnityEngine.Mathf.Clamp01((float)have / need) : 1f;
-					detail.BarText = $"조각 {have} / {need}";
-					detail.Lines.Add($"조각 {need}개를 모으면 미손질 유물 1점으로 합칠 수 있습니다.");
-					AddAction(detail, "유물 1점으로 합치기", can, Sim.AssembleRelic, UiSfxEvent.Purchase);
+					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.MUSEUM), Title = "유물 조각", Note = "모으면 흙 묻은 유물 하나" };
+					detail.Bar = need > 0 ? Mathf.Clamp01((float)have / need) : 1f;
+					detail.BarText = $"{have} / {need}";
+					AddAction(detail, "합치기", can, Sim.AssembleRelic, UiSfxEvent.Purchase, blockedText: "조각 부족");
 					return detail;
 				},
 			};
@@ -158,7 +153,7 @@ namespace WitchMendokusai
 				Id = RESTORE_ID,
 				Icon = Art.Icon("relic_dirty"),
 				Name = restoring == null ? "흙 묻은 유물" : "손질 중",
-				Sub = $"손질할 것 {Sim.State.DirtyRelics}",
+				State = OwnedText(Sim.State.DirtyRelics),
 				IsMarked = restoring != null || Sim.State.DirtyRelics > 0,
 				Detail = RestoreDetail,
 			};
@@ -167,22 +162,23 @@ namespace WitchMendokusai
 		private HomesteadDetail RestoreDetail()
 		{
 			RelicRestoration restoring = Sim.State.Restoring;
-			HomesteadDetail detail = new() { Icon = Art.Icon("relic_dirty"), Title = "유물 손질", Note = "때에 맞는 도구를 고릅니다. 틀려도 망가지지 않습니다." };
+			HomesteadDetail detail = new() { Icon = Art.Icon("relic_dirty"), Title = restoring == null ? "흙 묻은 유물" : "손질 중", HasPrimary = restoring == null };
 			if (restoring == null)
 			{
-				detail.Lines.Add($"손질할 것 {Sim.State.DirtyRelics}");
-				detail.Lines.Add("밭을 갈거나, 채집하거나, 낚거나, 갱도에서 나옵니다.");
+				if (Sim.State.DirtyRelics == 0)
+					detail.Lines.Add("밭, 채집, 낚시, 갱도에서 나옵니다.");
 				HomesteadResult can = Sim.IsOpen(HomesteadSim.MUSEUM) == false ? HomesteadResult.Fail(HomesteadFailure.NotBuilt, HomesteadSim.MUSEUM)
 					: Sim.State.DirtyRelics > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotEnoughGoods);
-				AddAction(detail, "하나 꺼내기", can, Sim.BeginRestore);
+				AddAction(detail, "손질하기", can, Sim.BeginRestore, blockedText: Sim.IsOpen(HomesteadSim.MUSEUM) ? "손질할 유물 없음" : string.Empty);
 				return detail;
 			}
 			RelicDef relic = Catalog.Get<RelicDef>(restoring.Relic);
 			detail.Bar = restoring.Cleaned / (float)relic.Grime.Count;
 			detail.BarText = $"{restoring.Cleaned} / {relic.Grime.Count}";
 			int grime = relic.Grime[restoring.Cleaned];
-			detail.Lines.Add(Sim.IsGrimeNamed() ? $"지금 자리: {HomesteadText.Grime(grime)}" : $"지금 자리: {HomesteadText.GrimeClue(grime)} (처음 보는 유물)");
-			detail.Lines.Add(restoring.Mistakes == 0 ? $"한 번도 안 틀리면 {Catalog.Tuning.RelicPerfectNyang}냥 덤" : "덤은 다음 유물에서");
+			detail.Lines.Add(Sim.IsGrimeNamed() ? HomesteadText.Grime(grime) : HomesteadText.GrimeClue(grime));
+			if (restoring.Mistakes == 0)
+				detail.Lines.Add($"안 틀리면 {Catalog.Tuning.RelicPerfectNyang}냥 덤");
 			for (int i = 0; i < HomesteadText.BrushCount; i++)
 			{
 				int tool = i;

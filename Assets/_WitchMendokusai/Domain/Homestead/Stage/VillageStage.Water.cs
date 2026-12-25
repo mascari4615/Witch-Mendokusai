@@ -10,7 +10,6 @@ namespace WitchMendokusai
 		private const string POND = "pond";
 		private const string STREAM = "stream";
 		private const int STREAM_DOCK_LEVEL = 2;
-		[SerializeField] private int pondWalls = 44;
 
 		[Header("Water")]
 		[SerializeField] private Vector3 streamFrom = new(24f, 0f, -5f);
@@ -19,12 +18,8 @@ namespace WitchMendokusai
 		[SerializeField] private Vector3 streamSpot = new(24.4f, 0f, -1.4f);
 		[SerializeField] private float dockHalfWidth = 0.72f;
 		[SerializeField] private float dockLength = 5.5f;
-		[SerializeField] private float wallHeight = 3f;
-		[SerializeField] private float wallThickness = 0.4f;
-		[Tooltip("물가 벽을 물 쪽으로 들이는 길이")]
-		[SerializeField] private float wallInset = 0.2f;
-		[Tooltip("나루 발치에서 옆 벽이 시작하는 길이. 물가를 밟고 올라서는 자리")]
-		[SerializeField] private float dockLanding = 1.2f;
+		[Tooltip("나루 발판 충돌 두께. 윗면은 땅 높이")]
+		[SerializeField] private float dockThickness = 0.3f;
 		[SerializeField] private float resultSeconds = 1.6f;
 		[Tooltip("찌가 떨어지는 자리. 못 가운데와 개울 자리에서")]
 		[SerializeField] private Vector3 pondCast = new(0f, -0.16f, 0.6f);
@@ -36,6 +31,7 @@ namespace WitchMendokusai
 		private float resultTimer;
 		private VillageFishingRig rig;
 		private GameObject streamSpotObject;
+		private GameObject dockDeck;
 
 		private void BuildWater()
 		{
@@ -45,52 +41,19 @@ namespace WitchMendokusai
 				Vector3 foot = ground.ShorePoint(pondCenter, angle * Mathf.Deg2Rad, offset);
 				Models.Build(key, outdoor, foot, yaw);
 			}
-			foreach ((Vector2 center, float radius) in StreamPools())
-			{
-				GameObject bank = new("StreamBlock");
-				bank.transform.SetParent(outdoor, false);
-				bank.transform.localPosition = new Vector3(center.x, 0f, center.y);
-				CapsuleCollider wall = bank.AddComponent<CapsuleCollider>();
-				wall.radius = radius - 0.5f;
-				wall.height = 4f;
-			}
-			BuildPondWalls();
+			BuildDockDeck();
 			rig = VillageFishingRig.Create(outdoor);
 			streamSpotObject = HomesteadSpot.Create(outdoor, streamSpot, "StreamSpot", () => "개울", () => "낚시", () => StartFishing(STREAM), () => "낚시").gameObject;
 		}
 
-		// 물가를 따라 선 보이지 않는 벽. 나루가 놓인 쪽은 열고 나루 양옆과 끝을 막음
-		private void BuildPondWalls()
+		// 물 밑 바닥이 파여 있어 나루 위를 걸을 발판. 나루 모델에는 충돌체가 없음
+		private void BuildDockDeck()
 		{
-			Transform root = new GameObject("PondWalls").transform;
-			root.SetParent(outdoor, false);
-			PlacedPiece dock = Sim.PieceOf("dock");
-			Vector3 foot = CenterOf(dock);
-			Vector3 along = FacingOf(dock.Turn) * Vector3.back;
-			Vector3 side = Vector3.Cross(Vector3.up, along);
-			float radius = pondRadius - wallInset;
-			float span = radius * Mathf.PI * 2f / pondWalls;
-			for (int i = 0; i < pondWalls; i++)
-			{
-				float angle = i / (float)pondWalls * Mathf.PI * 2f;
-				Vector3 point = pondCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-				Vector3 offset = point - foot;
-				bool isDock = Vector3.Dot(offset, along) > 0f && Vector3.Dot(offset, along) < dockLength + dockLanding && Mathf.Abs(Vector3.Dot(offset, side)) < dockHalfWidth + span * 0.5f;
-				if (isDock == false)
-					AddWall(root, point, new Vector3(span + wallInset, wallHeight, wallThickness), Quaternion.Euler(0f, 90f - angle * Mathf.Rad2Deg, 0f));
-			}
-			Quaternion facing = Quaternion.LookRotation(along);
-			for (int sign = -1; sign <= 1; sign += 2)
-				AddWall(root, foot + along * (dockLength * 0.5f + dockLanding) + side * (sign * (dockHalfWidth + wallThickness * 0.5f)), new Vector3(wallThickness, wallHeight, dockLength - dockLanding * 2f), facing);
-			AddWall(root, foot + along * dockLength, new Vector3(dockHalfWidth * 2f + wallThickness * 2f, wallHeight, wallThickness), facing);
-		}
-
-		private void AddWall(Transform root, Vector3 position, Vector3 size, Quaternion rotation)
-		{
-			GameObject wall = new("Wall");
-			wall.transform.SetParent(root, false);
-			wall.transform.SetLocalPositionAndRotation(position + Vector3.up * (size.y * 0.5f), rotation);
-			wall.AddComponent<BoxCollider>().size = size;
+			dockDeck = new GameObject("DockDeck");
+			dockDeck.transform.SetParent(outdoor, false);
+			BoxCollider deck = dockDeck.AddComponent<BoxCollider>();
+			deck.size = new Vector3(dockHalfWidth * 2f, dockThickness, dockLength);
+			deck.center = new Vector3(0f, dockThickness * -0.5f, dockLength * -0.5f);
 		}
 
 		// 물가 돌과 갈대는 몇 무더기로만. 둘레를 다 두르지 않음
@@ -121,7 +84,13 @@ namespace WitchMendokusai
 			}
 		}
 
-		private void RefreshWaterSpots() => streamSpotObject.SetActive(Sim.BuildingLevel("dock") >= STREAM_DOCK_LEVEL);
+		private void RefreshWaterSpots()
+		{
+			streamSpotObject.SetActive(Sim.BuildingLevel("dock") >= STREAM_DOCK_LEVEL);
+			PlacedPiece dock = Sim.PieceOf("dock");
+			dockDeck.transform.SetLocalPositionAndRotation(CenterOf(dock), FacingOf(dock.Turn));
+			dockDeck.SetActive(Sim.IsBuilt("dock"));
+		}
 
 		private void StartFishing(string water)
 		{

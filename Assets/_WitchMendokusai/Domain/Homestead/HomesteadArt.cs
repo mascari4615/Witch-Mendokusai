@@ -15,8 +15,6 @@ namespace WitchMendokusai
 	{
 		[field: Header("UI")]
 		[field: SerializeField] public StyleSheet StyleSheet { get; private set; }
-		[field: SerializeField] public StyleSheet ShopStyleSheet { get; private set; }
-		[field: SerializeField] public StyleSheet FullMenuStyleSheet { get; private set; }
 
 		[Header("Icons")]
 		[SerializeField] private Texture2D iconSheet;

@@ -33,36 +33,34 @@ namespace WitchMendokusai
 	{
 		private const string BLOCK = "wm-hs-build";
 		private const int REASON_MILLISECONDS = 1800;
-		private const string SHOP_CLASS = "wm-shop";
 
 		private readonly VisualElement root;
-		private readonly Label hint;
-		private readonly Label touchHint;
-		private readonly List<(PlaceableDef Def, VisualElement Slot, Label Cost)> slots = new();
+		private readonly KeyHintBar hint;
+		private readonly KeyHintBar touchHint;
+		private readonly List<(PlaceableDef Def, VisualElement Slot, VisualElement Costs)> slots = new();
 		private readonly VisualElement undoButton;
 		private readonly VisualElement dropButton;
 		private IVisualElementScheduledItem reasonTimer;
-		private string idleHint = string.Empty;
-		private string idleTouchHint = string.Empty;
+		private string heldName = string.Empty;
 
 		public VillageBuildHud(VisualElement parent, IReadOnlyList<PlaceableDef> palette, int keyCount, VillageBuildActions actions)
 		{
 			root = Make("root", parent);
-			// 상점 판의 색 이름 (--wm-shop-*) 이 이 클래스에 정의됨
-			root.AddToClassList(SHOP_CLASS);
-			hint = KeyHint.KeyOnly(new Label { pickingMode = PickingMode.Ignore });
+			hint = KeyHint.KeyOnly(new KeyHintBar());
 			hint.AddToClassList(BLOCK + "__hint");
 			root.Add(hint);
-			touchHint = KeyHint.TouchOnly(new Label { pickingMode = PickingMode.Ignore });
+			touchHint = KeyHint.TouchOnly(new KeyHintBar());
 			touchHint.AddToClassList(BLOCK + "__hint");
 			root.Add(touchHint);
 			VisualElement tools = Make("tools", root);
-			AddTool(tools, "돌리기", KeybindFormat.GetCurrentKey(InputEventType.VillageTurn), actions.Turn);
-			AddTool(tools, "거두기", KeybindFormat.GetCurrentKey(InputEventType.VillageRemove), actions.Remove);
-			dropButton = AddTool(tools, "그만두기", "우클릭", actions.Drop);
-			undoButton = AddTool(tools, "되돌리기", "U", actions.Undo);
-			AddTool(tools, "마치기", "F6", actions.Leave);
+			tools.AddToClassList(MenuWindow.TILE_CLASS);
+			AddTool(tools, "돌리기", KeybindRegistry.GetCurrentPath(InputEventType.VillageTurn), actions.Turn);
+			AddTool(tools, "거두기", KeybindRegistry.GetCurrentPath(InputEventType.VillageRemove), actions.Remove);
+			dropButton = AddTool(tools, "그만두기", KeybindRegistry.GetCurrentPath(InputEventType.Click1), actions.Drop);
+			undoButton = AddTool(tools, "되돌리기", KeybindRegistry.GetCurrentPath(InputEventType.VillageUndo), actions.Undo);
+			AddTool(tools, "마치기", KeybindRegistry.GetCurrentPath(InputEventType.CameraViewCycle), actions.Leave);
 			VisualElement bar = Make("bar", root);
+			bar.AddToClassList(MenuWindow.TILE_CLASS);
 			for (int i = 0; i < palette.Count; i++)
 			{
 				PlaceableDef placeable = palette[i];
@@ -71,17 +69,17 @@ namespace WitchMendokusai
 				icon.style.backgroundImage = new StyleBackground(HomesteadArt.Instance.Icon(placeable.Id));
 				KeyHint.KeyOnly(MakeLabel("number", slot, i < keyCount ? (i + 1).ToString() : string.Empty));
 				MakeLabel("name", slot, placeable.Name);
-				Label cost = MakeLabel("cost", slot, string.Empty);
-				slots.Add((placeable, slot, cost));
+				slots.Add((placeable, slot, Make("costs", slot)));
 			}
 		}
 
 		private static Button AddTool(VisualElement parent, string text, string key, Action onClick)
 		{
 			Button button = AddButton(parent, "tool", onClick);
-			button.Add(new Label(text) { pickingMode = PickingMode.Ignore });
-			Label keyLabel = KeyHint.KeyOnly(MakeLabel("key", button, key));
-			keyLabel.pickingMode = PickingMode.Ignore;
+			MakeLabel("tool-name", button, text);
+			VisualElement keys = KeyHint.KeyOnly(KeyHintBar.CreateKeys(key));
+			keys.AddToClassList(BLOCK + "__key");
+			button.Add(keys);
 			return button;
 		}
 
@@ -98,6 +96,7 @@ namespace WitchMendokusai
 		private static Label MakeLabel(string element, VisualElement parent, string text)
 		{
 			Label label = new(text) { pickingMode = PickingMode.Ignore };
+			label.AddToClassList(HomesteadHud.LABEL_CLASS);
 			label.AddToClassList($"{BLOCK}__{element}");
 			parent.Add(label);
 			return label;
@@ -114,45 +113,61 @@ namespace WitchMendokusai
 
 		public void Refresh(HomesteadSim sim, PlaceableDef held, bool isMoving, bool canUndo)
 		{
-			foreach ((PlaceableDef placeable, VisualElement slot, Label cost) in slots)
+			foreach ((PlaceableDef placeable, VisualElement slot, VisualElement costs) in slots)
 			{
 				slot.EnableInClassList(BLOCK + "__slot--held", placeable == held && isMoving == false);
 				slot.EnableInClassList(BLOCK + "__slot--poor", sim.CanMakeDecor(placeable.Id).Ok == false);
-				cost.text = CostText(sim, placeable);
+				ShowCosts(sim, placeable, costs);
 			}
 			undoButton.SetEnabled(canUndo);
 			dropButton.SetEnabled(held != null);
-			string submitKey = KeybindFormat.GetCurrentKey(InputEventType.Submit);
-			string removeKey = KeybindFormat.GetCurrentKey(InputEventType.VillageRemove);
-			string turnKey = KeybindFormat.GetCurrentKey(InputEventType.VillageTurn);
-			idleHint = held == null
-				? $"집기 좌클릭, {submitKey}   거두기 {removeKey}   움직이기 WASD   돌아보기 Q E"
-				: $"{held.Name}   놓기 좌클릭, {submitKey}   돌리기 {turnKey}   그만두기 우클릭";
-			idleTouchHint = held == null ? "칸을 톡 하면 집기   두 손가락으로 밀기, 비틀기, 오므리기" : $"{held.Name}   톡 하면 자리 보기, 같은 칸 한 번 더 톡 하면 놓기";
-			ShowHint(idleHint, idleTouchHint, false);
+			heldName = held == null ? string.Empty : held.Name;
+			reasonTimer?.Pause();
+			ShowIdleHint();
 		}
 
-		private static string CostText(HomesteadSim sim, PlaceableDef placeable)
+		// 드는 수만. 가진 수까지 쓰면 분수처럼 읽힘. 모자라면 색으로
+		private static void ShowCosts(HomesteadSim sim, PlaceableDef placeable, VisualElement costs)
 		{
-			List<(string Name, int Have, int Need)> parts = new();
+			costs.Clear();
 			foreach (KeyValuePair<string, int> pair in placeable.Cost.Goods)
-				parts.Add((sim.Catalog.Get<GoodsDef>(pair.Key).Name, sim.Count(pair.Key), pair.Value));
-			return BuildSlotText.Cost(parts);
+			{
+				Label cost = MakeLabel("cost", costs, BuildSlotText.Cost(sim.Catalog.Get<GoodsDef>(pair.Key).Name, pair.Value));
+				cost.EnableInClassList(BLOCK + "__cost--short", sim.Count(pair.Key) < pair.Value);
+			}
 		}
 
 		public void ShowReason(string reason)
 		{
-			ShowHint(reason, reason, true);
+			hint.Show(reason);
+			touchHint.Show(reason);
+			MarkRefusal(true);
 			reasonTimer?.Pause();
-			reasonTimer = root.schedule.Execute(() => ShowHint(idleHint, idleTouchHint, false));
+			reasonTimer = root.schedule.Execute(ShowIdleHint);
 			reasonTimer.ExecuteLater(REASON_MILLISECONDS);
 		}
 
-		private void ShowHint(string text, string touchText, bool isRefusal)
+		// 거두기, 돌리기, 그만두기의 키는 버튼에 있음
+		private void ShowIdleHint()
 		{
-			hint.text = text;
+			string click = KeybindRegistry.GetCurrentPath(InputEventType.Click0);
+			string submit = KeybindRegistry.GetCurrentPath(InputEventType.Submit);
+			if (heldName.Length > 0)
+			{
+				hint.Show(heldName, new KeyHintItem("놓기", click, submit));
+				touchHint.Show(heldName, new KeyHintItem("자리 보기", "톡"), new KeyHintItem("놓기", "한 번 더 톡"));
+			}
+			else
+			{
+				hint.Show(string.Empty, new KeyHintItem("집기", click, submit), new KeyHintItem("움직이기", "WASD"), new KeyHintItem("돌아보기", "Q", "E"));
+				touchHint.Show(string.Empty, new KeyHintItem("집기", "톡"), new KeyHintItem("시점", "두 손가락"));
+			}
+			MarkRefusal(false);
+		}
+
+		private void MarkRefusal(bool isRefusal)
+		{
 			hint.EnableInClassList(BLOCK + "__hint--no", isRefusal);
-			touchHint.text = touchText;
 			touchHint.EnableInClassList(BLOCK + "__hint--no", isRefusal);
 		}
 	}

@@ -1,504 +1,236 @@
-/* 생활 화면. 무대, 판, 꺾쇠, 분류 띠와 색은 상점 것 (Shop.uss) 을 그대로 쓰고 안쪽만 */
+/* 방 꾸미기, 들 알림, 건설 막대, 낚시, 별 보기. 색은 MenuWindow.uss 의 :root, 판 그림은 wm-menu-tile.
+   생활 화면 13종은 HomesteadMenu.uss */
 
-.wm-hs--none {
+/* ===== 방 꾸미기 (UIRoomPanel.cs). 치수는 1920x1080 무대 ===== */
+
+.wm-hs-room__backdrop .wm-fullmenu__backdrop {
+    position: absolute;
+    left: -96px;
+    top: -96px;
+    right: -96px;
+    bottom: -96px;
+    background-color: rgb(9, 7, 13);
+    background-size: 100% 100%;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+}
+
+/* 뒤가 밝은 낮 들판이라 다른 메뉴 (104) 보다 어둡게 */
+.wm-hs-room__backdrop .wm-fullmenu__backdrop--blur {
+    -unity-background-image-tint-color: rgb(62, 59, 68);
+    filter: blur(28px) grayscale(0.2);
+}
+
+.wm-hs-room {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--wm-menu-ink);
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-hs-room Label {
+    margin: 0;
+    padding: 0;
+}
+
+.wm-hs-room__stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+}
+
+.wm-hs-room__head {
+    position: absolute;
+    left: 80px;
+    top: 66px;
+    height: 76px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.wm-hs-room__title {
+    height: 76px;
+    font-size: 60px;
+    letter-spacing: -1px;
+    -unity-text-align: middle-left;
+}
+
+.wm-hs-room .wm-hs-room__status {
+    height: 36px;
+    margin: 0 0 8px 18px;
+    font-size: 26px;
+    white-space: pre;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-hs-room .wm-menu-close__label {
+    margin-left: 6px;
+    font-size: 20px;
+}
+
+.wm-hs-room__close--on .wm-menu-close__diamond {
+    background-color: var(--wm-menu-gold);
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-hs-room__close--on .wm-menu-close__bar {
+    background-color: var(--wm-menu-ink-dark);
+}
+
+.wm-hs-room__panel {
+    position: absolute;
+}
+
+.wm-hs-room__palette {
+    left: 80px;
+    /* 줄의 위 여백 5 를 뺀 자리. 첫 줄이 200 에서 시작 */
+    top: 195px;
+    width: 528px;
+    height: 809px;
+}
+
+.wm-hs-room__scroll {
+    flex-grow: 1;
+}
+
+.wm-hs-room__scroll .unity-scroll-view__vertical-scroller,
+.wm-hs-room__scroll .unity-base-slider__tracker,
+.wm-hs-room__scroll .unity-base-slider__dragger,
+.wm-hs-room__scroll .unity-base-slider__drag-container {
+    width: 4px;
+    min-width: 4px;
+}
+
+/* 위아래 화살표는 빼고 막대가 전체 높이 */
+.wm-hs-room__scroll .unity-scroller__low-button,
+.wm-hs-room__scroll .unity-scroller__high-button {
     display: none;
 }
 
-/* 머리 */
-.wm-hs__head {
-    position: absolute;
-    left: 40px;
-    top: 24px;
-    height: 64px;
-    flex-direction: row;
-    align-items: center;
-}
-
-.wm-hs__head-icon {
-    width: 64px;
-    height: 64px;
-    margin-right: 14px;
-    background-color: var(--wm-shop-slot-lit);
-    border-width: 2px;
-    border-color: var(--wm-shop-line-soft);
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-hs__head-title {
-    font-size: 38px;
-    -unity-text-outline-width: 5px;
-    -unity-text-outline-color: var(--wm-shop-outline-color);
-    padding: 0;
-    margin-top: 4px;
-    margin-right: 20px;
-}
-
-.wm-hs__head-status {
-    font-size: 20px;
-    color: var(--wm-shop-soft);
-    margin-top: 8px;
-}
-
-/* 손가락 닫기. 냥 띠 왼쪽 */
-.wm-hs__close {
-    position: absolute;
-    left: 1330px;
-    top: 28px;
-    width: 196px;
-    height: 56px;
-    flex-direction: row;
-    align-items: center;
-    padding: 4px 26px 2px 26px;
-}
-
-.wm-hs__close .wm-hs__action-name {
-    -unity-text-align: middle-center;
-}
-
-/* 목록 */
-.wm-hs__list {
-    left: 40px;
-    top: 166px;
-    width: 1090px;
-    height: 838px;
-}
-
-.wm-hs__list-body {
-    padding: 16px;
-}
-
-.wm-hs__list-content {
-    flex-direction: column;
-}
-
-.wm-hs__list-content--grid {
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 1048px;
-}
-
-.wm-hs__empty {
-    position: absolute;
-    left: 40px;
-    right: 40px;
-    top: 120px;
-    color: var(--wm-shop-faint);
-    font-size: 22px;
-    -unity-text-align: upper-center;
-    white-space: normal;
-}
-
-.wm-hs__cell {
-    width: 144px;
-    height: 144px;
-    margin-right: 5px;
-    margin-bottom: 5px;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(0, 0, 0, 0.36);
-    border-width: 3px;
-    border-color: rgba(255, 255, 255, 0);
-}
-
-.wm-hs__cell-image {
-    width: 96px;
-    height: 96px;
-    margin-top: -14px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-hs__cell-stand {
-    position: absolute;
-    left: 34px;
-    right: 34px;
-    bottom: 32px;
-    height: 3px;
-    background-color: var(--wm-shop-line-soft);
-}
-
-.wm-hs__cell-count {
-    position: absolute;
-    right: 8px;
-    bottom: 4px;
-    font-size: 20px;
-    color: var(--wm-shop-value);
-    -unity-text-outline-width: 3px;
-    -unity-text-outline-color: var(--wm-shop-outline-color);
-    padding: 0;
-}
-
-.wm-hs__cell--dim .wm-hs__cell-image {
-    opacity: 0.35;
-}
-
-.wm-hs__cell--unknown .wm-hs__cell-image {
-    -unity-background-image-tint-color: rgb(0, 0, 0);
-    opacity: 0.55;
-}
-
-.wm-hs__cell--marked .wm-hs__cell-stand {
-    background-color: var(--wm-shop-value);
-}
-
-.wm-hs__row {
-    flex-direction: row;
-    align-items: center;
-    height: 92px;
-    margin-bottom: 6px;
-    padding: 0 18px 0 12px;
-    background-color: rgba(0, 0, 0, 0.36);
-    border-width: 3px;
-    border-color: rgba(255, 255, 255, 0);
-    flex-shrink: 0;
-}
-
-.wm-hs__row-box {
-    width: 70px;
-    height: 70px;
-    margin-right: 16px;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--wm-shop-slot-lit);
-    border-width: 1px;
-    border-color: var(--wm-shop-line-soft);
-    flex-shrink: 0;
-}
-
-.wm-hs__row-image {
-    width: 64px;
-    height: 64px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-hs__row-texts {
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-.wm-hs__row-name {
-    font-size: 23px;
-}
-
-.wm-hs__row-sub {
-    margin-top: 4px;
-    font-size: 18px;
-    color: var(--wm-shop-soft);
-    white-space: normal;
-}
-
-.wm-hs__row-count {
-    font-size: 21px;
-    color: var(--wm-shop-value);
-    margin-left: 14px;
-    -unity-text-align: middle-right;
-}
-
-.wm-hs__row--dim .wm-hs__row-image {
-    opacity: 0.4;
-}
-
-.wm-hs__row--dim .wm-hs__row-name {
-    color: var(--wm-shop-faint);
-}
-
-.wm-hs__row--dim .wm-hs__row-sub {
-    color: var(--wm-shop-faint);
-}
-
-.wm-hs__mark {
-    position: absolute;
-    right: 6px;
-    top: 6px;
-    width: 14px;
-    height: 14px;
-    rotate: 45deg;
-    background-color: var(--wm-shop-value);
-}
-
-.wm-hs__entry--on {
-    background-color: rgba(255, 255, 255, 0.025);
-    border-color: rgb(255, 255, 255);
-}
-
-/* 상세 */
-.wm-hs__detail {
-    left: 1150px;
-    top: 166px;
-    width: 730px;
-    height: 838px;
-}
-
-.wm-hs__detail-body {
-    padding: 22px 26px;
-}
-
-.wm-hs__detail-head {
-    flex-direction: row;
-    align-items: center;
-    min-height: 112px;
-    flex-shrink: 0;
-}
-
-.wm-hs__detail-icon-box {
-    width: 112px;
-    height: 112px;
-    margin-right: 20px;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--wm-shop-slot-lit);
-    border-width: 2px;
-    border-color: var(--wm-shop-line-soft);
-    flex-shrink: 0;
-}
-
-.wm-hs__detail-icon {
-    width: 96px;
-    height: 96px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-hs__detail-texts {
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-.wm-hs__detail-title {
-    font-size: 30px;
-    -unity-text-outline-width: 3px;
-    -unity-text-outline-color: var(--wm-shop-outline-color);
-    padding: 0;
-}
-
-.wm-hs__detail-note {
-    margin-top: 6px;
-    font-size: 19px;
-    color: var(--wm-shop-soft);
-    white-space: normal;
-}
-
-.wm-hs__bar {
-    height: 30px;
-    margin-top: 16px;
-    background-color: rgb(13, 11, 17);
-    border-width: 2px;
-    border-color: var(--wm-shop-line-soft);
-    flex-shrink: 0;
-}
-
-.wm-hs__bar-fill {
-    position: absolute;
-    left: 0;
+.wm-hs-room__scroll .unity-scroller__slider {
     top: 0;
     bottom: 0;
-    background-color: rgb(43, 117, 115);
+    margin: 0;
+    flex-grow: 1;
 }
 
-.wm-hs__bar-text {
-    position: absolute;
+.wm-hs-room__scroll .unity-base-slider__tracker,
+.wm-hs-room__scroll .unity-base-slider__dragger {
     left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    font-size: 17px;
-    -unity-text-align: middle-center;
+    margin: 0;
+    border-width: 0;
 }
 
-.wm-hs__lines {
-    margin-top: 14px;
+.wm-hs-room__scroll .unity-base-slider__tracker {
+    background-color: rgb(44, 44, 50);
 }
 
-.wm-hs__line {
-    font-size: 20px;
-    white-space: normal;
-    padding: 6px 4px;
-    border-bottom-width: 1px;
-    border-color: var(--wm-shop-row-line);
-}
-
-.wm-hs__cost-title {
-    margin-top: 18px;
-    font-size: 19px;
-    color: var(--wm-shop-soft);
-}
-
-.wm-hs__costs {
-    margin-top: 6px;
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-
-.wm-hs__cost {
-    width: 334px;
-    height: 46px;
-    flex-direction: row;
-    align-items: center;
-    padding-right: 14px;
-    border-bottom-width: 1px;
-    border-color: var(--wm-shop-row-line);
-}
-
-.wm-hs__cost-icon {
-    width: 36px;
-    height: 36px;
-    margin-right: 10px;
-    -unity-background-scale-mode: scale-to-fit;
-    flex-shrink: 0;
-}
-
-.wm-hs__cost-name {
-    flex-grow: 1;
-    flex-shrink: 1;
-    font-size: 19px;
-    overflow: hidden;
-}
-
-.wm-hs__cost-value {
-    font-size: 19px;
-    color: var(--wm-shop-up);
-}
-
-.wm-hs__cost--no .wm-hs__cost-value {
-    color: var(--wm-shop-no);
-}
-
-.wm-hs__spring {
-    flex-grow: 1;
-}
-
-.wm-hs__actions {
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.wm-hs__action {
-    min-height: 58px;
-    margin-top: 8px;
-    flex-direction: row;
-    align-items: center;
-    padding: 4px 26px 2px 26px;
-}
-
-.wm-hs__action-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    --wm-slant: 14;
-    --wm-slant-fill: rgb(35, 32, 44);
-    --wm-slant-tile-opacity: 0;
-}
-
-.wm-hs__action--on .wm-hs__action-fill {
-    --wm-slant-fill: var(--wm-shop-teal-dark);
-    --wm-slant-tile: url("../../UI/Survival/Art/tile-count.png");
-    --wm-slant-tile-size: 50;
-    --wm-slant-tile-opacity: 0.11;
-}
-
-.wm-hs__action-name {
-    font-size: 23px;
-    flex-grow: 1;
-}
-
-.wm-hs__action--no .wm-hs__action-name {
-    color: var(--wm-shop-faint);
-}
-
-.wm-hs__action-reason {
-    font-size: 18px;
-    color: var(--wm-shop-no);
-    margin-left: 14px;
-    white-space: normal;
-    max-width: 380px;
-    -unity-text-align: middle-right;
-}
-
-.wm-hs__pop {
-    position: absolute;
-    right: 48px;
-    top: 96px;
-    font-size: 28px;
-    color: var(--wm-shop-value);
-    -unity-text-outline-width: 4px;
-    -unity-text-outline-color: var(--wm-shop-outline-color);
-    padding: 0;
-    translate: 0 0;
-    opacity: 1;
-    transition-property: translate, opacity;
-    transition-duration: 0.2s;
-    transition-timing-function: ease-out;
-}
-
-.wm-hs__pop--warning {
-    color: var(--wm-shop-no);
-}
-
-.wm-hs__pop--exit {
-    translate: 0 -20px;
-    opacity: 0;
-}
-
-/* 방 꾸미기 */
-.wm-hs-room__palette {
-    left: 40px;
-    top: 112px;
-    width: 520px;
-    height: 892px;
-}
-
-.wm-hs-room__palette-body {
-    padding: 16px;
+.wm-hs-room__scroll .unity-base-slider__dragger {
+    background-color: var(--wm-menu-ink-soft);
 }
 
 .wm-hs-room__palette-content {
     flex-direction: column;
 }
 
-.wm-hs-room__palette-empty {
-    color: var(--wm-shop-faint);
-    font-size: 20px;
+.wm-hs-room .wm-hs-room__palette-empty {
+    padding: 12px;
+    font-size: 24px;
     white-space: normal;
-    -unity-text-align: upper-center;
-    padding: 60px 20px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-hs-room__row {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    height: 90px;
+    margin: 5px 8px 6px 0;
+    padding: 0 28px 0 20px;
+}
+
+.wm-hs-room .wm-hs-room__row:hover {
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+.wm-hs-room__row-image {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    margin-right: 18px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-hs-room__row-name {
+    flex-grow: 1;
+    font-size: 26px;
+}
+
+.wm-hs-room__row-count {
+    font-size: 26px;
+}
+
+.wm-hs-room .wm-hs-room__row--on,
+.wm-hs-room .wm-hs-room__row--on:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-top-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
 }
 
 .wm-hs-room__floor {
-    left: 580px;
-    top: 112px;
-    width: 1300px;
-    height: 892px;
-}
-
-.wm-hs-room__floor-body {
+    left: 620px;
+    top: 200px;
+    width: 1220px;
+    height: 798px;
     padding: 18px 24px;
 }
 
+/* 글과 막대를 한 줄에. 아래 평면이 그만큼 커짐 */
 .wm-hs-room__comfort {
+    flex-direction: row;
+    align-items: center;
     flex-shrink: 0;
 }
 
 .wm-hs-room__comfort-text {
-    font-size: 21px;
+    font-size: 26px;
+    white-space: pre;
 }
 
-.wm-hs-room__comfort .wm-hs__bar {
-    height: 14px;
-    margin-top: 8px;
+.wm-hs-room__bar {
+    flex-grow: 1;
+    height: 10px;
+    margin-left: 24px;
+    background-color: rgb(70, 70, 76);
+}
+
+.wm-hs-room__bar-fill {
+    height: 10px;
+    background-color: var(--wm-menu-ink);
 }
 
 .wm-hs-room__plan-box {
     flex-grow: 1;
     flex-shrink: 1;
-    margin: 20px 0 14px 0;
+    margin: 12px 0 10px 0;
     align-items: center;
     justify-content: center;
 }
 
+/* 둥근 깔개는 물건 모양이라 둥긂 */
 .wm-hs-room__shape--rug-round {
     border-radius: 50%;
 }
 
+/* 테두리는 방의 벽 */
 .wm-hs-room__plan {
     -unity-background-image-tint-color: rgb(168, 126, 98);
     background-repeat: repeat;
@@ -507,7 +239,22 @@
     border-left-width: 6px;
     border-right-width: 6px;
     border-bottom-width: 4px;
-    border-color: rgb(224, 214, 204);
+    border-color: rgb(195, 200, 210);
+}
+
+/* 놓을 자리를 고르는 동안만. 선 색은 color (UIRoomPanel.DrawGrid) */
+.wm-hs-room__plan-grid {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: rgba(255, 255, 255, 0.14);
+    display: none;
+}
+
+.wm-hs-room__plan-grid--on {
+    display: flex;
 }
 
 .wm-hs-room__door {
@@ -517,16 +264,16 @@
     width: 90px;
     height: 8px;
     margin-left: -45px;
-    background-color: var(--wm-shop-value);
+    background-color: rgb(33, 33, 38);
 }
 
 .wm-hs-room__piece {
     position: absolute;
     align-items: center;
     justify-content: center;
-    background-color: rgba(52, 38, 52, 0.82);
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0.6);
+    background-color: rgba(9, 10, 15, 0.78);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
 }
 
 .wm-hs-room__piece--rug {
@@ -552,60 +299,75 @@
     right: 25%;
     bottom: 2px;
     height: 3px;
-    background-color: var(--wm-shop-value);
-    opacity: 0.8;
+    background-color: var(--wm-menu-ink-soft);
 }
 
-.wm-hs-room__piece--on {
-    border-width: 3px;
-    border-color: rgb(255, 255, 255);
-}
-
+.wm-hs-room__piece--on,
 .wm-hs-room__piece--held {
     border-width: 3px;
-    border-color: var(--wm-shop-up);
-    opacity: 0.92;
+    border-color: var(--wm-menu-gold);
 }
 
 .wm-hs-room__piece--no {
-    border-color: var(--wm-shop-no);
+    border-color: var(--wm-menu-short);
     background-color: rgba(118, 23, 48, 0.8);
 }
 
-.wm-hs-room__hint {
-    height: 30px;
-    font-size: 20px;
-    color: var(--wm-shop-soft);
-    -unity-text-align: middle-center;
+.wm-hs-room .wm-hs-room__hint {
     flex-shrink: 0;
+    height: 34px;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
 }
 
 .wm-hs-room__buttons {
     flex-direction: row;
+    flex-shrink: 0;
     justify-content: center;
     margin-top: 8px;
-    flex-shrink: 0;
 }
 
 .wm-hs-room__button {
     width: 220px;
-    height: 52px;
+    height: 56px;
     margin: 0 6px;
     align-items: center;
     justify-content: center;
-    padding-top: 3px;
+    background-color: rgb(44, 44, 50);
 }
 
-.wm-hs-room__button .wm-hs__action-name {
-    flex-grow: 0;
-    font-size: 20px;
+.wm-hs-room__button:hover {
+    background-color: rgb(64, 64, 72);
 }
 
-.wm-hs-room__button:hover .wm-hs__action-fill {
-    --wm-slant-fill: var(--wm-shop-teal-dark);
+.wm-hs-room__button--off,
+.wm-hs-room__button--off:hover {
+    background-color: rgb(28, 28, 33);
+    color: var(--wm-menu-ink-off);
 }
 
-/* 들에서 보는 알림 */
+.wm-hs-room__button--on,
+.wm-hs-room__button--on:hover {
+    background-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-hs-room__button-name {
+    font-size: 24px;
+}
+
+/* KeyHintBar 는 세로 800 기준이라 1080 무대에 맞춰 키움 */
+.wm-hs-room__keys {
+    position: absolute;
+    left: 80px;
+    top: 1012px;
+    scale: 1.35 1.35;
+    transform-origin: 0 0;
+}
+
+/* ===== 들에서 보는 알림. 여기부터 패널 기준 세로 800 ===== */
 .wm-hs-hud {
     position: absolute;
     left: 0;
@@ -613,7 +375,7 @@
     right: 0;
     bottom: 0;
     -unity-font-definition: var(--wm-font-bold);
-    color: rgb(241, 241, 243);
+    color: var(--wm-menu-ink);
 }
 
 .wm-hs-hud--none {
@@ -624,7 +386,8 @@
     opacity: 0;
 }
 
-.wm-hs-hud Label {
+/* 요소마다의 여백보다 약하게 (뒤에 오는 클래스가 이김) */
+.wm-hs-label {
     margin: 0;
     padding: 0;
 }
@@ -642,16 +405,13 @@
     height: 36px;
     margin-top: 4px;
     padding: 0 12px 0 6px;
-    background-color: rgba(15, 12, 20, 0.78);
-    border-left-width: 3px;
-    border-color: rgb(84, 78, 99);
+    -unity-slice-scale: 0.5px;
     transition-property: opacity;
     transition-duration: 0.25s;
 }
 
 .wm-hs-hud__feed-row--new {
-    border-color: rgb(242, 226, 122);
-    background-color: rgba(44, 36, 18, 0.88);
+    border-top-color: var(--wm-menu-gold);
 }
 
 .wm-hs-hud__feed-icon {
@@ -662,21 +422,18 @@
 }
 
 .wm-hs-hud__feed-name {
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .wm-hs-hud__feed-new {
-    font-size: 12px;
+    font-size: 14px;
     margin-left: 8px;
-    padding: 2px 5px 1px 5px;
-    color: rgb(13, 13, 17);
-    background-color: rgb(242, 226, 122);
+    color: var(--wm-menu-gold);
 }
 
 .wm-hs-hud__feed-count {
     font-size: 16px;
     margin-left: 10px;
-    color: rgb(242, 226, 122);
 }
 
 .wm-hs-hud__notices {
@@ -695,9 +452,7 @@
     align-items: center;
     margin-bottom: 8px;
     padding: 8px 16px;
-    background-color: rgba(23, 19, 29, 0.92);
-    border-width: 2px;
-    border-color: rgb(227, 227, 230);
+    -unity-slice-scale: 0.5px;
     transition-property: opacity;
     transition-duration: 0.25s;
 }
@@ -717,13 +472,13 @@
 
 .wm-hs-hud__notice-title {
     font-size: 19px;
-    color: rgb(242, 226, 122);
 }
 
 .wm-hs-hud__notice-text {
     margin-top: 3px;
-    font-size: 15px;
+    font-size: 16px;
     white-space: normal;
+    color: var(--wm-menu-ink-soft);
 }
 
 .wm-hs-hud__digest {
@@ -735,16 +490,15 @@
 .wm-hs-hud__digest-card {
     min-width: 300px;
     padding: 12px 18px 12px 14px;
-    background-color: rgba(23, 19, 29, 0.9);
-    border-width: 2px;
-    border-color: rgb(84, 78, 99);
+    -unity-slice-scale: 0.5px;
+    border-width: 0;
+    border-top-width: 1px;
     transition-property: opacity;
     transition-duration: 0.25s;
 }
 
 .wm-hs-hud__digest-title {
     font-size: 17px;
-    color: rgb(242, 226, 122);
     margin-bottom: 6px;
 }
 
@@ -762,7 +516,7 @@
 }
 
 .wm-hs-hud__digest-text {
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .wm-hs-hud__duel {
@@ -772,13 +526,12 @@
     width: 460px;
     margin-left: -230px;
     padding: 12px 18px 16px 18px;
-    background-color: rgba(23, 19, 29, 0.9);
-    border-width: 2px;
-    border-color: rgb(84, 78, 99);
+    -unity-slice-scale: 0.5px;
 }
 
 .wm-hs-hud__duel--surge {
-    border-color: rgb(255, 141, 130);
+    border-top-color: var(--wm-menu-short);
+    -unity-background-image-tint-color: rgba(70, 20, 26, 0.9);
 }
 
 .wm-hs-hud__duel-hint {
@@ -789,15 +542,13 @@
 
 .wm-hs-hud__duel-hint--bite {
     font-size: 24px;
-    color: rgb(242, 226, 122);
+    color: var(--wm-menu-gold);
 }
 
 .wm-hs-hud__duel-progress {
     height: 18px;
     margin-top: 12px;
-    background-color: rgb(13, 11, 17);
-    border-width: 2px;
-    border-color: rgb(84, 78, 99);
+    background-color: rgb(70, 70, 76);
 }
 
 .wm-hs-hud__duel-progress-fill {
@@ -820,9 +571,7 @@
 .wm-hs-hud__duel-tension {
     height: 22px;
     margin-top: 14px;
-    background-color: rgb(13, 11, 17);
-    border-width: 2px;
-    border-color: rgb(84, 78, 99);
+    background-color: rgb(70, 70, 76);
 }
 
 .wm-hs-hud__duel-sweet {
@@ -837,7 +586,7 @@
     left: 0;
     top: 5px;
     bottom: 5px;
-    background-color: rgb(180, 177, 192);
+    background-color: var(--wm-menu-ink-soft);
 }
 
 .wm-hs-hud__duel-tension-fill--sweet {
@@ -845,7 +594,7 @@
 }
 
 .wm-hs-hud__duel-tension-fill--danger {
-    background-color: rgb(255, 141, 130);
+    background-color: var(--wm-menu-short);
 }
 
 .wm-hs-hud__mine {
@@ -854,22 +603,17 @@
     top: 220px;
     width: 280px;
     padding: 12px 16px;
-    background-color: rgba(23, 19, 29, 0.9);
-    border-width: 2px;
-    border-color: rgb(84, 78, 99);
+    -unity-slice-scale: 0.5px;
 }
 
 .wm-hs-hud__mine-depth {
     font-size: 19px;
-    color: rgb(242, 226, 122);
 }
 
 .wm-hs-hud__mine-lantern {
     height: 24px;
     margin-top: 8px;
-    background-color: rgb(13, 11, 17);
-    border-width: 2px;
-    border-color: rgb(84, 78, 99);
+    background-color: rgb(70, 70, 76);
 }
 
 .wm-hs-hud__mine-lantern-fill {
@@ -886,14 +630,14 @@
     right: 0;
     top: 0;
     bottom: 0;
-    font-size: 14px;
+    font-size: 15px;
     -unity-text-align: middle-center;
 }
 
 .wm-hs-hud__mine-hint {
     margin-top: 8px;
-    font-size: 14px;
-    color: rgb(180, 177, 192);
+    font-size: 15px;
+    color: var(--wm-menu-ink-soft);
     white-space: normal;
 }
 
@@ -902,14 +646,11 @@
     right: 24px;
     top: 84px;
     padding: 8px 12px 8px 10px;
-    background-color: rgba(15, 12, 20, 0.62);
-    border-right-width: 3px;
-    border-color: rgb(242, 226, 122);
+    -unity-slice-scale: 0.5px;
 }
 
 .wm-hs-hud__goal-title {
-    font-size: 15px;
-    color: rgb(242, 226, 122);
+    font-size: 17px;
     -unity-text-align: middle-right;
     margin-bottom: 4px;
 }
@@ -929,17 +670,17 @@
 }
 
 .wm-hs-hud__goal-value {
-    font-size: 14px;
+    font-size: 16px;
+    color: var(--wm-menu-ink-soft);
     min-width: 70px;
     -unity-text-align: middle-right;
 }
 
 .wm-hs-hud__goal-value--done {
-    color: rgb(154, 209, 98);
+    color: var(--wm-menu-ink);
 }
 
-/* 건설 막대. 상점 판 문법: 판은 짙은 결 + 밝은 테두리 2px, 칸은 상점 칸 (검정 0.36) + 그림 상자 (slot-lit, 테두리 1px).
-   루트에 wm-shop 클래스가 붙어 상점 색 이름을 씀 (VillageBuildHud). 그 클래스의 화면 가득 자리는 아래에서 되돌림 */
+/* ===== 건설 막대 (VillageBuildHud.cs) ===== */
 .wm-hs-build__root {
     position: absolute;
     left: 0;
@@ -949,68 +690,55 @@
     align-items: center;
 }
 
+/* 모양은 KeyHintBar.uss */
 .wm-hs-build__hint {
-    font-size: 17px;
-    padding: 5px 16px;
     margin-bottom: 8px;
-    color: var(--wm-shop-ink);
-    background-color: rgba(0, 0, 0, 0.88);
 }
 
 .wm-hs-build__hint--no {
-    color: var(--wm-shop-no);
+    color: var(--wm-menu-short);
 }
 
 .wm-hs-build__bar {
     flex-direction: row;
-    padding: 8px;
-    background-color: rgb(23, 19, 29);
-    border-width: 2px;
-    border-color: var(--wm-shop-line);
+    padding: 8px 14px 8px 8px;
+    -unity-slice-scale: 0.5px;
 }
 
 .wm-hs-build__slot {
     width: 92px;
-    height: 104px;
+    height: 115px;
     margin: 3px;
     padding: 4px 2px 5px 2px;
     align-items: center;
-    justify-content: flex-end;
-    background-color: rgba(0, 0, 0, 0.36);
-    /* 상점 칸은 테두리가 없음. 자리 (2px) 는 글자 넘침 시험이 재는 안쪽 폭 그대로 두려고 남기고 색만 지움 */
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
+    justify-content: flex-start;
+    background-color: var(--wm-menu-tile-inner);
+    border-width: 0;
+    color: var(--wm-menu-ink);
 }
 
 .wm-hs-build__icon {
-    width: 48px;
-    height: 48px;
-    min-height: 28px;
-    flex-shrink: 1;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    flex-shrink: 0;
     margin-bottom: 3px;
-    background-color: var(--wm-shop-slot-lit);
-    border-width: 1px;
-    border-color: var(--wm-shop-line-soft);
     -unity-background-scale-mode: scale-to-fit;
 }
 
 .wm-hs-build__slot:hover {
-    background-color: rgba(255, 255, 255, 0.022);
+    background-color: rgb(50, 50, 58);
 }
 
-.wm-hs-build__slot:hover .wm-hs-build__icon {
-    border-color: var(--wm-shop-line);
+.wm-hs-build__slot--held,
+.wm-hs-build__slot--held:hover {
+    background-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
 }
 
-.wm-hs-build__slot--held {
-    background-color: rgba(255, 255, 255, 0.022);
-}
-
-.wm-hs-build__slot--held .wm-hs-build__icon {
-    border-color: var(--wm-shop-value);
-}
-
-.wm-hs-build__slot--poor {
+/* 칸째로 흐리면 모자란 재료의 붉은 글이 안 읽힘 */
+.wm-hs-build__slot--poor .wm-hs-build__icon,
+.wm-hs-build__slot--poor .wm-hs-build__name {
     opacity: 0.5;
 }
 
@@ -1019,28 +747,51 @@
     left: 6px;
     top: 3px;
     font-size: 14px;
-    color: var(--wm-shop-value);
+    color: var(--wm-menu-ink-off);
 }
 
-/* 칸 글자. 재료는 한 줄에 하나 (BuildSlotText). 줄이 늘면 그림이 줄어 자리를 내줌. 글자는 줄지 않음 */
+/* 칸 글자. 재료는 한 줄에 하나, 드는 수만. 그림과 이름은 늘 같은 높이, 재료는 그 아래로 */
 .wm-hs-build__name {
     font-size: 15px;
-    color: var(--wm-shop-ink);
     margin: 0;
     padding: 0;
     flex-shrink: 0;
     white-space: normal;
     -unity-text-align: middle-center;
+}
+
+.wm-hs-build__costs {
+    flex-shrink: 0;
+    align-items: center;
 }
 
 .wm-hs-build__cost {
-    font-size: 12px;
-    color: var(--wm-shop-soft);
+    font-size: 14px;
+    color: var(--wm-menu-ink-soft);
     margin: 0;
     padding: 0;
     flex-shrink: 0;
     white-space: normal;
     -unity-text-align: middle-center;
+}
+
+.wm-hs-build__cost.wm-hs-build__cost--short {
+    color: var(--wm-menu-short);
+}
+
+.wm-hs-build__slot--held .wm-hs-build__number,
+.wm-hs-build__slot--held .wm-hs-build__cost {
+    color: var(--wm-menu-ink-dark);
+}
+
+/* 노란 칸 위에서는 연한 붉은색이 묻힘 */
+.wm-hs-build__slot--held .wm-hs-build__cost.wm-hs-build__cost--short {
+    color: rgb(140, 22, 16);
+}
+
+/* 공용 키 그림의 13 은 이 자리에서 작음 */
+.wm-hs-build__root .wm-key-hints__keys .wm-key-cap {
+    font-size: 14px;
 }
 
 .wm-hs-build__tool {
@@ -1049,29 +800,27 @@
     padding: 0 14px;
     justify-content: center;
     font-size: 15px;
-    color: var(--wm-shop-soft);
-    background-color: rgba(0, 0, 0, 0.36);
-    border-width: 1px;
-    border-color: var(--wm-shop-line-soft);
+    color: var(--wm-menu-ink);
+    background-color: rgb(44, 44, 50);
+    border-width: 0;
 }
 
 .wm-hs-build__tool:hover {
-    color: var(--wm-shop-ink);
-    border-color: var(--wm-shop-line);
+    background-color: rgb(64, 64, 72);
 }
 
 .wm-hs-build__tool:disabled {
-    opacity: 0.4;
+    opacity: 1;
+    background-color: rgb(28, 28, 33);
+    color: var(--wm-menu-ink-off);
 }
 
 /* 건설 하는 일 버튼 줄. 손가락이 누르는 자리라 높이를 손끝에 맞춤. 키 글자는 KeyHint 가 손가락 모드에서 숨김 */
 .wm-hs-build__tools {
     flex-direction: row;
     margin-bottom: 6px;
-    padding: 4px;
-    background-color: rgb(23, 19, 29);
-    border-width: 2px;
-    border-color: var(--wm-shop-line);
+    padding: 4px 12px 4px 4px;
+    -unity-slice-scale: 0.5px;
 }
 
 .wm-hs-build__tools .wm-hs-build__tool {
@@ -1083,9 +832,16 @@
 }
 
 .wm-hs-build__key {
-    margin-left: 6px;
-    font-size: 13px;
-    color: var(--wm-shop-value);
+    margin-left: 10px;
+}
+
+.wm-hs-build__key > .wm-key-cap,
+.wm-hs-build__key > .wm-key-mouse {
+    margin-right: 0;
+}
+
+.wm-hs-build__tool:disabled .wm-hs-build__key {
+    opacity: 0.4;
 }
 
 /* 꾸미기. 손가락 전용 건설 입구. 왼쪽 스틱 위 빈자리 */
@@ -1098,11 +854,8 @@
     padding: 0 18px;
     font-size: 20px;
     -unity-font-style: bold;
-    color: rgb(245, 240, 250);
-    background-color: rgba(15, 12, 20, 0.78);
-    border-width: 2px;
-    border-color: rgb(242, 226, 122);
-    border-radius: 18px;
+    color: var(--wm-menu-ink);
+    -unity-slice-scale: 0.5px;
     -unity-text-align: middle-center;
 }
 
@@ -1118,25 +871,21 @@
 .wm-hs-fish__reel {
     width: 168px;
     height: 168px;
-    border-radius: 84px;
     align-items: center;
     justify-content: center;
     font-size: 30px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    color: rgb(245, 240, 250);
-    background-color: rgba(15, 12, 20, 0.8);
-    border-width: 3px;
-    border-color: rgb(242, 226, 122);
+    color: var(--wm-menu-ink);
 }
 
 .wm-hs-fish__reel--held {
-    background-color: rgba(242, 226, 122, 0.42);
+    -unity-background-image-tint-color: rgb(64, 64, 72);
 }
 
 .wm-hs-fish__reel--bite {
-    border-color: rgb(255, 141, 130);
-    color: rgb(242, 226, 122);
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
 }
 
 .wm-hs-fish__stop {
@@ -1146,68 +895,44 @@
     padding: 0 16px;
     font-size: 18px;
     -unity-text-align: middle-center;
-    color: rgb(245, 240, 250);
-    background-color: rgba(15, 12, 20, 0.72);
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.3);
-    border-radius: 16px;
+    color: var(--wm-menu-ink);
+    -unity-slice-scale: 0.5px;
 }
 
-/* ---- 별 보는 언덕 (UIStarPanel, StarBoard) */
-.wm-hs-star__shade {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(8, 10, 28, 0.78);
+/* ===== 별 보는 언덕 (UIStarPanel, StarBoard). 치수는 1920x1080 무대. 틀은 MenuWindow.uss ===== */
+/* 방 꾸미기와 같은 어둡기 */
+.wm-menu.wm-hs-star .wm-fullmenu__backdrop--blur {
+    -unity-background-image-tint-color: rgb(62, 59, 68);
 }
 
-.wm-hs-star {
-    flex-grow: 1;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+.wm-hs-star__header {
+    left: 80px;
 }
 
-.wm-hs-star__title {
-    font-size: 26px;
-    color: rgb(250, 240, 200);
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
+/* 정사각형인 별 판과 아래를 맞춤 */
+.wm-hs-star .wm-menu-detail {
+    height: 764px;
 }
 
-.wm-hs-star__message {
-    margin: 6px 0 12px 0;
-    max-width: 760px;
-    font-size: 17px;
-    white-space: normal;
-    color: rgb(220, 222, 245);
-    -unity-text-align: middle-center;
-}
-
-.wm-hs-star__row {
-    flex-direction: row;
-    justify-content: center;
-    align-items: flex-start;
-}
-
+/* 정사각형. 상세 판 (왼쪽 860) 사이에 틈 */
 .wm-hs-star__board {
-    width: 420px;
-    height: 420px;
-    margin: 0 12px 12px 12px;
-    border-width: 2px;
-    border-color: rgba(190, 200, 255, 0.25);
-    border-radius: 20px;
-    background-color: rgba(20, 24, 60, 0.6);
-    --wm-hs-star-guide: rgba(200, 210, 255, 0.22);
-    --wm-hs-star-line: rgb(255, 230, 150);
+    position: absolute;
+    left: 80px;
+    top: 200px;
+    width: 764px;
+    height: 764px;
+    -unity-background-image-tint-color: rgba(9, 12, 30, 0.9);
+    --wm-hs-star-guide: rgba(255, 255, 255, 0.2);
+    --wm-hs-star-line: var(--wm-menu-ink);
     --wm-hs-star-guide-width: 2;
     --wm-hs-star-line-width: 5;
+    --wm-hs-star-light: rgb(255, 250, 232);
+    --wm-hs-star-picked: var(--wm-menu-gold);
+    --wm-hs-star-size: 24;
 }
 
 .wm-hs-star__board--done {
-    border-color: rgba(255, 220, 140, 0.8);
+    border-top-color: var(--wm-menu-gold);
 }
 
 /* 판의 10%. 판이 정사각형이라 margin 퍼센트 (너비 기준) 로 가운데. 별 간격 하한 StarTuning.MinStarGap 과 짝 */
@@ -1218,53 +943,69 @@
     margin-left: -5%;
     margin-top: -5%;
     border-radius: 50%;
-    background-color: rgba(255, 250, 220, 0.12);
-    border-width: 4px;
-    border-color: rgba(255, 250, 220, 0.0);
+    border-width: 3px;
+    border-color: rgba(255, 255, 255, 0);
 }
 
-.wm-hs-star__dot--selected {
-    background-color: rgba(255, 230, 150, 0.5);
-    border-color: rgba(255, 230, 150, 0.35);
+.wm-hs-star__dot:hover {
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
-.wm-hs-star__atlas {
-    width: 220px;
+.wm-hs-star .wm-hs-star__dot:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-hs-star .wm-hs-star__message {
     flex-shrink: 0;
-    padding: 10px 14px;
-    border-radius: 16px;
-    background-color: rgba(15, 12, 30, 0.6);
+    margin-top: 16px;
+    min-height: 156px;
+    font-size: 28px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
 }
 
-.wm-hs-star__atlas-head {
-    font-size: 16px;
-    margin-bottom: 6px;
-    color: rgb(250, 240, 200);
+.wm-hs-star .wm-hs-star__atlas-head {
+    margin-top: 20px;
+    font-size: 28px;
+}
+
+/* 한 줄이 한 계절. 딱 3등분하면 화면 배율의 반올림으로 접힘 */
+.wm-hs-star__atlas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    /* 줄의 안쪽 여백만큼 당겨 글이 제목과 나란하게 */
+    margin: 14px 0 0 -12px;
 }
 
 .wm-hs-star__atlas-entry {
-    font-size: 15px;
-    color: rgb(230, 232, 250);
+    flex-direction: row;
+    align-items: center;
+    width: 32%;
+    height: 52px;
+    /* 오늘 밤 띠가 옆 칸 글에 닿지 않게 */
+    margin-right: 1.2%;
+    padding-left: 12px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-hs-star .wm-hs-star__atlas-season {
+    width: 72px;
+    font-size: 22px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-hs-star__atlas-name {
+    font-size: 26px;
 }
 
 .wm-hs-star__atlas-entry--unknown {
-    color: rgba(200, 205, 235, 0.4);
+    color: var(--wm-menu-ink-off);
 }
 
 .wm-hs-star__atlas-entry--tonight {
-    color: rgb(255, 230, 150);
-}
-
-.wm-hs-star__close {
-    margin-top: 10px;
-    min-width: 112px;
-    height: 52px;
-    padding: 0 16px;
-    font-size: 18px;
-    -unity-text-align: middle-center;
-    color: rgb(245, 240, 250);
-    background-color: rgba(15, 12, 20, 0.72);
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.3);
-    border-radius: 16px;
+    background-color: var(--wm-menu-tile-inner);
+    color: var(--wm-menu-ink);
 }

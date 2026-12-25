@@ -10,6 +10,7 @@ namespace WitchMendokusai
 	public sealed partial class VillageGround : MonoBehaviour
 	{
 		private const int FLOWER_KIND_COUNT = 4;
+		private const float FLOWER_BASE = -0.03f; // 줄기 끝이 땅에 묻히는 높이. 풀, 고사리와 같음
 
 		[Header("Clearing")]
 		[SerializeField] private Rect clearing = new(-31f, -25f, 62f, 58f);
@@ -178,9 +179,14 @@ namespace WitchMendokusai
 			floorRenderer.sharedMaterial = terrainMaterial;
 			FloorRenderer = floorRenderer;
 			floorRenderer.shadowCastingMode = ShadowCastingMode.Off;
+			floor.AddComponent<MeshCollider>().sharedMesh = mesh;
+			// 얇은 면을 뚫고 떨어지는 것을 받는 바닥. 가장 깊은 물 밑보다 아래
 			BoxCollider box = floor.AddComponent<BoxCollider>();
-			box.center = new Vector3(paintArea.center.x, -0.5f, paintArea.center.y);
+			box.center = new Vector3(paintArea.center.x, -0.6f - waterMaxDepth - waterLevel, paintArea.center.y);
 			box.size = new Vector3(paintArea.width, 1f, paintArea.height);
+			// 카메라가 땅에서 멈추고 물가 비탈 위로 비키게 (CinemachineComponentDeoccluder). 던전 바닥과 같음
+			floor.AddComponent<GroundSurface>();
+			floor.AddComponent<CameraLiftGround>();
 			Paint(floorRenderer);
 		}
 
@@ -364,7 +370,7 @@ namespace WitchMendokusai
 					{
 						float cardAngle = (float)random.NextDouble() * Mathf.PI + card * Mathf.PI * 0.5f;
 						Vector3 side = new Vector3(Mathf.Cos(cardAngle), 0f, Mathf.Sin(cardAngle)) * (size * 0.5f);
-						batches[kind].Add(new Vector3(x, 0.22f, z), side, Vector3.up * (size * 1.5f));
+						batches[kind].Add(new Vector3(x, FLOWER_BASE, z), side, Vector3.up * (size * 1.5f));
 					}
 				}
 			}

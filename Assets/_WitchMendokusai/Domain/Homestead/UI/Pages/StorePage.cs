@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using WitchMendokusai.DomainSDK.Homestead;
 
 namespace WitchMendokusai
@@ -34,7 +35,14 @@ namespace WitchMendokusai
 		protected override string IconKey => place == StorePlace.Shop ? HomesteadSim.SHOP : HomesteadSim.WORKSHOP;
 		public override IReadOnlyList<string> Tabs => place == StorePlace.Bench ? BENCH_TABS : place == StorePlace.Shop ? SHOP_TABS : WORKSHOP_TABS;
 		public override bool IsGrid(int tab) => Tabs[tab] != TAB_CRAFT && Tabs[tab] != TAB_HOUSE;
-		public override string Status => place == StorePlace.Workshop ? (Sim.IsBuilt(HomesteadSim.WORKSHOP) ? $"가공 {Sim.BusyCrafts} / {Sim.CraftSlots}" : "공작소를 아직 짓지 않음") : string.Empty;
+		public override string Status => place == StorePlace.Workshop && Sim.CraftSlots > 0 ? $"가공 {Sim.BusyCrafts} / {Sim.CraftSlots}" : string.Empty;
+		public override Sprite TabIcon(int tab) => Art.Icon(Tabs[tab] switch
+		{
+			TAB_STORE => "props",
+			TAB_CRAFT => HomesteadSim.WORKSHOP,
+			TAB_FURNITURE => "wood_chair",
+			_ => HOUSE_ID,
+		});
 		public override string EmptyText(int tab) => Tabs[tab] == TAB_STORE ? "창고가 비었습니다." : string.Empty;
 
 		private string Source => place == StorePlace.Bench ? HomesteadSim.BENCH : place == StorePlace.Shop ? HomesteadSim.SHOP : HomesteadSim.WORKSHOP;
@@ -82,16 +90,14 @@ namespace WitchMendokusai
 			{
 				Id = HOUSE_ID,
 				Icon = Art.Icon(HOUSE_ID),
-				Name = "방",
-				Sub = Sim.HouseTier.Name,
+				Name = Sim.HouseTier.Name,
 				IsMarked = Sim.CanExpandHouse().Ok,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.Icon(HOUSE_ID), Title = "방", Note = Sim.HouseTier.Name };
-					detail.Lines.Add($"방 {Sim.HouseTier.Width} x {Sim.HouseTier.Depth}, 가구 {Sim.State.Placed.Count} / {Sim.HouseTier.PieceLimit}");
+					HomesteadDetail detail = new() { Icon = Art.Icon(HOUSE_ID), Title = Sim.HouseTier.Name, Note = $"넓이 {Sim.HouseTier.Width} x {Sim.HouseTier.Depth}, 가구 {Sim.State.Placed.Count} / {Sim.HouseTier.PieceLimit}" };
 					if (Sim.TryGetNextHouseTier(out HouseTierDef next) == false)
 						return detail;
-					detail.Lines.Add($"다음: {next.Name}. 방 {next.Width} x {next.Depth}, 가구 {next.PieceLimit}");
+					detail.Lines.Add($"다음은 {next.Name}, 넓이 {next.Width} x {next.Depth}, 가구 {next.PieceLimit}");
 					AddCost(detail, next.Cost);
 					AddAction(detail, "넓히기", Sim.CanExpandHouse(), () => Sim.ExpandHouse(), UiSfxEvent.LevelUp);
 					return detail;
@@ -107,20 +113,21 @@ namespace WitchMendokusai
 				Id = goods.Id,
 				Icon = Art.IconOf(goods),
 				Name = goods.Name,
-				Count = stored.ToString(),
+				State = stored.ToString("N0"),
 				Detail = () =>
 				{
 					HomesteadDetail detail = new() { Icon = Art.IconOf(goods), Title = goods.Name, Note = HomesteadText.KindName(goods.Kind) };
 					if (goods.Note.Length > 0)
 						detail.Lines.Add(goods.Note);
 					bool canSell = HomesteadSim.CanSell(goods);
-					detail.Lines.Add(canSell ? $"창고 {stored}, 파는 값 {goods.Price}냥" : $"창고 {stored}, 재료는 팔지 않고 의뢰와 제작에");
-					if (Sim.CanExhibit(goods.Id))
-						detail.Lines.Add(Sim.IsDonated(goods.Id) ? "박물관에 있음" : "박물관에 아직 없음");
+					if (canSell == false)
+						detail.Lines.Add("의뢰와 제작에 씁니다.");
+					if (Sim.CanExhibit(goods.Id) && Sim.IsDonated(goods.Id) == false)
+						detail.Lines.Add("박물관에 아직 없음");
 					if (canSell)
-						AddAction(detail, $"하나 팔기  {goods.Price}냥", HomesteadResult.Success, () => Sim.Sell(goods.Id, 1), UiSfxEvent.Purchase);
+						AddAction(detail, "하나 팔기", HomesteadResult.Success, () => Sim.Sell(goods.Id, 1), UiSfxEvent.Purchase, goods.Price);
 					if (canSell && stored >= SELL_TEN)
-						AddAction(detail, $"열 개 팔기  {goods.Price * SELL_TEN}냥", HomesteadResult.Success, () => Sim.Sell(goods.Id, SELL_TEN), UiSfxEvent.Purchase);
+						AddAction(detail, "열 개 팔기", HomesteadResult.Success, () => Sim.Sell(goods.Id, SELL_TEN), UiSfxEvent.Purchase, goods.Price * SELL_TEN);
 					return detail;
 				},
 			};
@@ -129,30 +136,34 @@ namespace WitchMendokusai
 		private HomesteadEntry CollectEntry()
 		{
 			int done = Sim.ReadyBatches;
+			bool isBuilt = Sim.IsBuilt(HomesteadSim.WORKSHOP);
 			return new HomesteadEntry
 			{
 				Id = COLLECT_ID,
 				Icon = Art.Icon(HomesteadSim.WORKSHOP),
 				Name = "작업대",
-				Sub = Sim.State.Crafts.Count == 0 ? "비어 있음" : $"만드는 칸 {Sim.BusyCrafts}, 다 된 묶음 {done}",
+				State = done > 0 ? $"다 된 것 {done:N0}" : string.Empty,
 				IsMarked = done > 0,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.WORKSHOP), Title = "작업대", Note = "던전에 있는 동안에도 만듭니다. 칸마다 같은 것을 여러 묶음 줄 세웁니다." };
+					HomesteadDetail detail = new() { Icon = Art.Icon(HomesteadSim.WORKSHOP), Title = "작업대", Note = "던전에 있는 동안에도 만듦" };
+					HomesteadResult can = done > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotReady);
+					string blockedText = isBuilt == false ? "공작소 짓기 전" : Sim.BusyCrafts > 0 ? "만드는 중" : "거둘 것 없음";
+					AddAction(detail, "거두기", can, () => Done(() => Sim.CollectCrafts()), UiSfxEvent.Purchase, blockedText: blockedText);
+					if (isBuilt == false)
+						detail.Lines.Add("회관에서 공작소를 지으면 쓸 수 있습니다.");
 					for (int i = 0; i < Sim.State.Crafts.Count; i++)
 					{
 						CraftState craft = Sim.State.Crafts[i];
 						RecipeDef recipe = Catalog.Get<RecipeDef>(craft.Recipe);
 						int ready = Sim.DoneBatches(craft);
-						string left = Sim.IsCraftDone(craft) ? "다 됨" : $"모두 끝까지 {HomesteadText.Minutes(Sim.CraftFinishAt(craft) - Sim.State.Minutes)}";
-						detail.Lines.Add($"{recipe.Name}  {craft.Batches}묶음 중 {ready} 다 됨, {left}");
+						string left = Sim.IsCraftDone(craft) ? string.Empty : $", {HomesteadText.Minutes(Sim.CraftFinishAt(craft) - Sim.State.Minutes)} 남음";
+						detail.Lines.Add($"{recipe.Name} {ready} / {craft.Batches}{left}");
 						int queued = Sim.QueuedBatches(craft);
 						int slot = i;
 						if (queued > 0)
-							AddAction(detail, $"{recipe.Name} 기다리는 {queued}묶음 빼기", HomesteadResult.Success, () => Done(() => Sim.CancelQueuedCraft(slot)));
+							AddAction(detail, $"{recipe.Name} {queued}묶음 빼기", HomesteadResult.Success, () => Done(() => Sim.CancelQueuedCraft(slot)));
 					}
-					HomesteadResult can = done > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotReady);
-					AddAction(detail, "다 된 것 거두기", can, () => Done(() => Sim.CollectCrafts()), UiSfxEvent.Purchase);
 					return detail;
 				},
 			};
@@ -168,23 +179,24 @@ namespace WitchMendokusai
 				Id = recipe.Id,
 				Icon = Art.IconOf(output),
 				Name = recipe.Name,
-				Sub = locked ? $"공작소 {recipe.Level}단부터" : (isBench ? $"{output.Name} {recipe.Amount}" : $"{output.Name} {recipe.Amount}, {HomesteadText.Minutes(recipe.Minutes)}"),
-				Count = Sim.Count(recipe.Output).ToString(),
+				State = OwnedText(Sim.Count(recipe.Output)),
 				IsDim = locked,
 				IsMarked = Sim.CanCraft(recipe.Id).Ok,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.IconOf(output), Title = recipe.Name, Note = $"{output.Name} {recipe.Amount}개" };
-					detail.Lines.Add(isBench ? $"가진 것 {Sim.Count(recipe.Output)}" : $"{HomesteadText.Minutes(recipe.Minutes)} 걸림, 가진 것 {Sim.Count(recipe.Output)}");
+					HomesteadDetail detail = new() { Icon = Art.IconOf(output), Title = recipe.Name, Note = isBench ? $"{output.Name} {recipe.Amount}개" : $"{output.Name} {recipe.Amount}개, {HomesteadText.Minutes(recipe.Minutes)}" };
+					if (locked)
+						detail.Lines.Add($"공작소 {recipe.Level}단부터");
 					foreach (KeyValuePair<string, int> pair in recipe.Inputs)
 						AddGoods(detail, pair.Key, pair.Value);
-					AddAction(detail, "만들기", Sim.CanCraft(recipe.Id), () => Sim.StartCraft(recipe.Id));
+					HomesteadResult canCraft = Sim.CanCraft(recipe.Id);
+					AddAction(detail, "만들기", canCraft, () => Sim.StartCraft(recipe.Id), blockedText: isBench ? string.Empty : LevelText(canCraft, recipe.Building, recipe.Level));
 					int most = Sim.MaxCraftBatches(recipe.Id);
 					if (isBench == false && most > 1)
 						AddAction(detail, $"{most}묶음 줄 세우기", Sim.CanCraft(recipe.Id, most), () => Sim.StartCraft(recipe.Id, most));
 					int finished = Sim.ReadyBatches;
 					if (isBench == false && finished > 0)
-						AddAction(detail, $"다 된 것 {finished}개 거두기", HomesteadResult.Success, () => Done(() => Sim.CollectCrafts()), UiSfxEvent.Purchase);
+						AddAction(detail, $"다 된 {finished}묶음 거두기", HomesteadResult.Success, () => Done(() => Sim.CollectCrafts()), UiSfxEvent.Purchase);
 					return detail;
 				},
 			};
@@ -199,14 +211,14 @@ namespace WitchMendokusai
 				Id = furniture.Id,
 				Icon = Art.Icon(furniture.Id),
 				Name = furniture.Name,
-				Count = owned > 0 ? owned.ToString() : string.Empty,
+				State = CountText(owned),
 				IsDim = owned == 0 && (rewardOnly || IsTooEarly(furniture)),
 				IsMarked = Sim.CanMakeFurniture(furniture.Id).Ok,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.Icon(furniture.Id), Title = furniture.Name, Note = $"{furniture.Theme} 결" };
-					detail.Lines.Add($"아늑함 {furniture.Comfort}, 크기 {furniture.Width} x {furniture.Depth}");
-					detail.Lines.Add($"가진 것 {owned}, 놓은 것 {Sim.PlacedCount(furniture.Id)}");
+					HomesteadDetail detail = new() { Icon = Art.Icon(furniture.Id), Title = furniture.Name, Note = $"{furniture.Theme} 결, 아늑함 {furniture.Comfort}, 크기 {furniture.Width} x {furniture.Depth}" };
+					if (Sim.PlacedCount(furniture.Id) > 0)
+						detail.Lines.Add($"{owned}개 중 {Sim.PlacedCount(furniture.Id)}개 놓음");
 					if (rewardOnly)
 					{
 						detail.Lines.Add("박물관이나 사람에게서 얻습니다.");
@@ -215,7 +227,9 @@ namespace WitchMendokusai
 					if (IsTooEarly(furniture))
 						detail.Lines.Add($"공작소 {furniture.Level}단부터");
 					AddCost(detail, furniture.Cost);
-					AddAction(detail, place == StorePlace.Shop ? "사기" : "만들기", Sim.CanMakeFurniture(furniture.Id), () => Sim.MakeFurniture(furniture.Id), UiSfxEvent.Purchase);
+					HomesteadResult canMake = Sim.CanMakeFurniture(furniture.Id);
+					string blockedText = furniture.Source == HomesteadSim.WORKSHOP ? LevelText(canMake, HomesteadSim.WORKSHOP, furniture.Level) : string.Empty;
+					AddAction(detail, place == StorePlace.Shop ? "사기" : "만들기", canMake, () => Sim.MakeFurniture(furniture.Id), UiSfxEvent.Purchase, blockedText: blockedText);
 					return detail;
 				},
 			};

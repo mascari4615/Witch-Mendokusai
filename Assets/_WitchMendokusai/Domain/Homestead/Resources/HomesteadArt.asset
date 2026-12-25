@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: HomesteadArt
   m_EditorClassIdentifier:
   <StyleSheet>k__BackingField: {fileID: 7433441132597879392, guid: a91784eb50c4d00364624f4679710c93, type: 3}
-  <ShopStyleSheet>k__BackingField: {fileID: 7433441132597879392, guid: 1abd8061192a44bcbf30fd19438ec666, type: 3}
-  <FullMenuStyleSheet>k__BackingField: {fileID: 7433441132597879392, guid: 191d3549f4e64c78ac11e40352cd2020, type: 3}
   iconSheet: {fileID: 2800000, guid: 5d7525d1515829089a01aba0b58a343b, type: 3}
   iconNames: {fileID: 4900000, guid: 086551acdca712ac65af5af0a5242c28, type: 3}
   iconSize: 24

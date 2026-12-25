@@ -32,8 +32,8 @@ namespace WitchMendokusai
 		[SerializeField, Range(0f, 1f)] private float shadowStrength = 0.58f;
 
 		[Header("World bend")]
-		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말림 (1/m). 0 이면 끔. 0.005 가 기본: 인물 둘레 8 m 는 평평하고 20 m 부터 땅이 눈에 띄게 말려 내려가 지평선이 둥글게 보임 (2026-12-12 참고 룩 사진과 나란히 비교, 0.0007 은 40 m 에서 16 px 라 평평해 보였음). 0.006 이상은 숲 가장자리 나무가 땅 밑으로 사라짐. 몸이 셰이더 밖에 있는 것은 이만큼 떠 보이므로 올릴 때 마을 주민 발을 확인")]
-		[SerializeField] private float worldBend = 0.005f;
+		[Tooltip("둥근 지평선. 거리 제곱으로 땅이 아래로 말려 보임 (1/m). 0 이면 끔. 보이는 땅만 내려가고 실제 땅은 그대로라, 자유 시점에서는 셰이더가 안 휘는 물체가 모두 떠 보임. 그래서 마을은 0")]
+		[SerializeField] private float worldBend;
 		[Tooltip("카메라에서 이 거리 안은 휘지 않음 (m)")]
 		[SerializeField] private float worldBendFree = 8f;
 

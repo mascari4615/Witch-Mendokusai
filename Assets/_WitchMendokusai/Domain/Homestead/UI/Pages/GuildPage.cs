@@ -13,6 +13,7 @@ namespace WitchMendokusai
 		private const int GIFT_CHOICES = 5;
 
 		private static readonly string[] TABS = { "의뢰", "사람", "맡길 일", "축제" };
+		private static readonly string[] TAB_ICONS = { "board", "r_shop", "doll_shelf", "guild_banner" };
 
 		public GuildPage(HomesteadManager manager) : base(manager)
 		{
@@ -22,16 +23,18 @@ namespace WitchMendokusai
 		protected override string IconKey => "board";
 		public override IReadOnlyList<string> Tabs => TABS;
 
+		public override Sprite TabIcon(int tab) => Art.Icon(TAB_ICONS[tab]);
+
 		public override string Status
 		{
 			get
 			{
-				string level = $"길드 레벨 {Sim.GuildLevel}";
-				return Sim.TryGetGuildProgress(out int current, out int needed) ? $"{level}, {current} / {needed}" : level;
+				string level = $"레벨 {Sim.GuildLevel}";
+				return Sim.TryGetGuildProgress(out int current, out int needed) ? $"{level}   경험치 {current} / {needed}" : level;
 			}
 		}
 
-		public override string EmptyText(int tab) => tab == TAB_REQUESTS ? "오늘 의뢰를 다 끝냈습니다. 새 의뢰는 내일 붙습니다." : string.Empty;
+		public override string EmptyText(int tab) => tab == TAB_REQUESTS ? "새 의뢰는 내일 붙습니다." : string.Empty;
 
 		public override List<HomesteadEntry> Entries(int tab)
 		{
@@ -70,21 +73,18 @@ namespace WitchMendokusai
 				Id = request.Uid.ToString(),
 				Icon = Art.IconOf(goods),
 				Name = template.Name,
-				Sub = ready ? $"{goods.Name} {request.Amount} (지금 가능)" : $"{goods.Name} {request.Amount}",
-				Count = $"{Sim.Count(request.Goods)} / {request.Amount}",
+				State = $"{Sim.Count(request.Goods)} / {request.Amount}",
 				IsMarked = ready,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.IconOf(goods), Title = template.Name, Note = request.Resident.Length > 0 ? $"{Catalog.Get<ResidentDef>(request.Resident).Name}의 부탁" : "길드의 부탁" };
+					HomesteadDetail detail = new() { Icon = Art.IconOf(goods), Title = template.Name, Note = request.Resident.Length > 0 ? $"{Catalog.Get<ResidentDef>(request.Resident).Name}, 호감도 오름" : string.Empty };
 					bool isBonus = Sim.State.RequestsDone < Catalog.Tuning.RequestBonusCount;
-					detail.Lines.Add($"받는 것: {request.Nyang}냥, 길드 {(isBonus ? request.Exp * 2 : request.Exp)}");
-					if (request.Resident.Length > 0)
-						detail.Lines.Add("호감도가 오릅니다.");
-					detail.Lines.Add("기한이 없습니다.");
+					detail.Lines.Add($"보상 {request.Nyang}냥");
+					detail.Lines.Add($"길드 경험치 {(isBonus ? request.Exp * 2 : request.Exp)}");
 					AddGoods(detail, request.Goods, request.Amount);
 					HomesteadResult can = ready ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotEnoughGoods, request.Goods);
 					AddAction(detail, "건네기", can, () => Sim.Deliver(request.Uid), UiSfxEvent.Purchase);
-					AddAction(detail, "떼기", HomesteadResult.Success, () => Sim.Dismiss(request.Uid), UiSfxEvent.Cancel);
+					AddAction(detail, "의뢰 버리기", HomesteadResult.Success, () => Sim.Dismiss(request.Uid), UiSfxEvent.Cancel);
 					return detail;
 				},
 			};
@@ -100,7 +100,7 @@ namespace WitchMendokusai
 				Id = resident.Id,
 				Icon = Art.Icon(resident.Id),
 				Name = resident.Name,
-				Sub = arrived ? $"호감 {Sim.AffinityStep(resident.Id)} / {resident.AffinitySteps.Count}" : "아직 오지 않음",
+				State = arrived ? $"호감 {Sim.AffinityStep(resident.Id)} / {resident.AffinitySteps.Count}" : string.Empty,
 				IsDim = arrived == false,
 				IsUnknown = arrived == false,
 				IsMarked = arrived ? Sim.CanGiftToday(resident.Id) : CanPayAnyFavor(resident),
@@ -113,14 +113,12 @@ namespace WitchMendokusai
 
 		private HomesteadDetail AbsentDetail(ResidentDef resident)
 		{
-			HomesteadDetail detail = new() { Icon = Art.Icon(resident.Id), Title = resident.Name, Note = $"{Catalog.Get<BuildingDef>(resident.Building).Name}을 맡을 사람" };
-			detail.Lines.Add("오는 길 (하나면 됩니다)");
+			HomesteadDetail detail = new() { Icon = Art.Icon(resident.Id), Title = resident.Name, Note = "하나만 채우면 마을에 옴" };
 			foreach (RecruitDef recruit in resident.Recruits)
 			{
-				detail.Lines.Add($"  {recruit.Hint}");
+				detail.Lines.Add(recruit.Hint);
 				if (recruit.Kind != RecruitKind.Favor)
 					continue;
-				detail.CostTitle = "부탁";
 				AddCost(detail, recruit.Cost);
 				AddAction(detail, "부탁 들어주기", Sim.CanPay(recruit.Cost), () => Sim.PayFavor(resident.Id, recruit), UiSfxEvent.LevelUp);
 			}
@@ -130,29 +128,30 @@ namespace WitchMendokusai
 		private HomesteadDetail PersonDetail(ResidentDef resident)
 		{
 			ResidentState state = Sim.ResidentOf(resident.Id);
-			HomesteadDetail detail = new() { Icon = Art.Icon(resident.Id), Title = resident.Name, Note = Catalog.Get<BuildingDef>(resident.Building).Name };
+			HomesteadDetail detail = new() { Icon = Art.Icon(resident.Id), Title = resident.Name, Note = SpotName(Sim.ResidentSpot(resident.Id, Manager.Hour), Catalog.Get<BuildingDef>(resident.Building).Name), HasPrimary = false };
 			int step = Sim.AffinityStep(resident.Id);
 			if (step < resident.AffinitySteps.Count)
 			{
 				int from = step == 0 ? 0 : resident.AffinitySteps[step - 1];
 				detail.Bar = (state.Affinity - from) / (float)(resident.AffinitySteps[step] - from);
-				detail.BarText = $"호감 {step}단, {state.Affinity} / {resident.AffinitySteps[step]}";
-				detail.Lines.Add($"다음 단: {HomesteadText.Reward(resident.AffinityRewards[step], Catalog)}");
+				detail.BarText = $"호감 {state.Affinity} / {resident.AffinitySteps[step]}";
+				detail.Lines.Add($"다음 보상 {HomesteadText.Reward(resident.AffinityRewards[step], Catalog)}");
 			}
 			else
 			{
 				detail.Bar = 1f;
-				detail.BarText = "가장 가까운 사이";
+				detail.BarText = "호감 가득";
 			}
-			detail.Lines.Add($"지금 있는 곳: {SpotName(Sim.ResidentSpot(resident.Id, Manager.Hour), Catalog.Get<BuildingDef>(resident.Building).Name)}");
-			detail.Lines.Add(Sim.CanGiftToday(resident.Id) ? "오늘 선물을 하나 건넬 수 있습니다." : "오늘은 선물을 건넸습니다.");
+			if (Sim.CanGiftToday(resident.Id) == false)
+			{
+				detail.Lines.Add("오늘 선물은 건넸습니다.");
+				return detail;
+			}
+			detail.Lines.Add("오늘의 선물 하나");
 			foreach (GoodsDef goods in GiftChoices(resident))
 			{
-				HomesteadResult can = Sim.CanGiftToday(resident.Id) ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.DailyLimit);
-				string label = Sim.KnowsGift(resident.Id, goods.Id)
-					? $"{goods.Name} 건네기  +{Sim.GiftPoints(resident.Id, goods.Id)}"
-					: $"{goods.Name} 건네기  (미확인)";
-				AddAction(detail, label, can, () => Sim.Gift(resident.Id, goods.Id), UiSfxEvent.Purchase);
+				string points = Sim.KnowsGift(resident.Id, goods.Id) ? $"+{Sim.GiftPoints(resident.Id, goods.Id)}" : "?";
+				AddAction(detail, $"{goods.Name} {points}", HomesteadResult.Success, () => Sim.Gift(resident.Id, goods.Id), UiSfxEvent.Purchase);
 			}
 			return detail;
 		}
@@ -188,8 +187,7 @@ namespace WitchMendokusai
 				Id = job.Id,
 				Icon = worker != null ? worker.Sprite : Art.Icon(job.Building),
 				Name = job.Name,
-				Sub = built == false ? $"{Catalog.Get<BuildingDef>(job.Building).Name} 필요" : worker != null ? worker.Name : "맡길 수 있음",
-				Count = worker != null && job.Yields.Count > 0 ? $"{ready} / {Sim.JobCap(job)}" : string.Empty,
+				State = worker != null && job.Yields.Count > 0 ? $"{ready} / {Sim.JobCap(job)}" : string.Empty,
 				IsDim = built == false,
 				IsMarked = ready > 0,
 				Detail = () => JobDetail(job),
@@ -201,18 +199,25 @@ namespace WitchMendokusai
 		private HomesteadDetail JobDetail(JobDef job)
 		{
 			Doll worker = WorkerOf(job);
-			HomesteadDetail detail = new() { Icon = worker != null ? worker.Sprite : Art.Icon(job.Building), Title = job.Name, Note = worker != null ? $"{worker.Name}에게 맡김" : Catalog.Get<BuildingDef>(job.Building).Name };
+			HomesteadDetail detail = new() { Icon = worker != null ? worker.Sprite : Art.Icon(job.Building), Title = job.Name, Note = worker != null ? worker.Name : string.Empty, HasPrimary = false };
 			if (job.Note.Length > 0)
 				detail.Lines.Add(job.Note);
 			if (job.Yields.Count > 0)
 			{
 				List<string> names = job.Yields.ConvertAll(drop => Catalog.Get<GoodsDef>(drop.Goods).Name);
-				detail.Lines.Add($"얻는 것: {string.Join(", ", names)}");
-				detail.Lines.Add($"{HomesteadText.Minutes(job.IntervalMinutes)}마다 하나, {Sim.JobCap(job)}까지 쌓임");
+				detail.Lines.Add($"{HomesteadText.Minutes(job.IntervalMinutes)}마다 {string.Join(", ", names)} 중 하나");
+				detail.HasPrimary = true;
 				detail.Bar = Sim.JobReady(job.Id) / (float)Mathf.Max(1, Sim.JobCap(job));
 				detail.BarText = $"{Sim.JobReady(job.Id)} / {Sim.JobCap(job)}";
 				HomesteadResult can = Sim.JobReady(job.Id) > 0 ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotReady);
-				AddAction(detail, "거두기", can, () => Done(() => Sim.CollectJob(job.Id)), UiSfxEvent.Purchase);
+				AddAction(detail, "거두기", can, () => Done(() => Sim.CollectJob(job.Id)), UiSfxEvent.Purchase, blockedText: "거둘 것 없음");
+			}
+			if (Sim.IsBuilt(job.Building) == false)
+			{
+				detail.Actions.Clear();
+				detail.HasPrimary = true;
+				AddAction(detail, "맡기기", HomesteadResult.Fail(HomesteadFailure.NotBuilt, job.Building), () => HomesteadResult.Success);
+				return detail;
 			}
 			if (worker != null)
 				AddAction(detail, "그만두게 하기", HomesteadResult.Success, () => Sim.Unassign(job.Id), UiSfxEvent.Cancel);
@@ -222,8 +227,7 @@ namespace WitchMendokusai
 					return;
 				string current = Sim.JobOf(doll.ID);
 				string label = current.Length == 0 ? $"{doll.Name}에게" : $"{doll.Name}에게 ({Catalog.Get<JobDef>(current).Name} 중)";
-				HomesteadResult can = Sim.IsBuilt(job.Building) ? HomesteadResult.Success : HomesteadResult.Fail(HomesteadFailure.NotBuilt, job.Building);
-				AddAction(detail, label, can, () => Sim.Assign(job.Id, doll.ID));
+				AddAction(detail, label, HomesteadResult.Success, () => Sim.Assign(job.Id, doll.ID));
 			});
 			return detail;
 		}

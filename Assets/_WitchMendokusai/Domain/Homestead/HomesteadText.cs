@@ -161,7 +161,7 @@ namespace WitchMendokusai
 			foreach (string costume in reward.Costumes)
 				parts.Add(catalog.Get<CostumeDef>(costume).Name);
 			if (reward.GuildExp > 0)
-				parts.Add($"길드 {reward.GuildExp}");
+				parts.Add($"길드 경험치 {reward.GuildExp}");
 			return string.Join(", ", parts);
 		}
 	}

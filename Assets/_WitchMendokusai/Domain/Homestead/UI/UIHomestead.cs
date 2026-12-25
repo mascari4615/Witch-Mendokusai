@@ -34,7 +34,7 @@ namespace WitchMendokusai
 		public override HomesteadPanelType DefaultPanel => HomesteadPanelType.None;
 
 		private HomesteadManager manager;
-		private readonly List<UIToolkitPanel> created = new();
+		private readonly List<MonoBehaviour> created = new();
 		private readonly Dictionary<HomesteadPanelType, UIHomesteadPanel> pages = new();
 
 		public SeedPage Seeds { get; private set; }
@@ -93,11 +93,13 @@ namespace WitchMendokusai
 
 		public void Dispose()
 		{
-			foreach (UIToolkitPanel panel in created)
+			foreach (MonoBehaviour panel in created)
 			{
 				if (panel == null)
 					continue;
-				panel.Detach();
+				// 창 (MenuWindowPanel) 은 파괴될 때 스스로 치움
+				if (panel is UIToolkitPanel screen)
+					screen.Detach();
 				Destroy(panel);
 			}
 			created.Clear();

@@ -5,11 +5,11 @@ using UnityEngine.Rendering;
 namespace WitchMendokusai
 {
 	// 물 자리의 바닥을 파고 수면을 얹음. 수면은 반투명이라 파낸 바닥이 비침
-	// 충돌 바닥은 평평한 그대로. 물에 들어가지 못하게 막는 일은 스테이지 몫
+	// 충돌 바닥도 파낸 모양 그대로라 걸어 들어감. 가장 깊은 곳도 고개가 물 위에 남는 깊이로 (헤엄 없음)
 	public sealed partial class VillageGround
 	{
 		[Header("Water")]
-		[SerializeField, Min(0.1f)] private float waterMaxDepth = 1.2f;
+		[SerializeField, Min(0.1f)] private float waterMaxDepth = 0.6f;
 		[SerializeField, Min(0f)] private float waterLevel = 0.2f;
 		[SerializeField, Min(0.1f)] private float bankWidth = 2.4f;
 		[SerializeField] private float bankNoiseScale = 0.45f;

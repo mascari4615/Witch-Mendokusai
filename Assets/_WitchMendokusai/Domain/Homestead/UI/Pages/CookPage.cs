@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 using WitchMendokusai.DomainSDK.Homestead;
 
 namespace WitchMendokusai
@@ -12,6 +13,7 @@ namespace WitchMendokusai
 		private const string TAB_TABLE = "식탁";
 		private const string TABLE_ID = "table";
 		private const string ICON_KEY = "stew";
+		private const string TABLE_ICON_KEY = "wood_table";
 
 		private static readonly string[] TABS = { TAB_COOK, TAB_TABLE };
 		// 같이 먹기는 새 식당 화면에서. 이 쪽은 혼자 먹음
@@ -24,7 +26,8 @@ namespace WitchMendokusai
 		public override string Title => "부엌";
 		protected override string IconKey => ICON_KEY;
 		public override IReadOnlyList<string> Tabs => TABS;
-		public override string Status => $"포만감 {Sim.Satiety} / {Sim.SatietyMax}";
+		public override Sprite TabIcon(int tab) => Art.Icon(Tabs[tab] == TAB_COOK ? ICON_KEY : TABLE_ICON_KEY);
+		public override bool HasWallet => false;
 
 		public override List<HomesteadEntry> Entries(int tab)
 		{
@@ -66,8 +69,7 @@ namespace WitchMendokusai
 				Id = cook.Id,
 				Icon = Art.IconOf(output),
 				Name = open ? cook.Name : "???",
-				Sub = open ? BuffText(cook) : UnlockText(cook),
-				Count = Sim.Count(cook.Output).ToString(),
+				State = OwnedText(Sim.Count(cook.Output)),
 				IsDim = open == false,
 				IsUnknown = open == false,
 				IsMarked = Sim.CanCook(cook.Id).Ok,
@@ -75,12 +77,12 @@ namespace WitchMendokusai
 				{
 					if (open == false)
 					{
-						HomesteadDetail locked = new() { Icon = Art.IconOf(output), Title = "???", Note = "아직 모르는 요리" };
+						HomesteadDetail locked = new() { Icon = Art.IconOf(output), Title = "???" };
 						locked.Lines.Add(UnlockText(cook));
 						return locked;
 					}
 					HomesteadDetail detail = new() { Icon = Art.IconOf(output), Title = cook.Name, Note = BuffText(cook) };
-					detail.Lines.Add($"가진 것 {Sim.Count(cook.Output)}. 바늘이 초록 칸일 때 누르면 하나 더");
+					detail.Lines.Add("바늘이 초록 칸일 때 누르면 하나 더");
 					foreach (KeyValuePair<string, int> pair in cook.Inputs)
 						AddGoods(detail, pair.Key, pair.Value);
 					AddAction(detail, "요리하기", Sim.CanCook(cook.Id), () => Done(() => Manager.RequestCook(cook.Id)));
@@ -96,15 +98,13 @@ namespace WitchMendokusai
 			return new HomesteadEntry
 			{
 				Id = TABLE_ID,
-				Icon = any ? Art.IconOf(Catalog.Get<GoodsDef>(Sim.Meals[Sim.Meals.Count - 1])) : Art.Icon(ICON_KEY),
+				Icon = any ? Art.IconOf(Catalog.Get<GoodsDef>(Sim.Meals[Sim.Meals.Count - 1])) : Art.Icon(TABLE_ICON_KEY),
 				Name = "식탁",
-				Sub = $"포만감 {Sim.Satiety} / {Sim.SatietyMax}, 먹은 것 {Sim.Meals.Count}",
+				State = $"{Sim.Satiety} / {Sim.SatietyMax}",
 				IsDim = any == false,
 				Detail = () =>
 				{
-					HomesteadDetail detail = new() { Icon = Art.Icon(ICON_KEY), Title = "식탁", Note = $"포만감 {Sim.Satiety} / {Sim.SatietyMax}" };
-					if (any == false)
-						detail.Lines.Add(HasAnyDish() ? "아래 음식을 먹으면 다음 던전 한 판에 힘이 됩니다." : "가진 음식이 없습니다. 요리 탭에서 만드세요.");
+					HomesteadDetail detail = new() { Icon = Art.Icon(TABLE_ICON_KEY), Title = "식탁", Bar = Sim.Satiety / (float)Sim.SatietyMax, BarText = $"포만감 {Sim.Satiety} / {Sim.SatietyMax}" };
 					foreach (string goodsId in Sim.Meals)
 					{
 						Sim.TryGetMeal(goodsId, out CookDef meal);
@@ -115,8 +115,6 @@ namespace WitchMendokusai
 			};
 		}
 
-		private bool HasAnyDish() => Catalog.Cooks.Exists(cook => Sim.Count(cook.Output) > 0);
-
 		private HomesteadEntry MealEntry(CookDef cook)
 		{
 			GoodsDef output = Catalog.Get<GoodsDef>(cook.Output);
@@ -125,13 +123,12 @@ namespace WitchMendokusai
 				Id = cook.Output,
 				Icon = Art.IconOf(output),
 				Name = output.Name,
-				Sub = $"{BuffText(cook)}, 포만감 {cook.Satiety}",
-				Count = Sim.Count(cook.Output).ToString(),
+				State = OwnedText(Sim.Count(cook.Output)),
 				IsMarked = Sim.CanEat(cook.Output).Ok,
 				Detail = () =>
 				{
 					HomesteadDetail detail = new() { Icon = Art.IconOf(output), Title = output.Name, Note = BuffText(cook) };
-					detail.Lines.Add($"가진 것 {Sim.Count(cook.Output)}, 포만감 +{cook.Satiety} (지금 {Sim.Satiety} / {Sim.SatietyMax})");
+					detail.Lines.Add($"포만감 +{cook.Satiety}");
 					AddAction(detail, "먹기", Sim.CanEat(cook.Output), () => Saved(Sim.Eat(cook.Output, NO_COMPANIONS)));
 					return detail;
 				},

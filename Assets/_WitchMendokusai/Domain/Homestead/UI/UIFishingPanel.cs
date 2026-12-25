@@ -51,12 +51,14 @@ namespace WitchMendokusai
 
 			Button stop = new(() => onStop()) { focusable = false, text = "그만두기" };
 			stop.ClearClassList();
+			stop.AddToClassList(MenuWindow.TILE_CLASS);
 			stop.AddToClassList(BLOCK + "__stop");
 			// 그만두기를 누른 손가락이 화면 누름 (감기) 으로 번지지 않게
 			stop.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
 			touch.Add(stop);
 
 			reelButton = new Label { pickingMode = PickingMode.Position };
+			reelButton.AddToClassList(MenuWindow.TILE_CLASS);
 			reelButton.AddToClassList(BLOCK + "__reel");
 			touch.Add(reelButton);
 			// 누르는 동안 감김. 손가락을 붙잡아 두어 버튼 밖으로 미끄러져도 놓지 않음. 붙잡음을 잃으면 뗀 것으로 침

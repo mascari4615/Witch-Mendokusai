@@ -68,19 +68,9 @@ namespace WitchMendokusai.DomainSDK.Homestead
 			goalShown && hasEntry && digestShown == false;
 	}
 
-	// 건설 막대 칸의 재료 글자. 재료 하나에 한 줄. 한 줄로 이으면 좁은 칸 (92) 밖으로 넘침
+	// 건설 막대 칸의 재료 한 줄. 모자란지는 색으로 보이므로 필요한 수만. 재료마다 줄을 나눔: 이으면 좁은 칸 (92) 밖으로 넘침
 	public static class BuildSlotText
 	{
-		public static string Cost(System.Collections.Generic.IReadOnlyList<(string Name, int Have, int Need)> parts)
-		{
-			System.Text.StringBuilder text = new();
-			for (int i = 0; i < parts.Count; i++)
-			{
-				if (i > 0)
-					text.Append('\n');
-				text.Append(parts[i].Name).Append(' ').Append(parts[i].Have).Append('/').Append(parts[i].Need);
-			}
-			return text.ToString();
-		}
+		public static string Cost(string name, int need) => $"{name} {need}";
 	}
 }

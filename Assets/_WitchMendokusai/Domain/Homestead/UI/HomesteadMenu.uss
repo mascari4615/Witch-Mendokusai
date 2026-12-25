@@ -1,0 +1,512 @@
+/* 생활 화면 13종 (UIHomesteadPanel.cs). 치수는 1920x1080 기준. 틀과 줄, 버튼은 MenuWindow.uss */
+
+/* 뒤가 밝은 낮 들판이라 다른 메뉴 (104) 보다 어둡게 */
+.wm-menu.wm-hsm .wm-fullmenu__backdrop--blur {
+    -unity-background-image-tint-color: rgb(62, 59, 68);
+}
+
+.wm-hsm-title {
+    left: 80px;
+}
+
+/* 길드의 "레벨 5   25 / 230" 처럼 칸을 띄운 글 */
+.wm-hsm-title .wm-menu-title__count {
+    white-space: pre;
+}
+
+/* 크기는 MenuWindow.SetPicture */
+.wm-hsm-picture {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-hsm-wallet {
+    position: absolute;
+    left: 1220px;
+    top: 78px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-hsm-wallet .wm-menu-coin {
+    width: 40px;
+    height: 40px;
+    margin: 0 8px 0 0;
+}
+
+.wm-hsm-wallet__value {
+    font-size: 32px;
+}
+
+/* ===== 분류. 그림이 색이 있는 도트라 물들이지 않고 흐리게만 ===== */
+
+.wm-hsm-tabs {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+    width: 96px;
+}
+
+.wm-hsm-tab__frame {
+    height: 48px;
+    margin-bottom: 8px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.45;
+}
+
+.wm-hsm-tab:hover .wm-hsm-tab__frame,
+.wm-hsm-tab.wm-menu-tab--active .wm-hsm-tab__frame {
+    opacity: 1;
+}
+
+/* ===== 목록 ===== */
+
+.wm-hsm-list {
+    position: absolute;
+    left: 200px;
+    /* 줄 사이 틈을 위아래로 나눔. 첫 줄은 200 에서, 아홉째 줄은 목록 밖에서 시작.
+       높이는 여덟 줄 (101 x 8) 보다 1 커서 여덟 줄에는 막대가 없음 */
+    top: 195px;
+    width: 644px;
+    height: 809px;
+}
+
+/* 분류가 하나뿐이면 그 자리까지 목록 */
+.wm-hsm--single .wm-hsm-list {
+    left: 80px;
+    width: 764px;
+}
+
+.wm-hsm--single .wm-hsm-item {
+    width: 740px;
+}
+
+.wm-hsm-list > .wm-hsm-scroll {
+    flex-grow: 1;
+}
+
+/* 여섯 줄 (135 x 6). 틈을 위아래로 나눠 일곱째 줄의 윗선이 새지 않게 */
+.wm-hsm-list--grid {
+    top: 194px;
+    height: 810px;
+}
+
+/* 5칸 (127 x 5 = 635) 보다 조금 넓게. 딱 맞추면 화면 배율의 반올림으로 4칸이 됨 */
+.wm-hsm-list--grid .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    flex-shrink: 0;
+    width: 644px;
+}
+
+/* 자리를 차지하지 않고 목록과 상세 사이의 틈에 */
+.wm-hsm-list > .wm-hsm-scroll .unity-scroll-view__vertical-scroller {
+    position: absolute;
+    right: 0;
+    /* 상세 판과 위아래를 맞춤 */
+    top: 5px;
+    bottom: 6px;
+}
+
+.wm-hsm-scroll .unity-scroll-view__vertical-scroller,
+.wm-hsm-scroll .unity-base-slider__tracker,
+.wm-hsm-scroll .unity-base-slider__dragger,
+.wm-hsm-scroll .unity-base-slider__drag-container {
+    width: 4px;
+    min-width: 4px;
+}
+
+.wm-hsm-scroll .unity-base-slider__tracker {
+    background-color: rgb(44, 44, 50);
+}
+
+.wm-hsm-scroll .unity-base-slider__dragger {
+    background-color: var(--wm-menu-ink-soft);
+}
+
+/* ===== 빈 화면. 분류 오른쪽 전체의 가운데 ===== */
+
+.wm-hsm-empty {
+    position: absolute;
+    left: 200px;
+    right: 80px;
+    top: 200px;
+    height: 798px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-hsm--single .wm-hsm-empty {
+    left: 80px;
+}
+
+.wm-menu .wm-hsm-empty__text {
+    font-size: 36px;
+    -unity-text-align: middle-center;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-hsm-empty .wm-hsm-empty__action {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin-top: 36px;
+}
+
+.wm-hsm-item {
+    flex-shrink: 0;
+}
+
+.wm-hsm-item.wm-menu-row {
+    margin: 5px 0 6px 0;
+    padding-left: 20px;
+}
+
+.wm-hsm-item__frame {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    margin-right: 18px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-menu .wm-hsm-item__state {
+    flex-shrink: 0;
+    margin-left: 16px;
+    font-size: 24px;
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 오른쪽 위 세모와 떨어지게. 세모가 없는 줄도 같은 자리 */
+.wm-menu .wm-hsm-item.wm-menu-row .wm-hsm-item__state {
+    margin-right: 16px;
+}
+
+.wm-hsm-item__mark {
+    position: absolute;
+    right: 12px;
+    top: 11px;
+    width: 16px;
+    height: 16px;
+    display: none;
+    background-image: url("../../UI/FullMenu/Art/Icons/menu-triangle.png");
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+}
+
+.wm-hsm-item--marked .wm-hsm-item__mark {
+    display: flex;
+}
+
+.wm-hsm-item--dim {
+    color: rgb(163, 167, 178);
+}
+
+.wm-hsm-item--dim.wm-menu-row--selected {
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-hsm-item--dim .wm-hsm-item__frame {
+    opacity: 0.5;
+}
+
+/* 못 본 것은 그림자. 물들이기는 곱하기라 밝으면 원래 색이 비침. 그림은 거의 검게, 뒤를 밝혀 모양만 보이게 */
+.wm-hsm-item--unknown .wm-hsm-item__frame {
+    opacity: 1;
+}
+
+.wm-hsm-item--unknown .wm-hsm-picture,
+.wm-hsm-detail--unknown .wm-hsm-detail__frame .wm-hsm-picture {
+    -unity-background-image-tint-color: rgb(4, 4, 7);
+}
+
+.wm-hsm-item--unknown.wm-menu-row .wm-hsm-item__frame,
+.wm-hsm-detail--unknown .wm-hsm-detail__diamond {
+    background-color: rgb(78, 81, 94);
+}
+
+.wm-hsm-item--unknown.wm-menu-row--selected .wm-hsm-item__frame {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* 격자 칸 116x123, 한 줄 다섯 */
+.wm-hsm-item--cell {
+    width: 116px;
+    height: 123px;
+    margin: 6px 11px 6px 0;
+    align-items: center;
+    -unity-slice-scale: 0.6px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-hsm--single .wm-hsm-item--cell {
+    width: 116px;
+}
+
+.wm-hsm-item--cell:hover {
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+/* 못 본 칸은 칸째로 밝힘. 고른 칸의 노랑은 아래 규칙이 이김 */
+.wm-hsm-item--cell.wm-hsm-item--unknown {
+    -unity-background-image-tint-color: rgb(78, 81, 94);
+}
+
+.wm-hsm-item--cell.wm-hsm-item--unknown:hover {
+    -unity-background-image-tint-color: rgb(98, 101, 116);
+}
+
+.wm-hsm-item--cell .wm-hsm-item__frame {
+    margin: 16px 0 0 0;
+}
+
+.wm-hsm-item--cell .wm-hsm-item__name {
+    display: none;
+}
+
+/* 가방 칸처럼 오른쪽 아래가 개수. 가운데 아래는 떠돌이 상인의 값 자리 */
+.wm-menu .wm-hsm-item--cell .wm-hsm-item__state {
+    position: absolute;
+    right: 16px;
+    bottom: 5px;
+    margin: 0;
+    font-size: 22px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-hsm-item--cell.wm-menu-row--selected,
+.wm-hsm-item--cell.wm-menu-row--selected:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-hsm-item.wm-menu-row--selected .wm-hsm-item__frame {
+    opacity: 1;
+}
+
+.wm-menu .wm-hsm-item.wm-menu-row--selected .wm-hsm-item__state {
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-hsm-item.wm-menu-row--selected .wm-hsm-item__mark {
+    -unity-background-image-tint-color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu .wm-hsm-item:focus {
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-gold);
+}
+
+/* ===== 상세 ===== */
+
+.wm-hsm-detail {
+    flex-direction: column;
+}
+
+.wm-hsm-detail__header {
+    flex-shrink: 0;
+    flex-direction: row;
+    min-height: 176px;
+    margin-bottom: 12px;
+}
+
+.wm-hsm-detail__titles {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 40px;
+}
+
+.wm-menu .wm-hsm-detail__note {
+    margin-top: 12px;
+    font-size: 28px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-hsm-detail__frame {
+    flex-shrink: 0;
+    width: 176px;
+    height: 176px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-hsm-detail__diamond {
+    position: absolute;
+    left: 26px;
+    top: 26px;
+    width: 124px;
+    height: 124px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.wm-hsm-detail__body {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.wm-hsm-detail__bar {
+    flex-direction: row;
+    align-items: center;
+    height: 36px;
+    margin-bottom: 16px;
+}
+
+.wm-hsm-detail__bar-track {
+    flex-grow: 1;
+    height: 10px;
+    background-color: rgb(70, 70, 76);
+}
+
+.wm-hsm-detail__bar-fill {
+    height: 10px;
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-menu .wm-hsm-detail__bar-text {
+    margin-left: 20px;
+    font-size: 24px;
+}
+
+.wm-menu .wm-hsm-detail__line {
+    margin-bottom: 8px;
+    font-size: 26px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+}
+
+.wm-hsm-detail__costs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.wm-hsm-cost {
+    width: 426px;
+    height: 76px;
+    margin-bottom: 10px;
+    padding: 0 20px 0 12px;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--wm-menu-tile-inner);
+}
+
+.wm-hsm-cost__frame {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    margin-right: 14px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-hsm-cost__name {
+    flex-grow: 1;
+    font-size: 24px;
+}
+
+.wm-hsm-cost__count {
+    font-size: 26px;
+}
+
+.wm-menu .wm-hsm-cost--short .wm-hsm-cost__count {
+    color: var(--wm-menu-short);
+}
+
+/* 안 되는 이유. 버튼 바로 위에 잠깐 */
+.wm-menu .wm-hsm-detail__pop {
+    flex-shrink: 0;
+    height: 40px;
+    font-size: 26px;
+    -unity-text-align: middle-right;
+    color: var(--wm-menu-short);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.2s;
+}
+
+.wm-menu .wm-hsm-detail__pop--visible {
+    opacity: 1;
+}
+
+/* ===== 할 일. 왼쪽에 여러 작은 버튼, 오른쪽에 노란 큰 버튼 하나 ===== */
+
+.wm-hsm-detail__footer {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-end;
+    min-height: 88px;
+}
+
+.wm-hsm-detail__subs {
+    flex-grow: 1;
+    flex-shrink: 1;
+    /* 세 줄까지. 넘치면 스크롤 */
+    max-height: 240px;
+}
+
+.wm-hsm-detail__subs--hidden {
+    display: none;
+}
+
+.wm-hsm-detail__subs .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.wm-hsm-detail__primary {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.wm-hsm-action--primary {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    min-width: 300px;
+    padding: 0 32px;
+}
+
+.wm-hsm-action--sub {
+    height: 68px;
+    margin: 12px 12px 0 0;
+    padding: 0 24px;
+}
+
+.wm-hsm-action--primary .wm-hsm-action__label,
+.wm-hsm-action--primary .wm-hsm-action__price {
+    font-size: 30px;
+}
+
+.wm-hsm-action--sub .wm-hsm-action__label,
+.wm-hsm-action--sub .wm-hsm-action__price {
+    font-size: 24px;
+}
+
+/* 막힌 버튼도 포커스는 받음. 누르면 이유가 뜸 */
+.wm-hsm-action--primary.wm-hsm-action--blocked,
+.wm-hsm-action--primary.wm-hsm-action--blocked:hover {
+    -unity-background-image-tint-color: rgb(44, 44, 50);
+    color: rgb(179, 183, 193);
+}
+
+.wm-hsm-action--sub.wm-hsm-action--blocked,
+.wm-hsm-action--sub.wm-hsm-action--blocked:hover {
+    background-color: rgb(28, 28, 33);
+    color: rgb(139, 143, 155);
+}
+
+.wm-hsm-action--primary:focus,
+.wm-hsm-action--sub:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
