@@ -29,6 +29,7 @@ namespace WitchMendokusai
 		private VisualElement container;
 		private VisualElement safeContent;
 		private VisualElement stage;
+		private MenuBackdrop backdrop;
 		private VisualElement tabBar;
 		private VisualElement sideList;
 		private VisualElement contentArea;
@@ -86,11 +87,13 @@ namespace WitchMendokusai
 
 		private void Start()
 		{
-			// 어두운 막은 화면 끝까지 (container), 설정판은 안전 영역 (safeContent) 가운데
+			// 흐린 배경은 화면 끝까지 (container), 설정판은 안전 영역 (safeContent) 가운데
 			FullScreenFrame frame = uiRoot.CreateFullScreenFrame(uiRoot.ScreenLayer, "SettingView", persistent: true);
 			container = frame.Root;
 			safeContent = frame.Content;
 			container.AddToClassList(USS_CLASS);
+			backdrop = new MenuBackdrop(container, uiRoot.FullMenuView.Settings.BlurOutput);
+			container.schedule.Execute(backdrop.Repaint).Every(0);
 			safeContent.RegisterCallback<GeometryChangedEvent>(_ => FitStage());
 			container.RegisterCallback<KeyDownEvent>(OnTabKeyDown, TrickleDown.TrickleDown);
 
@@ -111,6 +114,8 @@ namespace WitchMendokusai
 			KeybindRegistry.OnChanged -= RefreshKeyRows;
 			UnsubscribeLanguage();
 			inputManager?.CancelRebind();
+			// 열린 채 없어지면 흐림 요청이 남음
+			backdrop?.SetBlurred(false);
 
 			container?.RemoveFromHierarchy();
 		}
@@ -123,18 +128,18 @@ namespace WitchMendokusai
 			stage = new VisualElement();
 			stage.AddToClassList("wm-setting-stage");
 			safeContent.Add(stage);
-			stage.RegisterCallback<GeometryChangedEvent>(_ => FitStage());
+			// 언어를 바꿔 다시 만들 때는 안전 영역 크기가 그대로라 이벤트가 오지 않음
+			FitStage();
 
-			Label titleLabel = new Label(WMLoc.UI("setting.window.title"));
-			titleLabel.AddToClassList("wm-setting-title");
-			stage.Add(titleLabel);
+			VisualElement title = MenuWindow.Part(stage, "wm-menu-title");
+			title.AddToClassList("wm-setting-title");
+			MenuWindow.Text(title, "wm-menu-title__name").text = WMLoc.UI("setting.window.title");
 
-			closeButton = KeyHint.KeyButton(WMLoc.UI("setting.window.close"), "ESC", Close);
-			closeButton.AddToClassList("wm-setting-close");
+			closeButton = MenuWindow.CreateCloseButton(WMLoc.UI("setting.window.close"), Close);
 			closeButton.AddToClassList(NAV_CLASS);
 			stage.Add(closeButton);
 
-			// 위 가운데 아이콘 탭, 양끝에 탭 넘김 키 (Q, E). 폰과 손가락 조작에서는 키 칸을 숨김
+			// 위 가운데 탭, 양끝에 탭 넘김 키 (Q, E). 폰과 손가락 조작에서는 키 칸을 숨김
 			tabBar = new VisualElement();
 			tabBar.AddToClassList("wm-setting-tabs");
 			// 탭 줄은 가로 전체를 덮는 자리라 빈 곳이 닫기 버튼 클릭을 가로챔. 자식 탭만 받게 함
@@ -167,15 +172,17 @@ namespace WitchMendokusai
 			RegisterTab(TAB_KEY_CREDITS, WMLoc.UI("setting.tab.credits"), BuildCreditsContent);
 			tabBar.Add(CreateTabKeyCap("E"));
 
-			Label footer = KeyHint.KeyOnly(new Label(WMLoc.UI("setting.window.footer_tabs")));
-			footer.AddToClassList("wm-setting-footer");
-			stage.Add(footer);
-
 			// 키 탭은 키보드 조작에서만. 폰과 손가락 조작은 화면 버튼이라 바꿀 키가 없음
 			if (Application.isMobilePlatform || inputManager.IsTouchMode)
 				tabButtons[TAB_KEY_KEYS].style.display = DisplayStyle.None;
 
 			SwitchTab(TAB_KEY_GENERAL);
+		}
+
+		private void FitStage()
+		{
+			FullMenuSettings settings = uiRoot.FullMenuView.Settings;
+			MenuStage.Fit(safeContent, stage, settings.ReferenceHeight, settings.MinimumWidth);
 		}
 
 		private static Label CreateTabKeyCap(string key)
@@ -207,10 +214,10 @@ namespace WitchMendokusai
 			}
 		}
 
-		// 탭은 아이콘 (USS 의 wm-setting-tab--키), 이름은 툴팁. hasSections: 머리글마다 묶음을 가르고 왼쪽 목록에 올림
+		// 탭은 아이콘 (USS 의 wm-setting-tab--키) 아래 이름. hasSections: 머리글마다 묶음을 가르고 왼쪽 목록에 올림
 		protected void RegisterTab(string tabKey, string title, Func<VisualElement> contentBuilder, bool hasSections = false)
 		{
-			Button tabButton = new Button(() => SwitchTab(tabKey)) { tooltip = title };
+			Button tabButton = new Button(() => SwitchTab(tabKey)) { text = title };
 			tabButton.AddToClassList("wm-setting-tab");
 			tabButton.AddToClassList("wm-setting-tab--" + tabKey);
 			tabButton.AddToClassList(NAV_CLASS);
@@ -355,9 +362,16 @@ namespace WitchMendokusai
 			uiHeader.AddToClassList("wm-setting-header");
 			content.Add(uiHeader);
 
-			CreateOnOffToggle(WMLoc.UI("setting.effects.ui_motion"), UIEffects.Enabled, isOn => UIEffects.Enabled = isOn, content);
+			CreateOnOffToggle(WMLoc.UI("setting.effects.ui_motion"), UIEffects.Enabled, OnUIMotionChanged, content);
 
 			return content;
+		}
+
+		// 배경 흐림도 UI 연출이라 바로 맞춤
+		private void OnUIMotionChanged(bool isOn)
+		{
+			UIEffects.Enabled = isOn;
+			backdrop.SetBlurred(isOn);
 		}
 
 		private void CreateOnOffToggle(string label, bool value, Action<bool> onChanged, VisualElement parent)
@@ -371,12 +385,13 @@ namespace WitchMendokusai
 			VisualElement row = new VisualElement();
 			row.AddToClassList("wm-setting-row");
 
-			Toggle toggle = new Toggle(label) { value = value };
+			// 체크 상자를 숨겨 두어, 초점을 그 안으로 넘기면 사라짐
+			Toggle toggle = new Toggle(label) { value = value, delegatesFocus = false };
 			toggle.AddToClassList("wm-setting-toggle");
 			toggle.AddToClassList(NAV_CLASS);
 			row.Add(toggle);
 
-			// 켬과 끔은 알약 하나. 알약을 눌러도 바뀜
+			// 켬과 끔은 칸 하나. 칸을 눌러도 바뀜
 			Label state = new Label(describe(value));
 			state.AddToClassList("wm-setting-toggle-state");
 			state.EnableInClassList(TOGGLE_ON_CLASS, value);
@@ -459,6 +474,7 @@ namespace WitchMendokusai
 			if (IsOpen) return;
 			IsOpen = true;
 			UiSfx.Play(UiSfxEvent.WindowOpen);
+			backdrop.SetBlurred(UIEffects.Enabled);
 			UIMotion.Show(container, ACTIVE_CLASS);
 
 			// 쉐이더팩 탭 진입 시 최신 상태 반영 (다른 곳에서 ShaderPackManager 변경했을 수 있음)
@@ -500,6 +516,7 @@ namespace WitchMendokusai
 				focused.Blur();
 			UiSfx.Play(UiSfxEvent.WindowClose);
 			selectFrame.AddToClassList(HIDDEN_FRAME_CLASS);
+			backdrop.SetBlurred(false);
 			UIMotion.Hide(container, ACTIVE_CLASS);
 			timeManager.Resume(gameObject);
 			Closed(byUser);

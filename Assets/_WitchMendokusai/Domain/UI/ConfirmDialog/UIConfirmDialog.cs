@@ -8,6 +8,7 @@ namespace WitchMendokusai
 	/// <summary>
 	/// 확인창 공용 부품. 질문 한 줄, 설명 한 줄, 선택 버튼 2~3개
 	/// 부모 요소 전체를 어두운 막으로 덮고 가운데 창. 좌우 방향키와 Tab 으로 이동, 확인 키로 고름
+	/// 화면에서는 첫 선택지가 오른쪽 끝, 마지막 선택지가 왼쪽 끝
 	/// 취소 키는 부모 쪽이 Cancel() 로 넘김 (마지막 선택지, 그대로 두기)
 	/// 모양은 ConfirmDialog.uss
 	/// </summary>
@@ -20,6 +21,7 @@ namespace WitchMendokusai
 		private const string USS_ROW = USS_CLASS + "__row";
 		private const string USS_BUTTON = USS_CLASS + "__button";
 		private const string USS_BUTTON_MAIN = USS_BUTTON + "--main";
+		private const string USS_BUTTON_END = USS_BUTTON + "--end";
 
 		public readonly struct Choice
 		{
@@ -50,6 +52,7 @@ namespace WitchMendokusai
 			AddToClassList(USS_CLASS);
 			AddToClassList(UIMotion.POP);
 			VisualElement box = AddChild(this, new VisualElement(), USS_BOX);
+			box.AddToClassList(MenuWindow.TILE_CLASS);
 			titleLabel = AddChild(box, new Label(), USS_TITLE);
 			textLabel = AddChild(box, new Label(), USS_TEXT);
 			row = AddChild(box, new VisualElement(), USS_ROW);
@@ -81,6 +84,7 @@ namespace WitchMendokusai
 					continue;
 				buttons[i].text = choices[i].Text;
 				buttons[i].EnableInClassList(USS_BUTTON_MAIN, choices[i].IsMain);
+				buttons[i].EnableInClassList(USS_BUTTON_END, i == choices.Count - 1);
 			}
 			IsOpen = true;
 			BringToFront();
@@ -117,11 +121,11 @@ namespace WitchMendokusai
 			{
 				case NavigationMoveEvent.Direction.Left:
 				case NavigationMoveEvent.Direction.Previous:
-					next = Mathf.Max(0, focusedIndex - 1);
+					next = Mathf.Min(choices.Count - 1, focusedIndex + 1);
 					break;
 				case NavigationMoveEvent.Direction.Right:
 				case NavigationMoveEvent.Direction.Next:
-					next = Mathf.Min(choices.Count - 1, focusedIndex + 1);
+					next = Mathf.Max(0, focusedIndex - 1);
 					break;
 			}
 			evt.StopPropagation();

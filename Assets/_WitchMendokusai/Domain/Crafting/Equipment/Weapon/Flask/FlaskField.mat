@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: FlaskField
-  m_Shader: {fileID: 4800000, guid: ac94ca1d0b1f4b29a16fe52b19dacd34, type: 3}
+  m_Shader: {fileID: 4800000, guid: b27e14d9c6f04a5c8e3071fa5d92c68b, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []

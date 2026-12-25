@@ -1,20 +1,18 @@
 using System.Collections;
 using UnityEngine;
 using VContainer;
-using WitchMendokusai.Presentation;
 
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 스테이지 진입 시 큰 배너 팝업 (월드/던전 진입). 큐 없음 — 새 호출이 오면 즉시 교체.
-	/// PopupCard 의 stage variant USS 로 더 큰 시각적 임팩트.
+	/// 스테이지에 들어갈 때 위 가운데에 뜨는 이름 (월드, 던전). 새 호출이 오면 바로 바뀜. 모양은 NoticeBand.uss
 	/// </summary>
 	public class StagePopupView : MonoBehaviour
 	{
 		private const float HOLD_SECONDS = 2.0f;
 		private const float TRANSITION_SECONDS = 0.35f;
 
-		private PopupCard card;
+		private NoticeBand band;
 		private Coroutine current;
 
 		private UIRoot uiRoot;
@@ -27,14 +25,14 @@ namespace WitchMendokusai
 
 		private void Start()
 		{
-			card = new PopupCard();
-			card.AddToClassList(PopupCard.USS_VARIANT_STAGE);
-			uiRoot.OverlayLayer.Add(card);
+			band = new NoticeBand();
+			band.AddToClassList(NoticeBand.USS_STAGE);
+			uiRoot.OverlayLayer.Add(band);
 		}
 
 		private void OnDestroy()
 		{
-			card?.RemoveFromHierarchy();
+			band?.RemoveFromHierarchy();
 		}
 
 		public void Popup(Stage stage)
@@ -51,10 +49,10 @@ namespace WitchMendokusai
 		{
 			// 던전 안이면 설명 자리에 그 던전이 쓰는 스테이지 이름
 			(string place, string placeSub) = StagePlaceText.Of(stage);
-			card.SetData(stage.Sprite, place, string.IsNullOrEmpty(placeSub) ? stage.Description : placeSub);
-			card.SetActive(true);
+			band.SetData(stage.Sprite, place, string.IsNullOrEmpty(placeSub) ? stage.Description : placeSub);
+			band.SetActive(true);
 			yield return WaitCache.GetRealtime(HOLD_SECONDS);
-			card.SetActive(false);
+			band.SetActive(false);
 			yield return WaitCache.GetRealtime(TRANSITION_SECONDS);
 			current = null;
 		}

@@ -81,6 +81,9 @@ namespace WitchMendokusai
 			return excess;
 		}
 
+		/// <summary>이만큼이 다 들어갈 자리가 있는지</summary>
+		public bool CanReceive(IItemData itemData, int amount) => Core.CanReceive(itemData, amount);
+
 		/// <summary>
 		/// 이 가방이 <b>내 가방</b>인가 (TASK-WM-218). 보관 상자처럼 per-instance 인 가방은
 		/// 세계에 알리지 않는다 — 알리면 상자에 넣은 것이 내 것으로 둔갑한다.

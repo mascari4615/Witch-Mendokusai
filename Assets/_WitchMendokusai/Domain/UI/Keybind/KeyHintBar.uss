@@ -1,0 +1,88 @@
+/* 키 안내 줄 (KeyHintBar.cs). 개척 HUD, 마을 건설 막대. 값은 패널 기준 세로 800. 키 그림의 색은 KeybindHelp.uss */
+
+.wm-key-hints {
+    flex-direction: row;
+    align-items: center;
+    height: 34px;
+    padding: 0 7px;
+    background-color: rgba(9, 10, 15, 0.86);
+    color: var(--wm-menu-ink);
+}
+
+.wm-key-hints__item {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0 8px;
+}
+
+.wm-key-hints .wm-key-hints__subject {
+    margin: 0 8px;
+    padding: 0;
+    font-size: 16px;
+}
+
+.wm-key-hints .wm-key-hints__action {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-key-hints__keys {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.wm-key-hints__keys .wm-key-cap {
+    min-width: 22px;
+    height: 22px;
+    margin: 0 6px 0 0;
+    padding: 0 6px;
+    font-size: 13px;
+}
+
+.wm-key-hints__keys .wm-key-mouse {
+    width: 16px;
+    height: 22px;
+    margin: 0 6px 0 0;
+    border-width: 1px;
+    border-radius: 8px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__left,
+.wm-key-hints__keys .wm-key-mouse__right {
+    width: 7px;
+    height: 9px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__left {
+    border-top-left-radius: 6px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__right {
+    border-top-right-radius: 6px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__wheel {
+    left: 6px;
+    top: 7px;
+    width: 2px;
+    height: 6px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__arrow {
+    left: 4px;
+    width: 6px;
+    height: 4px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__arrow--up {
+    top: 2px;
+}
+
+.wm-key-hints__keys .wm-key-mouse__arrow--down {
+    top: 14px;
+}

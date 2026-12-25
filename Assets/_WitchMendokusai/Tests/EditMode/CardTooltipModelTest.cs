@@ -68,6 +68,17 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Zero_change_shows_the_description_instead_of_a_stat_line()
+		{
+			CardData card = Card("무기가 바뀜", Stat(UnitStatType.DAMAGE_BONUS, 0));
+
+			CardTooltipModel model = CardTooltipModel.From(card, null, null);
+
+			Assert.AreEqual(0, model.Stats.Count);
+			Assert.AreEqual("무기가 바뀜", model.Special);
+		}
+
+		[Test]
 		public void Stack_counts_owned_copies_and_stops_at_max()
 		{
 			CardData card = Card("x", Stat(UnitStatType.DAMAGE_BONUS, 5));

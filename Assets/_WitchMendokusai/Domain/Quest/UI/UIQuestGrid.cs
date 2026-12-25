@@ -25,6 +25,8 @@ namespace WitchMendokusai
 		}
 
 		private readonly List<RuntimeQuest> filteredQuests = new();
+		// 거름을 거친 목록, 보이는 순서. UI Toolkit 화면이 같은 목록을 씀
+		public IReadOnlyList<RuntimeQuest> ShownQuests => filteredQuests;
 
 		private RuntimeQuest CurQuest => CurSlotIndex >= 0 && CurSlotIndex < filteredQuests.Count ? filteredQuests[CurSlotIndex] : null;
 

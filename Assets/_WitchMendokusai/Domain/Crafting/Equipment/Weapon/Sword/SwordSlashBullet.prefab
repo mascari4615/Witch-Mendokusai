@@ -51,6 +51,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 1
   useAutoAim: 0
+  staysLevel: 1
+  aimAtCenterPoint: 0
+  centerMuzzleHeight: 1.5
+  centerMuzzleForward: 0.4
+  bodyCenterOffsetY: 1
+  guideConeDegrees: 10
+  guideTurnDegrees: 240
+  guideLostDegrees: 70
 --- !u!114 &5976393549530359583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -193,4 +201,7 @@ MonoBehaviour:
   knockbackForce: 12
   knockbackDuration: 0.15
   hitstopDuration: 0.05
+  hitOncePerTarget: 0
+  hitReenterToRehit: 0
+  knockbackDirectionKind: 0
   usedByPlayer: 0

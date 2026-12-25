@@ -24,10 +24,6 @@ namespace WitchMendokusai
 		{
 			VisualElement content = new VisualElement();
 
-			Label hint = new Label(WMLoc.UI("setting.keys.hint"));
-			hint.AddToClassList("wm-setting-credit-hint");
-			content.Add(hint);
-
 			ScrollView scroll = new ScrollView(ScrollViewMode.Vertical);
 			scroll.AddToClassList("wm-setting-key-scroll");
 			scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -54,16 +50,24 @@ namespace WitchMendokusai
 			keyMessage.AddToClassList("wm-setting-key-message");
 			content.Add(keyMessage);
 
+			// 안내는 줄들 아래. 위에 두면 이 탭만 본문이 내려가 탭을 넘길 때 자리가 튐
+			Label hint = new Label(WMLoc.UI("setting.keys.hint"));
+			hint.AddToClassList("wm-setting-credit-hint");
+			content.Add(hint);
+
+			VisualElement buttons = new VisualElement();
+			buttons.AddToClassList("wm-setting-key-buttons");
+			content.Add(buttons);
+
 			Button openGuide = new Button(OpenKeybindGuide) { text = WMLoc.UI("setting.keys.open_guide") };
 			openGuide.AddToClassList("wm-setting-btn");
-			openGuide.AddToClassList("wm-setting-key-guide");
 			openGuide.AddToClassList(NAV_CLASS);
-			content.Add(openGuide);
+			buttons.Add(openGuide);
 
 			Button resetAll = new Button(OnResetAllKeys) { text = WMLoc.UI("setting.keys.reset_all") };
 			resetAll.AddToClassList("wm-setting-btn");
 			resetAll.AddToClassList(NAV_CLASS);
-			content.Add(resetAll);
+			buttons.Add(resetAll);
 
 			KeybindRegistry.OnChanged += RefreshKeyRows;
 			return content;

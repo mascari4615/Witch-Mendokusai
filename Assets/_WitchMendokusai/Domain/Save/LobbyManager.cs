@@ -1,10 +1,8 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 using VContainer;
 using VContainer.Unity;
 
@@ -54,11 +52,11 @@ namespace WitchMendokusai
 			SceneFader.LoadScene(LOBBY_SCENE);
 		}
 
-		[SerializeField] private TextMeshProUGUI versionText;
-		[SerializeField] private TextMeshProUGUI copyRightText;
 		[SerializeField] private int year;
 
-		[SerializeField] private Button startButton, settingButton, exitButton;
+		private LobbyMenuView menu;
+		private bool isReady;
+		private bool isMenuRequested;
 
 		private DataManager dataManager;
 		private UIRoot uiRoot;
@@ -86,6 +84,7 @@ namespace WitchMendokusai
 			Debug.Log($"Application.version: {Application.version}");
 
 			Instance = this;
+			BuildMenu();
 			// 월드에서 돌아온 로비 (ReturnFromWorld) 는 데이터가 이미 메모리에 있음. 다시 읽으면 저장 전 상태로 덮임
 			bool isReturn = isReturningFromWorld;
 			isReturningFromWorld = false;
@@ -116,47 +115,53 @@ namespace WitchMendokusai
 
 		private void Init()
 		{
-			SyncMultiplayerButton();
-			DevContent.Changed += SyncMultiplayerButton;
-			startButton.GetComponentInChildren<TextMeshProUGUI>().text = "시작하기";
-			startButton.onClick.AddListener(StartGame);
-			settingButton.onClick.AddListener(ToggleSettings);
-			exitButton.onClick.AddListener(ExitGame);
-
-			UpdateText();
+			isReady = true;
+			ShowMenuWhenReady();
 		}
 
-		// 시작 버튼 복제로 같은 모양 유지, 격자 배치라 씬 수정 없이 옆에 놓임
-		private Button multiplayerButton;
+		private void BuildMenu()
+		{
+			menu = new LobbyMenuView(uiRoot, $"v{Application.version}", $"© {year} {Application.companyName}");
+			menu.InsertRow(0, "시작하기", StartGame);
+			menu.InsertRow(1, "설정", ToggleSettings);
+			menu.InsertRow(2, "종료", ExitGame);
+			SyncMultiplayerRow();
+			DevContent.Changed += SyncMultiplayerRow;
+		}
 
-		private void SyncMultiplayerButton()
+		/// <summary>첫 화면에서 아무 키나 누름 (TitleIntro). 데이터를 아직 읽는 중이면 다 읽은 뒤에 보임</summary>
+		public void ShowMenu()
+		{
+			isMenuRequested = true;
+			ShowMenuWhenReady();
+		}
+
+		private void ShowMenuWhenReady()
+		{
+			if (isReady && isMenuRequested)
+				menu.Show();
+		}
+
+		private Button multiplayerRow;
+
+		private void SyncMultiplayerRow()
 		{
 			// 데모 릴리스 빌드는 멀티 미노출 (사용자 2026-11-12). 개발 기능을 설정에서 켜고 끄면 바로 만들고 지움
 			bool shouldShow = DevContent.IsEnabled(DevFeature.Multiplayer);
-			if (shouldShow == (multiplayerButton != null))
+			if (shouldShow == (multiplayerRow != null))
 				return;
 			if (shouldShow == false)
 			{
-				Destroy(multiplayerButton.gameObject);
-				multiplayerButton = null;
+				menu.RemoveRow(multiplayerRow);
+				multiplayerRow = null;
 				return;
 			}
-			multiplayerButton = Instantiate(startButton, startButton.transform.parent);
-			multiplayerButton.name = "[Button] Multiplayer";
-			multiplayerButton.transform.SetSiblingIndex(startButton.transform.GetSiblingIndex() + 1);
-			multiplayerButton.GetComponentInChildren<TextMeshProUGUI>().text = "멀티";
-			multiplayerButton.onClick.AddListener(StartMultiplayer);
-		}
-
-		private void UpdateText()
-		{
-			versionText.text = $"v{Application.version}";
-			copyRightText.text = $"© {year} {Application.companyName}";
+			multiplayerRow = menu.InsertRow(1, "멀티", StartMultiplayer);
 		}
 
 		private void OnDisable()
 		{
-			DevContent.Changed -= SyncMultiplayerButton;
+			DevContent.Changed -= SyncMultiplayerRow;
 			Instance = null;
 		}
 
@@ -165,10 +170,11 @@ namespace WitchMendokusai
 		public void StartGame()
 		{
 			Debug.Log(nameof(StartGame));
-			// 세이브 알림 뒤의 로비 버튼이 눌려도 알림을 닫기 전엔 떠나지 않음
+			// 세이브 알림 뒤의 로비 메뉴가 눌려도 알림을 닫기 전엔 떠나지 않음
 			if (uiRoot.SaveNoticeView.IsOpen)
 				return;
 
+			menu.Lock();
 			// 문은 통신 층이 스스로 세우고 여기 꽂아 둔다 (WorldDoor) — 로비는 통신을 몰라야 한다.
 			// 어셈블리 방향이 Network → Domain 단방향이라, 로비가 문의 타입을 직접 부르면 컴파일이 깨진다.
 			WitchMendokusai.Net.WorldDoor.EnterSolo();
@@ -180,6 +186,7 @@ namespace WitchMendokusai
 		{
 			Debug.Log(nameof(StartMultiplayer));
 
+			menu.Lock();
 			WitchMendokusai.Net.WorldDoor.EnterShared();
 			UISceneLoading.LoadScene(WORLD_SCENE);
 		}

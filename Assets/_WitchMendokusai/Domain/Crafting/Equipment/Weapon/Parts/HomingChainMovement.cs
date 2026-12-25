@@ -6,8 +6,10 @@ namespace WitchMendokusai
 	// 적에서 적으로 추적하는 투사체 이동. ChainOnHit 이 즉시 피해를 건네는 것과 달리 탄이 실제로 날아가 다음 적에 맞음
 	// 맞히면 잠깐 멈춘 뒤, 아직 안 맞힌 가장 가까운 적으로 방향을 바꿈. 맞힐 수 있는 횟수와 다음 적 반지름은 직렬화 값
 	// 피해는 같은 오브젝트의 DamagingObject 가 줌 (useHitCount 는 끄고 횟수는 여기서 셈)
-	public class HomingChainMovement : SkillComponent, IShotReceiver, IHitEffect
+	public class HomingChainMovement : SkillComponent, IShotReceiver, IHitEffect, IFlyingShot
 	{
+		public bool IsFlying => true;
+
 		private const float MIN_DIRECTION_SQUARED = 0.0001f;
 
 		[SerializeField, Min(0f)] private float moveSpeed = 14f;
@@ -29,7 +31,6 @@ namespace WitchMendokusai
 			pauseRemaining = 0f;
 			hits = 0;
 			direction = transform.forward;
-			direction.y = 0f;
 		}
 
 		public void OnShot(ShotInfo shot)
@@ -73,7 +74,6 @@ namespace WitchMendokusai
 			if (target != null)
 			{
 				Vector3 toTarget = target.position - transform.position;
-				toTarget.y = 0f;
 				if (toTarget.sqrMagnitude > MIN_DIRECTION_SQUARED)
 					direction = toTarget.normalized;
 			}

@@ -92,7 +92,6 @@ namespace WitchMendokusai
 			// 자식 패널(UIDungeonEntrance 등)은 여전히 R4 InjectGameObject 경로(불변).
 			// UINPC.Construct=멱등(SetUIManager 재호출 무해).
 			RegisterInHierarchyIfPresent<UINPC>(builder);
-			RegisterInHierarchyIfPresent<UIUpgrade>(builder);
 			RegisterInHierarchyIfPresent<UICraft>(builder);
 			RegisterInHierarchyIfPresent<UIItemSlot>(builder);
 			RegisterInHierarchyIfPresent<UIQuestSlot>(builder);
@@ -173,7 +172,6 @@ namespace WitchMendokusai
 				ResolveIfPresent<MagicBookView>(container);
 				ResolveIfPresent<UINPCMenu>(container);
 				ResolveIfPresent<UINPC>(container); // TASK-WM-118 I2 — Construct 결정화
-				ResolveIfPresent<UIUpgrade>(container);
 				ResolveIfPresent<UICraft>(container);
 				ResolveIfPresent<UIItemSlot>(container);
 				ResolveIfPresent<UIQuestSlot>(container);

@@ -26,12 +26,8 @@ namespace WitchMendokusai
 		private const string SUN_NAME = "[Title] Sun";
 		private const string LOBBY_BACKGROUND_PATH = "Canvas/[Block] Background";
 		private const string LOBBY_TITLE_PATH = "Canvas/[Block] Texts/[Text] Title";
-		private const string LOBBY_VERSION_PATH = "Canvas/[Block] Texts/[Text] Version";
-		private const string LOBBY_COPYRIGHT_PATH = "Canvas/[Block] Texts/[Text] CopyRight";
-		private const string LOBBY_BUTTONS_PATH = "Canvas/[Block] Buttons";
 		private const string LOBBY_TEXTS_PATH = "Canvas/[Block] Texts";
 		private const string LOGO_NAME = "[Title] Logo";
-		private const string PRESS_NAME = "[Title] Press";
 
 		// 기본 참조 (레시피를 새로 만들 때만 사용)
 		private const string GROUND_SOURCE_GUID = "96cb66d3f55ab69458576aa757bd763a";
@@ -169,7 +165,7 @@ namespace WitchMendokusai
 			Debug.Log("[TitleStageBuilder] Lobby installed");
 		}
 
-		// C 시안: 풍경 위 가운데 가는 영문 로고, 아래 안내 한 줄. 키를 누르면 그 자리에 세로 메뉴
+		// C 시안: 풍경 위 가운데 가는 영문 로고. 아래 안내 한 줄은 TitleIntro, 메뉴는 LobbyMenuView
 		private static void LayoutLobbyUI(TitleStageRecipe recipe, GameObject sceneryObject)
 		{
 			TMP_FontAsset logoFont = LoadOrCreateFont(recipe.LogoFontSource, LOGO_FONT_PATH, recipe);
@@ -192,81 +188,12 @@ namespace WitchMendokusai
 			TextMeshProUGUI korean = Label(Child(logo, "Korean"), subtitleFont, recipe.SubtitleText, recipe.SubtitleFontSize, recipe.SubtitleCharacterSpacing, recipe.TextColor);
 			Anchor((RectTransform)korean.transform, new Vector2(0.5f, 1f), new Vector2(0f, -(logoHeight + recipe.RuleGap * 2f + recipe.RuleThickness)), new Vector2(recipe.TextRowWidth, recipe.SubtitleFontSize * recipe.LineHeightScale));
 
-			RectTransform pressRect = Child(texts, PRESS_NAME);
-			TextMeshProUGUI press = Label(pressRect, logoFont, recipe.PressText, recipe.PressFontSize, recipe.PressCharacterSpacing, recipe.TextColor);
-			Anchor(pressRect, new Vector2(0.5f, 0f), new Vector2(0f, recipe.PressBottom), new Vector2(recipe.TextRowWidth, recipe.PressFontSize * recipe.LineHeightScale));
-
-			foreach (string path in new[] { LOBBY_VERSION_PATH, LOBBY_COPYRIGHT_PATH })
-			{
-				TextMeshProUGUI footer = GameObject.Find(path).GetComponent<TextMeshProUGUI>();
-				Style(footer, logoFont, recipe.FooterFontSize, recipe.FooterCharacterSpacing, recipe.FooterColor);
-				footer.fontStyle = FontStyles.UpperCase;
-			}
-			Anchor((RectTransform)GameObject.Find(LOBBY_VERSION_PATH).transform, new Vector2(1f, 0f), new Vector2(-recipe.FooterMargin.x, recipe.FooterMargin.y), recipe.FooterSize);
-			Anchor((RectTransform)GameObject.Find(LOBBY_COPYRIGHT_PATH).transform, new Vector2(0f, 0f), recipe.FooterMargin, recipe.FooterSize);
-			Align(LOBBY_VERSION_PATH, TextAlignmentOptions.BottomRight);
-			Align(LOBBY_COPYRIGHT_PATH, TextAlignmentOptions.BottomLeft);
-
-			GameObject buttons = GameObject.Find(LOBBY_BUTTONS_PATH);
-			UnityEngine.UI.GridLayoutGroup grid = buttons.GetComponent<UnityEngine.UI.GridLayoutGroup>();
-			grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount;
-			grid.constraintCount = 1;
-			grid.cellSize = recipe.MenuCellSize;
-			grid.spacing = new Vector2(0f, recipe.MenuSpacing);
-			grid.childAlignment = TextAnchor.LowerCenter;
-			// 옛 한 줄 배치의 아래 여백 200 이 남아 메뉴가 위로 밀림
-			grid.padding = new RectOffset();
-			EditorUtility.SetDirty(grid);
-			// 디버그 빌드는 멀티 버튼이 하나 더 붙음. 그 줄 수까지 들어갈 높이를 잡고 아래로 맞춤
-			float menuHeight = recipe.MenuCellSize.y * recipe.MenuMaxRows + recipe.MenuSpacing * (recipe.MenuMaxRows - 1);
-			Anchor((RectTransform)buttons.transform, new Vector2(0.5f, 0f), new Vector2(0f, recipe.MenuBottom), new Vector2(recipe.MenuCellSize.x, menuHeight));
-			CanvasGroup menuGroup = buttons.GetComponent<CanvasGroup>();
-			if (menuGroup == null)
-				menuGroup = buttons.AddComponent<CanvasGroup>();
-			foreach (UnityEngine.UI.Button button in buttons.GetComponentsInChildren<UnityEngine.UI.Button>(true))
-				StyleButton(recipe, button, subtitleFont);
-
 			TitleIntro intro = sceneryObject.GetComponent<TitleIntro>();
 			if (intro == null)
 				intro = sceneryObject.AddComponent<TitleIntro>();
 			SerializedObject introObject = new(intro);
-			introObject.FindProperty("menuGroup").objectReferenceValue = menuGroup;
-			introObject.FindProperty("pressText").objectReferenceValue = press;
+			introObject.FindProperty("lobbyManager").objectReferenceValue = Object.FindAnyObjectByType<LobbyManager>();
 			introObject.ApplyModifiedPropertiesWithoutUndo();
-		}
-
-		// 판 없는 글자 버튼
-		private static void StyleButton(TitleStageRecipe recipe, UnityEngine.UI.Button button, TMP_FontAsset font)
-		{
-			// 판 이미지가 Mask 그래픽이라 투명하게 하면 글자까지 가려짐. Mask 와 무늬 끄기
-			UnityEngine.UI.Mask mask = button.GetComponent<UnityEngine.UI.Mask>();
-			if (mask != null)
-			{
-				mask.enabled = false;
-				EditorUtility.SetDirty(mask);
-			}
-			foreach (UnityEngine.UI.Image decoration in button.GetComponentsInChildren<UnityEngine.UI.Image>(true))
-			{
-				if (decoration.gameObject != button.gameObject)
-				{
-					decoration.enabled = false;
-					EditorUtility.SetDirty(decoration);
-				}
-			}
-			TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
-			if (label != null)
-			{
-				Style(label, font, recipe.MenuFontSize, recipe.MenuCharacterSpacing, recipe.TextColor);
-				label.alignment = TextAlignmentOptions.Center;
-			}
-			UnityEngine.UI.Image plate = button.GetComponent<UnityEngine.UI.Image>();
-			if (plate != null)
-			{
-				Color color = plate.color;
-				color.a = 0f;
-				plate.color = color;
-				EditorUtility.SetDirty(plate);
-			}
 		}
 
 		private static TextMeshProUGUI Label(RectTransform rect, TMP_FontAsset font, string text, float size, float spacing, Color color)
@@ -307,13 +234,6 @@ namespace WitchMendokusai
 				found = created.transform;
 			}
 			return (RectTransform)found;
-		}
-
-		private static void Align(string path, TextAlignmentOptions alignment)
-		{
-			TextMeshProUGUI text = GameObject.Find(path).GetComponent<TextMeshProUGUI>();
-			text.alignment = alignment;
-			EditorUtility.SetDirty(text);
 		}
 
 		private static void Anchor(RectTransform rect, Vector2 anchor, Vector2 offset, Vector2 size)

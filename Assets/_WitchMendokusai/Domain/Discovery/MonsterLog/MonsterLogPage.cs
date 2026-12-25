@@ -95,7 +95,7 @@ namespace WitchMendokusai
 			// 못 만난 종은 3D 가 아니라 검은 실루엣. 설정이 2D 이거나 3D 몸이 없는 종도 스프라이트만
 			GameObject resolvedBody = MonsterViewSettings.ResolveBody(monster.BodyPrefab3D);
 			bodyView.Bind(DiscoveryPreviewRules.CanShow3D(met, resolvedBody) ? resolvedBody : null);
-			nameLabel.text = met ? monster.Name : DiscoveryScreenCard.HIDDEN_NAME;
+			nameLabel.text = met ? monster.DisplayName : DiscoveryScreenCard.HIDDEN_NAME;
 			typeLabel.text = MonsterDiscoveryCategory.TypeLabelOf(monster);
 			DiscoveryScreenCard.FillPips(pips, stage, targets.Count);
 			DiscoveryScreenCard.ShowStamp(stamp, stage >= targets.Count ? stampBaker.StampOf(monster) : null);

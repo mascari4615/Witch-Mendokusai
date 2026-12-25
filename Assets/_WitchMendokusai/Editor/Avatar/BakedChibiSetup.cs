@@ -37,7 +37,8 @@ namespace WitchMendokusai.EditorTools
 		private const string FACE_PART_SHADER_NAME = "WM/Avatar Face Part";
 		private const string FACE_LIT_PROPERTY = "_ToonLit";
 		private const string SHADE_TINT_PROPERTY = "_ShadowColor";
-		private static readonly string[] SHADE_FLOAT_PROPERTIES = { "_ShadowExtend", "_ShadeSoftness", "_ShadeRichness", "_LightStrength", "_AmbientStrength" };
+		private static readonly string[] SHADE_FLOAT_PROPERTIES = { "_ShadowExtend", "_ShadeSoftness", "_ShadeRichness", "_LightStrength", "_AmbientStrength",
+			"_LightBound", "_ToneFloor", "_ToneCeiling", "_ToneReference", "_StageTint" };
 		private const float HAT_WIDTH_RATIO = 0.36f;
 		private const float HAT_SINK_RATIO = 0.03f;
 		private static readonly string[] LOOPING_CLIPS = { "Idle", "Walk", "Run", "Cast" };
@@ -49,6 +50,11 @@ namespace WitchMendokusai.EditorTools
 			new Character { Key = "ring_chibi", DisplayName = "링 치비", Face = AvatarFaceCharacters.Ring, IsToon = true },
 			// 티메토의 새 얼굴 부품판. 옛 티메토 (TimetoDummy 폴더, timeto_chibi, TimetoChibiSetup) 는 그대로 두고 새 폴더에 따로 둠
 			new Character { Key = "timeto_face_chibi", DisplayName = "티메토 치비 (얼굴 부품)", Face = AvatarFaceCharacters.Timeto, IsToon = true },
+			// 얼굴 부품이 생기기 전까지는 몸 텍스처에 구워진 얼굴
+			new Character { Key = "rabbit_chibi", DisplayName = "토끼 치비", Face = AvatarFaceCharacters.Rabbit, IsToon = true },
+			new Character { Key = "island_chibi", DisplayName = "섬 소녀 치비", Face = AvatarFaceCharacters.Island, IsToon = true },
+			new Character { Key = "fourth_chibi", DisplayName = "네 번째 치비", Face = AvatarFaceCharacters.Fourth, IsToon = true },
+			new Character { Key = "jeogori_chibi", DisplayName = "저고리 치비", Face = AvatarFaceCharacters.Jeogori, IsToon = true },
 		};
 
 		[MenuItem("WM/Avatar/Setup Baked Chibi (Yon, Ring, Timeto)")]
@@ -62,7 +68,8 @@ namespace WitchMendokusai.EditorTools
 		/// <summary> 욘만. 다른 캐릭터의 프리팹은 건드리지 않음 </summary>
 		public static string RunYon() => RunKeys("yon_chibi");
 
-		private static string RunKeys(string onlyKey)
+		/// <summary> 한 캐릭터만 (null 이면 전부) </summary>
+		public static string RunKeys(string onlyKey)
 		{
 			StringBuilder log = new();
 			AssetDatabase.Refresh();
@@ -146,7 +153,7 @@ namespace WitchMendokusai.EditorTools
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(fbxPath);
 			if (importer == null)
 				throw new InvalidOperationException("모델이 없음: " + fbxPath);
-			importer.userData = character.IsToon ? AvatarOutlineNormalImporter.MARKER : string.Empty;
+			importer.userData = character.IsToon ? AvatarOutlineNormalImporter.FACE_MARKER : string.Empty;
 			importer.globalScale = 1f;
 			importer.useFileScale = true;
 			importer.importCameras = false;
@@ -178,7 +185,7 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		// 눈꺼풀처럼 살색인 부품이 몸과 어긋나지 않게 몸과 같은 빛 계산을 씀
-		private static void LightFaceParts(string prefabPath, Material body, StringBuilder log)
+		public static void LightFaceParts(string prefabPath, Material body, StringBuilder log)
 		{
 			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 			Material[] parts = prefab.GetComponentsInChildren<Renderer>(true)

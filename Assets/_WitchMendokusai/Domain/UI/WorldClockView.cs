@@ -16,12 +16,13 @@ namespace WitchMendokusai
         private const string LOBBY_SCENE = "Lobby";
 
         private VisualElement container;
-        private Label timeLabel;
-        private Label dateLabel;
+        private SoftShadowLabel timeLabel;
+        private SoftShadowLabel dateLabel;
 
         private WorldClockViewModel viewModel;
         private IDisposable timeSub;
         private IDisposable dateSub;
+        private bool isInDungeon;
 
         [Inject]
         public void Construct(WorldClockViewModel viewModel)
@@ -36,21 +37,31 @@ namespace WitchMendokusai
             container = new VisualElement();
             container.AddToClassList(USS_CONTAINER);
 
-            timeLabel = new Label();
+            timeLabel = new SoftShadowLabel();
             timeLabel.AddToClassList(USS_TIME);
             container.Add(timeLabel);
 
-            dateLabel = new Label();
+            dateLabel = new SoftShadowLabel();
             dateLabel.AddToClassList(USS_DATE);
             container.Add(dateLabel);
 
             uiRoot.HudLayer.Add(container);
             uiRoot.MarkPersistent(container);
 
-            timeSub = viewModel.TimeText.Subscribe(text => timeLabel.text = text);
-            dateSub = viewModel.DateText.Subscribe(text => dateLabel.text = text);
+            timeSub = viewModel.TimeText.Subscribe(text => timeLabel.Text = text);
+            dateSub = viewModel.DateText.Subscribe(text => dateLabel.Text = text);
 
             SceneManager.activeSceneChanged += OnActiveSceneChanged;
+            isInDungeon = DungeonManagerBridge.IsDungeon;
+            ApplySceneVisibility(SceneManager.GetActiveScene());
+        }
+
+        // 던전 판 동안 숨김. 판 시간은 던전 HUD 가 보이고 세계 시각은 ESC 메뉴에 있음
+        private void Update()
+        {
+            if (container == null || isInDungeon == DungeonManagerBridge.IsDungeon)
+                return;
+            isInDungeon = DungeonManagerBridge.IsDungeon;
             ApplySceneVisibility(SceneManager.GetActiveScene());
         }
 
@@ -58,7 +69,7 @@ namespace WitchMendokusai
 
         private void ApplySceneVisibility(Scene scene)
         {
-            container.style.display = scene.name == LOBBY_SCENE ? DisplayStyle.None : DisplayStyle.Flex;
+            container.style.display = scene.name == LOBBY_SCENE || isInDungeon ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         private void OnDestroy()

@@ -62,10 +62,24 @@ namespace WitchMendokusai
 			return null;
 		}
 
+		/// <summary>화면 전체를 덮는 창이 열려 있는지. 열려 있으면 뒤의 게임은 조작을 받지 않음</summary>
+		public bool IsFullScreenOpen => windows.Exists(window => window.IsOpen && window.IsFullScreen);
+
+		/// <summary>창이 열리기 직전. 화면 전체를 덮는 창은 다른 창과 같이 떠 있지 않음</summary>
+		public void CloseOverlapping(WMWindow opening)
+		{
+			foreach (WMWindow window in windows)
+			{
+				if (window != opening && window.IsOpen && (window.IsFullScreen || opening.IsFullScreen))
+					window.Close();
+			}
+		}
+
 		private void OnCancel()
 		{
 			WMWindow topmost = GetTopmostOpen();
-			topmost?.Close();
+			if (topmost != null && topmost.CancelHandler() == false)
+				topmost.Close();
 		}
 	}
 }

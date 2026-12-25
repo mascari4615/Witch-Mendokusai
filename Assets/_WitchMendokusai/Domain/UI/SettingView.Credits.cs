@@ -170,7 +170,7 @@ namespace WitchMendokusai
 			{
 				if (evt.target is VisualElement element && element.ClassListContains(NAV_CLASS))
 				{
-					scroll.ScrollTo(element);
+					scroll.Reveal(element);
 					element.schedule.Execute(() => MoveFrameTo(element));
 				}
 			});

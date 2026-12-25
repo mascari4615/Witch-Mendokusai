@@ -1,0 +1,87 @@
+/* 위 가운데 알림 띠 (NoticeBand.cs). 스테이지 이름이 위, 퀘스트 완료가 그 아래라 같이 떠도 안 겹침
+   값은 패널 기준 세로 800. 색은 MenuWindow.uss 의 :root */
+.wm-notice {
+    position: absolute;
+    top: 150px;
+    left: 50%;
+    min-width: 560px;
+    max-width: 900px;
+    min-height: 48px;
+    padding: 7px 110px;
+    translate: -50% -8px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    color: var(--wm-menu-ink);
+    transition-property: opacity, translate;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.wm-notice--active {
+    opacity: 1;
+    translate: -50% 0;
+}
+
+/* 가운데에서 양 끝으로 사라지는 검은 띠 */
+.wm-notice__fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background-image: url("../../Dungeon/Fx/Banner/Art/banner-fade.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--wm-menu-tile);
+}
+
+.wm-notice__fade--left {
+    left: 0;
+    rotate: 180deg;
+}
+
+.wm-notice__fade--right {
+    right: 0;
+}
+
+.wm-notice__icon {
+    width: 32px;
+    height: 32px;
+    margin-right: 12px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-notice__texts {
+    flex-shrink: 1;
+}
+
+.wm-notice__name {
+    font-size: 18px;
+    white-space: nowrap;
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-notice__sub {
+    font-size: 14px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-notice--stage {
+    top: 74px;
+}
+
+.wm-notice--stage .wm-notice__icon {
+    display: none;
+}
+
+.wm-notice--stage .wm-notice__name {
+    font-size: 26px;
+    -unity-text-align: middle-center;
+}
+
+.wm-notice--stage .wm-notice__sub {
+    white-space: normal;
+    -unity-text-align: middle-center;
+}

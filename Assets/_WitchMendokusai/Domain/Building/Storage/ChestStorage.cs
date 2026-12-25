@@ -27,19 +27,22 @@ namespace WitchMendokusai
 			owner = GetComponentInParent<BuildingObject>();
 			inventory = ScriptableObject.CreateInstance<ChestStorageInventory>();
 			LoadFromRuntimeData(owner.SaveData.RuntimeData);
+			// 넣고 뺄 때마다 세이브 자료에. 안 적으면 상자를 다시 불러올 때 사라짐
+			inventory.OnDataChanged += Persist;
 		}
 
 		private void OnDisable()
 		{
 			if (inventory != null)
 			{
+				inventory.OnDataChanged -= Persist;
 				Destroy(inventory);
 				inventory = null;
 			}
 		}
 
-		// 보관 내용 변경 후 호출 — 현재 인벤토리를 RuntimeData 에 직렬화해 세이브에 반영.
-		public void Persist()
+		// 보관 내용이 바뀐 직후. 현재 인벤토리를 RuntimeData 에 직렬화해 세이브에 반영.
+		private void Persist()
 		{
 			owner.UpdateRuntimeData(JsonConvert.SerializeObject(inventory.Save()));
 		}

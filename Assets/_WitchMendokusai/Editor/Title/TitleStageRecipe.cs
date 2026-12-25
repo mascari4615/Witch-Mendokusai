@@ -112,28 +112,5 @@ namespace WitchMendokusai
 		public float TextRowWidth = 1920f;
 		[Tooltip("글자 크기에 곱해 줄 높이")]
 		public float LineHeightScale = 1.3f;
-
-		[Header("Press any key")]
-		public string PressText = "PRESS ANY KEY";
-		public float PressBottom = 140f;
-		public float PressFontSize = 24f;
-		public float PressCharacterSpacing = 33f;
-
-		[Header("Menu")]
-		[Tooltip("화면 아래에서 메뉴 아랫변까지. 안내 문구 자리 근처")]
-		public float MenuBottom = 96f;
-		public Vector2 MenuCellSize = new(420f, 60f);
-		public float MenuSpacing = 6f;
-		[Tooltip("디버그 빌드의 멀티 버튼까지 넣은 최대 줄 수")]
-		public int MenuMaxRows = 4;
-		public float MenuFontSize = 34f;
-		public float MenuCharacterSpacing = 12f;
-
-		[Header("Footer")]
-		public Vector2 FooterMargin = new(48f, 32f);
-		public Vector2 FooterSize = new(600f, 40f);
-		public float FooterFontSize = 18f;
-		public float FooterCharacterSpacing = 18f;
-		public Color FooterColor = new(1f, 1f, 1f, 0.85f);
 	}
 }

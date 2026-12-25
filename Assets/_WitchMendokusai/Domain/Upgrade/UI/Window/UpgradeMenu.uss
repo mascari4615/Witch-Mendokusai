@@ -1,0 +1,425 @@
+/* 영구 강화 화면 (UpgradePanel.cs). 치수는 1920x1080 기준. 틀과 버튼은 MenuWindow.uss */
+
+.wm-upgrade__title {
+    left: 80px;
+}
+
+.wm-upgrade__wallet {
+    position: absolute;
+    left: 63.54%;
+    top: 78px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-upgrade__wallet .wm-menu-coin {
+    width: 40px;
+    height: 40px;
+    margin-left: 0;
+}
+
+.wm-upgrade__wallet-value {
+    font-size: 32px;
+}
+
+.wm-upgrade__reset-all {
+    position: absolute;
+    left: 50%;
+    top: 78px;
+    width: 200px;
+    height: 52px;
+    margin: 0;
+}
+
+/* ===== 분류 줄. 칸 150, 사이 12 ===== */
+
+.wm-upgrade__line {
+    position: absolute;
+    left: 80px;
+    width: 56.25%;
+    height: 150px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-upgrade__line--0 {
+    top: 200px;
+}
+
+.wm-upgrade__line--1 {
+    top: 362px;
+}
+
+.wm-upgrade__line--2 {
+    top: 524px;
+}
+
+.wm-upgrade__line--3 {
+    top: 686px;
+}
+
+.wm-upgrade__line--4 {
+    top: 848px;
+}
+
+.wm-menu .wm-upgrade__category {
+    flex-shrink: 0;
+    width: 104px;
+    margin-right: 16px;
+    font-size: 24px;
+    white-space: pre;
+}
+
+/* 분류 색은 SurvivalUITheme 과 같은 계열, 어두운 판 위라 조금 밝게. 번호는 UpgradeCategory */
+.wm-upgrade-category--0 {
+    --wm-upgrade-color: rgb(238, 116, 136);
+}
+
+.wm-upgrade-category--1 {
+    --wm-upgrade-color: rgb(154, 209, 98);
+}
+
+.wm-upgrade-category--2 {
+    --wm-upgrade-color: rgb(98, 198, 193);
+}
+
+.wm-upgrade-category--3 {
+    --wm-upgrade-color: rgb(232, 165, 60);
+}
+
+.wm-upgrade-category--4 {
+    --wm-upgrade-color: rgb(181, 155, 234);
+}
+
+.wm-menu .wm-upgrade__category {
+    color: var(--wm-upgrade-color);
+}
+
+.wm-upgrade-cell {
+    flex-shrink: 0;
+    width: 13.89%;
+    height: 150px;
+    margin-right: 1.11%;
+    -unity-slice-scale: 0.6px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-upgrade-cell:hover {
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+.wm-upgrade-cell__icon {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    top: 16px;
+    width: 64px;
+    height: 64px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-upgrade-cell__name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 88px;
+    height: 26px;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+}
+
+.wm-upgrade-cell .wm-upgrade-bar {
+    position: absolute;
+    left: 16px;
+    right: 17px;
+    bottom: 17px;
+    height: 7px;
+}
+
+.wm-upgrade-cell__mark {
+    position: absolute;
+    right: 12px;
+    top: 11px;
+    width: 16px;
+    height: 16px;
+    display: none;
+    background-image: url("../../../UI/FullMenu/Art/Icons/menu-triangle.png");
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+}
+
+.wm-upgrade-cell--buyable .wm-upgrade-cell__mark {
+    display: flex;
+}
+
+.wm-upgrade-cell--unaffordable .wm-upgrade-cell__icon {
+    opacity: 0.42;
+}
+
+.wm-menu .wm-upgrade-cell--unaffordable .wm-upgrade-cell__name {
+    color: rgb(169, 173, 184);
+}
+
+.wm-upgrade-cell--selected,
+.wm-upgrade-cell--selected:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+}
+
+.wm-menu .wm-upgrade-cell--selected .wm-upgrade-cell__name {
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-upgrade-cell--selected .wm-upgrade-cell__icon {
+    opacity: 1;
+    -unity-background-image-tint-color: var(--wm-menu-ink-dark);
+}
+
+.wm-upgrade-cell--selected .wm-upgrade-cell__mark {
+    -unity-background-image-tint-color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu .wm-upgrade-cell:focus {
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-gold);
+}
+
+/* ===== 단계 칸 ===== */
+
+.wm-upgrade-bar {
+    flex-direction: row;
+}
+
+.wm-upgrade-bar__step {
+    flex-grow: 1;
+    margin-right: 3px;
+    background-color: rgb(70, 70, 76);
+}
+
+.wm-upgrade-bar__step--filled {
+    background-color: var(--wm-upgrade-color);
+}
+
+.wm-upgrade-bar--full .wm-upgrade-bar__step--filled {
+    background-color: rgb(242, 226, 122);
+}
+
+.wm-upgrade-cell--selected .wm-upgrade-bar__step {
+    background-color: rgb(196, 144, 46);
+}
+
+.wm-upgrade-cell--selected .wm-upgrade-bar__step--filled {
+    background-color: var(--wm-menu-ink-dark);
+}
+
+/* ===== 상세 ===== */
+
+.wm-upgrade-detail {
+    left: 63.54%;
+    padding: 0;
+}
+
+.wm-upgrade-detail__diamond {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    top: 76px;
+    width: 148px;
+    height: 148px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.wm-upgrade-detail__icon {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    top: 98px;
+    width: 104px;
+    height: 104px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-upgrade-detail__header {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 276px;
+    height: 60px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.wm-upgrade-detail__name {
+    font-size: 44px;
+}
+
+.wm-menu .wm-upgrade-detail__level {
+    margin-bottom: 5px;
+    font-size: 28px;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-upgrade-detail__bar {
+    position: absolute;
+    left: 48px;
+    right: 43px;
+    top: 355px;
+    height: 10px;
+}
+
+.wm-upgrade-detail__bar .wm-upgrade-bar {
+    flex-grow: 1;
+}
+
+.wm-upgrade-detail__bar .wm-upgrade-bar__step {
+    margin-right: 5px;
+}
+
+.wm-menu .wm-upgrade-detail__desc {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 383px;
+    font-size: 24px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-upgrade-detail__values {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 246px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-upgrade-detail__now,
+.wm-upgrade-detail__next {
+    font-size: 40px;
+}
+
+.wm-menu .wm-upgrade-detail__next,
+.wm-menu .wm-upgrade-detail--max .wm-upgrade-detail__now {
+    color: var(--wm-menu-gold);
+}
+
+.wm-upgrade-detail__arrow {
+    width: 34px;
+    height: 34px;
+    margin: 0 20px;
+}
+
+.wm-upgrade-detail__refunds {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 144px;
+    height: 72px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.wm-upgrade-detail__refunds .wm-menu-sub-action {
+    width: 48.8%;
+    height: 72px;
+}
+
+.wm-upgrade-detail__buy {
+    left: 48px;
+    right: 48px;
+    width: auto;
+    margin: 0;
+}
+
+.wm-upgrade-detail__price {
+    font-size: 30px;
+}
+
+.wm-menu .wm-upgrade-detail--short .wm-upgrade-detail__price {
+    color: var(--wm-menu-short);
+}
+
+.wm-upgrade-detail--max .wm-upgrade-detail__buy,
+.wm-upgrade-detail--max .wm-upgrade-detail__buy:disabled {
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0);
+    color: rgb(242, 226, 122);
+}
+
+/* ===== 전체 초기화 확인. 무대보다 넓게 덮어 뒤를 누르지 못하게 ===== */
+
+.wm-upgrade__ask {
+    position: absolute;
+    left: -960px;
+    right: -960px;
+    top: -540px;
+    bottom: -540px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(4, 4, 7, 0.86);
+}
+
+.wm-upgrade--asking .wm-upgrade__ask {
+    display: flex;
+}
+
+.wm-upgrade__ask-box {
+    width: 720px;
+    height: 380px;
+    padding: 52px 56px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
+}
+
+.wm-menu .wm-upgrade__ask-text {
+    font-size: 36px;
+    white-space: pre-wrap;
+}
+
+.wm-upgrade__ask-amount {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.wm-upgrade__ask-amount .wm-menu-coin {
+    margin-left: 0;
+}
+
+.wm-upgrade__ask-buttons {
+    position: absolute;
+    left: 56px;
+    right: 56px;
+    bottom: 48px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.wm-upgrade__ask-button {
+    width: 298px;
+    height: 80px;
+    margin: 0;
+    align-items: center;
+    justify-content: center;
+    border-width: 0;
+    border-radius: 0;
+}
+
+.wm-upgrade__ask-yes {
+    background-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-upgrade__ask-yes:hover {
+    background-color: var(--wm-menu-gold-hover);
+}
+
+.wm-upgrade__ask-button:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}

@@ -175,6 +175,9 @@ namespace WitchMendokusai
 				Vector3 target = player.position + Quaternion.Euler(0f, angle * focusFanScale, 0f) * (AimPoint() - player.position);
 				direction = Vector3.ProjectOnPlane(target - (player.position + side), Vector3.up).normalized;
 			}
+			// 좌우 벌림은 수평에서 정하고 위아래는 조준을 따름. 훑기 사격은 수평
+			if (barraging == false)
+				direction = CenterAim.WithPitchOf(direction, playerProvider.Current.AimDirection);
 			GameObject spawned = SkillSpawn.Spawn(objectPoolManager, prefab, player.position + side, Quaternion.LookRotation(direction, Vector3.up), context, PlayerStat[damageBonusStat]);
 			// 유도 탄은 판정 초기화 때 가까운 적을 향해 방향을 정함. 덮어쓰지 않음
 			if (prefab != homingShotPrefab && spawned.TryGetComponent(out BulletMovement bulletMovement))

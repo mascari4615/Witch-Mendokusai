@@ -4,104 +4,97 @@ using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
+	/// <summary>퀘스트 목록. 분류로 거르고 하나를 고름. 고른 퀘스트가 사라지거나 걸러지면 보이는 첫 줄로</summary>
 	public class QuestGrid : VisualElement
 	{
-		public const string USS_CLASS = "wm-quest-grid";
-		public const string USS_LIST = "wm-quest-grid__list";
+		private const string USS_CLASS = "wm-quest-grid";
 
 		public event Action<RuntimeQuest> OnQuestSelected = delegate { };
 
-		private QuestBuffer buffer;
-		private QuestType filter = QuestType.None;
-		private QuestEntry selectedEntry;
-		private readonly List<QuestEntry> entries = new();
-		private QuestManager questManager;
+		public QuestEntry SelectedEntry { get; private set; }
+
+		private readonly QuestFilterBar filterBar;
+		private readonly QuestManager questManager;
+		private readonly QuestBuffer buffer;
 		private readonly ScrollView scrollView;
+		private readonly Label countLabel;
+		private readonly List<QuestEntry> entries = new();
 
-		public QuestGrid()
-		{
-			AddToClassList(USS_CLASS);
-
-			QuestFilterBar filterBar = new();
-			filterBar.OnFilterChanged += OnFilterChanged;
-			Add(filterBar);
-
-			scrollView = new ScrollView();
-			scrollView.AddToClassList(USS_LIST);
-			Add(scrollView);
-		}
-
-		public void Bind(QuestBuffer questBuffer, QuestManager questManager)
+		public QuestGrid(QuestManager questManager)
 		{
 			this.questManager = questManager;
-			if (buffer != null)
-				buffer.OnDataChanged -= Refresh;
+			buffer = questManager.Quests;
+			AddToClassList(USS_CLASS);
 
-			buffer = questBuffer;
+			filterBar = new QuestFilterBar();
+			filterBar.FilterChanged += Refresh;
+			Add(filterBar);
 
-			if (buffer == null)
-				return;
+			countLabel = MenuWindow.Text(this, "wm-quest-grid__count");
+
+			scrollView = new ScrollView();
+			scrollView.AddToClassList("wm-quest-grid__list");
+			Add(scrollView);
 
 			buffer.OnDataChanged += Refresh;
 			Refresh();
 		}
 
-		public void Unbind()
+		public void Unbind() => buffer.OnDataChanged -= Refresh;
+
+		/// <summary>분류를 옆으로. 옮겼으면 새 목록의 고른 줄, 끝이면 null</summary>
+		public QuestEntry StepFilter(int direction) => filterBar.Step(direction) ? SelectedEntry : null;
+
+		/// <summary>작업 진행처럼 목록이 그대로인 채 바뀌는 값만</summary>
+		public void RefreshValues()
 		{
-			if (buffer != null)
-				buffer.OnDataChanged -= Refresh;
-			buffer = null;
+			foreach (QuestEntry entry in entries)
+				entry.Refresh();
 		}
 
-		private void OnFilterChanged(QuestType newFilter)
+		private void Refresh()
 		{
-			filter = newFilter;
-			Refresh();
-		}
-
-		public void Refresh()
-		{
-			if (buffer == null)
-				return;
-
 			List<RuntimeQuest> quests = buffer.Data;
+			filterBar.SetQuests(quests);
 
 			while (entries.Count > quests.Count)
 			{
-				QuestEntry last = entries[^1];
-				scrollView.Remove(last);
+				entries[^1].RemoveFromHierarchy();
 				entries.RemoveAt(entries.Count - 1);
 			}
-
 			while (entries.Count < quests.Count)
 			{
 				QuestEntry entry = new(questManager);
-				entry.RegisterCallback<PointerDownEvent>(_ => Select(entry));
+				// 누르기와 방향 키 모두 포커스가 곧 고르기
+				entry.RegisterCallback<FocusInEvent>(_ => Select(entry));
 				scrollView.Add(entry);
 				entries.Add(entry);
 			}
 
+			RuntimeQuest selectedQuest = SelectedEntry?.Quest;
+			QuestEntry next = null;
+			int visibleCount = 0;
 			for (int i = 0; i < quests.Count; i++)
 			{
-				entries[i].Bind(quests[i]);
-				bool show = filter == QuestType.None || quests[i].Type == filter;
-				entries[i].style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+				QuestEntry entry = entries[i];
+				entry.Bind(quests[i]);
+				bool isVisible = QuestFilterBar.Matches(filterBar.Current, quests[i]);
+				entry.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+				if (isVisible == false)
+					continue;
+				visibleCount++;
+				if (next == null || quests[i] == selectedQuest)
+					next = entry;
 			}
-
-			if (selectedEntry != null && selectedEntry.Quest != null && quests.Contains(selectedEntry.Quest) == false)
-				Select(entries.Count > 0 ? entries[0] : null);
+			countLabel.text = $"{QuestFilterBar.NameOf(filterBar.Current)} <b><color=#EEF0F4>{visibleCount}</color></b>";
+			Select(next);
 		}
 
 		private void Select(QuestEntry entry)
 		{
-			if (selectedEntry != null)
-				selectedEntry.SetSelected(false);
-
-			selectedEntry = entry;
-
-			if (selectedEntry != null)
-				selectedEntry.SetSelected(true);
-
+			SelectedEntry = entry;
+			foreach (QuestEntry other in entries)
+				other.SetSelected(other == entry);
 			OnQuestSelected.Invoke(entry?.Quest);
 		}
 	}

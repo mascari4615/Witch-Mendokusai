@@ -79,6 +79,10 @@ MonoBehaviour:
   clusterMinCount: 1
   shotStepDegrees: 0
   volleyStepDegrees: 0
+  muzzleHeight: 0.9
+  muzzleForwardDistance: 0.4
+  slopeReach: 2
+  slopeMaxDegrees: 50
   silhouettePrefab: {fileID: 0}
   nextSpotTelegraph: {fileID: 0}
   telegraphRadius: 1.5
@@ -173,6 +177,10 @@ MonoBehaviour:
   clusterMinCount: 1
   shotStepDegrees: 0
   volleyStepDegrees: 0
+  muzzleHeight: 0.9
+  muzzleForwardDistance: 0.4
+  slopeReach: 2
+  slopeMaxDegrees: 50
   silhouettePrefab: {fileID: 0}
   nextSpotTelegraph: {fileID: 0}
   telegraphRadius: 1.5

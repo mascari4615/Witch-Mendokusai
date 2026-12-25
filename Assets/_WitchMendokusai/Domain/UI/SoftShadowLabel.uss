@@ -1,0 +1,41 @@
+/* 마을 왼쪽 위의 세계 시각 (WorldClockView) */
+.wm-world-clock {
+    position: absolute;
+    left: 24px;
+    top: 20px;
+}
+
+.wm-world-clock__time {
+    font-size: 30px;
+    color: var(--wm-menu-ink);
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-world-clock__date {
+    font-size: 17px;
+    color: var(--wm-menu-ink);
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+/* 부드러운 그림자 글자 (SoftShadowLabel)
+   구조: .wm-soft-shadow > __shadow (뒤에서 흐려진 같은 글자), __text (앞 글자)
+   그림자는 테두리로 살짝 굵게 한 뒤 흐림. 굵게 하지 않으면 가는 글자에서 흐려지며 사라짐
+   안쪽 여백 (padding) 을 주면 두 글자의 자리가 어긋남. 여백은 margin 으로 */
+
+.wm-soft-shadow__shadow,
+.wm-soft-shadow__text {
+    margin: 0;
+    padding: 0;
+}
+
+.wm-soft-shadow__shadow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1px;
+    bottom: -1px;
+    color: rgb(9, 10, 15);
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(9, 10, 15);
+    filter: blur(2px);
+}

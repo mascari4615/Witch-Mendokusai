@@ -45,11 +45,11 @@ namespace WitchMendokusai
 		private bool isShowing;
 		private VisualElement hoverOwner;
 
-		// anchored 모드 (역할② — 고정 인라인 상세, 마우스추종/자동숨김 X). false = hover 팝업(기존).
-		private bool isAnchored;
+		// 둘 다 비면 마우스를 따라다님
 		private bool isAnchoredRect;
-		private Vector2 anchorScreenPos;
 		private Rect anchorScreenRect;
+		// 있으면 이 칸 바로 아래에 섬. 칸과 같은 줄의 이웃을 덮지 않음
+		private VisualElement anchorTarget;
 
 		private void Awake()
 		{
@@ -96,24 +96,11 @@ namespace WitchMendokusai
 		/// </summary>
 		public void Show(object data, TooltipMode mode = TooltipMode.Simple, VisualElement owner = null)
 		{
-			isAnchored = false;
 			isAnchoredRect = false;
+			anchorTarget = null;
 			BuildAndShow(data, mode);
 			if (isShowing)
 				hoverOwner = owner;
-		}
-
-		/// <summary>
-		/// anchored (역할② — 고정 화면좌표, 선택 시 갱신되는 인라인 상세 패널).
-		/// caller 가 screenPos(스크린 좌표, 좌하 원점) 를 계산해 전달 — uGUI/UIElements 무관.
-		/// 마우스 추종/자동숨김 없음. caller 가 명시 Show/Hide 로 수명 제어.
-		/// </summary>
-		public void ShowAnchored(object data, Vector2 screenPos, TooltipMode mode = TooltipMode.Simple)
-		{
-			isAnchored = true;
-			isAnchoredRect = false;
-			anchorScreenPos = screenPos;
-			BuildAndShow(data, mode);
 		}
 
 		/// <summary>
@@ -121,9 +108,19 @@ namespace WitchMendokusai
 		/// </summary>
 		public void ShowAnchoredOutsideRect(object data, Rect screenRect, TooltipMode mode = TooltipMode.Simple)
 		{
-			isAnchored = true;
 			isAnchoredRect = true;
+			anchorTarget = null;
 			anchorScreenRect = screenRect;
+			BuildAndShow(data, mode);
+		}
+
+		/// <summary>
+		/// 키로 고른 칸의 바로 아래 (화면 넘치면 바로 위). 툴팁과 같은 패널에 붙은 칸만
+		/// </summary>
+		public void ShowBelow(object data, VisualElement target, TooltipMode mode = TooltipMode.Simple)
+		{
+			isAnchoredRect = false;
+			anchorTarget = target;
 			BuildAndShow(data, mode);
 		}
 
@@ -155,8 +152,8 @@ namespace WitchMendokusai
 		public void Hide()
 		{
 			isShowing = false;
-			isAnchored = false;
 			isAnchoredRect = false;
+			anchorTarget = null;
 			hoverOwner = null;
 			if (view != null)
 				view.SetVisible(false);
@@ -204,7 +201,15 @@ namespace WitchMendokusai
 
 			float left;
 			float top;
-			if (isAnchored && isAnchoredRect)
+			if (anchorTarget != null)
+			{
+				Rect bound = anchorTarget.worldBound;
+				left = Mathf.Min(bound.xMin, panelWidth - viewWidth - edgePadding);
+				top = bound.yMax + edgePadding;
+				if (top + viewHeight + edgePadding > panelHeight)
+					top = bound.yMin - viewHeight - edgePadding;
+			}
+			else if (isAnchoredRect)
 			{
 				Vector2 topRightPanel = RuntimePanelUtils.ScreenToPanel(view.panel, new Vector2(anchorScreenRect.xMax, Screen.height - anchorScreenRect.yMax));
 				Vector2 topLeftPanel = RuntimePanelUtils.ScreenToPanel(view.panel, new Vector2(anchorScreenRect.xMin, Screen.height - anchorScreenRect.yMax));
@@ -215,17 +220,9 @@ namespace WitchMendokusai
 			}
 			else
 			{
-				Vector2 screen;
-				if (isAnchored)
-				{
-					screen = anchorScreenPos;
-				}
-				else
-				{
-					if (inputManager.IsMouseAvailable == false)
-						return;
-					screen = inputManager.MouseScreenPosition;
-				}
+				if (inputManager.IsMouseAvailable == false)
+					return;
+				Vector2 screen = inputManager.MouseScreenPosition;
 				screen.y = Screen.height - screen.y;
 				Vector2 panelPosition = RuntimePanelUtils.ScreenToPanel(view.panel, screen);
 				left = panelPosition.x + offsetX;

@@ -13,6 +13,7 @@ namespace WitchMendokusai
 		private const string SIDE_ITEM_CLASS = "wm-setting-side-item";
 		private const string SIDE_ITEM_ACTIVE_CLASS = "wm-setting-side-item--active";
 		private const string PAGE_CLASS = "wm-setting-page";
+		private const string PAGE_LISTED_CLASS = "wm-setting-page--listed";
 
 		private readonly Dictionary<string, VisualElement> sideGroups = new();
 		private readonly Dictionary<string, List<VisualElement>> sectionPages = new();
@@ -51,6 +52,7 @@ namespace WitchMendokusai
 			for (int i = 0; i < pages.Count; i++)
 			{
 				int pageIndex = i;
+				pages[i].AddToClassList(PAGE_LISTED_CLASS);
 				Button item = new Button(() => SelectPage(tabKey, pageIndex)) { text = (string)pages[i].userData, userData = pageIndex };
 				item.AddToClassList(SIDE_ITEM_CLASS);
 				item.AddToClassList(NAV_CLASS);

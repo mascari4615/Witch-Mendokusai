@@ -255,5 +255,87 @@ namespace WitchMendokusai.Tests
 			cart.AddOne(goldOre, ShopCartSide.Sell, 240);
 			Assert.AreEqual(2, cart.Net);
 		}
+
+		private sealed class FakeItemData : IItemData
+		{
+			public int ID { get; }
+			public int MaxAmount { get; }
+			public ItemType Type => default;
+			public ItemGrade Grade => default;
+
+			public FakeItemData(int id, int maxAmount)
+			{
+				ID = id;
+				MaxAmount = maxAmount;
+			}
+		}
+
+		[Test]
+		public void ReachableAmountCountsWhatTheCartAlreadySpends()
+		{
+			ShopCart cart = new(LINE_LIMIT);
+			Assert.AreEqual(4, cart.ReachableAmount(new ShopGoods(10, 50, 1, 10, 0), ShopCartSide.Buy, 240));
+			cart.SetAmount(Flask(), ShopCartSide.Buy, 20, 240);
+			Assert.AreEqual(2, cart.ReachableAmount(new ShopGoods(10, 50, 1, 10, 0), ShopCartSide.Buy, 240));
+			Assert.AreEqual(48, cart.ReachableAmount(Flask(), ShopCartSide.Buy, 240));
+		}
+
+		[Test]
+		public void ReachableAmountCountsNyangFromSales()
+		{
+			ShopCart cart = new(LINE_LIMIT);
+			Assert.AreEqual(0, cart.ReachableAmount(Flask(), ShopCartSide.Buy, 0));
+			cart.SetAmount(Wood(), ShopCartSide.Sell, 12, 0);
+			Assert.AreEqual(2, cart.ReachableAmount(Flask(), ShopCartSide.Buy, 0));
+		}
+
+		[Test]
+		public void SetAmountStopsAtReachableAmount()
+		{
+			ShopCart cart = new(LINE_LIMIT);
+			Assert.AreEqual(3, cart.SetAmount(Flask(), ShopCartSide.Buy, int.MaxValue, 17));
+			Assert.AreEqual(2, cart.WalletAfter(17));
+			Assert.AreEqual(12, cart.SetAmount(Wood(), ShopCartSide.Sell, int.MaxValue, 17));
+			Assert.AreEqual(LINE_LIMIT, new ShopCart(LINE_LIMIT).SetAmount(Flask(buyPrice: 0), ShopCartSide.Buy, int.MaxValue, 0));
+		}
+
+		[Test]
+		public void SetAmountLowersEvenWhenShortAndZeroRemovesLine()
+		{
+			ShopCart cart = new(LINE_LIMIT);
+			cart.SetAmount(Wood(), ShopCartSide.Sell, 12, 0);
+			cart.SetAmount(Flask(), ShopCartSide.Buy, 2, 0);
+			cart.SetAmount(Wood(), ShopCartSide.Sell, 0, 0);
+			Assert.IsFalse(cart.CanCheckout(0));
+			Assert.AreEqual(2, cart.SetAmount(Flask(), ShopCartSide.Buy, 3, 0));
+			Assert.AreEqual(1, cart.SetAmount(Flask(), ShopCartSide.Buy, 1, 0));
+			Assert.AreEqual(0, cart.SetAmount(Flask(), ShopCartSide.Buy, 0, 0));
+			Assert.IsTrue(cart.IsEmpty);
+		}
+
+		[Test]
+		public void FitsInUsesStacksAndSlotsFreedBySales()
+		{
+			FakeItemData flask = new(1, 10);
+			FakeItemData weapon = new(2, 1);
+			FakeItemData wood = new(3, 500);
+			Dictionary<int, IItemData> catalog = new() { { 1, flask }, { 2, weapon }, { 3, wood } };
+			List<Item> slots = new() { new Item(Guid.NewGuid(), flask, 7), new Item(Guid.NewGuid(), wood, 12) };
+
+			ShopCart cart = new(LINE_LIMIT);
+			cart.SetAmount(new ShopGoods(1, 0, 2, 10, 7), ShopCartSide.Buy, 3, 0);
+			Assert.IsTrue(cart.FitsIn(slots, id => catalog[id]));
+
+			cart.SetAmount(Weapon(buyPrice: 0), ShopCartSide.Buy, 1, 0);
+			Assert.IsFalse(cart.FitsIn(slots, id => catalog[id]));
+
+			cart.SetAmount(Wood(), ShopCartSide.Sell, 11, 0);
+			Assert.IsFalse(cart.FitsIn(slots, id => catalog[id]));
+			cart.SetAmount(Wood(), ShopCartSide.Sell, 12, 0);
+			Assert.IsTrue(cart.FitsIn(slots, id => catalog[id]));
+
+			Assert.AreEqual(7, slots[0].Amount);
+			Assert.AreEqual(12, slots[1].Amount);
+		}
 	}
 }

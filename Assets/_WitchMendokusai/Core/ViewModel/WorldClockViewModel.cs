@@ -6,6 +6,8 @@ namespace WitchMendokusai
 {
     public sealed class WorldClockViewModel : IDisposable
     {
+        private static readonly string[] SEASON_NAMES = { "봄", "여름", "가을", "겨울" };
+
         private readonly WorldClock _worldClock;
         private readonly ReactiveProperty<string> _timeText;
         private readonly ReactiveProperty<string> _dateText;
@@ -48,7 +50,7 @@ namespace WitchMendokusai
         }
 
         private static string FormatTime(int hour, int minute) => $"{hour:D2}:{minute:D2}";
-        private static string FormatDate(int season, int day) => $"S{season + 1} D{day}";
+        private static string FormatDate(int season, int day) => $"{SEASON_NAMES[season]} {day}일";
 
         public void Dispose()
         {

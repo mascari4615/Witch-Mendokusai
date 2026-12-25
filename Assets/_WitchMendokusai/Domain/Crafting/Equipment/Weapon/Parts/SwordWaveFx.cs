@@ -76,6 +76,8 @@ namespace WitchMendokusai
 		{
 			public Vector3 Position;
 			public float Ground;
+			// Ground 를 잰 자리 (검기 시작점) 에서 여기까지 수평 거리
+			public float Travel;
 			public float Size;
 			public float StartTime;
 			public float Seed;
@@ -175,7 +177,7 @@ namespace WitchMendokusai
 			{
 				wave.BurstAtEnd = false;
 				waves[index] = wave;
-				PlayBurst(wave.Origin + wave.Direction * wave.Length, wave.Width);
+				PlayBurst(wave.Origin + wave.Direction * wave.Length, wave.Width, wave.Length);
 			}
 			Vector3 viewForward = viewCamera.transform.forward;
 			float heat = Mathf.Pow(0.5f, age / flashHalfLife);
@@ -209,9 +211,9 @@ namespace WitchMendokusai
 			return true;
 		}
 
-		private void PlayBurst(Vector3 position, float width)
+		private void PlayBurst(Vector3 position, float width, float travel)
 		{
-			bursts.Add(new Burst { Position = position, Ground = position.y - height + 0.06f, Size = width, StartTime = Time.time, Seed = Random.value });
+			bursts.Add(new Burst { Position = position, Ground = position.y - height, Travel = travel, Size = width, StartTime = Time.time, Seed = Random.value });
 			for (int i = 0; i < sparksPerBurst; i++)
 				UltimateFxStage.Emit(sparks, position, (Vector3.up * 0.6f + Random.onUnitSphere).normalized * Random.Range(2f, 7f), Random.Range(0.07f, 0.16f), Random.Range(0.25f, 0.5f), Color.white);
 		}
@@ -232,7 +234,7 @@ namespace WitchMendokusai
 				FxQuadLook look = FxQuadLook.Of(lightTint, 0.3f, ring, burst.Seed);
 				look.Turn = burst.Seed * 6.28f;
 				float radius = ringSize * burst.Size * (0.3f + 0.7f * Mathf.Sqrt(ring));
-				shockBatch.Add(new Vector3(burst.Position.x, burst.Ground, burst.Position.z), Vector3.right * radius, Vector3.forward * radius, look);
+				shockBatch.Add(new Vector3(burst.Position.x, burst.Ground, burst.Position.z), Vector3.right * radius, Vector3.forward * radius, look, burst.Travel);
 			}
 			return true;
 		}
@@ -280,8 +282,8 @@ namespace WitchMendokusai
 				throw new InvalidOperationException($"{name}: 검기 그림 묶음 미연결");
 			root = new GameObject(nameof(SwordWaveFx)).transform;
 			root.SetParent(transform, false);
-			sigilBatch = Layer("Sigil", art.Sigil, 2948, false);
-			shockBatch = Layer("Shock", art.Shock, 2951, false);
+			sigilBatch = GroundLayer("Sigil", art.Sigil, 2948);
+			shockBatch = GroundLayer("Shock", art.Shock, 2951);
 			wingGlow = Layer("WingGlow", art.Soft, 2956, false);
 			wingBatch = Layer("Wings", art.Wings, 2962, true);
 			shadeBatch = Layer("Shade", art.Soft, 3005, true);
@@ -295,6 +297,13 @@ namespace WitchMendokusai
 			sparkMaterial.SetFloat(INTENSITY_ID, sparkIntensity);
 			sparks = UltimateFxStage.CreateParticles("SwordSparks", root, sparkMaterial, 400, 0.4f, true);
 			UltimateFxStage.SetLifetimeLook(sparks, UltimateFxStage.FadeGradient(Color.white, 0.02f, 0.45f), AnimationCurve.Linear(0f, 1f, 1f, 0.15f));
+		}
+
+		private FxQuadBatch GroundLayer(string layerName, Texture texture, int queue)
+		{
+			FxQuadBatch batch = FxQuadBatch.Ground("Sword" + layerName, root, art.Shader, texture, art.Noise, queue);
+			batches.Add(batch);
+			return batch;
 		}
 
 		// 인물 그림은 큐 3000. 그보다 작으면 뒤

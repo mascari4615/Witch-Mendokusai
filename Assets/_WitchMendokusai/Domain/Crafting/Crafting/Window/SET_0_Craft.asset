@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b1f6c0de8a24795b6c28d407f1e95a3, type: 3}
+  m_Name: SET_0_Craft
+  m_EditorClassIdentifier:
+  <Stations>k__BackingField:
+  - <Panel>k__BackingField: 6
+    <Name>k__BackingField: "\uC81C\uC791\uB300"
+    <Icon>k__BackingField: {fileID: 21300000, guid: 8c650129d00aa4840a3243350a0c61d1, type: 3}
+    <Works>k__BackingField:
+    - <RecipeType>k__BackingField: 0
+      <Name>k__BackingField: "\uC81C\uC791"
+      <Icon>k__BackingField: {fileID: 2800000, guid: 296be17cf1718b0bff6bcfe80cdd7c4f, type: 3}
+    <DefaultWork>k__BackingField: 0
+  - <Panel>k__BackingField: 4
+    <Name>k__BackingField: "\uBAA8\uB8E8"
+    <Icon>k__BackingField: {fileID: 21300000, guid: 211251e731da2cb45bd810485dee6d5b, type: 3}
+    <Works>k__BackingField:
+    - <RecipeType>k__BackingField: 0
+      <Name>k__BackingField: "\uC81C\uC791"
+      <Icon>k__BackingField: {fileID: 2800000, guid: 296be17cf1718b0bff6bcfe80cdd7c4f, type: 3}
+    - <RecipeType>k__BackingField: 100
+      <Name>k__BackingField: "\uC7AC\uB828"
+      <Icon>k__BackingField: {fileID: 2800000, guid: 212bb2f56ce39a6b82030c807254c568, type: 3}
+    <DefaultWork>k__BackingField: 1
+  - <Panel>k__BackingField: 5
+    <Name>k__BackingField: "\uC6A9\uAD11\uB85C"
+    <Icon>k__BackingField: {fileID: 21300000, guid: 9cd2728f6478e3d49b3b46233e59a062, type: 3}
+    <Works>k__BackingField:
+    - <RecipeType>k__BackingField: 1001
+      <Name>k__BackingField: "\uC81C\uC791"
+      <Icon>k__BackingField: {fileID: 2800000, guid: 296be17cf1718b0bff6bcfe80cdd7c4f, type: 3}
+    <DefaultWork>k__BackingField: 0
+  <ResultMilliseconds>k__BackingField: 1000

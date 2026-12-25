@@ -1,21 +1,19 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using VContainer;
 
 namespace WitchMendokusai
 {
-	public class UINyang : MonoBehaviour
+	// 가진 냥 전체. 모양과 숨는 때는 CurrencyRowView
+	public class UINyang : CurrencyRowView
 	{
-		[SerializeField] private TextMeshProUGUI text;
 		private int curValue;
 		private Coroutine coroutine;
 
 		private DataManager dataManager;
 		private GameStat subscribedStat;
+
+		protected override string KindClass => CurrencyRow.USS_NYANG;
 
 		[Inject]
 		public void Construct(DataManager dataManager)
@@ -25,7 +23,7 @@ namespace WitchMendokusai
 
 		private void Start()
 		{
-			text.text = "0냥";
+			Row.Value = "0";
 			subscribedStat = dataManager.GameStat;
 			subscribedStat.AddListener(GameStatType.NYANG, UpdateNyang);
 			UpdateNyang();
@@ -50,8 +48,7 @@ namespace WitchMendokusai
 				if (curValue - targetValue < 3)
 					curValue = targetValue;
 
-				// text.text = curValue.ToString("N0") + "냥";
-				text.text = curValue.ToString("N0") + "냥";
+				Row.Value = curValue.ToString("N0");
 				yield return null;
 			}
 		}

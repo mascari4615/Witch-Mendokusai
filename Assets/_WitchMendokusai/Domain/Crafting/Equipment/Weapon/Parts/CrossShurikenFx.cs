@@ -265,9 +265,9 @@ namespace WitchMendokusai
 				return;
 			root = new GameObject("CrossShurikenFx").transform;
 			root.SetParent(transform, false);
-			shadeBatch = Batch("Shade", art.Soft, 2990);
-			scorchBatch = Batch("Scorch", art.Scorch, 2992);
-			ringBatch = Batch("Ring", art.Shock, 2994);
+			shadeBatch = GroundBatch("Shade", art.Soft, 2990);
+			scorchBatch = GroundBatch("Scorch", art.Scorch, 2992);
+			ringBatch = GroundBatch("Ring", art.Shock, 2994);
 			glowBatch = Batch("Glow", art.Soft, 3110);
 			boltBatch = Batch("Bolt", art.Streaks, 3120, true);
 			burstBatch = Batch("Burst", art.Grand, 3130, true);
@@ -277,6 +277,13 @@ namespace WitchMendokusai
 			lamp.color = lampColor;
 			lamp.shadows = LightShadows.None;
 			lamp.enabled = false;
+		}
+
+		private FxQuadBatch GroundBatch(string name, Texture texture, int queue)
+		{
+			FxQuadBatch batch = FxQuadBatch.Ground($"CrossShuriken{name}", root, art.Shader, texture, art.Noise, queue);
+			batches.Add(batch);
+			return batch;
 		}
 
 		private FxQuadBatch Batch(string name, Texture texture, int queue, bool onTop = false)

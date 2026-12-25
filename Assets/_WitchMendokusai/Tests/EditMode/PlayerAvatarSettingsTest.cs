@@ -8,7 +8,7 @@ namespace WitchMendokusai.Tests
 	public class PlayerAvatarSettingsTest
 	{
 		private const string USE_3D_KEY = "WM.PlayerAvatar.Use3D";
-		private const string MODEL_ID_KEY = "WM.PlayerAvatar.ModelId";
+		private const string MODEL_ID_KEY = "WM.PlayerAvatar.ModelOverrideId";
 
 		private bool hadUse3D;
 		private int savedUse3D;
@@ -24,6 +24,7 @@ namespace WitchMendokusai.Tests
 			savedModelId = PlayerPrefs.GetString(MODEL_ID_KEY, string.Empty);
 			PlayerPrefs.DeleteKey(USE_3D_KEY);
 			PlayerPrefs.DeleteKey(MODEL_ID_KEY);
+			PlayerAvatarSettings.ResetStaticState();
 		}
 
 		[TearDown]
@@ -35,6 +36,7 @@ namespace WitchMendokusai.Tests
 				PlayerPrefs.SetInt(USE_3D_KEY, savedUse3D);
 			if (hadModelId)
 				PlayerPrefs.SetString(MODEL_ID_KEY, savedModelId);
+			PlayerAvatarSettings.ResetStaticState();
 		}
 
 		[Test]
@@ -89,8 +91,8 @@ namespace WitchMendokusai.Tests
 			PlayerAvatarModels models = CreateModels("yawn", "alisa_tripo", "mannequin");
 			try
 			{
-				Assert.AreEqual("mannequin", models.Resolve(true, "mannequin").Id);
-				Assert.AreEqual("yawn", models.Resolve(false, "mannequin").Id);
+				Assert.AreEqual("mannequin", models.Resolve(true, "mannequin", "alisa_tripo").Id);
+				Assert.AreEqual("alisa_tripo", models.Resolve(false, "mannequin", "alisa_tripo").Id);
 			}
 			finally
 			{
@@ -99,18 +101,32 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void Unknown_or_empty_model_choice_falls_back_to_first_entry()
+		public void Without_a_valid_choice_the_doll_model_is_used()
 		{
 			PlayerAvatarModels models = CreateModels("yawn", "alisa_tripo");
 			try
 			{
-				Assert.AreEqual("yawn", models.Resolve(true, string.Empty).Id);
-				Assert.AreEqual("yawn", models.Resolve(true, "removed_model").Id);
-				Assert.AreEqual(1, models.ResolveIndex(true, "alisa_tripo"));
+				Assert.AreEqual("alisa_tripo", models.Resolve(true, string.Empty, "alisa_tripo").Id);
+				Assert.AreEqual("yawn", models.Resolve(true, "removed_model", string.Empty).Id);
+				Assert.Throws<System.InvalidOperationException>(() => models.Resolve(false, string.Empty, "removed_model"));
 			}
 			finally
 			{
 				Object.DestroyImmediate(models);
+			}
+		}
+
+		// 인형 자산에 적은 모델이 실제 목록에 있고, 프리팹도 있는지
+		[Test]
+		public void Every_doll_model_exists()
+		{
+			PlayerAvatarModels models = PlayerAvatarModels.Load();
+			foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(Doll)))
+			{
+				Doll doll = AssetDatabase.LoadAssetAtPath<Doll>(AssetDatabase.GUIDToAssetPath(guid));
+				if (string.IsNullOrEmpty(doll.AvatarModelId))
+					continue;
+				Assert.IsNotNull(models.Resolve(false, string.Empty, doll.AvatarModelId).Prefab, doll.name);
 			}
 		}
 

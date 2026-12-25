@@ -13,10 +13,6 @@ namespace WitchMendokusai.Tests
 		private const string LIGHT_PREFAB_GUID = "6953d165cf383e7419677887bd3617e8";
 		private const string LIGHT_ROOT_FILE_ID = "6899038483242530734";
 
-		private static readonly Vector2 CARD_AREA = new(890f, 352f);
-		private static readonly Vector2 CELL = new(138f, 172f);
-		private static readonly Vector2 SPACING = new(12f, 8f);
-
 		[Test]
 		public void WorldScene_KeepsSunActiveAndNamed()
 		{
@@ -43,31 +39,6 @@ namespace WitchMendokusai.Tests
 		{
 			StageObject stage = AssetDatabase.LoadAssetAtPath<StageObject>(prefabPath);
 			Assert.AreEqual(expected, SkyDirector.HasOwnDirectionalLight(stage));
-		}
-
-		[TestCase(0, 1f)]
-		[TestCase(12, 1f)]
-		public void GridFit_KeepsFullSizeWhenItFits(int count, float expected)
-		{
-			GridFit fit = GridFit.Compute(count, CARD_AREA, CELL, SPACING);
-			Assert.AreEqual(6, fit.Columns);
-			Assert.AreEqual(expected, fit.Scale, 0.001f);
-		}
-
-		[TestCase(13)]
-		[TestCase(15)]
-		[TestCase(18)]
-		[TestCase(40)]
-		[TestCase(120)]
-		public void GridFit_NeverOverflowsArea(int count)
-		{
-			GridFit fit = GridFit.Compute(count, CARD_AREA, CELL, SPACING);
-			int rows = Mathf.CeilToInt((float)count / fit.Columns);
-			float width = (fit.Columns * CELL.x + (fit.Columns - 1) * SPACING.x) * fit.Scale;
-			float height = (rows * CELL.y + (rows - 1) * SPACING.y) * fit.Scale;
-			Assert.Less(fit.Scale, 1f);
-			Assert.LessOrEqual(width, CARD_AREA.x + 0.01f);
-			Assert.LessOrEqual(height, CARD_AREA.y + 0.01f);
 		}
 
 		[Test]
@@ -101,32 +72,6 @@ namespace WitchMendokusai.Tests
 			Assert.IsFalse(hud.SlotRow[0].ClassListContains(RunEquipmentHud.USS_SLOT_POP));
 			Object.DestroyImmediate(signature);
 			Object.DestroyImmediate(gained);
-		}
-
-		[Test]
-		public void BossHpBar_HitPunchScale_PeaksOnHitAndReturnsToOne()
-		{
-			Assert.AreEqual(1f, UIBossHpBar.ComputeHitPunchScale(0f, 0.045f), 0.0001f);
-			Assert.AreEqual(1.045f, UIBossHpBar.ComputeHitPunchScale(1f, 0.045f), 0.0001f);
-			Assert.AreEqual(1.045f, UIBossHpBar.ComputeHitPunchScale(2f, 0.045f), 0.0001f);
-		}
-
-		[Test]
-		public void BossHpBar_VisualColor_BlendsHitFlashAndLowHpPulse()
-		{
-			Color baseColor = new(0.8f, 0.1f, 0.1f, 1f);
-			Color lowColor = new(1f, 0.22f, 0.22f, 1f);
-			Color flashColor = new(1f, 0.92f, 0.72f, 1f);
-
-			Color normal = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.7f, 0.25f, 7f, 0f, 0f);
-			Assert.AreEqual(baseColor, normal);
-
-			Color flashed = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.7f, 0.25f, 7f, 1f, 0f);
-			Assert.AreEqual(flashColor, flashed);
-
-			float peakTime = Mathf.PI * 0.5f / 7f;
-			Color lowPulsed = UIBossHpBar.ComputeBarVisualColor(baseColor, lowColor, flashColor, 0.15f, 0.25f, 7f, 0f, peakTime);
-			Assert.Greater(lowPulsed.r, baseColor.r);
 		}
 
 		[Test]
@@ -198,29 +143,29 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(303, top[0].EquipmentId);
 			Assert.AreEqual(0.5f, top[0].ShareRatio, 0.001f);
 			Assert.AreEqual(100f, top[0].Dps, 0.01f);
-
-			DungeonRecord record = new() { TotalDamage = 2000, MaxSingleHit = 1000, EquipmentDamages = top };
-			string report = UIDungeonResult.FormatDamageReport(record, id => id == 303 ? "검" : "도깨비불");
-			Assert.IsTrue(report.Contains("검 50%"));
-			Assert.IsTrue(report.Contains("1,000"));
 			DungeonDamageTracker.Reset();
 		}
 
 		[Test]
-		public void DungeonRecordRules_HasAnyNewRecord_DetectsImprovements()
+		public void DungeonRecordRules_FindNewRecords_NamesOnlyImprovedValues()
 		{
 			DungeonBestRecords best = new() { LongestSurvivalSeconds = 300, FastestClearSeconds = 600, MostKills = 200, HighestLevel = 15, MostNyang = 500 };
 			DungeonRecord worse = new() { PlayTime = System.TimeSpan.FromSeconds(200), KillCount = 100, Level = 10, Nyang = 300, IsCleared = false };
-			Assert.IsFalse(DungeonRecordRules.HasAnyNewRecord(best, worse));
+			Assert.AreEqual(DungeonNewRecords.None, DungeonRecordRules.FindNewRecords(best, worse));
 
 			DungeonRecord fasterClear = worse;
 			fasterClear.IsCleared = true;
-			fasterClear.PlayTime = System.TimeSpan.FromSeconds(540);
-			Assert.IsTrue(DungeonRecordRules.HasAnyNewRecord(best, fasterClear));
+			Assert.AreEqual(DungeonNewRecords.PlayTime, DungeonRecordRules.FindNewRecords(best, fasterClear));
 
-			DungeonRecord moreKills = worse;
-			moreKills.KillCount = 250;
-			Assert.IsTrue(DungeonRecordRules.HasAnyNewRecord(best, moreKills));
+			DungeonRecord longerDefeat = worse;
+			longerDefeat.PlayTime = System.TimeSpan.FromSeconds(301);
+			Assert.AreEqual(DungeonNewRecords.PlayTime, DungeonRecordRules.FindNewRecords(best, longerDefeat));
+
+			DungeonRecord others = worse;
+			others.KillCount = 250;
+			others.Level = 16;
+			others.Nyang = 501;
+			Assert.AreEqual(DungeonNewRecords.Kills | DungeonNewRecords.Level | DungeonNewRecords.Nyang, DungeonRecordRules.FindNewRecords(best, others));
 		}
 	}
 }

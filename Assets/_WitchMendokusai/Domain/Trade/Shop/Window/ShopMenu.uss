@@ -1,0 +1,619 @@
+/* 상점 화면 (ShopPanel.cs). 치수는 1920x1080 기준. 틀과 버튼은 MenuWindow.uss.
+   사는 쪽은 금색, 파는 쪽은 청록 */
+
+.wm-menu {
+    --wm-shop-menu-sell: rgb(98, 198, 193);
+}
+
+.wm-shop-title {
+    left: 80px;
+}
+
+.wm-shop-picture {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ===== 지갑. 결제할 수 있으면 화살표 뒤에 결제 뒤 냥 ===== */
+
+.wm-shop-wallet {
+    position: absolute;
+    right: 80px;
+    top: 78px;
+    width: 620px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-shop-wallet .wm-menu-coin {
+    width: 40px;
+    height: 40px;
+    margin: 0 8px 0 0;
+}
+
+.wm-shop-wallet__value {
+    font-size: 32px;
+}
+
+.wm-shop-wallet__arrow {
+    width: 28px;
+    height: 28px;
+    margin: 0 14px;
+}
+
+.wm-menu .wm-shop-wallet__after {
+    color: var(--wm-menu-gold);
+}
+
+.wm-shop-wallet--long .wm-shop-wallet__value {
+    font-size: 26px;
+}
+
+.wm-shop-wallet--long .wm-shop-wallet__arrow {
+    margin: 0 8px;
+}
+
+/* ===== 분류 ===== */
+
+.wm-shop-categories {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+    width: 96px;
+    height: 798px;
+}
+
+.wm-shop-categories__icon--all {
+    background-image: url("../../../UI/FullMenu/Art/Icons/squares-four.png");
+}
+
+.wm-shop-categories__icon--weapon {
+    background-image: url("../../../UI/FullMenu/Art/Icons/sword.png");
+}
+
+.wm-shop-categories__icon--tool {
+    background-image: url("../../../UI/FullMenu/Art/Icons/hammer.png");
+}
+
+.wm-shop-categories__icon--potion {
+    background-image: url("../../../UI/FullMenu/Art/Icons/flask.png");
+}
+
+.wm-shop-categories__icon--loot {
+    background-image: url("../../../UI/FullMenu/Art/Icons/cube.png");
+}
+
+.wm-shop-categories__icon--sell {
+    background-image: url("../../../UI/FullMenu/Art/Icons/coins.png");
+}
+
+.wm-shop-categories__sell {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    margin: 0;
+    color: rgb(92, 154, 151);
+}
+
+.wm-shop-categories__sell .wm-menu-tab__icon {
+    -unity-background-image-tint-color: rgb(92, 154, 151);
+}
+
+.wm-shop-categories__sell:hover,
+.wm-shop-categories__sell.wm-menu-tab--active {
+    color: var(--wm-shop-menu-sell);
+}
+
+.wm-shop-categories__sell:hover .wm-menu-tab__icon,
+.wm-shop-categories__sell.wm-menu-tab--active .wm-menu-tab__icon {
+    -unity-background-image-tint-color: var(--wm-shop-menu-sell);
+}
+
+.wm-shop-categories__sell.wm-menu-tab--active .wm-menu-tab__mark {
+    background-color: var(--wm-shop-menu-sell);
+}
+
+.wm-shop-categories__line {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: -22px;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ===== 물건. 칸 너비와 옆 틈, 열 수는 ShopGrid 가 화면 너비에 맞춰 정함 (SET_0_ShopUI). 다섯 줄까지 그대로, 넘치면 스크롤 ===== */
+
+.wm-shop-grid {
+    position: absolute;
+    left: 200px;
+    right: 740px;
+    top: 200px;
+    max-width: 980px;
+    height: 798px;
+}
+
+.wm-shop-grid__scroll {
+    flex-grow: 1;
+}
+
+/* 너비는 ShopGrid 가 줄 너비에 여유 (RowSlack) 를 더해 넣음 */
+.wm-shop-grid__scroll .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    flex-shrink: 0;
+}
+
+/* 자리를 차지하지 않고 격자와 상세 사이의 틈에 */
+.wm-shop-grid__scroll .unity-scroll-view__vertical-scroller {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.wm-shop-grid__scroll .unity-scroll-view__vertical-scroller,
+.wm-shop-grid__scroll .unity-base-slider__tracker,
+.wm-shop-grid__scroll .unity-base-slider__dragger,
+.wm-shop-grid__scroll .unity-base-slider__drag-container {
+    width: 4px;
+    min-width: 4px;
+}
+
+.wm-shop-grid__scroll .unity-base-slider__tracker {
+    background-color: rgb(44, 44, 50);
+}
+
+.wm-shop-grid__scroll .unity-base-slider__dragger {
+    background-color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-shop-grid__empty {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 90px;
+    display: none;
+    font-size: 28px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-shop-grid--empty .wm-shop-grid__empty {
+    display: flex;
+}
+
+.wm-shop-cell {
+    flex-shrink: 0;
+    height: 150px;
+    margin: 0 0 12px 0;
+    -unity-slice-scale: 0.6px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-shop-cell:hover {
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+/* 어두운 그림이 판에 묻히지 않게 뒤에서 비춤 */
+.wm-shop-cell__glow {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 104px;
+    height: 96px;
+    translate: -50% 0;
+    background-image: url("Art/cell-glow.png");
+    background-size: 100% 100%;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0.16);
+}
+
+.wm-shop-cell__picture {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 26px;
+    height: 64px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-shop-cell__price {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    height: 28px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-shop-cell .wm-menu-coin {
+    width: 24px;
+    height: 24px;
+    margin: 0 6px 0 0;
+}
+
+.wm-shop-cell__value {
+    font-size: 22px;
+}
+
+.wm-menu .wm-shop-cell__owned {
+    position: absolute;
+    left: 10px;
+    top: 4px;
+    height: 28px;
+    font-size: 20px;
+    -unity-text-align: middle-left;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-shop-cell__amount {
+    position: absolute;
+    right: 0;
+    top: 0;
+    min-width: 34px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    background-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu .wm-shop-cell--sell .wm-shop-cell__amount {
+    background-color: var(--wm-shop-menu-sell);
+}
+
+.wm-menu .wm-shop-cell--sell .wm-shop-cell__value {
+    color: var(--wm-shop-menu-sell);
+}
+
+.wm-menu .wm-shop-cell--long .wm-shop-cell__owned {
+    left: 6px;
+    font-size: 16px;
+}
+
+.wm-menu .wm-shop-cell--long .wm-shop-cell__amount {
+    padding: 0 5px;
+    font-size: 16px;
+}
+
+.wm-shop-cell--dimmed .wm-shop-cell__picture {
+    opacity: 0.45;
+}
+
+.wm-menu .wm-shop-cell--short .wm-shop-cell__value {
+    color: var(--wm-menu-short);
+}
+
+.wm-shop-cell--selected,
+.wm-shop-cell--selected:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+}
+
+.wm-shop-cell--selected .wm-shop-cell__picture {
+    opacity: 1;
+}
+
+.wm-menu .wm-shop-cell--selected .wm-shop-cell__value,
+.wm-menu .wm-shop-cell--selected .wm-shop-cell__owned {
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu .wm-shop-cell--selected.wm-shop-cell--short .wm-shop-cell__value {
+    color: rgb(138, 12, 4);
+}
+
+.wm-menu .wm-shop-cell--selected .wm-shop-cell__amount {
+    background-color: var(--wm-menu-ink-dark);
+    color: var(--wm-menu-gold);
+}
+
+.wm-menu .wm-shop-cell:focus {
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-gold);
+}
+
+/* ===== 상세 ===== */
+
+.wm-shop-detail {
+    position: absolute;
+    right: 80px;
+    top: 200px;
+    width: 620px;
+    height: 500px;
+}
+
+.wm-shop-detail__diamond {
+    position: absolute;
+    left: 74px;
+    top: 66px;
+    width: 124px;
+    height: 124px;
+    rotate: 45deg;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.wm-shop-detail__picture {
+    position: absolute;
+    left: 48px;
+    top: 40px;
+    width: 176px;
+    height: 176px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-shop-detail__header {
+    position: absolute;
+    left: 252px;
+    right: 40px;
+    top: 40px;
+    height: 176px;
+    justify-content: center;
+}
+
+.wm-menu .wm-shop-detail__name {
+    font-size: 38px;
+    white-space: normal;
+}
+
+.wm-menu .wm-shop-detail__owned {
+    margin-top: 10px;
+    font-size: 24px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-shop-detail__desc {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 240px;
+    font-size: 24px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-shop-detail__cost {
+    position: absolute;
+    left: 48px;
+    bottom: 40px;
+    height: 72px;
+    justify-content: center;
+}
+
+.wm-shop-detail__total {
+    height: 42px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-shop-detail__total .wm-menu-coin {
+    width: 40px;
+    height: 40px;
+    margin: 0 8px 0 0;
+}
+
+.wm-shop-detail__value {
+    font-size: 36px;
+}
+
+.wm-menu .wm-shop-detail__unit {
+    height: 28px;
+    margin-left: 48px;
+    font-size: 22px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-shop-detail--long .wm-shop-detail__value {
+    font-size: 26px;
+}
+
+.wm-menu .wm-shop-detail--sell .wm-shop-detail__value,
+.wm-menu .wm-shop-detail--sell .wm-shop-detail__unit {
+    color: var(--wm-shop-menu-sell);
+}
+
+.wm-menu .wm-shop-detail--short .wm-shop-detail__value {
+    color: var(--wm-menu-short);
+}
+
+.wm-shop-detail__buttons {
+    position: absolute;
+    right: 48px;
+    bottom: 40px;
+    height: 72px;
+    flex-direction: row;
+}
+
+.wm-shop-detail__one {
+    width: 240px;
+}
+
+.wm-shop-detail__one .wm-menu-sub-action__label {
+    font-size: 28px;
+}
+
+.wm-shop-detail__one--add {
+    background-color: var(--wm-menu-ink);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-shop-detail__one--add:hover {
+    background-color: rgb(255, 255, 255);
+}
+
+.wm-shop-detail__one--add:disabled,
+.wm-shop-detail__one--add:disabled:hover {
+    background-color: rgb(28, 28, 33);
+    color: rgb(139, 143, 155);
+}
+
+/* 밝은 단추 위의 흰 테두리는 안 보여 금색 */
+.wm-shop-detail__one--add:focus {
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-shop-detail__step {
+    width: 72px;
+}
+
+.wm-shop-detail__bar {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 4px;
+    translate: -50% -50%;
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-shop-detail__bar--upright {
+    width: 4px;
+    height: 22px;
+}
+
+.wm-shop-detail__step:disabled .wm-shop-detail__bar {
+    background-color: rgb(96, 100, 111);
+}
+
+.wm-shop-detail__count {
+    width: 88px;
+    font-size: 34px;
+    -unity-text-align: middle-center;
+}
+
+.wm-shop-detail__count--long {
+    font-size: 26px;
+}
+
+.wm-shop-detail__max {
+    width: 88px;
+    margin-left: 8px;
+}
+
+/* ===== 장바구니 ===== */
+
+.wm-shop-cart {
+    position: absolute;
+    right: 80px;
+    top: 712px;
+    width: 620px;
+    height: 286px;
+}
+
+.wm-shop-cart__chips {
+    position: absolute;
+    left: 48px;
+    top: 36px;
+    height: 84px;
+    flex-direction: row;
+}
+
+.wm-shop-chip {
+    flex-shrink: 0;
+    width: 80px;
+    height: 84px;
+    margin: 0 8.8px 0 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(40, 40, 46);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: var(--wm-menu-gold);
+    border-radius: 0;
+    color: var(--wm-menu-ink);
+    font-size: 24px;
+}
+
+.wm-shop-chip:hover {
+    background-color: rgb(64, 64, 72);
+}
+
+.wm-shop-chip--sell {
+    border-color: var(--wm-shop-menu-sell);
+}
+
+.wm-shop-chip--rest {
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.wm-shop-chip:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-shop-chip__sell {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 24px;
+    height: 24px;
+    display: none;
+    background-image: url("../../../UI/FullMenu/Art/Icons/coins.png");
+    -unity-background-image-tint-color: var(--wm-shop-menu-sell);
+}
+
+.wm-shop-chip--sell .wm-shop-chip__sell {
+    display: flex;
+}
+
+.wm-menu .wm-shop-chip__amount {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 26px;
+    padding: 0 6px;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    background-color: rgb(14, 14, 19);
+}
+
+.wm-menu .wm-shop-cart__void {
+    position: absolute;
+    left: 48px;
+    top: 58px;
+    height: 40px;
+    font-size: 26px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: rgb(163, 167, 178);
+}
+
+.wm-shop-cart__pay {
+    left: 48px;
+    right: 48px;
+    width: auto;
+}
+
+.wm-shop-cart__pay .wm-menu-coin {
+    width: 36px;
+    height: 36px;
+    margin: 0 8px 0 18px;
+}
+
+.wm-menu .wm-shop-cart__block {
+    margin-left: 18px;
+    font-size: 30px;
+    color: var(--wm-menu-short);
+}
+
+/* 담은 것이 없으면 이유도 없이 조용히 */
+.wm-shop-cart--void .wm-shop-cart__pay:disabled,
+.wm-shop-cart--void .wm-shop-cart__pay:disabled:hover {
+    -unity-background-image-tint-color: rgb(24, 24, 29);
+    color: rgb(109, 113, 124);
+}

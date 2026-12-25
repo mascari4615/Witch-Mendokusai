@@ -44,17 +44,25 @@ namespace WitchMendokusai
 		[SerializeField] private SurvivalUITheme theme;
 
 		private SOManager soManager;
+		private UIManager uiManager;
+		private CanvasGroup group;
 
 		[Inject]
-		public void Construct(SOManager soManager)
+		public void Construct(SOManager soManager, UIManager uiManager)
 		{
 			this.soManager = soManager;
+			this.uiManager = uiManager;
 		}
 
 		private void Awake()
 		{
 			Init();
+			if (TryGetComponent(out group) == false)
+				group = gameObject.AddComponent<CanvasGroup>();
 		}
+
+		// 화면 전체 창은 얻은 것을 스스로 보임. 오른쪽 아래 버튼과 값을 가리지 않게 숨김
+		private void LateUpdate() => group.alpha = uiManager.IsAnyPanelFullscreenOpen ? 0f : 1f;
 
 		private void Init()
 		{
@@ -78,6 +86,12 @@ namespace WitchMendokusai
 		private void Start()
 		{
 			soManager.LastEquippedItem.OnValueChanged += EquipItem;
+		}
+
+		private void OnDestroy()
+		{
+			if (soManager != null)
+				soManager.LastEquippedItem.OnValueChanged -= EquipItem;
 		}
 
 		public void EquipItem()

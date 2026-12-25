@@ -50,12 +50,15 @@ namespace WitchMendokusai
 
 			if (selectionBar != null)
 				selectionBar.Root.RemoveFromHierarchy();
+			UIHideWhileChatting.Request(this, false);
 		}
 
 		private void OnGameModeChanged(GameMode mode)
 		{
 			bool isBuildMode = mode == GameMode.Build;
 			selectionBar.SetVisible(isBuildMode);
+			// 전투가 없는 모드라 체력과 스킬 칸 자리를 막대가 씀. 재화는 남음 (CurrencyRowView)
+			UIHideWhileChatting.Request(this, isBuildMode);
 			if (isBuildMode)
 				Refresh();
 		}
@@ -83,15 +86,20 @@ namespace WitchMendokusai
 
 					cachedBuildings.Add(asset);
 
-					string cost = BuildAffordability.CostText(option, NameOfItem);
-					string label = string.IsNullOrEmpty(cost) ? option.Name : option.Name + "  " + cost;
+					// 재료 그림이 있으면 그림과 수, 없으면 이름과 수
+					ItemData material = SOHelper.Get<ItemData>(option.CostItemId);
+					Sprite materialIcon = material == null ? null : material.Sprite;
+					string cost = materialIcon == null
+						? BuildAffordability.CostText(option, NameOfItem)
+						: option.Carrying + "/" + option.CostAmount;
 
 					// 재료가 모자란 칸은 흐리게 — 눌러도 되지만 왜 안 서는지 미리 보인다.
 					Color tint = option.Affordable
 						? new Color(0.55f, 0.6f, 0.7f, 1f)
 						: new Color(0.4f, 0.32f, 0.32f, 1f);
 
-					entries.Add(new ModeSelectionBar.Entry(label, option.CostAmount, tint, asset.Sprite, asset));
+					entries.Add(new ModeSelectionBar.Entry(option.Name, option.CostAmount, tint, asset.Sprite, asset,
+						materialIcon, cost, option.Affordable == false));
 				}
 			}
 			else

@@ -200,6 +200,52 @@ namespace WitchMendokusai.Tests
 			Assert.That(Step(-1f), Is.LessThan(1.96f));
 		}
 
+		// 카메라 자리를 덮는 땅. 카메라는 대상 뒤 6 m
+		private void LiftGround(Vector3 center, Vector3 size, float pitch = 0f)
+		{
+			GameObject ground = new("Lift ground");
+			objects.Add(ground);
+			ground.transform.SetPositionAndRotation(target + center, Quaternion.Euler(pitch, 0f, 0f));
+			ground.AddComponent<BoxCollider>().size = size;
+			ground.AddComponent<GroundSurface>();
+			ground.AddComponent<CameraLiftGround>();
+			Physics.SyncTransforms();
+		}
+
+		private Vector3 CameraPosition()
+		{
+			CameraState state = CameraState.Default;
+			state.ReferenceLookAt = target;
+			state.RawPosition = target + Vector3.back * 6f;
+			object[] arguments = { camera, CinemachineCore.Stage.Body, state, -1f };
+			typeof(CinemachineComponentDeoccluder).GetMethod("PostPipelineStageCallback", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(extension, arguments);
+			return ((CameraState)arguments[2]).RawPosition - target;
+		}
+
+		[Test]
+		public void CliffBehindActor_PullsInInsteadOfRisingToItsTop()
+		{
+			LiftGround(new Vector3(0f, 0f, -8f), new Vector3(20f, 30f, 10f));
+			Vector3 position = CameraPosition();
+			Assert.That(position.y, Is.EqualTo(0f).Within(0.05f));
+			Assert.That(position.z, Is.InRange(-3f, -2f));
+		}
+
+		[Test]
+		public void BridgeOverCamera_DoesNotLift()
+		{
+			LiftGround(new Vector3(0f, 8f, -6f), new Vector3(20f, 1f, 20f));
+			Assert.That(CameraPosition().y, Is.EqualTo(0f).Within(0.05f));
+		}
+
+		[Test]
+		public void GentleHillBehindActor_StillLiftsTheCamera()
+		{
+			// 뒤로 갈수록 오르는 30도 비탈. 표면이 대상 1 m 아래를 지남
+			LiftGround(Quaternion.Euler(30f, 0f, 0f) * new Vector3(0f, -5f, 0f) + Vector3.down, new Vector3(40f, 10f, 60f), 30f);
+			Assert.That(CameraPosition().y, Is.GreaterThan(1.5f));
+		}
+
 		[Test]
 		public void LookingUpShortensTheArmInsteadOfLifting()
 		{

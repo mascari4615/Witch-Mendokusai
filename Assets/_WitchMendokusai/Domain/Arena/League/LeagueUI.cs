@@ -35,7 +35,7 @@ namespace WitchMendokusai
 		public static ScrollView Scroll(VisualElement parent, params string[] classes)
 		{
 			ScrollView scroll = new(ScrollViewMode.Vertical) { focusable = false };
-			scroll.RegisterCallback<FocusInEvent>(evt => scroll.ScrollTo((VisualElement)evt.target));
+			scroll.RegisterCallback<FocusInEvent>(evt => scroll.Reveal((VisualElement)evt.target));
 			AddClasses(scroll, classes);
 			parent.Add(scroll);
 			return scroll;

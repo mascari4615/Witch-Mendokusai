@@ -2,21 +2,21 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using VContainer;
-using WitchMendokusai.Presentation;
 
 namespace WitchMendokusai
 {
 	/// <summary>
-	/// 일반 DataSO 팝업 (퀘스트 완료, 업적 등). 큐 기반 — 동시에 여러 개 호출되면 순서대로 표시.
-	/// 시각효과는 .wm-popup-card USS transition 으로 구현.
+	/// 일반 DataSO 팝업 (퀘스트 완료 등). 동시에 여러 개 호출되면 순서대로 표시. 모양과 움직임은 NoticeBand.uss
 	/// </summary>
 	public class PopupView : MonoBehaviour
 	{
 		private const float HOLD_SECONDS = 1.5f;
 		private const float TRANSITION_SECONDS = 0.25f;
+		private const string QUEST_COMPLETED = "퀘스트 완료";
 
 		private readonly Queue<DataSO> queue = new();
-		private PopupCard card;
+
+		private NoticeBand band;
 		private bool playing;
 
 		private UIRoot uiRoot;
@@ -29,13 +29,13 @@ namespace WitchMendokusai
 
 		private void Start()
 		{
-			card = new PopupCard();
-			uiRoot.OverlayLayer.Add(card);
+			band = new NoticeBand();
+			uiRoot.OverlayLayer.Add(band);
 		}
 
 		private void OnDestroy()
 		{
-			card?.RemoveFromHierarchy();
+			band?.RemoveFromHierarchy();
 		}
 
 		public void Popup(DataSO data)
@@ -57,10 +57,11 @@ namespace WitchMendokusai
 			while (queue.Count > 0)
 			{
 				DataSO data = queue.Dequeue();
-				card.SetData(data.Sprite, data.Name, data.Description);
-				card.SetActive(true);
+				// 퀘스트 설명은 할 일을 적은 긴 글이라 끝난 뒤에는 쓸모없음
+				band.SetData(data.Sprite, data.Name, data is QuestSO ? QUEST_COMPLETED : data.Description);
+				band.SetActive(true);
 				yield return hold;
-				card.SetActive(false);
+				band.SetActive(false);
 				yield return transition;
 			}
 

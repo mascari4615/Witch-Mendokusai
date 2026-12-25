@@ -120,6 +120,9 @@ MonoBehaviour:
   knockbackForce: 3
   knockbackDuration: 0.15
   hitstopDuration: 0
+  hitOncePerTarget: 0
+  hitReenterToRehit: 0
+  knockbackDirectionKind: 0
   usedByPlayer: 1
   rehitInterval: 0.6
 --- !u!1 &7070519898431340020

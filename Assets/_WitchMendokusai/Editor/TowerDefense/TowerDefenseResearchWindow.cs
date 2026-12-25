@@ -17,6 +17,7 @@ namespace WitchMendokusai.EditorTools
 		private const int PREVIEW_BRANCHES = 6;
 		private const int PREVIEW_RINGS = 5;
 		private const float PREVIEW_MAJOR = 0.35f;
+		private const string STYLE_PATH = "Assets/_WitchMendokusai/Domain/UI/Slot.uss";
 		private const float PREVIEW_MINOR = 0.08f;
 		private const int PREVIEW_COST = 2;
 		private const int PREVIEW_ESSENCE_FROM_RING = 2; // 미리보기도 「안쪽은 자원, 바깥은 정수」를 그대로 보여준다.
@@ -35,6 +36,7 @@ namespace WitchMendokusai.EditorTools
 		{
 			VisualElement host = rootVisualElement;
 			host.style.flexGrow = 1;
+			host.styleSheets.Add(AssetDatabase.LoadAssetAtPath<StyleSheet>(STYLE_PATH));
 
 			TowerDefenseResearchView view = new TowerDefenseResearchView();
 			view.Build(host, PREVIEW_BRANCHES, PREVIEW_RINGS, PREVIEW_MAJOR, PREVIEW_MINOR, PREVIEW_COST,

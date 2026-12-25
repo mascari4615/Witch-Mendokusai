@@ -4,18 +4,17 @@ using UnityEngine;
 namespace WitchMendokusai
 {
 	// 숙련 조각의 잘 보이게 하는 장치 (사용자 2026-11-23 시안 5 맥박 고리)
-	// 바닥: 막대 색 빛 원 하나 (숨쉬기) + 안에서 밖으로 퍼지며 사라지는 고리 여럿 (어긋난 박자)
+	// 바닥: 막대 색 빛 원 하나 (숨쉬기) + 안에서 밖으로 퍼지며 사라지는 고리 여럿 (어긋난 박자). 지형에 투영
 	// 둘레: 보석 둘레를 돌며 깜빡이는 작은 네 갈래 별
 	// 자식은 처음 Init 에서 코드가 만듦 (프리팹에 칸을 손으로 쓰지 않게). 모양과 박자 값은 프리팹 직렬화
 	public partial class MasteryShardObject
 	{
 		private static readonly int FX_COLOR = Shader.PropertyToID("_Color");
 		private static readonly int FX_ALPHA = Shader.PropertyToID("_Alpha");
-		private static Mesh groundQuad;
 
 		[Header("바닥 고리")]
-		[SerializeField, Tooltip("퍼지는 고리 재질 (WM/SurvivalWeaponFx Field)")] private Material ringMaterial;
-		[SerializeField, Tooltip("바닥 빛 원 재질 (WM/SurvivalWeaponFx Field)")] private Material groundGlowMaterial;
+		[SerializeField, Tooltip("퍼지는 고리 재질 (WM/SurvivalWeaponGroundFx)")] private Material ringMaterial;
+		[SerializeField, Tooltip("바닥 빛 원 재질 (WM/SurvivalWeaponGroundFx)")] private Material groundGlowMaterial;
 		[SerializeField, Min(0)] private int ringCount = 2;
 		[SerializeField, Tooltip("고리 한 번 퍼지는 시간 (초)"), Min(0.1f)] private float ringPeriod = 1.6f;
 		[SerializeField, Tooltip("고리 시작 지름 (m)"), Min(0f)] private float ringStartSize = .5f;
@@ -23,8 +22,7 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("퍼지는 곡선 (0~1 시간 -> 0~1 크기)")] private AnimationCurve ringGrowth = new(new Keyframe(0f, 0f, 0f, 2f), new Keyframe(1f, 1f, 0f, 0f));
 		[SerializeField, Tooltip("사라지는 곡선 (0~1 시간 -> 투명도)")] private AnimationCurve ringFade = new(new Keyframe(0f, 0f), new Keyframe(.15f, 1f), new Keyframe(1f, 0f));
 		[SerializeField, Tooltip("바닥 빛 원 지름 (m)"), Min(0f)] private float groundGlowSize = 1.1f;
-		[SerializeField, Tooltip("지면에서 띄우는 높이 (겹침 방지)"), Min(0f)] private float groundLift = .03f;
-		[SerializeField, Tooltip("고리끼리 높이 차 (z 싸움 방지)"), Min(0f)] private float ringLayerStep = .004f;
+		[SerializeField, Tooltip("고리끼리 높이 차. 겹쳐 그리는 차례를 고정"), Min(0f)] private float ringLayerStep = .004f;
 
 		[Header("반짝 별")]
 		[SerializeField, Tooltip("별 재질 (WM/MasteryGem, 밝은 색)")] private Material sparkleMaterial;
@@ -45,7 +43,7 @@ namespace WitchMendokusai
 		private void InitFx(Color color, float groundDepth)
 		{
 			fxBlock ??= new MaterialPropertyBlock();
-			groundY = -groundDepth + groundLift;
+			groundY = -groundDepth;
 			if (groundGlow == null)
 			{
 				groundGlow = CreateGroundQuad("[Fx] GroundGlow", groundGlowMaterial);
@@ -72,13 +70,16 @@ namespace WitchMendokusai
 		{
 			GameObject quad = new(objectName);
 			quad.transform.SetParent(transform, false);
-			quad.AddComponent<MeshFilter>().sharedMesh = GroundQuad();
+			quad.AddComponent<MeshFilter>().sharedMesh = GroundProjectionMesh.Box;
 			MeshRenderer quadRenderer = quad.AddComponent<MeshRenderer>();
 			quadRenderer.sharedMaterial = material;
 			quadRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 			quadRenderer.receiveShadows = false;
 			return quadRenderer;
 		}
+
+		// 지름에서 투영 상자 배율
+		private static Vector3 GroundScale(float diameter) => new(diameter, GroundProjectionHeight.For(diameter * 0.5f), diameter);
 
 		private void SetFx(MeshRenderer target, Color color, float alpha)
 		{
@@ -91,7 +92,7 @@ namespace WitchMendokusai
 		private void UpdateFx(float time, float pop, float breath)
 		{
 			groundGlow.transform.localPosition = Vector3.up * groundY;
-			groundGlow.transform.localScale = Vector3.one * (groundGlowSize * pop);
+			groundGlow.transform.localScale = GroundScale(groundGlowSize * pop);
 			SetFx(groundGlow, trackColor, breath);
 
 			for (int i = 0; i < rings.Count; i++)
@@ -100,7 +101,7 @@ namespace WitchMendokusai
 				float size = Mathf.Lerp(ringStartSize, ringEndSize, ringGrowth.Evaluate(cycle));
 				Transform ring = rings[i].transform;
 				ring.localPosition = Vector3.up * (groundY + ringLayerStep * (i + 1));
-				ring.localScale = Vector3.one * (size * pop);
+				ring.localScale = GroundScale(size * pop);
 				SetFx(rings[i], trackColor, ringFade.Evaluate(cycle) * pop);
 			}
 
@@ -122,20 +123,6 @@ namespace WitchMendokusai
 			mesh = CrystalClusterMesh.Build(sparkleRays, facetShade, meshName);
 			MESH_CACHE[meshName] = mesh;
 			return mesh;
-		}
-
-		// 바닥에 누운 1m 사각 (uv 0~1). SurvivalWeaponFx Field 가 uv 로 원을 그림
-		private static Mesh GroundQuad()
-		{
-			if (groundQuad != null)
-				return groundQuad;
-			groundQuad = new Mesh { name = "MasteryShardGroundQuad" };
-			groundQuad.SetVertices(new List<Vector3> { new(-.5f, 0f, -.5f), new(.5f, 0f, -.5f), new(.5f, 0f, .5f), new(-.5f, 0f, .5f) });
-			groundQuad.SetUVs(0, new List<Vector2> { new(0f, 0f), new(1f, 0f), new(1f, 1f), new(0f, 1f) });
-			groundQuad.SetNormals(new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
-			groundQuad.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
-			groundQuad.RecalculateBounds();
-			return groundQuad;
 		}
 	}
 }

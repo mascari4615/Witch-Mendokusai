@@ -1,33 +1,51 @@
-/* 던전 숙련 막대 HUD (DollMasteryHud). 왼쪽 아래 인물 체력 띠 위, 인물 이름 바로 위 한 줄 (사용자 2026-11-23 00:26 '하단바 너무 시야를 잡아먹어')
-   크기: 자리는 그대로, 아이콘과 보석을 키우고 어두운 바탕판 (사용자 06:55 '방향은 OK, 이것보다는 잘 보여야')
-   자리: 체력 묶음 (PlayerVitalsHud) 의 체력 띠 바로 위, 초상 오른쪽 빗변 옆
-   구조: .wm-mastery > __plate (바탕판)
-                     > __side (막대 하나) > __icon (막대 색으로 물든 흰 아이콘), __pip x 문턱 (45도 작은 마름모)
-                     > __separator (막대 사이 세로 줄)
-   상태: __side--ready (찼음) + --pulse (맥박 켜짐), --dim (확정 반대쪽). __pip--filled, --pop (먹은 칸 튐), __icon--flash */
+/* 숙련 막대 HUD (DollMasteryHud). 체력 묶음 (PlayerVitalsHud) 의 맨 아래 줄. 값은 패널 기준 세로 800 (1080 값 x 0.7407)
+   구조: .wm-mastery > __fx (칸 뒤 고리와 빛)
+                     > __side (막대 하나. 둘째는 --mirrored) > __shade (칸 뒤 옅은 번진 어둠), __glow (찼을 때 번진 빛)
+                                                             > __icon-shade, __icon (묶음 바깥쪽 끝)
+                                                             > __cell x 문턱 > __fill (막대 색), __flash (밝은 색)
+                     > __fx (칸 앞 조각과 파편)
+   상태: __side--ready (찼음), --dim (확정 반대쪽). __cell--filled, --next (하나 남은 빈 칸)
+   늘어나기, 밝기, 회전은 코드가 매 순간 정함 (DollMasteryHudSide). 여기에 transition 을 걸지 않음 */
 
 .wm-mastery {
-    --wm-mastery-empty: rgba(10, 24, 30, 0.9);
-    --wm-mastery-outline: rgba(255, 255, 255, 0.45);
-    --wm-mastery-filled-outline: rgba(255, 255, 255, 0.95);
-    /* 코드가 읽는 값 */
-    --wm-mastery-pop-milliseconds: 200;
-    --wm-mastery-pulse-milliseconds: 420;
-    /* 아이콘을 흰색 쪽으로 밝히는 정도 (0 막대 색 그대로, 1 흰색). 코드가 읽음 */
-    --wm-mastery-icon-lift: 0.45;
+    --wm-mastery-shade: rgb(9, 10, 15);
 
     position: absolute;
-    left: 94px;
-    bottom: 112px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12.5px;
     flex-direction: row;
-    align-items: center;
-    padding: 3px 20px 3px 18px;
 }
 
-/* 양 끝이 뾰족한 바탕판. 체력 띠보다 가볍게 테 없이 */
-.wm-mastery__plate {
-    --wm-diamond-fill: rgba(9, 13, 19, 0.9);
-    --wm-diamond-fill-shade: rgba(9, 13, 19, 0.9);
+.wm-mastery--hidden {
+    display: none;
+}
+
+/* 바깥쪽 -1.5px 은 칸 여백만큼. 끝 칸이 체력 막대 끝과 맞음 */
+.wm-mastery__side {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-left: -1.5px;
+    margin-right: 9.5px;
+    flex-direction: row;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.wm-mastery__side--mirrored {
+    margin-right: -1.5px;
+    margin-left: 9.5px;
+    flex-direction: row-reverse;
+}
+
+.wm-mastery__side--dim {
+    opacity: 0.35;
+}
+
+.wm-mastery__fx,
+.wm-mastery__shade,
+.wm-mastery__glow {
     position: absolute;
     left: 0;
     top: 0;
@@ -35,71 +53,69 @@
     bottom: 0;
 }
 
-.wm-mastery--hidden {
-    display: none;
+.wm-mastery__shade {
+    background-color: var(--wm-mastery-shade);
+    opacity: 0.45;
+    filter: blur(2px);
 }
 
-.wm-mastery__side {
-    flex-direction: row;
-    align-items: center;
-    transition-property: opacity;
-    transition-duration: 0.25s;
+.wm-mastery__glow {
+    opacity: 0;
+    filter: blur(6px);
 }
 
-.wm-mastery__side--dim {
-    opacity: 0.3;
-}
-
-.wm-mastery__icon {
-    width: 24px;
-    height: 24px;
-    margin-right: 5px;
+.wm-mastery__icon,
+.wm-mastery__icon-shade {
+    position: absolute;
+    right: 100%;
+    bottom: -6px;
+    width: 24.5px;
+    height: 24.5px;
+    margin-right: 7.5px;
     -unity-background-scale-mode: scale-to-fit;
-    transition-property: scale;
-    transition-duration: 0.14s;
-    transition-timing-function: ease-out-back;
 }
 
-.wm-mastery__icon--flash {
-    scale: 1.45 1.45;
+.wm-mastery__side--mirrored .wm-mastery__icon,
+.wm-mastery__side--mirrored .wm-mastery__icon-shade {
+    right: auto;
+    left: 100%;
+    margin-right: 0;
+    margin-left: 7.5px;
 }
 
-.wm-mastery__side--ready .wm-mastery__icon {
-    scale: 1.2 1.2;
+.wm-mastery__icon-shade {
+    -unity-background-image-tint-color: var(--wm-mastery-shade);
+    filter: blur(2px);
 }
 
-.wm-mastery__side--pulse .wm-mastery__icon {
-    scale: 1.45 1.45;
+.wm-mastery__cell {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 1.5px;
+    background-color: rgba(9, 10, 15, 0.72);
 }
 
-.wm-mastery__pip {
-    width: 11px;
-    height: 11px;
-    margin: 0 3px;
-    rotate: 45deg;
-    background-color: var(--wm-mastery-empty);
+.wm-mastery__fill,
+.wm-mastery__flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.wm-mastery__fill {
+    visibility: hidden;
+}
+
+.wm-mastery__cell--filled .wm-mastery__fill {
+    visibility: visible;
+}
+
+.wm-mastery__flash {
+    opacity: 0;
+}
+
+.wm-mastery__cell--next {
     border-width: 1.5px;
-    border-color: var(--wm-mastery-outline);
-    transition-property: scale;
-    transition-duration: 0.18s;
-    transition-timing-function: ease-out-back;
-}
-
-.wm-mastery__pip--filled {
-    border-color: var(--wm-mastery-filled-outline);
-}
-
-.wm-mastery__pip--pop {
-    scale: 1.7 1.7;
-}
-
-.wm-mastery__side--pulse .wm-mastery__pip--filled {
-    scale: 1.25 1.25;
-}
-
-.wm-mastery__separator {
-    width: 1px;
-    height: 18px;
-    margin: 0 12px;
-    background-color: var(--wm-mastery-outline);
 }

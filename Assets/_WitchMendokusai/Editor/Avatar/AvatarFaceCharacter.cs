@@ -68,8 +68,12 @@ namespace WitchMendokusai.EditorTools
 		public static readonly AvatarFaceCharacter Yon = new("yon", ROOT + "Yon/");
 		public static readonly AvatarFaceCharacter Alisa = new("alisa", ROOT + "Alisa/", "Fitted head on common mannequin Render");
 		public static readonly AvatarFaceCharacter Timeto = new("timeto", ROOT + "Timeto/");
+		public static readonly AvatarFaceCharacter Rabbit = new("rabbit", ROOT + "Rabbit/");
+		public static readonly AvatarFaceCharacter Island = new("island", ROOT + "Island/");
+		public static readonly AvatarFaceCharacter Fourth = new("fourth", ROOT + "Fourth/");
+		public static readonly AvatarFaceCharacter Jeogori = new("jeogori", ROOT + "Jeogori/");
 
-		public static readonly IReadOnlyList<AvatarFaceCharacter> All = new[] { Ring, Yon, Alisa, Timeto };
+		public static readonly IReadOnlyList<AvatarFaceCharacter> All = new[] { Ring, Yon, Alisa, Timeto, Rabbit, Island, Fourth, Jeogori };
 
 		/// <summary> 이 리그 프리팹 경로의 캐릭터가 정한 몸 메시 이름. 표에 없거나 정하지 않았으면 null </summary>
 		public static string BodyMeshNameForPrefab(string prefabPath) => All.FirstOrDefault(character => character.RigPrefabPath == prefabPath)?.BodyMeshName;

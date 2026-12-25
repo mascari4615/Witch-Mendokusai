@@ -93,6 +93,8 @@ namespace WitchMendokusai.Tests
 		{
 			Assert.AreEqual("Left Shift", KeybindFormat.FormatPath("<Keyboard>/leftShift"));
 			Assert.AreEqual("J", KeybindFormat.FormatPath("<Keyboard>/j"));
+			Assert.AreEqual("F1", KeybindFormat.FormatPath("<Keyboard>/f1"));
+			Assert.AreEqual("F", KeybindFormat.FormatPath("<Keyboard>/f"));
 			Assert.AreEqual(KeybindFormat.NONE_TEXT, KeybindFormat.FormatPath(null));
 		}
 	}

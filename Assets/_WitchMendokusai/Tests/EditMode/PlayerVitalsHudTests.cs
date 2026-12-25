@@ -20,7 +20,9 @@ namespace WitchMendokusai.Tests
 		public void First_values_fill_without_hit_reaction()
 		{
 			Show(health: 50);
-			Assert.AreEqual("50", hud.Q<Label>(null, PlayerVitalsHud.USS_HEALTH).text);
+			Assert.AreEqual("50", TextOf(PlayerVitalsHud.USS_HEALTH));
+			Assert.AreEqual("/ 100", TextOf(PlayerVitalsHud.USS_HEALTH_MAX));
+			Assert.AreEqual("3", TextOf(PlayerVitalsHud.USS_LEVEL));
 			Assert.AreEqual(50f, hud.Q(null, PlayerVitalsHud.USS_FILL).style.width.value.value, 0.01f);
 			Assert.IsFalse(hud.ClassListContains(PlayerVitalsHud.USS_HIT));
 		}
@@ -39,7 +41,7 @@ namespace WitchMendokusai.Tests
 		public void Changing_character_does_not_count_as_hit()
 		{
 			Show(health: 100);
-			hud.SetPortrait(null);
+			hud.ResetShown();
 			Show(health: 40);
 			Assert.IsFalse(hud.ClassListContains(PlayerVitalsHud.USS_HIT));
 		}
@@ -60,12 +62,11 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(0f, new PlayerVitals(0, 0, 1, 0, 0).ExpRatio);
 		}
 
-		// 경험치는 초상 둘레의 게이지
 		[Test]
-		public void Experience_goes_to_portrait_gauge()
+		public void Experience_fills_its_own_bar()
 		{
 			Show(health: 100);
-			Assert.AreEqual(0.25f, hud.Q<DiamondGauge>().Ratio, 0.001f);
+			Assert.AreEqual(25f, hud.Q(null, PlayerVitalsHud.USS_EXP_FILL).style.width.value.value, 0.01f);
 		}
 
 		[Test]
@@ -82,6 +83,8 @@ namespace WitchMendokusai.Tests
 			foreach (Vector2 point in DiamondPlate.ClipBelow(DiamondPlate.Points(new Vector2(80f, 80f), 0f, isLeftFlat: false), 30f))
 				Assert.LessOrEqual(point.y, 30.001f);
 		}
+
+		private string TextOf(string className) => hud.Q<SoftShadowLabel>(null, className).Text;
 
 		private void Show(int health) => hud.Show(new PlayerVitals(health, 100, 3, 20, 80));
 	}

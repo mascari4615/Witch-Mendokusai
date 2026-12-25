@@ -1,0 +1,35 @@
+/* 시뮬레이션 콘솔 (UIMinigameHubToolkit.cs). 치수는 1920x1080 무대. 줄, 상세, 시작 버튼은 MenuWindow.uss */
+
+.wm-hub__title {
+    left: 80px;
+}
+
+.wm-hub__list {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+}
+
+.wm-menu .wm-hub__tagline {
+    flex-shrink: 0;
+    margin-top: 10px;
+    font-size: 28px;
+    white-space: normal;
+}
+
+.wm-menu .wm-hub__description {
+    margin-top: 28px;
+    font-size: 24px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-hub__plays {
+    position: absolute;
+    left: 56px;
+    bottom: 68px;
+    font-size: 24px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}

@@ -16,6 +16,9 @@ namespace WitchMendokusai
 		private const string USS_ROOT = "wm-quick-menu";
 		private const string USS_VISIBLE = USS_ROOT + "--visible";
 		private const string USS_HINT = USS_ROOT + "__hint";
+		private const string USS_NOTE = USS_ROOT + "__note";
+		private const string USS_KEYS = USS_ROOT + "__keys";
+		private const string USS_KEY_NAME = USS_ROOT + "__key-name";
 		private const string USS_ITEM = USS_ROOT + "__item";
 		private const string USS_CATEGORY = USS_ITEM + "--category";
 		private const string USS_ITEM_CURRENT = USS_ITEM + "--current";
@@ -23,9 +26,9 @@ namespace WitchMendokusai
 
 		[SerializeField, Min(0f), Tooltip("순간 탭 (상점 탭 넘기기와 같은 키) 에는 뜨지 않게 하는 누름 시간 (초)")] private float showDelaySeconds = 0.18f;
 		[SerializeField, Min(0f), Tooltip("가운데에서 상위 메뉴 칸 중심까지의 거리 (px)")] private float categoryRingRadius = 95f;
-		[SerializeField, Min(1f), Tooltip("상위 메뉴 칸 반지름 (px)")] private float categoryItemRadius = 52f;
+		[SerializeField, Min(1f), Tooltip("상위 메뉴 칸 한 변의 절반 (px)")] private float categoryItemRadius = 52f;
 		[SerializeField, Min(0f), Tooltip("가운데에서 하위 항목 칸 중심까지의 거리 (px)")] private float optionRingRadius = 250f;
-		[SerializeField, Min(1f), Tooltip("하위 항목 칸 반지름 (px)")] private float optionItemRadius = 62f;
+		[SerializeField, Min(1f), Tooltip("하위 항목 칸 한 변의 절반 (px)")] private float optionItemRadius = 62f;
 		[SerializeField, Min(1f), Tooltip("하위 항목 칸 사이 각도 (도). 칸이 겹치지 않을 만큼")] private float optionStepDegrees = 34f;
 		[SerializeField, Range(0.1f, 1f), Tooltip("방향 키를 눌렀다고 보는 세기 (0 에서 1)")] private float keyStepThreshold = 0.6f;
 
@@ -33,7 +36,7 @@ namespace WitchMendokusai
 
 		private VisualElement frameRoot;
 		private VisualElement menu;
-		private Label hintLabel;
+		private Label noteLabel;
 		private readonly List<Button> categoryButtons = new();
 		private readonly List<List<Button>> optionButtons = new();
 		private List<QuickMenuCategory> categories = new();
@@ -117,9 +120,26 @@ namespace WitchMendokusai
 				optionIndexes[categoryNumber] = currentIndex;
 			}
 
-			hintLabel = new Label { pickingMode = PickingMode.Ignore };
-			hintLabel.AddToClassList(USS_HINT);
-			menu.Add(hintLabel);
+			BuildHint();
+		}
+
+		// 고른 항목의 설명과 조작 키. 양 끝이 옅어지는 어두운 띠는 알림 (NoticeBand) 과 같은 그림
+		private void BuildHint()
+		{
+			VisualElement hint = MenuWindow.Part(menu, USS_HINT);
+			NoticeBand.AddFade(hint);
+			noteLabel = MenuWindow.Text(hint, USS_NOTE);
+			VisualElement keys = MenuWindow.Part(hint, USS_KEYS);
+			AddKeys(keys, "메뉴", "<Keyboard>/a", "<Keyboard>/d");
+			AddKeys(keys, "항목", "<Keyboard>/w", "<Keyboard>/s");
+			AddKeys(keys, "떼면 적용", KeybindRegistry.GetCurrentPath(InputEventType.CameraControlModeToggle));
+		}
+
+		private static void AddKeys(VisualElement parent, string actionName, params string[] paths)
+		{
+			foreach (string path in paths)
+				parent.Add(KeyPicture.Create(path));
+			MenuWindow.Text(parent, USS_KEY_NAME).text = actionName;
 		}
 
 		private static Vector2 PolarOffset(float degrees, float radius)
@@ -128,19 +148,16 @@ namespace WitchMendokusai
 			return new Vector2(Mathf.Cos(radians) * radius, Mathf.Sin(radians) * radius);
 		}
 
-		// center 는 가운데 기준 칸 중심 위치 (px). 칸은 둥근 정사각
+		// center 는 가운데 기준 칸 중심 위치 (px). 칸은 정사각
 		private static Button MakeButton(string label, float radius, Vector2 center, string extraClass = null)
 		{
 			Button button = new Button { text = label };
+			button.AddToClassList(MenuWindow.TILE_CLASS);
 			button.AddToClassList(USS_ITEM);
 			if (extraClass != null)
 				button.AddToClassList(extraClass);
 			button.style.width = radius * 2f;
 			button.style.height = radius * 2f;
-			button.style.borderTopLeftRadius = radius;
-			button.style.borderTopRightRadius = radius;
-			button.style.borderBottomLeftRadius = radius;
-			button.style.borderBottomRightRadius = radius;
 			button.style.left = center.x - radius;
 			button.style.top = center.y - radius;
 			return button;
@@ -288,7 +305,7 @@ namespace WitchMendokusai
 				}
 			}
 			QuickMenuOption highlighted = categories[categoryIndex].Options[optionIndexes[categoryIndex]];
-			hintLabel.text = highlighted.Note + "\nA D 메뉴, W S 항목, Tab 을 떼면 적용, 또는 클릭";
+			noteLabel.text = highlighted.Note;
 		}
 	}
 }

@@ -24,9 +24,17 @@ namespace WitchMendokusai
 			public readonly string Name;
 			public readonly int Cost;
 			public readonly object Tooltip;
+			/// <summary>재료 그림. 있으면 값 자리에 그림과 "가진 수/드는 수"</summary>
+			public readonly Sprite CostIcon;
+			/// <summary>있으면 Cost 대신 보임</summary>
+			public readonly string CostText;
+			public readonly bool IsShort;
 
-			public Entry(string name, int cost, Color tint, Sprite icon = null, object tooltip = null)
+			public Entry(string name, int cost, Color tint, Sprite icon = null, object tooltip = null, Sprite costIcon = null, string costText = null, bool isShort = false)
 			{
+				CostIcon = costIcon;
+				CostText = costText;
+				IsShort = isShort;
 				Name = name;
 				Cost = cost;
 				Tint = tint;
@@ -34,6 +42,20 @@ namespace WitchMendokusai
 				Tooltip = tooltip;
 			}
 		}
+
+		private const string USS_CELL = "wm-mode-bar__cell";
+		private const string USS_CARD = USS_CELL + "--card";
+		private const string USS_SELECTED = USS_CELL + "--selected";
+		private const string USS_KEY = "wm-mode-bar__key";
+		private const string USS_NAME = "wm-mode-bar__name";
+		private const string USS_COST = "wm-mode-bar__cost";
+		private const string USS_COST_NONE = USS_COST + "--none";
+		private const string USS_COST_SHORT = USS_COST + "--short";
+		private const string USS_COST_ROW = "wm-mode-bar__cost-row";
+		private const string USS_COST_ICON = "wm-mode-bar__cost-icon";
+		private const string USS_NAMED = USS_CELL + "--named";
+		// 칸을 고르는 숫자 키는 1 부터 9 까지
+		private const int KEY_COUNT = 9;
 
 		private readonly VisualElement container;
 		private readonly List<VisualElement> cells = new();
@@ -63,6 +85,8 @@ namespace WitchMendokusai
 			container.style.right = 0;
 			container.style.flexDirection = FlexDirection.Row;
 			container.style.justifyContent = Justify.Center;
+			// 칸이 많으면 화면 밖으로 나가지 않고 위로 한 줄 더
+			container.style.flexWrap = Wrap.Wrap;
 			container.pickingMode = PickingMode.Ignore;
 		}
 
@@ -88,7 +112,10 @@ namespace WitchMendokusai
 		{
 			selectedIndex = index;
 			for (int slotIndex = 0; slotIndex < slots.Count; slotIndex++)
+			{
 				slots[slotIndex].SetSelected(slotIndex == index);
+				cells[slotIndex].EnableInClassList(USS_SELECTED, slotIndex == index);
+			}
 		}
 
 		/// <summary>
@@ -111,65 +138,15 @@ namespace WitchMendokusai
 
 		private VisualElement BuildCardCell(Entry entry, int index)
 		{
-			VisualElement card = new VisualElement();
-			card.style.width = 68;
+			VisualElement card = CreateCell(entry, index);
+			card.AddToClassList(USS_CARD);
 			card.style.height = CARD_HEIGHT;
-			card.style.marginLeft = 4;
-			card.style.marginRight = 4;
-			card.style.alignItems = Align.Center;
-			card.style.justifyContent = Justify.SpaceBetween;
-			card.style.paddingTop = 4;
-			card.style.paddingBottom = 5;
-			card.style.backgroundColor = new Color(0.05f, 0.06f, 0.10f, 0.88f);
-			card.style.borderTopLeftRadius = 7;
-			card.style.borderTopRightRadius = 7;
-			card.style.borderBottomLeftRadius = 7;
-			card.style.borderBottomRightRadius = 7;
-			card.pickingMode = PickingMode.Position;
-			card.RegisterCallback<PointerDownEvent>(_ => Selected(index));
 
-			// ★ 툴팁은 *칸*이 띄운다 — 안쪽 슬롯은 포인터를 안 받게 돼 있어(칸 어디를 눌러도 골리게 하려고)
-			//   슬롯에 붙인 툴팁 콜백은 애초에 한 번도 불리지 않았다(사용자 실증: "유닛 툴팁 어딨는데").
-			if (entry.Tooltip != null)
-			{
-				object tooltipData = entry.Tooltip;
-				card.RegisterCallback<PointerEnterEvent>(_ => card.GetUIServices()?.Tooltip?.Show(tooltipData, owner: card));
-				card.RegisterCallback<PointerLeaveEvent>(_ => card.GetUIServices()?.Tooltip?.Hide());
-			}
-
-			Label keyLabel = new Label((index + 1).ToString());
-			keyLabel.style.fontSize = 11;
-			keyLabel.style.color = new Color(0.55f, 0.62f, 0.72f, 1f);
-			keyLabel.style.alignSelf = Align.FlexStart;
-			keyLabel.style.marginLeft = 6;
-			keyLabel.pickingMode = PickingMode.Ignore;
-			card.Add(keyLabel);
-
-			Slot slot = new Slot();
-			slot.SetIndex(index);
-			slot.style.width = 52;
-			slot.style.height = 52;
-			// 자리가 모자라면 *다른 것*이 줄어야 한다 — 그림은 줄면 아무것도 아니게 된다.
-			slot.style.flexShrink = 0;
-			slot.pickingMode = PickingMode.Ignore;
-			if (entry.Icon != null)
-				slot.SetIcon(entry.Icon);
-			else
-				slot.SetTint(entry.Tint);
-			if (entry.Tooltip != null)
-				slot.SetTooltipData(entry.Tooltip);
-			slots.Add(slot);
-			card.Add(slot);
-
-			Label costLabel = new Label(entry.Cost > 0 ? entry.Cost.ToString() : "-");
-			costLabel.style.fontSize = 13;
-			costLabel.style.color = entry.Cost > 0
-				? new Color(1f, 0.86f, 0.35f, 1f)
-				: new Color(0.55f, 0.62f, 0.72f, 1f);
-			costLabel.pickingMode = PickingMode.Ignore;
-			card.Add(costLabel);
-
-			cells.Add(card);
+			MenuWindow.Text(card, USS_KEY).text = (index + 1).ToString();
+			card.Add(CreateSlot(entry, index));
+			Label costLabel = MenuWindow.Text(card, USS_COST);
+			costLabel.text = entry.Cost > 0 ? entry.Cost.ToString() : "-";
+			costLabel.EnableInClassList(USS_COST_NONE, entry.Cost <= 0);
 			return card;
 		}
 
@@ -178,33 +155,48 @@ namespace WitchMendokusai
 			if (CardLayout)
 				return BuildCardCell(entry, index);
 
-			VisualElement cell = new VisualElement();
-			cell.style.flexDirection = FlexDirection.Row;
-			cell.style.alignItems = Align.Center;
-			cell.style.marginLeft = 5;
-			cell.style.marginRight = 5;
-			cell.style.paddingLeft = 8;
-			cell.style.paddingRight = 14;
-			cell.style.paddingTop = 6;
-			cell.style.paddingBottom = 6;
-			cell.style.backgroundColor = new Color(0.04f, 0.05f, 0.08f, 0.78f);
-			cell.style.borderTopLeftRadius = 6;
-			cell.style.borderTopRightRadius = 6;
-			cell.style.borderBottomLeftRadius = 6;
-			cell.style.borderBottomRightRadius = 6;
-			cell.pickingMode = PickingMode.Position;
-			cell.RegisterCallback<PointerDownEvent>(_ => Selected(index));
+			VisualElement cell = CreateCell(entry, index);
+			cell.AddToClassList(USS_NAMED);
+			cell.Add(CreateSlot(entry, index));
+			if (index < KEY_COUNT)
+				MenuWindow.Text(cell, USS_KEY).text = (index + 1).ToString();
+			MenuWindow.Text(cell, USS_NAME).text = entry.Name;
+			if (entry.Cost > 0)
+				AddCost(cell, entry);
+			return cell;
+		}
 
+		private static void AddCost(VisualElement cell, Entry entry)
+		{
+			VisualElement row = MenuWindow.Part(cell, USS_COST_ROW);
+			if (entry.CostIcon != null)
+				MenuWindow.Part(row, USS_COST_ICON).style.backgroundImage = new StyleBackground(entry.CostIcon);
+			Label cost = MenuWindow.Text(row, USS_COST);
+			cost.text = entry.CostText ?? entry.Cost.ToString();
+			cost.EnableInClassList(USS_COST_SHORT, entry.IsShort);
+		}
+
+		// 툴팁은 칸이 띄움. 안쪽 슬롯은 포인터를 안 받아 (칸 어디를 눌러도 골리게) 슬롯의 툴팁 콜백은 불리지 않음
+		private VisualElement CreateCell(Entry entry, int index)
+		{
+			VisualElement cell = new() { pickingMode = PickingMode.Position };
+			cell.AddToClassList(MenuWindow.TILE_CLASS);
+			cell.AddToClassList(USS_CELL);
+			cell.RegisterCallback<PointerDownEvent>(_ => Selected(index));
 			if (entry.Tooltip != null)
 			{
-				object rowTooltip = entry.Tooltip;
-				cell.RegisterCallback<PointerEnterEvent>(_ => cell.GetUIServices()?.Tooltip?.Show(rowTooltip, owner: cell));
+				object tooltipData = entry.Tooltip;
+				cell.RegisterCallback<PointerEnterEvent>(_ => cell.GetUIServices()?.Tooltip?.Show(tooltipData, owner: cell));
 				cell.RegisterCallback<PointerLeaveEvent>(_ => cell.GetUIServices()?.Tooltip?.Hide());
 			}
+			cells.Add(cell);
+			return cell;
+		}
 
-			Slot slot = new Slot();
+		private Slot CreateSlot(Entry entry, int index)
+		{
+			Slot slot = new() { pickingMode = PickingMode.Ignore };
 			slot.SetIndex(index);
-			slot.pickingMode = PickingMode.Ignore; // 누르는 판정은 칸 전체가 받는다(칸 어디를 눌러도 골린다).
 			if (entry.Icon != null)
 				slot.SetIcon(entry.Icon);
 			else
@@ -212,35 +204,7 @@ namespace WitchMendokusai
 			if (entry.Tooltip != null)
 				slot.SetTooltipData(entry.Tooltip);
 			slots.Add(slot);
-
-			Label keyLabel = new Label((index + 1).ToString());
-			keyLabel.style.fontSize = 12;
-			keyLabel.style.color = new Color(0.6f, 0.66f, 0.75f, 1f);
-			keyLabel.style.marginLeft = 8;
-			keyLabel.style.marginRight = 6;
-			keyLabel.pickingMode = PickingMode.Ignore;
-
-			Label nameLabel = new Label(entry.Name);
-			nameLabel.style.fontSize = 14;
-			nameLabel.style.color = new Color(0.92f, 0.94f, 0.98f, 1f);
-			nameLabel.pickingMode = PickingMode.Ignore;
-
-			cell.Add(slot);
-			cell.Add(keyLabel);
-			cell.Add(nameLabel);
-
-			if (entry.Cost > 0)
-			{
-				Label costLabel = new Label(entry.Cost.ToString());
-				costLabel.style.fontSize = 14;
-				costLabel.style.color = new Color(1f, 0.86f, 0.35f, 1f);
-				costLabel.style.marginLeft = 10;
-				costLabel.pickingMode = PickingMode.Ignore;
-				cell.Add(costLabel);
-			}
-
-			cells.Add(cell);
-			return cell;
+			return slot;
 		}
 	}
 }

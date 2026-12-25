@@ -1,0 +1,194 @@
+/* 퀘스트 화면 (QuestView.cs). 치수는 1920x1080 기준. 틀은 MenuWindow.uss */
+
+.wm-quest-title {
+    left: 80px;
+}
+
+.wm-quest-grid {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 860px;
+}
+
+/* ===== 분류 ===== */
+
+.wm-quest-filter-bar {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+}
+
+.wm-quest-filter-bar__icon--all {
+    background-image: url("../../../UI/FullMenu/Art/Icons/squares-four.png");
+}
+
+.wm-quest-filter-bar__icon--normal {
+    background-image: url("../../../UI/FullMenu/Art/Icons/flag.png");
+}
+
+.wm-quest-filter-bar__icon--village {
+    background-image: url("../../../UI/FullMenu/Art/Icons/house.png");
+}
+
+.wm-quest-filter-bar__icon--research {
+    background-image: url("../../../UI/FullMenu/Art/Icons/flask.png");
+}
+
+.wm-quest-filter-bar__icon--book {
+    background-image: url("../../../UI/FullMenu/Art/Icons/book-open.png");
+}
+
+.wm-quest-filter-bar__icon--dungeon {
+    background-image: url("../../../UI/FullMenu/Art/Icons/sword.png");
+}
+
+/* ===== 목록 ===== */
+
+.wm-menu .wm-quest-grid__count {
+    position: absolute;
+    left: 200px;
+    top: 160px;
+    height: 28px;
+    font-size: 22px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 줄 620, 넘칠 때의 스크롤 막대는 그 오른쪽 */
+.wm-quest-grid__list {
+    position: absolute;
+    left: 200px;
+    top: 200px;
+    width: 640px;
+    height: 798px;
+}
+
+.wm-menu .wm-quest-entry__value {
+    flex-shrink: 0;
+    margin-left: 20px;
+    font-size: 24px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-quest-entry--ready .wm-quest-entry__value {
+    -unity-font-definition: var(--wm-font-bold);
+    color: var(--wm-menu-gold);
+}
+
+.wm-quest-bar-track {
+    position: absolute;
+    left: 0;
+    /* 잘린 모서리 안쪽까지 */
+    right: 24px;
+    bottom: 0;
+    height: 5px;
+}
+
+.wm-quest-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 5px;
+    background-color: var(--wm-menu-gold);
+}
+
+.wm-menu .wm-menu-row--selected .wm-quest-entry__value {
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu-row--selected .wm-quest-bar {
+    background-color: var(--wm-menu-ink-dark);
+}
+
+/* 아래 보상 줄 (88) 과 그 위 여백을 뺀 자리. 설명이 더 길면 스크롤 */
+.wm-quest-panel__body {
+    flex-grow: 1;
+    margin-bottom: 108px;
+}
+
+.wm-menu .wm-quest-panel__desc {
+    margin-top: 14px;
+    font-size: 28px;
+    white-space: pre-wrap;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-quest-panel__criteria {
+    margin-top: 32px;
+}
+
+.wm-quest-panel__criterion {
+    flex-direction: row;
+    align-items: center;
+    height: 84px;
+    margin-bottom: 12px;
+    padding: 0 28px;
+    background-color: var(--wm-menu-tile-inner);
+}
+
+.wm-quest-panel__criterion-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 20px 0 -8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-quest-panel__criterion-name {
+    flex-grow: 1;
+    font-size: 28px;
+}
+
+.wm-quest-panel__criterion-value {
+    font-size: 30px;
+}
+
+.wm-quest-panel__criterion--done .wm-quest-panel__criterion-value {
+    color: var(--wm-menu-gold);
+}
+
+.wm-quest-panel__rewards {
+    position: absolute;
+    left: 56px;
+    bottom: 44px;
+    height: 88px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-quest-panel__reward-icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 12px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-menu .wm-quest-panel__reward-label {
+    margin-right: 12px;
+    font-size: 22px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-quest-panel__reward-value {
+    margin-right: 36px;
+    font-size: 28px;
+}
+
+.wm-quest-panel__action--working,
+.wm-quest-panel__action--working:hover {
+    -unity-background-image-tint-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink);
+}
+
+.wm-quest-panel__action-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(242, 178, 58, 0.45);
+}

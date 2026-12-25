@@ -15,7 +15,7 @@ MonoBehaviour:
   <ID>k__BackingField: 2
   <Name>k__BackingField: HPRegen
   <Description>k__BackingField: 
-  <Sprite>k__BackingField: {fileID: 21300000, guid: ebbccf1f431dfc645a4154311ec92805, type: 3}
+  <Sprite>k__BackingField: {fileID: 21300000, guid: 66645eb5e68dbaf42b7dd5fff2fa0bca, type: 3}
   <Sprites>k__BackingField: []
   <Type>k__BackingField: 2
   <UnitStatType>k__BackingField: 3
@@ -37,3 +37,6 @@ MonoBehaviour:
   <Category>k__BackingField: 1
   <DisplayOrder>k__BackingField: 1
   <EffectPending>k__BackingField: 0
+  <DisplayScale>k__BackingField: 1
+  <DisplayUnit>k__BackingField: 
+  <IsReduction>k__BackingField: 0

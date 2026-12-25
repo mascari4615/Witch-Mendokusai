@@ -13,6 +13,10 @@ Shader "WM/Fx/PaintedShadow"
 		_ParticleCover ("Cover for particles", Range(0, 1)) = 0
 		_Intensity ("Intensity", Float) = 1
 		[Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
+		[Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
+		[ToggleUI] _GroundProjection ("Project onto ground (set by FxQuadBatch)", Float) = 0
+		_NormalMin ("Slope hidden below (normal y)", Range(0, 1)) = 0.3
+		_NormalFull ("Slope full above (normal y)", Range(0, 1)) = 0.5
 	}
 	SubShader
 	{

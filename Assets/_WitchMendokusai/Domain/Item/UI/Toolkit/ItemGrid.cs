@@ -12,6 +12,17 @@ namespace WitchMendokusai
 		private readonly List<ItemSlot> slots = new();
 		private ItemType filter = ItemType.None;
 
+		public IReadOnlyList<ItemSlot> Slots => slots;
+
+		/// <summary>칸 툴팁. 화면이 고른 물건의 이름과 설명을 따로 보이면 끔</summary>
+		public bool HasTooltips { get; set; } = true;
+
+		/// <summary>분류로 거를 때 빈 칸도 남김. 숨기면 집은 순간 그 칸이 사라져 옆 칸이 포인터 밑으로 옴</summary>
+		public bool ShowsEmptySlots { get; set; }
+
+		/// <summary>칸이 다시 그려진 뒤</summary>
+		public event System.Action Refreshed = delegate { };
+
 		public ItemGrid()
 		{
 			AddToClassList(USS_CLASS);
@@ -79,8 +90,11 @@ namespace WitchMendokusai
 			{
 				Item item = inventory.GetItem(i);
 				slots[i].Bind(item);
+				if (HasTooltips == false)
+					slots[i].SetTooltipData(null);
 				slots[i].style.display = ShouldShow(item) ? DisplayStyle.Flex : DisplayStyle.None;
 			}
+			Refreshed.Invoke();
 		}
 
 		public VisualElement FirstVisibleSlot()
@@ -98,7 +112,7 @@ namespace WitchMendokusai
 			if (filter == ItemType.None)
 				return true;
 			if (item == null || item.Data == null)
-				return false;
+				return ShowsEmptySlots;
 			return item.Data.Type == filter;
 		}
 	}

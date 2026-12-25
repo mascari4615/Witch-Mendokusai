@@ -105,7 +105,7 @@ namespace WitchMendokusai.Tests
 				Assert.IsFalse(LanguageSettings.HasChoice);
 				Assert.AreEqual(LanguageSettings.CODE_KOREAN, LanguageSettings.Code);
 				Assert.AreEqual(LanguageSettings.INDEX_KOREAN, LanguageSettings.ChoiceIndex);
-				Assert.AreEqual("// 설정", WMLoc.UI("setting.window.title"));
+				Assert.AreEqual("설정", WMLoc.UI("setting.window.title"));
 				Assert.AreEqual("글꼴", CreditCategoryText.Label(CreditCategory.Font));
 
 				LanguageSettings.Code = LanguageSettings.CODE_ENGLISH;
@@ -113,12 +113,12 @@ namespace WitchMendokusai.Tests
 				Assert.AreEqual(LanguageSettings.CODE_ENGLISH, LanguageSettings.Code);
 				Assert.AreEqual(LanguageSettings.INDEX_ENGLISH, LanguageSettings.ChoiceIndex);
 				Assert.GreaterOrEqual(changedCount, 1);
-				Assert.AreEqual("// Settings", WMLoc.UI("setting.window.title"));
+				Assert.AreEqual("Settings", WMLoc.UI("setting.window.title"));
 				Assert.AreEqual("Fonts", CreditCategoryText.Label(CreditCategory.Font));
 				Assert.AreEqual("10s", WMLoc.UIFormat("setting.effects.linger_seconds_format", 10));
 
 				LanguageSettings.ChoiceIndex = LanguageSettings.INDEX_KOREAN;
-				Assert.AreEqual("// 설정", WMLoc.UI("setting.window.title"));
+				Assert.AreEqual("설정", WMLoc.UI("setting.window.title"));
 			}
 			finally
 			{

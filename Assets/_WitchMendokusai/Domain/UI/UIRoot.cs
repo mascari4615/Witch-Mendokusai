@@ -283,9 +283,15 @@ namespace WitchMendokusai
 			layer.Add(root);
 			if (persistent)
 				MarkPersistent(root);
+			RegisterFullScreenFrame(root, content);
+			return new FullScreenFrame(root, content);
+		}
+
+		/// <summary>이미 층에 넣은 전체 화면 요소 (MenuWindow) 를 틀로. root 는 화면 끝까지, content 는 안전 영역</summary>
+		public void RegisterFullScreenFrame(VisualElement root, VisualElement content)
+		{
 			frameContents[root] = content;
 			RegisterFullBleed(root);
-			return new FullScreenFrame(root, content);
 		}
 
 		/// <summary>

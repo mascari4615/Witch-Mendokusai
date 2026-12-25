@@ -9,6 +9,8 @@ namespace WitchMendokusai
 
 		protected override HitRule Rule => base.Rule.WithInterval(rehitInterval);
 
+		protected override bool HitsWhileInside => true;
+
 		private void OnTriggerStay(Collider other)
 		{
 			OnTriggerEnter(other);

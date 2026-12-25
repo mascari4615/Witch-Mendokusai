@@ -97,18 +97,12 @@ namespace WitchMendokusai.EditorTools
 			}
 			else
 			{
-				int activeOptions = 0;
-				foreach (UISlot slot in menu.GetComponentsInChildren<UISlot>(true))
-				{
-					if (slot.gameObject.activeSelf && slot.Index == (int)NPCPanelType.Hub)
-						activeOptions++;
-				}
-				Debug.Log(TAG + " HUB-MENU hubOptionActive=" + (activeOptions > 0));
+				Debug.Log(TAG + " HUB-MENU hubOptionActive=" + menu.IsPanelOffered(timeto.Data, NPCPanelType.Hub));
 			}
 
 			UIRoot uiRoot = Object.FindAnyObjectByType<UIRoot>();
-			VisualElement hubPanel = uiRoot != null && uiRoot.ScreenLayer != null
-				? uiRoot.ScreenLayer.Q(nameof(UIMinigameHubToolkit))
+			VisualElement hubPanel = uiRoot != null && uiRoot.WindowsLayer != null
+				? uiRoot.WindowsLayer.Q(nameof(UIMinigameHubToolkit))
 				: null;
 			Debug.Log(TAG + " HUB-PANEL exists=" + (hubPanel != null)
 				+ " buttons=" + (hubPanel != null ? hubPanel.Query<Button>().ToList().Count : -1));

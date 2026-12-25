@@ -1,0 +1,423 @@
+/* 전체 화면 창 (MenuWindow.cs) 의 틀. 치수는 1920x1080 기준, MenuStage.Fit 가 화면에 맞춤.
+   결은 ESC 메뉴 (FullMenu.uss 의 wm-escmenu) 와 같음. 창마다의 배치는 그 창 폴더의 USS */
+
+/* 창 밖 (확인창, 툴팁, 알림, 고르기 막대) 도 읽음 */
+:root {
+    --wm-menu-ink: rgb(238, 240, 244);
+    --wm-menu-ink-soft: rgb(195, 200, 210);
+    --wm-menu-ink-off: rgb(166, 171, 182);
+    --wm-menu-ink-dark: rgb(21, 17, 10);
+    --wm-menu-gold: rgb(242, 178, 58);
+    --wm-menu-gold-hover: rgb(255, 197, 84);
+    /* 선형 색 공간이라 반투명이 밝게 나옴. 시안의 어둡기에 맞춘 값 */
+    --wm-menu-tile: rgba(9, 10, 15, 0.86);
+    --wm-menu-tile-hover: rgba(40, 40, 50, 0.9);
+    --wm-menu-tile-inner: rgb(33, 33, 38);
+    --wm-menu-edge: rgba(255, 255, 255, 0.16);
+    --wm-menu-short: rgb(255, 139, 125);
+}
+
+.wm-menu {
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--wm-menu-ink);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-in-cubic;
+}
+
+.wm-menu.wm-motion--in {
+    opacity: 1;
+    transition-duration: 0.16s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.wm-menu > .wm-window__header,
+.wm-menu > .wm-window__line,
+.wm-menu > .wm-window__corner {
+    display: none;
+}
+
+.wm-menu__content {
+    position: absolute;
+    padding: 0;
+}
+
+/* 흐림이 넓어 가장자리 투명 띠도 넓음. 뒤 HUD 가 새지 않게 화면보다 밖으로 */
+.wm-menu .wm-fullmenu__backdrop,
+.wm-setting-view .wm-fullmenu__backdrop {
+    position: absolute;
+    left: -96px;
+    top: -96px;
+    right: -96px;
+    bottom: -96px;
+    background-color: rgb(9, 7, 13);
+    background-size: 100% 100%;
+    -unity-background-image-tint-color: rgba(255, 255, 255, 0);
+}
+
+.wm-menu .wm-fullmenu__backdrop--blur,
+.wm-setting-view .wm-fullmenu__backdrop--blur {
+    -unity-background-image-tint-color: rgb(104, 100, 112);
+    filter: blur(28px) grayscale(0.2);
+}
+
+.wm-menu__stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+
+.wm-menu Label {
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+}
+
+/* 제목과 옆 숫자 */
+.wm-menu-title {
+    position: absolute;
+    top: 66px;
+    height: 76px;
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.wm-menu .wm-menu-title__name,
+.wm-setting-view .wm-menu-title__name {
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
+    font-size: 60px;
+    height: 76px;
+    -unity-text-align: middle-left;
+    letter-spacing: -1px;
+}
+
+.wm-menu .wm-menu-title__count {
+    font-size: 26px;
+    height: 36px;
+    margin: 0 0 8px 18px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 오른쪽 아래가 잘린 판 */
+.wm-menu-tile {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Icons/menu-tile.png");
+    -unity-slice-left: 4;
+    -unity-slice-top: 4;
+    -unity-slice-right: 24;
+    -unity-slice-bottom: 24;
+    -unity-slice-scale: 0.92px;
+    -unity-background-image-tint-color: var(--wm-menu-tile);
+    border-width: 0;
+    border-top-width: 1px;
+    border-top-color: var(--wm-menu-edge);
+    border-radius: 0;
+}
+
+.wm-menu-close {
+    position: absolute;
+    right: 80px;
+    top: 80px;
+    flex-direction: row;
+    align-items: center;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: var(--wm-menu-ink);
+}
+
+.wm-menu .wm-menu-close__label,
+.wm-setting-view .wm-menu-close__label {
+    font-size: 20px;
+    margin: 0 0 0 6px;
+    padding: 0;
+    white-space: nowrap;
+}
+
+.wm-menu-close__mark {
+    width: 48px;
+    height: 48px;
+    margin-left: 16px;
+}
+
+.wm-menu-close__diamond {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    width: 34px;
+    height: 34px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-menu-close__bar {
+    position: absolute;
+    left: 15px;
+    top: 23px;
+    width: 18px;
+    height: 2px;
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-menu-close__bar--first {
+    rotate: 45deg;
+}
+
+.wm-menu-close__bar--second {
+    rotate: -45deg;
+}
+
+.wm-menu-close:hover .wm-menu-close__diamond,
+.wm-menu-close:focus .wm-menu-close__diamond {
+    background-color: var(--wm-menu-gold);
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-menu-close:hover .wm-menu-close__bar,
+.wm-menu-close:focus .wm-menu-close__bar {
+    background-color: var(--wm-menu-ink-dark);
+}
+
+/* ===== 여러 창이 같이 쓰는 칸: 왼쪽 분류 단추, 목록 줄, 상세 판, 큰 버튼 ===== */
+
+.wm-menu-tab {
+    width: 96px;
+    height: 112px;
+    margin: 0 0 12px 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    color: var(--wm-menu-ink-off);
+    -unity-font-definition: var(--wm-font);
+}
+
+.wm-menu-tab:disabled {
+    opacity: 0.5;
+}
+
+.wm-menu-tab__icon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+    -unity-background-image-tint-color: var(--wm-menu-ink-off);
+}
+
+.wm-menu-tab__label {
+    font-size: 20px;
+}
+
+.wm-menu-tab__mark {
+    position: absolute;
+    left: 0;
+    top: 18px;
+    bottom: 18px;
+    width: 4px;
+}
+
+.wm-menu-tab:hover,
+.wm-menu-tab--active {
+    color: var(--wm-menu-ink);
+}
+
+.wm-menu-tab:hover .wm-menu-tab__icon,
+.wm-menu-tab--active .wm-menu-tab__icon {
+    -unity-background-image-tint-color: var(--wm-menu-ink);
+}
+
+.wm-menu-tab--active .wm-menu-tab__mark {
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-menu-tab:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-menu-row {
+    flex-direction: row;
+    align-items: center;
+    width: 620px;
+    height: 90px;
+    margin-bottom: 11px;
+    padding: 0 28px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-menu-row:hover {
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+.wm-menu-row__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 28px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.wm-menu-row--selected,
+.wm-menu-row--selected:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-top-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu .wm-menu-row:focus {
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-menu-detail {
+    position: absolute;
+    left: 860px;
+    right: 80px;
+    top: 200px;
+    height: 798px;
+    padding: 44px 56px;
+}
+
+.wm-menu-detail--hidden {
+    display: none;
+}
+
+.wm-menu-detail__name {
+    flex-shrink: 0;
+    height: 64px;
+    font-size: 50px;
+    -unity-text-align: middle-left;
+}
+
+.wm-menu-action {
+    position: absolute;
+    flex-direction: row;
+    right: 56px;
+    bottom: 44px;
+    width: 300px;
+    height: 88px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    -unity-slice-scale: 0.75px;
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-top-width: 0;
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu-action:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold-hover);
+}
+
+/* 초점. 네모 테두리는 잘린 모서리를 벗어나므로 흰 선을 그려 넣은 판으로 바꿈 */
+.wm-menu-action.wm-nav:focus,
+.wm-menu-action:focus,
+.wm-menu-action:focus:hover {
+    border-width: 0;
+    background-image: url("Art/Icons/menu-tile-focus-gold.png");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.wm-menu-action__label {
+    font-size: 30px;
+}
+
+/* 지금 누를 수 없음. 흐려지면 이유 글이 안 읽혀 색으로만 */
+.wm-menu-action:disabled,
+.wm-menu-action:disabled:hover {
+    opacity: 1;
+    -unity-background-image-tint-color: rgb(44, 44, 50);
+    color: rgb(179, 183, 193);
+}
+
+.wm-menu-arrow {
+    flex-shrink: 0;
+    background-image: url("Art/Icons/menu-arrow.png");
+    -unity-background-image-tint-color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu-coin {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin: 0 10px 0 18px;
+    background-image: url("/Assets/_WitchMendokusai/Domain/Research/GameStat/Nyang/Nyang.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* 큰 버튼 옆의 덜 중요한 버튼 */
+.wm-menu-sub-action {
+    margin: 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink);
+}
+
+.wm-menu-tile.wm-menu-sub-action {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.wm-menu-sub-action:hover {
+    background-color: rgb(64, 64, 72);
+}
+
+.wm-menu-tile.wm-menu-sub-action:hover {
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+.wm-menu-sub-action:disabled,
+.wm-menu-sub-action:disabled:hover {
+    opacity: 1;
+    background-color: rgb(28, 28, 33);
+    color: rgb(139, 143, 155);
+}
+
+.wm-menu-tile.wm-menu-sub-action:disabled {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.wm-menu-sub-action:focus {
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-menu-tile.wm-menu-sub-action.wm-nav:focus,
+.wm-menu-tile.wm-menu-sub-action:focus,
+.wm-menu-tile.wm-menu-sub-action:focus:hover {
+    border-width: 0;
+    background-image: url("Art/Icons/menu-tile-focus-dark.png");
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.wm-menu-sub-action__label {
+    font-size: 24px;
+}
+
+.wm-menu-sub-action .wm-menu-coin {
+    width: 28px;
+    height: 28px;
+    margin: 0 6px 0 10px;
+}

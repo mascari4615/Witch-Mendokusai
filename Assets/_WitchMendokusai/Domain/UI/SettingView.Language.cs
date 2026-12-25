@@ -96,9 +96,6 @@ namespace WitchMendokusai
 				developerFeatureToggles.Clear();
 				firstCreditGroup = null;
 				currentTabKey = null;
-				appliedFitScale = float.NaN;
-				appliedFitLeft = float.NaN;
-				appliedFitTop = float.NaN;
 
 				selectFrame?.RemoveFromHierarchy();
 				safeContent.Clear();

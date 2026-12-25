@@ -28,6 +28,8 @@ namespace WitchMendokusai
 	{
 		[SerializeField] private ShopUISettings shopSettings;
 		[SerializeField] private AspectPuzzleSettings aspectPuzzleSettings;
+		[SerializeField] private CraftSettings craftSettings;
+		[SerializeField] private SurvivalUITheme upgradeTheme;
 
 		[Inject]
 		public void Construct(UIManager uiManager) => SetUIManager(uiManager);
@@ -35,23 +37,28 @@ namespace WitchMendokusai
 		public override bool CanBeClosedByCancelInput => true;
 		public override NPCPanelType DefaultPanel => NPCPanelType.None;
 
-		// init-order-ok: 모루, 화로, 제작대, 강화, 연구 창은 씬과 프리팹에 미리 배치
+		// init-order-ok: NPC 메뉴와 연구 창은 씬과 프리팹에 미리 배치
 		// 코드 생성 0건, 찾는 시점에 항상 존재 (전수 확인 2026-08-08, TASK-WM-212)
 		// Init 호출은 모든 깨우기 뒤 (UIPanelGroup.Start)
 		public override void Init()
 		{
 			Panels[NPCPanelType.NPC] = FindAnyObjectByType<UINPCMenu>(FindObjectsInactive.Include);
 
-			UIShopToolkit shop = UIManager.CreateToolkitPanel<UIShopToolkit>();
+			ShopPanel shop = UIManager.CreateToolkitPanel<ShopPanel>();
 			shop.SetSettings(shopSettings);
 			Panels[NPCPanelType.Shop] = shop;
-			Panels[NPCPanelType.DungeonEntrance] = UIManager.CreateToolkitPanel<UIDungeonEntranceToolkit>(); // WM-113 S3-F: uGUI UIDungeonEntrance → Toolkit (S3-A/C/D/E 체인 first-use, line 38 Pot S2 패턴 동형). 구 UIDungeonEntrance orphan → E deletion
+			Panels[NPCPanelType.DungeonEntrance] = UIManager.CreateToolkitPanel<DungeonEntrancePanel>();
 			Panels[NPCPanelType.Pot] = UIManager.CreateToolkitPanel<UIPotToolkit>(); // WM-113 S2: 구 빈 uGUI UIPot 스텁 → Toolkit (잠복크래시 해소·substrate first-use)
 			Panels[NPCPanelType.CauldronMap] = UIManager.CreateToolkitPanel<UICauldronMapPanel>(); // TASK-WM-174 5b-5: 솥 속의 지도(공존)
-			Panels[NPCPanelType.Anvil] = FindAnyObjectByType<UIAnvil>(FindObjectsInactive.Include);
-			Panels[NPCPanelType.Furnace] = FindAnyObjectByType<UIFurnace>(FindObjectsInactive.Include);
-			Panels[NPCPanelType.CraftingTable] = FindAnyObjectByType<UICraftingTable>(FindObjectsInactive.Include);
-			Panels[NPCPanelType.Upgrade] = FindAnyObjectByType<UIUpgrade>(FindObjectsInactive.Include);
+			foreach (CraftSettings.Station station in craftSettings.Stations)
+			{
+				CraftPanel craft = UIManager.CreateToolkitPanel<CraftPanel>();
+				craft.SetStation(craftSettings, station);
+				Panels[station.Panel] = craft;
+			}
+			UpgradePanel upgrade = UIManager.CreateToolkitPanel<UpgradePanel>();
+			upgrade.SetTheme(upgradeTheme);
+			Panels[NPCPanelType.Upgrade] = upgrade;
 			Panels[NPCPanelType.Lab] = FindAnyObjectByType<UILab>(FindObjectsInactive.Include);
 			Panels[NPCPanelType.Hub] = UIManager.CreateToolkitPanel<UIMinigameHubToolkit>(); // TASK-WM-195 — 미니게임 허브(DungeonEntrance 동형 코드-스폰)
 
@@ -63,7 +70,7 @@ namespace WitchMendokusai
 		// NPC 몸 없이 그 NPC 의 던전 입장 창을 엶 (마을 시련소)
 		public void OpenDungeonEntrance(NPC source)
 		{
-			((UIDungeonEntranceToolkit)Panels[NPCPanelType.DungeonEntrance]).UseDungeonsOf(source);
+			((DungeonEntrancePanel)Panels[NPCPanelType.DungeonEntrance]).UseDungeonsOf(source);
 			SetPanel(NPCPanelType.DungeonEntrance);
 		}
 	}

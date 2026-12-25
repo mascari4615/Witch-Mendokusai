@@ -9,7 +9,6 @@ namespace WitchMendokusai.Tests
 	public class UpgradeChargeDataTest
 	{
 		private const string UPGRADE_FOLDER = "Assets/_WitchMendokusai/Domain/Upgrade/ScriptableObject";
-		private const string PANEL_PATH = "Assets/_WitchMendokusai/Domain/Upgrade/UI/Panel/[Panel] Upgrade.prefab";
 		private const string THEME_PATH = "Assets/_WitchMendokusai/Domain/UI/Survival/SurvivalUITheme.asset";
 
 		private static readonly UpgradeType[] CHARGE_TYPES = { UpgradeType.RerollCharge, UpgradeType.SkipCharge, UpgradeType.BanCharge };
@@ -47,12 +46,19 @@ namespace WitchMendokusai.Tests
 				Assert.AreEqual((int)upgrade.Type, upgrade.ID, upgrade.name);
 		}
 
-		[Test]
-		public void Panel_has_slot_for_every_upgrade()
+		[TestCase(UpgradeType.AttackPower, "0%", "+3%")]
+		[TestCase(UpgradeType.HPMax, "0", "+2")]
+		[TestCase(UpgradeType.CooldownReduction, "0%", "-1%")]
+		[TestCase(UpgradeType.Knockback, "0%", "+10%")]
+		[TestCase(UpgradeType.MoveSpeed, "0칸", "+0.1칸")]
+		[TestCase(UpgradeType.InvincibilityTime, "0초", "+0.1초")]
+		[TestCase(UpgradeType.Revive, "0회", "+1회")]
+		public void Value_text_has_sign_and_unit(UpgradeType type, string atZero, string atOne)
 		{
-			GameObject panel = AssetDatabase.LoadAssetAtPath<GameObject>(PANEL_PATH);
+			UpgradeData upgrade = AllUpgrades().First(candidate => candidate.Type == type);
 
-			Assert.GreaterOrEqual(panel.GetComponentsInChildren<UIUpgradeSlot>(true).Length, AllUpgrades().Count);
+			Assert.AreEqual(atZero, upgrade.ValueTextAt(0));
+			Assert.AreEqual(atOne, upgrade.ValueTextAt(1));
 		}
 
 		[Test]

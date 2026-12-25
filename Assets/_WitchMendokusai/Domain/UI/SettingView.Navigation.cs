@@ -127,6 +127,12 @@ namespace WitchMendokusai
 		// 슬라이더와 토글은 줄 전체, 나머지는 자기 영역에 틀 표시
 		private void MoveFrameTo(VisualElement element)
 		{
+			// 닫기는 마름모가 노랗게 차는 것이 초점 표시
+			if (element == closeButton)
+			{
+				selectFrame.AddToClassList(HIDDEN_FRAME_CLASS);
+				return;
+			}
 			VisualElement bounds = element;
 			for (VisualElement walker = element; walker != null && walker != stage; walker = walker.parent)
 			{
@@ -218,7 +224,17 @@ namespace WitchMendokusai
 			List<VisualElement> candidates = CollectCandidates();
 			if (current.ClassListContains("wm-setting-tab") == false)
 				candidates.RemoveAll(candidate => candidate.ClassListContains("wm-setting-tab") && candidate != tabButtons[currentTabKey]);
-			return WMFocusNavigation.FindNext(current, candidates, direction, navOverlapTolerance, navAcrossWeight);
+			// 왼쪽 묶음 목록에서 오른쪽은 항상 내용으로. 내용이 짧으면 위의 탭이 더 가까워 탭으로 튀었음
+			bool isFromSide = current.ClassListContains(SIDE_ITEM_CLASS);
+			if (isFromSide && direction == NavigationMoveEvent.Direction.Right)
+				candidates.RemoveAll(candidate => candidate == closeButton || candidate.ClassListContains("wm-setting-tab"));
+			VisualElement next = WMFocusNavigation.FindNext(current, candidates, direction, navOverlapTolerance, navAcrossWeight);
+			// 내용에서 왼쪽은 지금 묶음으로. 초점이 닿은 묶음이 바로 열려서, 옆 줄 묶음으로 가면 내용이 바뀌고 탭이 더 가까우면 탭으로 튐
+			bool isFromTab = current.ClassListContains("wm-setting-tab");
+			bool isLeavingContent = next != null && (next.ClassListContains(SIDE_ITEM_CLASS) || next.ClassListContains("wm-setting-tab"));
+			if (isFromSide == false && isFromTab == false && direction == NavigationMoveEvent.Direction.Left && isLeavingContent)
+				next = candidates.Find(candidate => candidate.ClassListContains(SIDE_ITEM_ACTIVE_CLASS)) ?? next;
+			return next;
 		}
 	}
 }

@@ -1,4 +1,5 @@
-/* 확인창 공용 부품 (UIConfirmDialog.cs). 부모 전체를 덮는 막, 가운데 창. 여백 규칙의 가운데 모달 */
+/* 확인창 공용 부품 (UIConfirmDialog.cs). 부모 전체를 덮는 막, 가운데 창. 강화 화면의 확인 상자 (wm-upgrade__ask) 와 같은 결
+   값은 패널 기준 세로 800 (1080 값 x 0.7407). 색은 MenuWindow.uss 의 :root, 판 그림은 wm-menu-tile */
 .wm-confirm {
     position: absolute;
     left: 0;
@@ -7,68 +8,75 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(4, 5, 16, 0.6);
+    background-color: rgba(4, 4, 7, 0.86);
+    color: var(--wm-menu-ink);
+    -unity-font-definition: var(--wm-font-bold);
 }
 
-.wm-confirm__box {
-    width: 520px;
-    padding: var(--wm-space-panel-pad);
-    background-color: rgb(16, 18, 48);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.16);
+/* wm-menu-tile 이 뒤에 불려서 한 단계 좁은 선택자 */
+.wm-confirm .wm-confirm__box {
+    width: 533px;
+    min-height: 250px;
+    padding: 38px 41px 36px 41px;
+    -unity-slice-scale: 0.68px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
 }
 
 .wm-confirm__title {
     margin: 0;
     padding: 0;
-    font-size: 20px;
-    color: rgb(255, 255, 255);
-    -unity-font-style: bold;
+    font-size: 27px;
     white-space: normal;
 }
 
 .wm-confirm__text {
-    margin: 10px 0 0 0;
+    margin: 12px 0 0 0;
     padding: 0;
-    font-size: 15px;
-    color: rgb(196, 201, 236);
+    font-size: 18px;
     white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
 }
 
+/* 첫 선택지가 오른쪽 끝, 마지막 선택지 (그대로 두기) 가 왼쪽 끝. 판이 글보다 크면 버튼은 아래에 */
 .wm-confirm__row {
-    flex-direction: row;
-    justify-content: flex-end;
-    margin-top: 28px;
+    flex-direction: row-reverse;
+    margin-top: auto;
+    padding-top: 28px;
 }
 
 .wm-confirm__button {
-    min-width: 120px;
-    height: 42px;
-    margin: 0 0 0 10px;
-    padding: 0 14px;
-    font-size: 15px;
-    color: rgb(242, 243, 251);
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.3);
+    flex-grow: 1;
+    flex-basis: 0;
+    max-width: 221px;
+    height: 59px;
+    margin: 0 0 0 12px;
+    padding: 0;
+    font-size: 18px;
+    border-width: 0;
     border-radius: 0;
+    color: var(--wm-menu-ink);
+    background-color: rgb(44, 44, 50);
+}
+
+.wm-confirm__button--end {
+    margin-left: 0;
 }
 
 .wm-confirm__button:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgb(64, 64, 72);
 }
 
 .wm-confirm__button--main {
-    color: rgb(21, 23, 46);
-    background-color: rgb(244, 244, 248);
-    -unity-font-style: bold;
+    color: var(--wm-menu-ink-dark);
+    background-color: var(--wm-menu-gold);
 }
 
 .wm-confirm__button--main:hover {
-    background-color: rgb(255, 255, 255);
+    background-color: var(--wm-menu-gold-hover);
 }
 
-/* 초점은 파랑. 흰 주 버튼 위에서도 보이게 */
 .wm-confirm__button:focus {
-    border-color: rgb(110, 180, 255);
+    border-width: 2px;
+    border-color: var(--wm-menu-ink);
 }

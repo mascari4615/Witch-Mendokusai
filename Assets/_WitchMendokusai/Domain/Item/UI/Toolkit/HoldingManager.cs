@@ -29,6 +29,11 @@ namespace WitchMendokusai
 		private Vector2 lastPointerPosition;
 
 		public bool IsHolding => holdingItem != null;
+		public Item HeldItem => holdingItem;
+		public ItemSlot HeldSourceSlot => holdingSourceSlot;
+
+		/// <summary>집거나, 놓거나, 개수가 바뀐 뒤</summary>
+		public event System.Action HeldChanged = delegate { };
 
 		private void Awake()
 		{
@@ -52,6 +57,12 @@ namespace WitchMendokusai
 		{
 			if (overlay == oldOverlay)
 				overlay = null;
+		}
+
+		private void ShowHeld()
+		{
+			overlay?.SetItem(holdingItem);
+			HeldChanged.Invoke();
 		}
 
 		public void OnPointerMove(Vector2 panelPosition)
@@ -134,7 +145,7 @@ namespace WitchMendokusai
 			holdingInventory = null;
 			holdingIndex = -1;
 			holdingSourceSlot = null;
-			overlay?.SetItem(holdingItem);
+			ShowHeld();
 		}
 
 		private void HandleClickWithHolding(ItemSlot slot, Inventory inventory, Item targetItem, bool isLeft, bool isRight, bool isDouble)
@@ -222,7 +233,7 @@ namespace WitchMendokusai
 				}
 			}
 
-			overlay?.SetItem(holdingItem);
+			ShowHeld();
 		}
 
 		private void HoldFull(ItemSlot slot, Inventory inventory, Item targetItem)
@@ -230,7 +241,7 @@ namespace WitchMendokusai
 			holdingItem = targetItem;
 			SetHoldingSource(inventory, slot);
 			inventory.SetItem(slot.Index, null);
-			overlay?.SetItem(holdingItem);
+			ShowHeld();
 		}
 
 		private void HoldHalf(ItemSlot slot, Inventory inventory, Item targetItem)
@@ -246,7 +257,7 @@ namespace WitchMendokusai
 			SetHoldingSource(inventory, slot);
 			targetItem.SetAmount(targetItem.Amount - halfAmount);
 			inventory.UpdateSlot(slot.Index);
-			overlay?.SetItem(holdingItem);
+			ShowHeld();
 		}
 
 		private void DropAll(ItemSlot slot, Inventory inventory)
@@ -277,7 +288,7 @@ namespace WitchMendokusai
 			if (holdingItem.Amount <= 0)
 				ClearHolding();
 			else
-				overlay?.SetItem(holdingItem);
+				ShowHeld();
 		}
 
 		private void SwapOrStack(ItemSlot slot, Inventory inventory, Item slotItem)
@@ -298,7 +309,7 @@ namespace WitchMendokusai
 					slotItem.SetAmount(maxAmount);
 					holdingItem.SetAmount(sum - maxAmount);
 					inventory.UpdateSlot(slot.Index);
-					overlay?.SetItem(holdingItem);
+					ShowHeld();
 				}
 			}
 			else
@@ -306,7 +317,7 @@ namespace WitchMendokusai
 				inventory.SetItem(slot.Index, holdingItem);
 				holdingItem = slotItem;
 				SetHoldingSource(inventory, slot);
-				overlay?.SetItem(holdingItem);
+				ShowHeld();
 			}
 		}
 
@@ -315,6 +326,16 @@ namespace WitchMendokusai
 			holdingInventory = inventory;
 			holdingIndex = slot.Index;
 			holdingSourceSlot = slot;
+		}
+
+		/// <summary>집은 물건을 원래 자리로. 들고 있지 않았으면 false</summary>
+		public bool ReturnHeld()
+		{
+			if (holdingItem == null || holdingInventory == null)
+				return false;
+
+			ReturnHeldToSource();
+			return true;
 		}
 
 		// 창이 닫히면 그 창에서 집은 물건을 원래 자리로 되돌림. 자리가 없으면 가방, 그래도 없으면 계속 들고 있음
@@ -358,7 +379,7 @@ namespace WitchMendokusai
 			holdingInventory = null;
 			holdingIndex = -1;
 			holdingSourceSlot = null;
-			overlay?.SetItem(null);
+			ShowHeld();
 		}
 	}
 }

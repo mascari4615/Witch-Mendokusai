@@ -172,9 +172,6 @@ namespace WitchMendokusai
 			return Quests.Data.Find(x => x.Guid == guid);
 		}
 
-		// 지금 채우는 마도서 페이지. 페이지는 한 번에 하나만 열림. 다 채웠거나 아직 시작 전이면 null
-		public RuntimeQuest CurrentMagicBookPage => Quests.Data.Find(x => x.Type == QuestType.MagicBookPage);
-
 		// 마도서 첫 페이지를 실행 중 퀘스트로. 잠겨 있을 때만 (새 게임, 페이지가 생기기 전의 세이브). 이미 열었거나 마친 세이브는 그대로
 		public void StartMagicBook(QuestSO firstPage)
 		{

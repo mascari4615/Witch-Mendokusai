@@ -1,0 +1,72 @@
+/* 시작 화면 메뉴 (LobbyMenuView.cs). 치수는 1920x1080 기준. 색과 줄 모양은 MenuWindow.uss */
+
+.wm-menu.wm-lobby {
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-menu.wm-lobby.wm-motion--in {
+    transition-duration: 0.45s;
+}
+
+/* 로고 아래 가운데. 줄이 늘면 위로 자람 */
+.wm-lobby__list {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    width: 420px;
+    margin-left: -210px;
+    translate: 0 24px;
+    transition-property: translate;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.wm-lobby.wm-motion--in .wm-lobby__list {
+    translate: 0 0;
+}
+
+.wm-lobby__row {
+    flex-shrink: 0;
+    width: 420px;
+    height: 72px;
+    margin: 10px 0 0 0;
+    padding: 0 28px;
+    -unity-text-align: middle-left;
+    -unity-slice-scale: 0.667px;
+}
+
+.wm-menu .wm-lobby__version,
+.wm-menu .wm-lobby__copyright {
+    position: absolute;
+    bottom: 32px;
+    font-size: 18px;
+    -unity-font-definition: var(--wm-font);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.wm-lobby__version {
+    right: 48px;
+}
+
+.wm-lobby__copyright {
+    left: 48px;
+}
+
+/* 첫 화면의 안내 줄 (TitleIntro.cs). 꽃이 없는 풀밭 아래쪽, 로고와 같은 글꼴 */
+.wm-title-press {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 44px;
+    font-size: 34px;
+    letter-spacing: 11px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("../../../Idle/Data/Assets/UI/Fonts/BarlowCondensed-SemiBold.ttf");
+    -unity-text-align: middle-center;
+}
+
+/* 밝은 풀 위라 기본보다 넓게 번지게 */
+.wm-title-press .wm-soft-shadow__shadow {
+    -unity-text-outline-width: 2px;
+    filter: blur(4px);
+}

@@ -42,14 +42,12 @@ namespace WitchMendokusai
 			RegisterCallback<FocusOutEvent>(OnFocusOutTooltip);
 		}
 
-		// 키 선택 툴팁. 칸 오른쪽 위 고정
+		// 키 선택 툴팁. 칸 바로 아래. 고른 칸과 옆 칸을 덮지 않음
 		private void OnFocusInTooltip(FocusInEvent _)
 		{
 			if (tooltipData == null || panel == null)
 				return;
-			float screenScale = Screen.width / panel.visualTree.layout.width;
-			Vector2 screenPosition = new(worldBound.xMax * screenScale, Screen.height - worldBound.yMin * screenScale);
-			this.GetUIServices()?.Tooltip?.ShowAnchored(tooltipData, screenPosition);
+			this.GetUIServices()?.Tooltip?.ShowBelow(tooltipData, this);
 		}
 
 		private void OnFocusOutTooltip(FocusOutEvent _) => this.GetUIServices()?.Tooltip?.Hide();

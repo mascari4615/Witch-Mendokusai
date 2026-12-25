@@ -1,56 +1,88 @@
-/* 퀵 메뉴. Tab 꾹 동안 화면 가운데에 안쪽 고리 (상위 메뉴) 와 바깥 고리 (고른 상위 메뉴의 하위 항목). 중심은 화면 전체 중앙 */
+/* 퀵 메뉴. Tab 꾹 동안 화면 가운데에 안쪽 고리 (상위 메뉴) 와 바깥 고리 (고른 상위 메뉴의 하위 항목). 중심은 화면 전체 중앙
+   색은 MenuWindow.uss 의 :root, 판 그림은 wm-menu-tile. 노란 칸은 Tab 을 떼면 적용될 항목 하나 */
 .wm-quick-menu {
-    --wm-quick-menu-bg: rgba(18, 18, 24, 0.82);
-    --wm-quick-menu-bg-active: rgb(240, 240, 242);
-    --wm-quick-menu-text: rgb(232, 232, 236);
-    --wm-quick-menu-text-active: rgb(20, 20, 26);
-    --wm-quick-menu-border: rgba(255, 255, 255, 0.35);
     position: absolute;
     left: 50%;
     top: 50%;
     width: 0;
     height: 0;
     display: none;
+    -unity-font-definition: var(--wm-font-bold);
 }
 
 .wm-quick-menu--visible {
     display: flex;
 }
 
+/* 항목 칸의 가장 낮은 끝 (가운데에서 202) 아래 */
 .wm-quick-menu__hint {
     position: absolute;
-    left: -300px;
-    top: 230px;
-    width: 600px;
-    color: rgb(200, 200, 206);
-    font-size: 20px;
-    -unity-text-align: middle-center;
-    white-space: normal;
+    left: -450px;
+    top: 222px;
+    width: 900px;
+    padding: 9px 0 10px 0;
+    align-items: center;
+    color: var(--wm-menu-ink);
+}
+
+.wm-quick-menu__note {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+}
+
+.wm-quick-menu__keys {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 7px;
+}
+
+.wm-quick-menu .wm-key-cap {
+    min-width: 24px;
+    height: 24px;
+    margin: 0 4px 0 0;
+    padding: 0 6px;
+    font-size: 13px;
+}
+
+.wm-quick-menu__key-name {
+    margin: 0 18px 0 3px;
+    padding: 0;
+    font-size: 14px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
 }
 
 .wm-quick-menu__item {
     position: absolute;
     margin: 0;
     padding: 0;
-    border-width: 2px;
-    border-color: var(--wm-quick-menu-border);
-    background-color: var(--wm-quick-menu-bg);
-    color: var(--wm-quick-menu-text);
-    font-size: 24px;
+    -unity-slice-scale: 0.6px;
+    color: var(--wm-menu-ink);
+    font-size: 20px;
     -unity-text-align: middle-center;
 }
 
 .wm-quick-menu__item--category {
-    font-size: 22px;
-    background-color: rgba(40, 40, 52, 0.9);
+    color: var(--wm-menu-ink-off);
 }
 
+/* 펼친 상위 메뉴 */
+.wm-quick-menu__item--category.wm-quick-menu__item--active {
+    border-top-width: 3px;
+    border-top-color: var(--wm-menu-ink);
+    -unity-background-image-tint-color: var(--wm-menu-tile);
+    color: var(--wm-menu-ink);
+}
+
+/* 지금 쓰는 값 */
 .wm-quick-menu__item--current {
-    border-color: rgb(255, 214, 120);
-    border-width: 4px;
+    border-top-width: 3px;
+    border-top-color: var(--wm-menu-gold);
+    color: var(--wm-menu-gold);
 }
 
 .wm-quick-menu__item--active {
-    background-color: var(--wm-quick-menu-bg-active);
-    color: var(--wm-quick-menu-text-active);
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
 }

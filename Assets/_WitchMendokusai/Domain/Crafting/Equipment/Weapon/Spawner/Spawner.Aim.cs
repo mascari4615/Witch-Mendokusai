@@ -22,6 +22,15 @@ namespace WitchMendokusai
 		[SerializeField, Min(0f), Tooltip("중앙 조준 탄이 나가는 높이 (발 기준, 월드 단위). 어깨 높이. 위치 전략이 Player 일 때만")] private float muzzleHeight = 0.9f;
 		[SerializeField, Min(0f), Tooltip("중앙 조준 탄이 몸에서 조준점 쪽으로 떨어진 거리 (월드 단위). 몸 앞에서 나가게. 위치 전략이 Player 일 때만")] private float muzzleForwardDistance = 0.4f;
 
+		[Header("Slope")]
+		[SerializeField, Min(0.1f), Tooltip("근접 판정을 눕힐 땅을 재는 거리 (몸 앞, 월드 단위)")] private float slopeReach = 2f;
+		[SerializeField, Range(0f, 80f), Tooltip("이보다 가파른 땅은 벽으로 보고 수평으로 냄 (도)")] private float slopeMaxDegrees = 50f;
+
+		// 몸을 떠나 날아가는 것 (탄, 던진 무기) 인지. 제자리 판정 (베기, 휘두르기) 은 거짓
+		private bool FliesAway => prefabToSpawn.TryGetComponent(out BulletMovement _)
+			|| prefabToSpawn.TryGetComponent(out ReturningMovement _)
+			|| prefabToSpawn.TryGetComponent(out ShurikenMovement _);
+
 		private readonly MoveAimTracker moveAim = new();
 		private readonly System.Collections.Generic.List<IShotReceiver> shotReceiverBuffer = new();
 		private float angleCursor;

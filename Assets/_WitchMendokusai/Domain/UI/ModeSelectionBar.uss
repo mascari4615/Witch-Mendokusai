@@ -1,0 +1,126 @@
+/* 모드의 고르기 막대 (ModeSelectionBar.cs). 건축 막대와 개척 막대가 같이 씀. 자리와 카드 높이는 코드 상수
+   값은 패널 기준 세로 800. 색은 MenuWindow.uss 의 :root, 판 그림은 wm-menu-tile */
+.wm-mode-bar__cell {
+    flex-shrink: 0;
+    align-items: center;
+    -unity-slice-scale: 0.45px;
+    color: var(--wm-menu-ink);
+}
+
+.wm-mode-bar__cell:hover {
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
+}
+
+.wm-mode-bar__cell--selected,
+.wm-mode-bar__cell--selected:hover {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-top-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-mode-bar__key,
+.wm-mode-bar__name,
+.wm-mode-bar__cost {
+    margin: 0;
+    padding: 0;
+}
+
+.wm-mode-bar__key {
+    font-size: 12px;
+    color: var(--wm-menu-ink-off);
+}
+
+.wm-mode-bar__name {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.wm-mode-bar__cost {
+    font-size: 13px;
+    color: var(--wm-menu-gold);
+}
+
+/* 칸 자체가 노란색이라 안의 그림 칸 테두리는 두지 않음 */
+.wm-mode-bar__cell .wm-slot,
+.wm-mode-bar__cell .wm-slot--selected {
+    border-width: 0;
+    background-color: var(--wm-menu-tile-inner);
+}
+
+/* 건축. 그림, 이름, 재료의 세로 카드. 열한 칸이 1280x800 (폭 1280) 에서도 재화 옆에 한 줄로 들어가는 폭 */
+.wm-building-bar {
+    padding: 0 168px;
+}
+
+.wm-mode-bar__cell--named {
+    width: 78px;
+    height: 100px;
+    margin: 6px 3px 0 3px;
+    padding-top: 7px;
+}
+
+.wm-mode-bar__cell--named .wm-slot {
+    width: 44px;
+    height: 44px;
+    margin: 0 0 3px 0;
+    flex-shrink: 0;
+}
+
+.wm-mode-bar__cell--named .wm-mode-bar__key {
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    font-size: 11px;
+}
+
+.wm-mode-bar__cost-row {
+    flex-direction: row;
+    align-items: center;
+    height: 19px;
+}
+
+.wm-mode-bar__cost-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 3px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-mode-bar__cell .wm-mode-bar__cost--short {
+    color: var(--wm-menu-short);
+}
+
+/* 개척. 그림과 값만 있는 세로 카드 */
+.wm-mode-bar__cell--card {
+    width: 68px;
+    margin: 0 4px;
+    padding: 4px 0 5px 0;
+    justify-content: space-between;
+}
+
+/* 자리가 모자라도 그림은 줄지 않게 */
+.wm-mode-bar__cell--card .wm-slot {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+}
+
+.wm-mode-bar__cell--card .wm-mode-bar__key {
+    align-self: flex-start;
+    margin: 0 0 0 6px;
+    font-size: 11px;
+}
+
+.wm-mode-bar__cell--card .wm-mode-bar__cost {
+    margin: 0;
+    font-size: 13px;
+}
+
+.wm-mode-bar__cell .wm-mode-bar__cost--none {
+    color: var(--wm-menu-ink-off);
+}
+
+.wm-mode-bar__cell--selected .wm-mode-bar__key,
+.wm-mode-bar__cell--selected .wm-mode-bar__cost {
+    color: var(--wm-menu-ink-dark);
+}

@@ -1,0 +1,148 @@
+/* 단축키 안내 (KeybindHelpView.cs). 치수는 1920x1080 기준. 틀과 색은 MenuWindow.uss
+   구조: .wm-keys > __column > __group (wm-menu-tile) > __category, __row (__name, 키 그림) */
+
+.wm-keys__title {
+    left: 80px;
+}
+
+/* 단마다 오른쪽 여백 16 이라 오른쪽 끝은 80 */
+.wm-keys {
+    position: absolute;
+    left: 80px;
+    right: 64px;
+    top: 200px;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.wm-keys__column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 16px;
+}
+
+.wm-keys__group {
+    margin-bottom: 16px;
+    padding: 18px 24px 14px 24px;
+}
+
+.wm-menu .wm-keys__category {
+    height: 42px;
+    font-size: 22px;
+    -unity-text-align: upper-left;
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 줄 높이 고정. 가장 긴 단이 화면 안에 드는지는 KeybindColumnsTest 가 같은 값으로 셈 */
+.wm-keys__row {
+    flex-shrink: 0;
+    height: 80px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-menu .wm-keys__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    font-size: 28px;
+    white-space: normal;
+}
+
+.wm-keys__hotbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.wm-menu .wm-keys__hotbar .wm-key-cap {
+    margin: 6px 8px 2px 0;
+}
+
+/* ===== 줄이 많을 때 (개발 기능을 켠 때) ===== */
+
+.wm-keys--compact .wm-keys__row {
+    height: 60px;
+}
+
+.wm-menu .wm-keys--compact .wm-keys__name {
+    font-size: 24px;
+}
+
+/* ===== 키 그림 (KeyPicture.cs). 크기는 쓰는 화면마다 ===== */
+
+.wm-key-cap {
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+    color: var(--wm-menu-ink-dark);
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-menu .wm-key-cap {
+    min-width: 44px;
+    height: 44px;
+    margin-left: 6px;
+    padding: 0 12px;
+    font-size: 22px;
+}
+
+/* 배정된 키 없음 */
+.wm-menu .wm-key-cap--none {
+    color: var(--wm-menu-ink-off);
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.wm-key-mouse {
+    flex-shrink: 0;
+    width: 30px;
+    height: 42px;
+    margin: 0 5px 0 11px;
+    border-width: 2px;
+    border-color: var(--wm-menu-ink);
+    border-radius: 14px;
+}
+
+.wm-key-mouse__left,
+.wm-key-mouse__right {
+    position: absolute;
+    top: 0;
+    width: 12px;
+    height: 17px;
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-key-mouse__left {
+    left: 0;
+    border-top-left-radius: 12px;
+}
+
+.wm-key-mouse__right {
+    right: 0;
+    border-top-right-radius: 12px;
+}
+
+.wm-key-mouse__wheel {
+    position: absolute;
+    left: 11px;
+    top: 13px;
+    width: 4px;
+    height: 12px;
+    background-color: var(--wm-menu-ink);
+}
+
+.wm-key-mouse__arrow {
+    position: absolute;
+    left: 9px;
+    width: 8px;
+    height: 6px;
+    background-image: url("../FullMenu/Art/Icons/menu-triangle.png");
+    -unity-background-image-tint-color: var(--wm-menu-ink);
+}
+
+.wm-key-mouse__arrow--up {
+    top: 5px;
+}
+
+.wm-key-mouse__arrow--down {
+    top: 27px;
+    rotate: 180deg;
+}

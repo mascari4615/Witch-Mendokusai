@@ -1,0 +1,109 @@
+/* 툴팁 (TooltipController, TooltipView). 오른쪽 아래가 잘린 검은 판에 이름과 설명
+   값은 패널 기준 세로 800. 색은 MenuWindow.uss 의 :root. 어두운 창 위에도 뜨므로 판은 불투명하고 위 선이 조금 밝음 */
+.wm-tooltip {
+    position: absolute;
+    min-width: 150px;
+    max-width: 310px;
+    padding: 13px 18px 15px 16px;
+    background-image: url("../FullMenu/Art/Icons/menu-tile.png");
+    -unity-slice-left: 4;
+    -unity-slice-top: 4;
+    -unity-slice-right: 24;
+    -unity-slice-bottom: 24;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.34);
+    color: var(--wm-menu-ink);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.08s;
+    transition-timing-function: ease-out-cubic;
+    -unity-font-definition: var(--wm-font-bold);
+}
+
+.wm-tooltip--visible {
+    opacity: 1;
+}
+
+.wm-tooltip Label {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.wm-tooltip .wm-tooltip__name {
+    font-size: 18px;
+}
+
+.wm-tooltip .wm-tooltip__description {
+    margin-top: 5px;
+    font-size: 14px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-tooltip .wm-tooltip__grade {
+    margin-top: 6px;
+    font-size: 12px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-off);
+}
+
+/* ===== 장비 고르기 (DeckChoiceTooltipBuilder). 이름 옆에 강화 횟수, 아래에 이번 판 강화 그림 ===== */
+
+.wm-tooltip__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.wm-tooltip__header .wm-tooltip__name {
+    flex-shrink: 1;
+}
+
+.wm-tooltip .wm-tooltip__badge {
+    flex-shrink: 0;
+    margin: 0 0 2px 14px;
+    font-size: 13px;
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-tooltip .wm-tooltip__badge--new {
+    color: var(--wm-menu-gold);
+}
+
+.wm-tooltip__upgrade-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.wm-tooltip__upgrade-item {
+    width: 34px;
+    height: 34px;
+    margin: 0 4px 4px 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(44, 44, 50);
+    opacity: 0.42;
+}
+
+.wm-tooltip__upgrade-item--owned {
+    opacity: 1;
+}
+
+.wm-tooltip__upgrade-icon {
+    width: 26px;
+    height: 26px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-tooltip .wm-tooltip__upgrade-count {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    padding: 0 2px;
+    font-size: 11px;
+    background-color: rgb(23, 23, 30);
+}

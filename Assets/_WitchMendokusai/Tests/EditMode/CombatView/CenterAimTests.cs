@@ -163,6 +163,25 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
+		public void Enemy_hits_carry_the_feet_of_the_enemy()
+		{
+			List<CenterAimCandidate> hits = new() { new(8f, new Vector3(0f, 3.7f, 8f), false, true, new Vector3(0.2f, 3f, 8.5f)) };
+			CenterAimResult result = CenterAim.Resolve(Vector3.zero, Vector3.forward, hits, 1f, 100f);
+			Assert.AreEqual(new Vector3(0f, 3.7f, 8f), result.Point);
+			Assert.AreEqual(new Vector3(0.2f, 3f, 8.5f), result.Foot);
+		}
+
+		[Test]
+		public void Fanned_shots_keep_the_aimed_pitch()
+		{
+			Vector3 aim = new Vector3(0f, 1f, 2f).normalized;
+			Vector3 fanned = CenterAim.WithPitchOf(Quaternion.Euler(0f, 30f, 0f) * Vector3.forward, aim);
+			Assert.AreEqual(1f, fanned.magnitude, 0.001f);
+			Assert.AreEqual(aim.y, fanned.y, 0.001f);
+			Assert.AreEqual(30f, Vector3.SignedAngle(Vector3.forward, new Vector3(fanned.x, 0f, fanned.z), Vector3.up), 0.01f);
+		}
+
+		[Test]
 		public void Muzzle_sits_at_shoulder_height_and_a_step_toward_the_aim_point()
 		{
 			Vector3 origin = new(5f, 0f, 5f);

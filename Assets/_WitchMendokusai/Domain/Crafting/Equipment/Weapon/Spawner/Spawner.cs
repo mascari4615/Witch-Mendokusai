@@ -330,7 +330,11 @@ namespace WitchMendokusai
 					return true;
 			}
 
-			// 중앙 조준만 위아래 성분을 지킴. 나머지는 땅 평면
+			// 적을 향하는 조준과 날아가는 탄의 조준은 위아래 성분을 지킴. 수평으로 눕히면 비탈에서 빗나감
+			// 앞으로 뻗는 근접 판정은 땅 기울기를 따름. 나머지는 땅 평면
+			bool aimsAtEnemy = spawnAimStrategy is SpawnAimStrategy.NearestEnemy or SpawnAimStrategy.RandomEnemy or SpawnAimStrategy.DenseCluster;
+			bool isAim = spawnAimStrategy is SpawnAimStrategy.Aim or SpawnAimStrategy.CenterAim;
+			keepsPitch |= aimsAtEnemy || (isAim && FliesAway);
 			if (keepsPitch == false)
 				direction.y = 0f;
 			if (direction.sqrMagnitude < 0.0001f)
@@ -338,6 +342,8 @@ namespace WitchMendokusai
 			if (keepsPitch == false)
 				direction.y = 0f;
 			direction = direction.normalized;
+			if (keepsPitch == false && isAim)
+				direction = GroundSlope.Along(playerProvider.Current.transform.position, direction, slopeReach, slopeMaxDegrees);
 			if (spreadDegrees > 0f)
 				direction = Quaternion.Euler(0f, Random.Range(-spreadDegrees, spreadDegrees), 0f) * direction;
 			if (angle != 0f)

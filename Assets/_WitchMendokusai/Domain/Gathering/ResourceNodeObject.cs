@@ -28,6 +28,7 @@ namespace WitchMendokusai
 			SpriteRenderer.sprite = UnitData.Sprite;
 			SpriteRenderer.sharedMaterial = UnitData.Material;
 			hpBar.localScale = Vector3.one;
+			hpBar.GetComponent<HpBarView>().SetBody(StatusBodies);
 			hpBar.gameObject.SetActive(false);
 
 			ObjectBufferManager.AddObject(ObjectType.ResourceNode, gameObject);

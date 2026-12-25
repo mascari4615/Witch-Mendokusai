@@ -1,185 +1,91 @@
-/* 왼쪽 아래 체력 묶음 (PlayerVitalsHud). 마을과 던전 공용
-   대표 모양은 마름모 (사용자 2026-12-21). 큰 마름모 초상에서 끝이 뾰족한 체력 띠가 뻗음. 모양은 DiamondPlate, 값은 여기
+/* 아래 가운데 체력 묶음 (PlayerVitalsHud). 마을과 던전 공용
+   전체를 감싸는 판 없음. 뒤가 비치는 검은 네모는 막대의 빈 자리에만. 숫자 줄, 체력 막대, 경험치 막대의 양쪽 끝이 같음
    값은 패널 기준 세로 800 (1080 값 x 0.7407)
-   구조: .wm-vitals
-           __body > __track (띠의 테와 바탕), __bar > __trail (늦게 줄어듦), __fill, __danger-mark (여기 아래로 내려가면 --low)
-                  > __row (__health, __health-max)
-           __portrait > __portrait-back, __mask (45도 사각) > __face, __hurt (맞은 순간 붉은 덮개)
-                      > __portrait-rim, __exp (둘레를 도는 경험치), __level-plate > __level
-   상태: --hit (맞은 순간), --low (체력 낮음) */
+   구조: .wm-vitals > __row (__level-name, __level, __health, __health-max)
+                    > __bar > __trail (늦게 줄어듦), __fill
+                    > __exp > __exp-fill
+                    > .wm-mastery (숙련 있는 인물의 판에만, DollMasteryHud. 맨 앞 자식이고 자리는 맨 아래)
+   글자 넷은 SoftShadowLabel (밝은 배경에서도 읽히는 번진 그림자). 자리는 padding 이 아니라 margin 으로
+   상태: --extra-row (숙련 줄 자리만큼 올라감), --hit (맞은 순간), --low (체력 낮음) */
 
 .wm-vitals {
-    /* 코드가 읽는 값: 맞은 표시를 켜 둔 시간, 체력 낮음 비율 */
+    /* 코드가 읽는 값 */
     --wm-vitals-hit-milliseconds: 70;
     --wm-vitals-low-ratio: 0.3;
 
+    --wm-vitals-empty: rgba(9, 10, 15, 0.52);
+    --wm-vitals-text: rgb(255, 255, 255);
+
     position: absolute;
-    left: 22px;
-    bottom: 28px;
-    width: 420px;
-    height: 116px;
+    left: 50%;
+    margin-left: -150px;
+    bottom: 24px;
+    width: 300px;
 }
 
-.wm-vitals__portrait {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 116px;
-    height: 116px;
-    translate: 0 0;
-    transition-property: translate;
-    transition-duration: 0.4s;
-    transition-timing-function: ease-out-elastic;
+/* 숙련 줄 높이 12.5 + 간격 11 */
+.wm-vitals--extra-row {
+    padding-bottom: 23.5px;
 }
 
-.wm-vitals--hit .wm-vitals__portrait {
-    translate: -7px 3px;
-    transition-duration: 0s;
+.wm-vitals__row {
+    height: 36px;
+    flex-direction: row;
+    align-items: flex-end;
 }
 
-.wm-vitals__portrait-back {
-    --wm-diamond-fill: rgb(9, 13, 19);
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+.wm-vitals__level-name,
+.wm-vitals__level,
+.wm-vitals__health,
+.wm-vitals__health-max {
+    margin: 0;
+    padding: 0;
+    -unity-font-definition: var(--wm-font);
+    -unity-text-align: lower-left;
+    color: var(--wm-vitals-text);
 }
 
-.wm-vitals__mask {
-    position: absolute;
-    left: 25.5px;
-    top: 25.5px;
-    width: 65px;
-    height: 65px;
-    rotate: 45deg;
-    overflow: hidden;
-    /* 돌린 사각은 모서리가 둥글어야 안쪽이 잘림 (직각은 화면 축으로만 자름) */
-    border-radius: 1px;
-    background-color: rgb(46, 66, 78);
-}
-
-.wm-vitals__face {
-    position: absolute;
-    left: -14px;
-    top: -14px;
-    width: 93px;
-    height: 93px;
-    rotate: -45deg;
-    -unity-background-scale-mode: scale-and-crop;
-}
-
-.wm-vitals__hurt {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgb(255, 48, 56);
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.35s;
-}
-
-.wm-vitals--hit .wm-vitals__hurt {
-    opacity: 0.6;
-    transition-duration: 0s;
-}
-
-.wm-vitals__portrait-rim {
-    --wm-diamond-rim: rgb(246, 238, 218);
-    --wm-diamond-rim-shade: rgb(142, 128, 112);
-    --wm-diamond-rim-width: 3;
-    position: absolute;
-    left: 9px;
-    top: 9px;
-    right: 9px;
-    bottom: 9px;
-}
-
-.wm-vitals--low .wm-vitals__portrait-rim {
-    --wm-diamond-rim: rgb(255, 116, 96);
-    --wm-diamond-rim-shade: rgb(176, 30, 34);
-}
-
-/* 경험치: 초상 둘레가 게이지 */
-.wm-vitals__exp {
-    --wm-diamond-gauge-track: rgb(44, 62, 72);
-    --wm-diamond-gauge-fill: rgb(255, 204, 92);
-    --wm-diamond-gauge-width: 4;
-    --wm-diamond-gauge-milliseconds: 200;
-    position: absolute;
-    left: 2px;
-    top: 2px;
-    right: 2px;
-    bottom: 2px;
-}
-
-.wm-vitals__level-plate {
-    --wm-diamond-outline: rgb(9, 13, 19);
-    --wm-diamond-outline-width: 2;
-    --wm-diamond-rim: rgb(246, 238, 218);
-    --wm-diamond-rim-shade: rgb(142, 128, 112);
-    --wm-diamond-rim-width: 2;
-    --wm-diamond-fill: rgb(30, 60, 70);
-    --wm-diamond-fill-shade: rgb(15, 38, 47);
-    position: absolute;
-    left: 37px;
-    bottom: -14px;
-    width: 42px;
-    height: 42px;
+.wm-vitals__level-name,
+.wm-vitals__health-max {
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .wm-vitals__level {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-    padding: 0;
-    -unity-text-align: middle-center;
-    font-size: 16px;
-    -unity-font-definition: var(--wm-font-bold);
-    color: rgb(255, 255, 255);
+    font-size: 18px;
+    margin-bottom: 2px;
+    margin-left: 5px;
+    flex-grow: 1;
 }
 
-/* 띠의 세로 가운데가 초상의 오른쪽 꼭지 */
-.wm-vitals__body {
-    position: absolute;
-    left: 58px;
-    top: 42px;
-    width: 350px;
-    height: 32px;
+.wm-vitals__health {
+    font-size: 36px;
+    margin-bottom: -4px;
+    translate: 0 0;
+    transition-property: translate, color;
+    transition-duration: 0.4s, 0.35s;
+    transition-timing-function: ease-out-elastic, ease-out;
 }
 
-.wm-vitals__track {
-    --wm-diamond-outline: rgb(9, 13, 19);
-    --wm-diamond-outline-width: 2;
-    --wm-diamond-rim: rgb(246, 238, 218);
-    --wm-diamond-rim-shade: rgb(142, 128, 112);
-    --wm-diamond-rim-width: 2;
-    --wm-diamond-fill: rgb(38, 24, 34);
-    --wm-diamond-fill-shade: rgb(24, 14, 22);
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+.wm-vitals__health-max {
+    margin-left: 6px;
 }
 
-.wm-vitals--low .wm-vitals__track {
-    --wm-diamond-rim: rgb(255, 116, 96);
-    --wm-diamond-rim-shade: rgb(176, 30, 34);
+.wm-vitals--hit .wm-vitals__health {
+    translate: -5px 0;
+    color: rgb(255, 92, 92);
+    transition-duration: 0s;
 }
 
-/* 초상 밑에 들어간 만큼 비워 0% 와 100% 가 눈에 보이는 길이와 맞음 */
 .wm-vitals__bar {
-    position: absolute;
-    left: 46px;
-    top: 4px;
-    right: 5.6px;
-    bottom: 4px;
+    height: 7px;
+    margin-top: 5px;
+    background-color: var(--wm-vitals-empty);
+}
+
+.wm-vitals--low .wm-vitals__bar {
+    background-color: rgba(96, 12, 18, 0.6);
 }
 
 .wm-vitals__trail,
@@ -192,62 +98,35 @@
 }
 
 .wm-vitals__fill {
-    --wm-diamond-fill: rgb(244, 74, 80);
-    --wm-diamond-fill-shade: rgb(198, 36, 58);
+    background-color: rgb(226, 52, 62);
     transition-duration: 0.04s;
 }
 
 .wm-vitals--low .wm-vitals__fill {
-    --wm-diamond-fill: rgb(255, 96, 62);
-    --wm-diamond-fill-shade: rgb(220, 42, 28);
+    background-color: rgb(255, 59, 59);
 }
 
 /* 잃은 만큼 잠깐 남았다가 줄어듦 */
 .wm-vitals__trail {
-    --wm-diamond-fill: rgb(240, 160, 72);
+    background-color: rgba(255, 150, 150, 0.6);
     transition-delay: 0.3s;
     transition-duration: 0.45s;
     transition-timing-function: ease-in-out;
 }
 
-.wm-vitals__danger-mark {
-    --wm-diamond-tick: rgba(246, 238, 218, 0.7);
-    --wm-diamond-tick-ratio: var(--wm-vitals-low-ratio);
-    --wm-diamond-line-width: 2;
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+.wm-vitals__exp {
+    height: 2px;
+    margin-top: 6px;
+    background-color: var(--wm-vitals-empty);
 }
 
-/* 숫자는 띠 오른쪽 끝에. 가운데 두면 위험 눈금 (꺾인 줄) 과 겹침 */
-.wm-vitals__row {
-    position: absolute;
-    left: 46px;
-    right: 30px;
-    top: 0;
-    bottom: 0;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
+.wm-vitals__exp-fill {
+    height: 2px;
+    background-color: rgba(207, 214, 221, 0.85);
+    transition-property: width;
+    transition-duration: 0.2s;
 }
 
-.wm-vitals__health,
-.wm-vitals__health-max {
-    margin: 0;
-    padding: 0;
-    color: rgb(255, 255, 255);
-    text-shadow: 0 1px 3px rgb(9, 13, 19);
-    -unity-text-align: middle-center;
-    -unity-font-definition: var(--wm-font-bold);
-}
-
-.wm-vitals__health {
-    font-size: 21px;
-}
-
-.wm-vitals__health-max {
-    font-size: 15px;
-    margin: 3px 0 0 6px;
+.wm-vitals__exp-fill--instant {
+    transition-duration: 0s;
 }

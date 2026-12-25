@@ -164,6 +164,57 @@ namespace WitchMendokusai
 			return true;
 		}
 
+		// 지금 담을 수 있는 끝 개수. 구매는 장바구니를 치르고 남은 냥 안에서
+		public int ReachableAmount(ShopGoods goods, ShopCartSide side, long wallet)
+		{
+			int limit = LimitOf(goods, side);
+			if (side == ShopCartSide.Sell || goods.BuyPrice <= 0)
+				return limit;
+			long affordable = Math.Max(0, WalletAfter(wallet)) / goods.BuyPrice;
+			return (int)Math.Min(limit, AmountOf(goods.ItemId, side) + affordable);
+		}
+
+		// 담은 수를 맞춤. 줄이기는 언제나, 늘리기는 ReachableAmount 까지. 맞춘 뒤의 수 반환
+		public int SetAmount(ShopGoods goods, ShopCartSide side, int amount, long wallet)
+		{
+			ShopCartLine line = Find(goods.ItemId, side);
+			int current = line?.Amount ?? 0;
+			int next = Math.Max(0, amount);
+			if (next > current)
+				next = Math.Max(current, Math.Min(next, ReachableAmount(goods, side, wallet)));
+
+			if (next == 0)
+			{
+				if (line != null)
+					lines.Remove(line);
+				return 0;
+			}
+			if (line == null)
+			{
+				line = new ShopCartLine(goods, side);
+				lines.Add(line);
+			}
+			line.Amount = next;
+			return next;
+		}
+
+		// 팔 것을 빼고 산 것을 넣었을 때 모두 들어가는지. 칸 사본에 실제 가방 규칙을 그대로 돌림
+		public bool FitsIn(IReadOnlyList<Item> slots, Func<int, IItemData> lookup)
+		{
+			List<Item> copies = new(slots.Count);
+			foreach (Item slot in slots)
+				copies.Add(slot == null ? null : new Item(slot.Guid, slot.Data, slot.Amount));
+			InventoryCore bag = new(copies, copies.Count);
+
+			foreach (ShopCartLine line in lines)
+				if (line.Side == ShopCartSide.Sell)
+					bag.Consume(line.Goods.ItemId, line.Amount);
+			foreach (ShopCartLine line in lines)
+				if (line.Side == ShopCartSide.Buy && bag.Add(lookup(line.Goods.ItemId), line.Amount) > 0)
+					return false;
+			return true;
+		}
+
 		public void Clear() => lines.Clear();
 
 		// 판매 먼저 적용, 실제 빠진 개수만 입금. 구매는 지갑과 가방에 들어간 개수만 차감

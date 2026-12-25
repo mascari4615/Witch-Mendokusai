@@ -105,7 +105,7 @@ namespace WitchMendokusai
 				float spread = Mathf.Sqrt(progress);
 				FxQuadLook look = FxQuadLook.Of(hotTint, 0.3f, progress, 0.2f);
 				look.Turn = 0.6f;
-				Flat(shockBatch, finaleCenter + finaleAim * grandDistance, Mathf.Lerp(0.25f, 1f, spread) * finaleRing, look);
+				Flat(shockBatch, finaleCenter + finaleAim * grandDistance, Mathf.Lerp(0.25f, 1f, spread) * finaleRing, look, grandDistance);
 				look.Color = WithAlpha(lightTint, 0.8f);
 				look.Turn = 2.2f;
 				Flat(shockBatch, finaleCenter, Mathf.Lerp(0.3f, 1f, spread) * sigilRadius * 1.2f, look);
@@ -177,7 +177,7 @@ namespace WitchMendokusai
 			{
 				grandMarked = true;
 				Vector3 mark = finaleCenter + finaleAim * grandDistance;
-				bursts.Add(new Burst { Position = mark + Vector3.up * shotHeight, Forward = Vector3.up, Ground = mark.y, StartTime = Time.time, Seed = Random.value, Scale = grandMark });
+				bursts.Add(new Burst { Position = mark + Vector3.up * shotHeight, Forward = Vector3.up, Ground = mark.y, Travel = grandDistance, StartTime = Time.time, Seed = Random.value, Scale = grandMark });
 				for (int i = 0; i < sparksPerImpact * 3; i++)
 					UltimateFxStage.Emit(sparks, mark + Vector3.up, (Vector3.up + Random.onUnitSphere * 1.2f).normalized * Random.Range(3f, 11f), Random.Range(0.1f, 0.26f), Random.Range(0.4f, 0.9f), Color.white);
 			}

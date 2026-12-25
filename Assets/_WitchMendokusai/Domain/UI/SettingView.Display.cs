@@ -165,7 +165,7 @@ namespace WitchMendokusai
 			VisualElement row = new VisualElement();
 			row.AddToClassList("wm-setting-row");
 			row.Add(stepSlider);
-			// 값은 알약 칸. 누르면 다음 칸 (끝에서 처음으로). 키보드는 좌우로 한 칸씩
+			// 값은 오른쪽 칸. 누르면 다음 칸 (끝에서 처음으로). 키보드는 좌우로 한 칸씩
 			Label value = new Label(format(index));
 			value.AddToClassList("wm-setting-pill");
 			value.RegisterCallback<ClickEvent>(_ =>

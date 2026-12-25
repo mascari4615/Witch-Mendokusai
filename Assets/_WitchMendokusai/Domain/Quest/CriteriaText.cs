@@ -19,7 +19,7 @@ namespace WitchMendokusai
 			_ => "조건",
 		};
 
-		// 조건 한 줄. 이름과 진행 값 (예: 이름  3 / 20). 마도서 상세와 결과창이 같은 줄을 씀
+		// 조건 한 줄. 이름과 진행 값 (예: 이름  3 / 20). 마도서 상세가 씀
 		public static string LineOf(RuntimeCriteria criteria)
 		{
 			string name = NameOf(criteria.Criteria);

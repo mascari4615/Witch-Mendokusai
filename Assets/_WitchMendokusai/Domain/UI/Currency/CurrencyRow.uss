@@ -1,0 +1,57 @@
+/* 오른쪽 아래 재화 줄 (CurrencyRow). 마을과 연구소처럼 던전 밖에서만
+   아래 가운데 체력 묶음 (PlayerVitalsHud.uss) 과 같은 결: 감싸는 판, 테, 무늬 없음. 글자는 흰색, 색은 아이콘에만
+   줄마다 아이콘은 왼쪽 끝, 숫자는 오른쪽 끝에 맞춤. 아래 끝은 체력 묶음, 스킬 칸과 같은 24px
+   값은 패널 기준 세로 800 (1080 값 x 0.7407)
+   구조: .wm-currency (--nyang 아랫줄, --dolls 윗줄) > __icon, __value (SoftShadowLabel) */
+
+.wm-currency {
+    position: absolute;
+    right: 24px;
+    /* 9,999,999 까지 두 줄의 아이콘 끝이 같음. 더 길면 그 줄만 왼쪽으로 늘어남 */
+    min-width: 120px;
+    height: 24px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.wm-currency--nyang {
+    bottom: 24px;
+}
+
+.wm-currency--dolls {
+    /* 아랫줄 24px + 간격 4px. 두 도트 그림이 세로로 붙지 않게 */
+    bottom: 52px;
+}
+
+.wm-currency--hidden {
+    display: none;
+}
+
+/* 23.7px = 1080 에서 그림 원본 크기 (32px). 도트가 뭉개지지 않음 */
+.wm-currency__icon {
+    width: 23.7px;
+    height: 23.7px;
+    margin-right: 6px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-currency--nyang > .wm-currency__icon {
+    background-image: url("/Assets/_WitchMendokusai/Domain/Research/GameStat/Nyang/Nyang.png");
+}
+
+.wm-currency--dolls > .wm-currency__icon {
+    background-image: url("/Assets/_WitchMendokusai/Domain/Doll/Impl/Dummy/Dummy.png");
+}
+
+.wm-currency__value {
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    white-space: nowrap;
+    -unity-font-definition: var(--wm-font);
+    font-size: 18px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-right;
+}

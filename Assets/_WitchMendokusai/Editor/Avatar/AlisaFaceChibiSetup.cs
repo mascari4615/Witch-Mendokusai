@@ -16,6 +16,7 @@ namespace WitchMendokusai.EditorTools
 	public static class AlisaFaceChibiSetup
 	{
 		private const string CHIBI_MATERIAL_DIR = "Assets/_WitchMendokusai/Domain/Doll/Impl/Alisa/Model3D/Chibi/Materials/";
+		private const string HEAD_SKIN_MATERIAL = CHIBI_MATERIAL_DIR + "Toon/Alisa_Skin_with_continuous_nose_lighting_toon.mat";
 		private const string PONYTAIL_BONE_PREFIX = "Ponytail";
 		private const int PONYTAIL_BONE_COUNT = 5;
 		private const string SKIRT_BONE = "Skirt";
@@ -52,12 +53,17 @@ namespace WitchMendokusai.EditorTools
 			// 프리팹을 새로 만들었으니 얼굴 부품 (Face/ 폴더) 과 구운 눈물 (Tear/ 폴더) 을 다시 붙임
 			AvatarShapeFaceSetup.ApplyIfBaked(Character.Folder, Character.Id, PrefabPath, log);
 			AvatarTearSetup.ApplyIfBaked(Character.Folder, Character.Id, PrefabPath, log);
+			LightFace(log);
 			AssetDatabase.SaveAssets();
 			AssetDatabase.ImportAsset(PrefabPath, ImportAssetOptions.ForceUpdate);
 			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, ENTRY_ID, ENTRY_DISPLAY_NAME, AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath), HEAD_BONE, HAT_WIDTH_RATIO, HAT_SINK_RATIO, log);
 			AssetDatabase.SaveAssets();
 			return log.ToString();
 		}
+
+		/// <summary> 얼굴 부품이 머리 살과 같은 빛을 받게 함. 안 받으면 밤에 눈과 눈꺼풀만 밝게 뜸 </summary>
+		public static void LightFace(StringBuilder log)
+			=> BakedChibiSetup.LightFaceParts(PrefabPath, LoadMaterial(HEAD_SKIN_MATERIAL), log);
 
 		private static Material LoadMaterial(string path)
 		{
@@ -72,7 +78,7 @@ namespace WitchMendokusai.EditorTools
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(FbxPath);
 			if (importer == null)
 				throw new InvalidOperationException("모델이 없음: " + FbxPath);
-			importer.userData = AvatarOutlineNormalImporter.MARKER;
+			importer.userData = AvatarOutlineNormalImporter.HEAD_MESH_MARKER;
 			importer.globalScale = 1f;
 			importer.useFileScale = true;
 			importer.importCameras = false;

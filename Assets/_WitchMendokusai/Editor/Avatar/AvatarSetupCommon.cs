@@ -9,7 +9,7 @@ namespace WitchMendokusai.EditorTools
 {
 	/// <summary>
 	/// 3D 아바타 설정 도구들이 같이 쓰는 부분: 동작 이름 정리, 같은 모양의 애니메이터 컨트롤러, PlayerAvatarModels 칸 등록, 얼굴 구동자 (AvatarFaceVectorDriver) 값 채우기
-	/// 컨트롤러 파라미터는 DollAnimator (MOVE, RUN, CHANNELING), AvatarReactionDriver (HIT, DEAD, WIN) 가 구동. 동작 8종 이름 (Idle, Walk, Run, Cast, Slash, Hit, Victory, Defeat) 이 모델 파일에 있어야 함
+	/// 컨트롤러 파라미터는 DollAnimator (MOVE, RUN, CHANNELING, LEG_DIRECTION), AvatarReactionDriver (HIT, DEAD, WIN) 가 구동. 동작 8종 이름 (Idle, Walk, Run, Cast, Slash, Hit, Victory, Defeat) 이 모델 파일에 있어야 함
 	/// </summary>
 	public static class AvatarSetupCommon
 	{
@@ -138,6 +138,9 @@ namespace WitchMendokusai.EditorTools
 			controller.AddParameter("WIN", AnimatorControllerParameterType.Trigger);
 			controller.AddParameter("SLASH", AnimatorControllerParameterType.Trigger);
 
+			// 걷기와 달리기의 재생 방향. DollAnimator 가 뒷걸음에 -1 을 줌. 안 건드리는 쪽 (NPC, 관전) 은 기본 1 로 평소 재생
+			controller.AddParameter(new AnimatorControllerParameter { name = "LEG_DIRECTION", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+
 			AnimatorStateMachine machine = controller.layers[0].stateMachine;
 			AnimatorState idle = machine.AddState("Idle");
 			AnimatorState walk = machine.AddState("Walk");
@@ -156,6 +159,11 @@ namespace WitchMendokusai.EditorTools
 			victory.motion = FindClip(fbxPath, "Victory");
 			defeat.motion = FindClip(fbxPath, "Defeat");
 			machine.defaultState = idle;
+			foreach (AnimatorState moving in new[] { walk, run })
+			{
+				moving.speedParameter = "LEG_DIRECTION";
+				moving.speedParameterActive = true;
+			}
 
 			// 걷기와 달리기는 이동 불 (MOVE) 이 켜진 동안. 달리기 (RUN) 가 둘 중 어느 쪽인지 정함
 			foreach (AnimatorState rest in new[] { idle, cast })

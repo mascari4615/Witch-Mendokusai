@@ -6,8 +6,10 @@ namespace WitchMendokusai
 {
 	// 알리사 닌자 수리검의 움직임. 관통, 튕김, 귀환을 카드 스탯에서 읽음. 순서와 속도 판정은 ShurikenFlight
 	// 피해는 같은 오브젝트의 RepeatingDamagingObject (적중 횟수는 안 씀, 관통은 여기서 셈)
-	public class ShurikenMovement : SkillComponent, IHitEffect
+	public class ShurikenMovement : SkillComponent, IHitEffect, IFlyingShot
 	{
+		public bool IsFlying => true;
+
 		[SerializeField, Min(0f)] private float outboundSpeed = 16f;
 		[SerializeField, Min(0.01f)] private float outboundSeconds = 0.6f;
 		[SerializeField, Min(1f), Tooltip("돌아오는 수리검은 끝에서 느려져 절반만 가므로 나가는 시간을 늘림")] private float returnOutboundScale = 1.6f;
@@ -37,7 +39,7 @@ namespace WitchMendokusai
 		public override void InitContext(SkillObject skillObject)
 		{
 			context = skillObject.Context;
-			direction = Flat(transform.forward);
+			direction = transform.forward;
 			visited.Clear();
 			pierceLeft = Stat(pierceStat);
 			returns = Stat(returnStat) > 0;
@@ -55,7 +57,7 @@ namespace WitchMendokusai
 			Transform next = flight.BouncesLeft > 0 ? SurvivalTargeting.Nearest(transform.position, flight.ReachAfterBounce(outboundSpeed), visited) : null;
 			if (flight.TryBounce(next != null))
 			{
-				direction = Flat(next.position - transform.position);
+				direction = Direction(next.position - transform.position);
 				return;
 			}
 			// 돌아오는 수리검은 되돌아오는빗자루처럼 지나가며 벰
@@ -79,7 +81,6 @@ namespace WitchMendokusai
 		private void Home()
 		{
 			Vector3 toOwner = playerProvider.Current.transform.position - transform.position;
-			toOwner.y = 0f;
 			if (toOwner.sqrMagnitude <= catchDistance * catchDistance)
 				flight.Catch();
 			else
@@ -92,10 +93,6 @@ namespace WitchMendokusai
 				gameObject.SetActive(false);
 		}
 
-		private static Vector3 Flat(Vector3 vector)
-		{
-			vector.y = 0f;
-			return vector.sqrMagnitude > 0.0001f ? vector.normalized : Vector3.forward;
-		}
+		private static Vector3 Direction(Vector3 vector) => vector.sqrMagnitude > 0.0001f ? vector.normalized : Vector3.forward;
 	}
 }

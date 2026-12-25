@@ -38,10 +38,10 @@ namespace WitchMendokusai
 		private void PrepareGround()
 		{
 			screenBatch = Layer("DimScreen", art.Soft, 2938, true);
-			dimBatch = Layer("Dim", art.Soft, 2940);
-			scorchBatch = Layer("Scorch", art.Scorch, 2944);
-			shockBatch = Layer("Shock", art.Shock, 2951);
-			sigilBatch = Layer("Sigil", art.Sigil, 2948);
+			dimBatch = GroundLayer("Dim", art.Soft, 2940);
+			scorchBatch = GroundLayer("Scorch", art.Scorch, 2944);
+			shockBatch = GroundLayer("Shock", art.Shock, 2951);
+			sigilBatch = GroundLayer("Sigil", art.Sigil, 2948);
 		}
 
 		private void RaiseGround() => raiseTime = Time.time;
@@ -122,15 +122,16 @@ namespace WitchMendokusai
 			float faded = Mathf.Clamp01(age / scorchSeconds);
 			FxQuadLook look = FxQuadLook.Of(WithAlpha(lightTint, 1f - faded), 0.6f, Mathf.Clamp01((faded - 0.35f) / 0.65f), burst.Seed);
 			look.Turn = burst.Seed * TAU;
-			Flat(scorchBatch, ground + Vector3.up * (0.01f + 0.01f * burst.Seed), scorchSize * burst.Scale * Back(age / 0.14f), look);
+			Flat(scorchBatch, ground + Vector3.up * (0.01f + 0.01f * burst.Seed), scorchSize * burst.Scale * Back(age / 0.14f), look, burst.Travel);
 			float ring = age / ringSeconds;
 			if (ring >= 1f)
 				return;
 			look = FxQuadLook.Of(Color.Lerp(hotTint, lightTint, ring), 0.3f, ring, burst.Seed);
 			look.Turn = burst.Seed * TAU;
-			Flat(shockBatch, ground + Vector3.up * 0.03f, ringSize * burst.Scale * 1.25f * (0.3f + 0.7f * Mathf.Sqrt(ring)), look);
+			Flat(shockBatch, ground + Vector3.up * 0.03f, ringSize * burst.Scale * 1.25f * (0.3f + 0.7f * Mathf.Sqrt(ring)), look, burst.Travel);
 		}
 
-		private static void Flat(FxQuadBatch batch, Vector3 center, float radius, in FxQuadLook look) => batch.Add(center, Vector3.right * radius, Vector3.forward * radius, look);
+		// heightOffset 은 center 의 높이를 잰 자리에서 center 까지 수평 거리
+		private static void Flat(FxQuadBatch batch, Vector3 center, float radius, in FxQuadLook look, float heightOffset = 0f) => batch.Add(center, Vector3.right * radius, Vector3.forward * radius, look, heightOffset);
 	}
 }

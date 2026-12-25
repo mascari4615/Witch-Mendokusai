@@ -9,13 +9,14 @@ namespace WitchMendokusai
 	{
 		[Tooltip("막대 이름 (빛, 그림자)")] public string DisplayName;
 		[Tooltip("확정 카드가 열리는 조각 수"), Min(1)] public int Threshold;
-		public Color Color;
+		[Tooltip("월드 연출 (고리, 파편) 색")] public Color Color;
+		[Tooltip("HUD 칸과 아이콘 색. 월드 색은 어두운 화면에서 안 읽힐 수 있어 따로")] public Color HudColor;
 		[Tooltip("조각을 먹을 때마다 판 안에서 오르는 스탯 (인물 고유 효과)")] public UnitStatType PickupStat;
 		[Tooltip("조각 하나에 오르는 양")] public int PickupAmount;
 		[Tooltip("조각으로 오르는 양의 판 안 상한. 0 이면 무제한")] public int PickupCap;
 		[Tooltip("이 막대 조각 (MasteryShardObject 프리팹)")] public MasteryShardObject ShardPrefab;
 		[Tooltip("판당 이 막대 조각 수"), Min(0)] public int ShardCount;
-		[Tooltip("HUD 막대 아이콘 (흰 아이콘, 막대 색으로 물듦)")] public Sprite Icon;
+		[Tooltip("HUD 막대 아이콘 (흰 아이콘, HUD 색으로 물듦)")] public Sprite Icon;
 	}
 
 	// 인물 숙련 막대 정의이자 고유 효과 (2026-11-22 21:03). 조각을 먹을 때마다 막대 스탯이 오르고, 막대가 차면 확정 카드가 열림
@@ -35,6 +36,7 @@ namespace WitchMendokusai
 		[field: SerializeField, Tooltip("조각이 생길 때 (작은 고리)")] public FeelMoment SpawnMoment { get; private set; } = new();
 		[field: SerializeField, Tooltip("조각을 먹을 때 (파편과 고리)")] public FeelMoment PickupMoment { get; private set; } = new();
 		[field: SerializeField, Tooltip("막대가 찬 순간 (큰 고리, 흔들림, 짧은 정지)")] public FeelMoment ReadyMoment { get; private set; } = new();
+		[field: SerializeField, Tooltip("HUD 막대의 움직임")] public DollMasteryHudMotion HudMotion { get; private set; } = new();
 		[field: SerializeField] public UiSfxEvent PickupSfx { get; private set; } = UiSfxEvent.Confirm;
 		[field: SerializeField] public UiSfxEvent ReadySfx { get; private set; } = UiSfxEvent.Evolve;
 		[field: SerializeField, Tooltip("막대가 찼을 때 머리 위 글자. {0} 막대 이름")] public string ReadyTextFormat { get; private set; } = "{0} 숙련 완료";
@@ -49,6 +51,8 @@ namespace WitchMendokusai
 			{
 				if (Tracks[i].ShardCount > 0 && Tracks[i].ShardPrefab == null)
 					errors.Add($"{name}: 막대 {i} 조각 {Tracks[i].ShardCount}개인데 ShardPrefab 없음");
+				if (Tracks[i].Icon == null || Tracks[i].HudColor.a <= 0f)
+					errors.Add($"{name}: 막대 {i} HUD 아이콘이나 HudColor 없음");
 			}
 			if (ShardDistance.x <= 0f || ShardDistance.y < ShardDistance.x)
 				errors.Add($"{name}: {nameof(ShardDistance)} 범위 오류 {ShardDistance}");

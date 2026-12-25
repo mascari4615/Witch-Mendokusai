@@ -33,8 +33,8 @@ namespace WitchMendokusai
 			root.BringToFront();
 			UiSfx.Play(UiSfxEvent.Confirm);
 			dialog.Open(title, text,
-				new UIConfirmDialog.Choice(acceptLabel, () => Accept(onAccept)),
-				new UIConfirmDialog.Choice("취소", CancelChosen, true));
+				new UIConfirmDialog.Choice(acceptLabel, () => Accept(onAccept), true),
+				new UIConfirmDialog.Choice("취소", CancelChosen));
 		}
 
 		/// <summary> 취소 키. 마지막 선택지 (취소) 와 같음 </summary>

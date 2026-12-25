@@ -41,7 +41,16 @@ namespace WitchMendokusai
 		/// <summary>이 창의 연출 묶음. null 이면 UIFxSettings.windowProfile</summary>
 		public UIFxProfile Profile { get; set; }
 
-		private UIFxProfile CurrentProfile => Profile != null ? Profile : UIFxSettings.Instance.windowProfile;
+		/// <summary>화면 전체를 덮는 창 (MenuWindow). 저장된 자리와 크기, 떠 있는 창의 연출을 쓰지 않음</summary>
+		public virtual bool IsFullScreen => false;
+
+		/// <summary>취소 키가 창을 닫기 전에 먼저 할 일 (집은 물건 내려놓기). 처리했으면 true, 창은 그대로</summary>
+		public Func<bool> CancelHandler { get; set; } = () => false;
+
+		/// <summary>방향 키의 다음 칸을 창이 먼저 정함. null 이면 화면 자리로 찾음</summary>
+		public Func<VisualElement, NavigationMoveEvent.Direction, VisualElement> NavigationStep { get; set; } = (_, _) => null;
+
+		private UIFxProfile CurrentProfile => IsFullScreen ? null : (Profile != null ? Profile : UIFxSettings.Instance.windowProfile);
 
 		private UIPanelMotion CurrentMotion => CurrentProfile != null ? CurrentProfile.panelMotion : null;
 
@@ -136,11 +145,12 @@ namespace WitchMendokusai
 		public void Open()
 		{
 			bool wasOpen = IsOpen;
-			if (wasOpen == false && CurrentMotion == null)
+			if (wasOpen == false && IsFullScreen == false && CurrentMotion == null)
 				UIMotion.UseStyle(this, UIFxSettings.Instance.windowMotion);
+			windowManager?.CloseOverlapping(this);
 			SetVisibleInternal(true);
 			BringToFront();
-			if (wasOpen == false)
+			if (wasOpen == false && IsFullScreen == false)
 			{
 				UIShine.Sweep(this);
 				UISparkle.Burst(this);
@@ -173,18 +183,30 @@ namespace WitchMendokusai
 
 		public void OnDragEnd() => SavePosition();
 
-		private List<VisualElement> CollectNavigable()
+		/// <summary>지금 방향 키가 닿을 수 있는 칸</summary>
+		public List<VisualElement> CollectNavigable()
 		{
 			List<VisualElement> result = new();
 			this.Query<VisualElement>(className: NAV_CLASS).ForEach(element =>
 			{
-				if (element.enabledInHierarchy && element.resolvedStyle.display != DisplayStyle.None && element.worldBound.width > 0f)
+				if (element.enabledInHierarchy && IsShown(element) && element.worldBound.width > 0f)
 					result.Add(element);
 			});
 			return result;
 		}
 
-		private void FocusInitial()
+		// 닫힌 판 안의 칸은 자기 display 가 켜져 있고 크기도 남으므로 부모까지 확인
+		private bool IsShown(VisualElement element)
+		{
+			for (VisualElement current = element; current != null && current != this; current = current.parent)
+			{
+				if (current.resolvedStyle.display == DisplayStyle.None)
+					return false;
+			}
+			return true;
+		}
+
+		protected void FocusInitial()
 		{
 			if (IsOpen == false)
 				return;
@@ -221,11 +243,11 @@ namespace WitchMendokusai
 				return;
 			}
 
-			VisualElement next = WMFocusNavigation.FindNext(current, candidates, evt.direction, NavOverlapTolerance, NavAcrossWeight);
+			VisualElement next = NavigationStep(current, evt.direction) ?? WMFocusNavigation.FindNext(current, candidates, evt.direction, NavOverlapTolerance, NavAcrossWeight);
 			if (next == null)
 				return;
 			WMFocusNavigation.MoveFocus(next);
-			next.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(next);
+			next.GetFirstAncestorOfType<ScrollView>()?.Reveal(next);
 		}
 
 		private void SetVisibleInternal(bool visible)
@@ -242,7 +264,7 @@ namespace WitchMendokusai
 
 		private void RestorePosition()
 		{
-			if (string.IsNullOrEmpty(WindowId))
+			if (string.IsNullOrEmpty(WindowId) || IsFullScreen)
 				return;
 
 			Vector2? saved = WindowLayoutBridge.GetPosition(WindowId);
@@ -263,7 +285,7 @@ namespace WitchMendokusai
 
 		private void SavePosition()
 		{
-			if (string.IsNullOrEmpty(WindowId))
+			if (string.IsNullOrEmpty(WindowId) || IsFullScreen)
 				return;
 
 			Vector2 position = new(resolvedStyle.left, resolvedStyle.top);

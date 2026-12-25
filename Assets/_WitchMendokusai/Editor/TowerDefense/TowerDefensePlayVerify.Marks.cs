@@ -87,12 +87,12 @@ namespace WitchMendokusai.EditorTools
 					bool hidden = element.resolvedStyle.display == DisplayStyle.None;
 
 					// 알림 칸은 *만들어졌는지*와 *글자가 들어갔는지*와 *보이는지*가 각각 다른 문제다.
-					if (label.name == "AlertMark" || (string.IsNullOrEmpty(text) == false && text.Contains("❗")))
+					if (label.name == "AlertMark")
 						alertSlots++;
 
 					if (string.IsNullOrEmpty(text))
 						continue;
-					if (text.Contains("❗"))
+					if (label.name == "AlertMark")
 					{
 						if (hidden)
 							alertMarksHidden++;
@@ -101,7 +101,7 @@ namespace WitchMendokusai.EditorTools
 					}
 					if (hidden)
 						continue;
-					if (text.Contains("▼") || text.Contains("에서 온다"))
+					if (text.Contains("에서 온다"))
 						invasionMarks++;
 					if (text.Contains("에서 온다"))
 						invasionSentence = text;
@@ -118,6 +118,8 @@ namespace WitchMendokusai.EditorTools
 				{
 					if (element.name == "MapDot" && element.resolvedStyle.display != DisplayStyle.None)
 						mapDots++;
+					if (element.name == "InvasionMark" && element.resolvedStyle.display != DisplayStyle.None)
+						invasionMarks++;
 
 					string tip = element.tooltip;
 					if (string.IsNullOrEmpty(tip))

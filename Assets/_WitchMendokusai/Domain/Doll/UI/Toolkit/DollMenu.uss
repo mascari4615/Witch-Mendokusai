@@ -1,0 +1,338 @@
+/* 인형 화면 (DollView.cs). 치수는 1920x1080 기준. 틀, 줄, 버튼은 MenuWindow.uss, 장비 칸은 ItemMenu.uss */
+
+.wm-menu-doll__title {
+    left: 80px;
+}
+
+/* ===== 목록. 줄 123, 사이 12, 여섯 줄 ===== */
+
+.wm-menu-doll__list {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+    width: 380px;
+    height: 811px;
+}
+
+.wm-menu-doll__list-scroll {
+    flex-grow: 1;
+}
+
+.wm-menu-doll-row {
+    width: 360px;
+    height: 123px;
+    margin-bottom: 12px;
+    padding: 0 24px;
+}
+
+.wm-menu-doll-row__frame {
+    flex-shrink: 0;
+    width: 84px;
+    height: 84px;
+    margin-right: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 크기는 MenuWindow.SetPicture */
+.wm-menu-doll__picture {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-menu-doll-row__text {
+    flex-shrink: 1;
+}
+
+.wm-menu .wm-menu-doll-row__name {
+    font-size: 28px;
+    white-space: normal;
+}
+
+.wm-menu .wm-menu-doll-row__level {
+    font-size: 20px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-menu-row--selected .wm-menu-doll-row__level {
+    color: rgb(75, 58, 20);
+}
+
+/* ===== 큰 그림. 목록과 정보 사이 가운데. 무대 폭 1920 에서 920, 좁은 화면은 남는 폭만큼 줄어듦 ===== */
+
+.wm-menu-doll__hero {
+    position: absolute;
+    left: 432px;
+    right: 568px;
+    top: 0;
+    height: 920px;
+    align-items: center;
+}
+
+/* 왼쪽과 아래를 흐리게. 값은 그림 크기에 대한 비율 */
+.wm-menu-doll__illustration {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 920px;
+    aspect-ratio: 1;
+    --wm-fade-left: 0.09;
+    --wm-fade-bottom-start: 0.78;
+    --wm-fade-bottom-end: 0.99;
+}
+
+/* 큰 그림이 없는 인형. 안쪽은 680 에 대한 비율: 마름모 그림 640, 그 테두리의 한 변 453 (640 / 1.414), 바깥 줄 481 */
+.wm-menu-doll__portrait {
+    position: absolute;
+    display: none;
+    left: 50%;
+    top: 600px;
+    width: 680px;
+    height: 680px;
+    translate: -50% -50%;
+}
+
+.wm-menu-doll--portrait .wm-menu-doll__portrait {
+    display: flex;
+}
+
+.wm-menu-doll__portrait-picture {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 94.12%;
+    height: 94.12%;
+    translate: -50% -50%;
+}
+
+.wm-menu-doll__portrait-back,
+.wm-menu-doll__portrait-edge,
+.wm-menu-doll__portrait-line {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 66.62%;
+    height: 66.62%;
+    translate: -50% -50%;
+    rotate: 45deg;
+}
+
+.wm-menu-doll__portrait-back {
+    background-color: rgb(36, 36, 45);
+}
+
+.wm-menu-doll__portrait-edge {
+    border-width: 2px;
+    border-color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu-doll__portrait-line {
+    width: 70.74%;
+    height: 70.74%;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.wm-menu-doll--picking .wm-menu-doll__hero {
+    display: none;
+}
+
+/* ===== 오른쪽 정보 ===== */
+
+.wm-menu-doll-info {
+    position: absolute;
+    right: 80px;
+    top: 200px;
+    width: 480px;
+    height: 798px;
+}
+
+.wm-menu .wm-menu-doll-info__name {
+    flex-shrink: 0;
+    height: 68px;
+    font-size: 56px;
+    -unity-text-align: middle-left;
+}
+
+.wm-menu .wm-menu-doll-info__level {
+    flex-shrink: 0;
+    height: 39px;
+    margin-bottom: 20px;
+    font-size: 26px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-menu-doll-info__caption {
+    flex-shrink: 0;
+    height: 28px;
+    margin-bottom: 8px;
+    font-size: 20px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu-doll-info__signature {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    height: 104px;
+    margin-bottom: 20px;
+    padding: 0 28px;
+}
+
+.wm-menu-doll-info__signature-frame {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    margin-right: 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-menu .wm-menu-doll-info__signature-name {
+    flex-shrink: 1;
+    font-size: 28px;
+    white-space: normal;
+}
+
+/* 칸 152, 사이 12, 셋. 폭은 480 에 마지막 칸의 여백과 여유를 더함 */
+.wm-menu .wm-menu-doll-info__equipment {
+    flex-shrink: 0;
+    width: 500px;
+    height: 104px;
+}
+
+.wm-menu-doll-info__equipment .wm-slot {
+    width: 152px;
+    height: 104px;
+    margin: 0 12px 0 0;
+    -unity-slice-scale: 0.92px;
+}
+
+/* 빈 칸도 눌러 끼우는 칸이라 배경과 갈라 보이게 */
+.wm-menu-doll-info__equipment .wm-slot--empty {
+    -unity-background-image-tint-color: rgba(52, 52, 64, 0.62);
+}
+
+/* 네 줄. 더 많으면 스크롤 */
+.wm-menu-doll-info__stats {
+    flex-shrink: 0;
+    height: 213px;
+    margin-top: 20px;
+    border-width: 0;
+}
+
+.wm-menu .wm-menu-doll-info__stats:focus {
+    border-width: 0;
+    border-left-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-menu-doll-info__stat {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 53px;
+    padding-right: 16px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.wm-menu .wm-menu-doll-info__stat-name {
+    font-size: 24px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-menu-doll-info__stat-value {
+    font-size: 24px;
+}
+
+.wm-menu-doll-info__switch {
+    position: absolute;
+    left: 0;
+    right: auto;
+    bottom: 0;
+    width: 480px;
+    height: 88px;
+}
+
+.wm-menu .wm-menu-doll-info__switch-label {
+    font-size: 28px;
+}
+
+
+/* ===== 장비 고르기. 큰 그림 자리에 뜸 ===== */
+
+.wm-menu-doll-picker {
+    position: absolute;
+    display: none;
+    left: 480px;
+    right: 600px;
+    top: 200px;
+    height: 798px;
+    padding: 44px 48px;
+}
+
+.wm-menu-doll--picking .wm-menu-doll-picker {
+    display: flex;
+}
+
+.wm-menu .wm-menu-doll-picker__title {
+    flex-shrink: 0;
+    height: 48px;
+    margin-bottom: 20px;
+    font-size: 36px;
+    -unity-text-align: middle-left;
+}
+
+.wm-menu-doll-picker__list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+/* 고른 장비의 이름과 설명. 아래 여백이 버튼 자리 */
+.wm-menu-doll-picker__info {
+    flex-shrink: 0;
+    height: 176px;
+    margin-bottom: 92px;
+    padding-top: 16px;
+    border-top-width: 1px;
+    border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.wm-menu .wm-menu-doll-picker__name {
+    font-size: 28px;
+}
+
+.wm-menu .wm-menu-doll-picker__desc {
+    font-size: 24px;
+    white-space: pre-wrap;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 다른 칸에 이미 낀 장비 */
+.wm-menu-doll-picker__blocked .wm-slot__icon {
+    opacity: 0.3;
+}
+
+.wm-menu-doll-picker__buttons {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 44px;
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.wm-menu-doll-picker__button {
+    flex-shrink: 1;
+    width: 240px;
+    height: 68px;
+    margin-left: 12px;
+}

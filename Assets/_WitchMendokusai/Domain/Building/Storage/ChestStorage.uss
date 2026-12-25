@@ -1,0 +1,158 @@
+/* 보관함 화면 (ChestStorageView.cs). 치수는 1920x1080 기준. 틀은 MenuWindow.uss */
+
+.wm-menu-chest__title--left {
+    left: 80px;
+}
+
+.wm-menu-chest__title--right {
+    left: 50%;
+    margin-left: 50px;
+}
+
+/* 칸 130, 사이 10, 한 줄에 여섯. 폭은 840 에 여유를 더함 (배율 반올림으로 다섯 칸이 되는 것 방지) */
+.wm-menu .wm-menu-chest__grid {
+    position: absolute;
+    top: 200px;
+    width: auto;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.wm-menu .wm-menu-chest__grid--left {
+    left: 80px;
+    right: 50%;
+    margin-right: 20px;
+}
+
+.wm-menu .wm-menu-chest__grid--right {
+    left: 50%;
+    right: 50px;
+    margin-left: 50px;
+}
+
+.wm-menu-chest__grid .wm-slot {
+    width: 130px;
+    height: 130px;
+    margin: 0 10px 10px 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-edge);
+    -unity-slice-scale: 0.58px;
+    color: var(--wm-menu-ink);
+}
+
+/* 좁은 화면에서는 두 칸판이 같이 줄어듦. 1920 에서 130 */
+.wm-menu-chest__grid--left .wm-slot,
+.wm-menu-chest__grid--right .wm-slot {
+    width: 15.1%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.wm-menu-chest__grid .wm-slot--empty {
+    -unity-background-image-tint-color: rgba(36, 36, 45, 0.62);
+}
+
+.wm-menu-chest__grid .wm-slot:focus {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu-chest__grid .wm-slot--empty:focus {
+    -unity-background-image-tint-color: rgba(58, 58, 70, 0.72);
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+/* 들고 있는 동안: 빈 칸은 더 밝게, 놓을 칸은 금색 테두리만 */
+.wm-menu-chest--held .wm-slot--empty {
+    -unity-background-image-tint-color: rgba(58, 58, 70, 0.72);
+}
+
+.wm-menu-chest--held .wm-menu-chest__grid .wm-slot:focus {
+    -unity-background-image-tint-color: var(--wm-menu-tile);
+    border-width: 3px;
+    border-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink);
+}
+
+.wm-menu-chest--held .wm-menu-chest__grid .wm-slot--empty:focus {
+    -unity-background-image-tint-color: rgba(58, 58, 70, 0.72);
+}
+
+.wm-menu-chest__grid .wm-slot__icon,
+.wm-menu-chest__ghost {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 88px;
+    height: 88px;
+    translate: -50% -50%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-menu-chest__ghost {
+    opacity: 0.28;
+}
+
+.wm-menu .wm-menu-chest__grid .wm-slot__amount {
+    right: 14px;
+    bottom: 4px;
+    font-size: 22px;
+    -unity-text-outline-width: 0;
+}
+
+.wm-menu-chest__strip {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    top: 914px;
+    height: 104px;
+    padding: 0 36px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-menu .wm-menu-chest__name {
+    font-size: 32px;
+    margin-right: 28px;
+}
+
+.wm-menu .wm-menu-chest__desc {
+    flex-shrink: 1;
+    font-size: 24px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 집은 물건. 판 없이 그림과 개수만, 포인터 오른쪽 아래. 무대 밖 층이라 패널 단위 */
+.wm-holding-overlay--menu {
+    translate: 24px 24px;
+}
+
+.wm-holding-overlay--menu .wm-slot {
+    width: 72px;
+    height: 72px;
+    margin: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.wm-holding-overlay--menu .wm-slot__icon {
+    width: 65px;
+    height: 65px;
+}
+
+.wm-holding-overlay--menu .wm-slot__amount {
+    right: -6px;
+    bottom: -4px;
+    font-size: 18px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: var(--wm-font-bold);
+    text-shadow: 0 0 6px rgb(0, 0, 0);
+}

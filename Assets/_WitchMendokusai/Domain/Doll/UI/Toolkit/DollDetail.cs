@@ -4,172 +4,73 @@ using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
+	/// <summary>인형 화면 오른쪽의 정보. 이름, 레벨, 고유 장비, 장비 세 칸, 능력치, 전환 버튼</summary>
 	public class DollDetail : VisualElement
 	{
-		public const string USS_CLASS = "wm-doll-detail";
-		public const string USS_NAME = "wm-doll-detail__name";
-		public const string USS_LEVEL = "wm-doll-detail__level";
-		public const string USS_SECTION = "wm-doll-detail__section";
-		public const string USS_SECTION_LABEL = "wm-doll-detail__section-label";
-		public const string USS_SIGNATURE_SLOT = "wm-doll-detail__signature";
-		public const string USS_SIGNATURE_ROW = "wm-doll-detail__signature-row";
-		public const string USS_SIGNATURE_NAME = "wm-doll-detail__signature-name";
-		public const string USS_SELECT_BUTTON = "wm-doll-detail__select";
+		private const float PICTURE_SCALE = 4f;
+		private const float PICTURE_MAX_SIZE = 72f;
+
+		public DollEquipmentInventory Equipment { get; }
+		public ItemGrid EquipmentGrid { get; }
+		public DollStatList Stats { get; } = new();
 
 		private readonly Label nameLabel;
 		private readonly Label levelLabel;
-		private readonly VisualElement signatureSlot;
-		private readonly VisualElement signatureIcon;
+		private readonly VisualElement signaturePicture;
 		private readonly Label signatureName;
-		private readonly ItemGrid equipmentGrid;
-		private readonly Button selectButton;
-		private readonly Button statsButton;
+		private readonly Button switchButton;
 
-		private Doll doll;
-		private readonly DollEquipmentInventory equipmentInventory;
-
-		// VisualElement 는 MonoBehaviour 가 아니라 [Inject] 사용 불가 — caller (DollView, MonoBehaviour)
-		// 가 inject 받은 인스턴스를 생성자로 전달한다.
-		private readonly DataManager dataManager;
-		private readonly PlayerProvider playerProvider;
-
-		public DollDetail(DataManager dataManager, PlayerProvider playerProvider, Action openStats)
+		public DollDetail(Action onSwitch)
 		{
-			this.dataManager = dataManager;
-			this.playerProvider = playerProvider;
+			AddToClassList("wm-menu-doll-info");
+			nameLabel = MenuWindow.Text(this, "wm-menu-doll-info__name");
+			levelLabel = MenuWindow.Text(this, "wm-menu-doll-info__level");
 
-			AddToClassList(USS_CLASS);
+			MenuWindow.Text(this, "wm-menu-doll-info__caption").text = "고유 장비";
+			VisualElement signature = MenuWindow.Part(this, "wm-menu-doll-info__signature");
+			signature.AddToClassList(MenuWindow.TILE_CLASS);
+			VisualElement frame = MenuWindow.Part(signature, "wm-menu-doll-info__signature-frame");
+			signaturePicture = MenuWindow.Part(frame, "wm-menu-doll__picture");
+			signatureName = MenuWindow.Text(signature, "wm-menu-doll-info__signature-name");
 
-			nameLabel = new Label();
-			nameLabel.AddToClassList(USS_NAME);
-			Add(nameLabel);
+			MenuWindow.Text(this, "wm-menu-doll-info__caption").text = "장비";
+			Equipment = ScriptableObject.CreateInstance<DollEquipmentInventory>();
+			Equipment.name = "DollEquipmentInventory(runtime)";
+			EquipmentGrid = new MenuItemGrid(PICTURE_SCALE, PICTURE_MAX_SIZE);
+			EquipmentGrid.AddToClassList("wm-menu-doll-info__equipment");
+			Add(EquipmentGrid);
 
-			levelLabel = new Label();
-			levelLabel.AddToClassList(USS_LEVEL);
-			Add(levelLabel);
+			Add(Stats);
 
-			Add(BuildSignatureSection(out signatureSlot, out signatureIcon, out signatureName));
+			switchButton = new Button(onSwitch);
+			switchButton.AddToClassList(MenuWindow.TILE_CLASS);
+			switchButton.AddToClassList("wm-menu-action");
+			switchButton.AddToClassList("wm-menu-doll-info__switch");
+			switchButton.AddToClassList(WMWindow.NAV_CLASS);
+			MenuWindow.Text(switchButton, "wm-menu-doll-info__switch-label").text = "이 인형으로 전환";
+			Add(switchButton);
 
-			VisualElement equipmentSection = BuildSection("장비");
-			equipmentGrid = new ItemGrid();
-			equipmentSection.Add(equipmentGrid);
-			Add(equipmentSection);
-
-			selectButton = new Button(OnSelectClicked) { text = "이 인형으로 전환" };
-			selectButton.AddToClassList(USS_SELECT_BUTTON);
-			selectButton.AddToClassList(WMWindow.NAV_CLASS);
-			Add(selectButton);
-
-			// 스탯 창 입구 (전체 메뉴에서 옮김). 수치는 지금 조작하는 인형의 것이라 그 인형에서만 보임
-			statsButton = new Button(openStats) { text = "스탯 보기" };
-			statsButton.AddToClassList(USS_SELECT_BUTTON);
-			statsButton.AddToClassList(WMWindow.NAV_CLASS);
-			Add(statsButton);
-
-			equipmentInventory = ScriptableObject.CreateInstance<DollEquipmentInventory>();
-			equipmentInventory.name = "DollEquipmentInventory(runtime)";
-			equipmentGrid.Bind(equipmentInventory);
-
-			style.display = DisplayStyle.None;
+			Equipment.BindDoll(null);
+			EquipmentGrid.Bind(Equipment);
 		}
 
-		private VisualElement BuildSection(string label)
+		public void Dispose()
 		{
-			VisualElement section = new();
-			section.AddToClassList(USS_SECTION);
-
-			Label sectionLabel = new(label);
-			sectionLabel.AddToClassList(USS_SECTION_LABEL);
-			section.Add(sectionLabel);
-
-			return section;
+			EquipmentGrid.Unbind();
+			UnityEngine.Object.Destroy(Equipment);
 		}
 
-		private VisualElement BuildSignatureSection(out VisualElement slotElement, out VisualElement iconElement, out Label nameElement)
+		/// <summary>다른 인형으로. 장비 칸이 가리키는 목록도 바뀜</summary>
+		public void Bind(Doll doll)
 		{
-			VisualElement section = BuildSection("고유 장비");
-
-			VisualElement slot = new();
-			slot.AddToClassList(Slot.USS_CLASS);
-			slot.AddToClassList(USS_SIGNATURE_SLOT);
-
-			VisualElement icon = new();
-			icon.AddToClassList(Slot.ICON_CLASS);
-			icon.pickingMode = PickingMode.Ignore;
-			slot.Add(icon);
-
-			VisualElement row = new();
-			row.AddToClassList(USS_SIGNATURE_ROW);
-			row.Add(slot);
-
-			Label name = new();
-			name.AddToClassList(USS_SIGNATURE_NAME);
-			name.pickingMode = PickingMode.Ignore;
-			row.Add(name);
-
-			section.Add(row);
-
-			slotElement = slot;
-			iconElement = icon;
-			nameElement = name;
-			return section;
+			Equipment.BindDoll(doll);
+			nameLabel.text = doll.Name;
+			levelLabel.text = doll.Exp > 0 ? $"Lv.{doll.Level}  Exp.{doll.Exp:N0}" : $"Lv.{doll.Level}";
+			MenuItemGrid.SetPicture(signaturePicture, doll.SignatureEquipment.Sprite, PICTURE_SCALE, PICTURE_MAX_SIZE);
+			signatureName.text = doll.SignatureEquipment.Name;
+			Stats.ScrollToTop();
 		}
 
-		public void Bind(Doll newDoll)
-		{
-			doll = newDoll;
-
-			if (doll == null)
-			{
-				style.display = DisplayStyle.None;
-				equipmentInventory.BindDoll(null);
-				return;
-			}
-
-			style.display = DisplayStyle.Flex;
-			equipmentInventory.BindDoll(doll);
-			equipmentGrid.Bind(equipmentInventory);
-			Refresh();
-		}
-
-		public void Refresh()
-		{
-			if (doll == null)
-				return;
-
-			nameLabel.text = doll.Name ?? "?";
-			levelLabel.text = $"Lv.{doll.Level}  Exp.{doll.Exp}";
-
-			EquipmentData signature = doll.SignatureEquipment;
-			if (signature != null)
-			{
-				if (signature.Sprite != null)
-					signatureIcon.style.backgroundImage = new StyleBackground(signature.Sprite);
-				else
-					signatureIcon.style.backgroundImage = StyleKeyword.None;
-				signatureName.text = signature.Name;
-			}
-			else
-			{
-				signatureIcon.style.backgroundImage = StyleKeyword.None;
-				signatureName.text = "없음";
-			}
-
-			selectButton.style.display = doll.IsControllable ? DisplayStyle.Flex : DisplayStyle.None;
-			selectButton.SetEnabled(dataManager.CurDollID != doll.ID && DungeonManagerBridge.IsDungeon == false);
-			bool showStats = dataManager.CurDollID == doll.ID && KeybindRegistry.IsEnabledInThisBuild(InputEventType.Status);
-			statsButton.style.display = showStats ? DisplayStyle.Flex : DisplayStyle.None;
-		}
-
-		private void OnSelectClicked()
-		{
-			// 던전 중 전환은 스탯과 장비를 초기화
-			if (doll == null || doll.IsControllable == false || DungeonManagerBridge.IsDungeon)
-				return;
-
-			dataManager.SetCurDoll(doll.ID);
-			playerProvider.CurrentObject.SetDoll(doll.ID);
-			Refresh();
-		}
+		public void SetSwitchable(bool isSwitchable) => switchButton.SetEnabled(isSwitchable);
 	}
 }

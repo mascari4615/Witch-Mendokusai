@@ -1,20 +1,19 @@
 using System.Collections;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using VContainer;
 
 namespace WitchMendokusai
 {
-	public class UIWorkableDollCount : MonoBehaviour
+	// 지금 일할 수 있는 인형 수 / 전체 인형 수. 모양과 숨는 때는 CurrencyRowView
+	public class UIWorkableDollCount : CurrencyRowView
 	{
-		[SerializeField] private TextMeshProUGUI text;
 		private Coroutine coroutine;
 		private WorkManager workManager;
 
 		private DataManager dataManager;
 		private SOManager soManager;
+
+		protected override string KindClass => CurrencyRow.USS_DOLLS;
 
 		[Inject]
 		public void Construct(DataManager dataManager, SOManager soManager)
@@ -29,8 +28,9 @@ namespace WitchMendokusai
 			coroutine = StartCoroutine(UpdateUI());
 		}
 
-		private void OnDisable()
+		protected override void OnDisable()
 		{
+			base.OnDisable();
 			StopCoroutine(coroutine);
 		}
 
@@ -46,8 +46,7 @@ namespace WitchMendokusai
 
 				int workableDollCount = soManager.DollBuffer.Data.Count;
 				workableDollCount -= workManager.GetWorkCount(WorkListType.DollWork) + workManager.GetWorkCount(WorkListType.DummyWork);
-				// text.text = $"{workableDollCount}/{soManager.DollBuffer.Data.Count} 인형";
-				text.text = $"{workableDollCount}/{soManager.DollBuffer.Data.Count}";
+				Row.Value = $"{workableDollCount}/{soManager.DollBuffer.Data.Count}";
 			}
 		}
 	}

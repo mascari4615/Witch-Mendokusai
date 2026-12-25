@@ -3,13 +3,37 @@
 @import url("Blur/BlurPanel.uss");
 @import url("../Dungeon/Card/UI/Tooltip/CardTooltip.uss");
 @import url("ConfirmDialog/ConfirmDialog.uss");
-@import url("../Dungeon/DungeonEntrance/DungeonEntrance.uss");
 @import url("../Dungeon/Survival/RunEquipmentHud.uss");
 @import url("../Dungeon/Dungeon/UI/DungeonHudOverlays.uss");
+@import url("SoftShadowLabel.uss");
+@import url("Currency/CurrencyRow.uss");
+@import url("../Dungeon/Dungeon/UI/DungeonRunHud.uss");
+@import url("../Dungeon/Dungeon/UI/BossHp/BossHpHud.uss");
 @import url("../Dungeon/Card/SkillTree/SkillTree.uss");
 @import url("../Dungeon/Card/UI/DeckTreeFullscreen.uss");
 @import url("../Doll/Mastery/DollMasteryHud.uss");
 @import url("../Doll/Vitals/PlayerVitalsHud.uss");
+@import url("FullMenu/MenuWindow.uss");
+@import url("Keybind/KeybindHelp.uss");
+@import url("Keybind/KeyHintBar.uss");
+@import url("Popup/NoticeBand.uss");
+@import url("Tooltip/Tooltip.uss");
+@import url("ModeSelectionBar.uss");
+@import url("../Quest/UI/Toolkit/QuestMenu.uss");
+@import url("../Building/Storage/ChestStorage.uss");
+@import url("../Crafting/Crafting/Window/CraftMenu.uss");
+@import url("../Upgrade/UI/Window/UpgradeMenu.uss");
+@import url("../Dungeon/Dungeon/UI/Result/DungeonResult.uss");
+@import url("../Item/UI/Toolkit/ItemMenu.uss");
+@import url("../Doll/UI/Toolkit/DollMenu.uss");
+@import url("../Trade/Shop/Window/ShopMenu.uss");
+@import url("../Dungeon/DungeonEntrance/DungeonEntranceMenu.uss");
+@import url("../Homestead/UI/HomesteadMenu.uss");
+@import url("../TowerDefense/TowerDefenseHud.uss");
+@import url("../Minigame/MinigameHub.uss");
+@import url("../Save/Lobby/LobbyMenu.uss");
+@import url("../Chat/Talk/TalkMenu.uss");
+@import url("../Dungeon/Card/UI/Reward/Reward.uss");
 
 .wm-item-grid {
     flex-direction: row;
@@ -289,26 +313,32 @@
     overflow: hidden;
 }
 
-/* Inventory scroll/grid — 윈도우 size 따라 wrap + scroll (TASK-WM-018) */
-.wm-inventory-scroll {
-    flex-grow: 1;
-}
-
-.wm-inventory-grid {
-    width: 100%;
-}
-
 .wm-hotbar {
     position: absolute;
     bottom: 112px;
     left: 50%;
     translate: -50% 0;
     flex-direction: row;
-    background-color: rgba(20, 20, 24, 0.85);
-    border-color: rgba(255, 255, 255, 0.35);
-    border-width: 1px;
+    background-color: var(--wm-menu-tile);
+    border-width: 0;
+    border-top-width: 1px;
+    border-top-color: var(--wm-menu-edge);
     border-radius: 0;
     padding: 4px;
+}
+
+.wm-hotbar .wm-slot {
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--wm-menu-tile-inner);
+}
+
+.wm-hotbar .wm-slot:hover {
+    border-color: var(--wm-menu-ink-soft);
+}
+
+.wm-hotbar .wm-slot--selected,
+.wm-hotbar .wm-slot--selected:hover {
+    border-color: var(--wm-menu-gold);
 }
 
 /* 핫바 안의 그리드는 한 줄로 — 너비 제한 해제 */
@@ -392,173 +422,6 @@
     font-size: 14px;
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(0, 0, 0);
-}
-
-/* ===== Tooltip ===== */
-
-.wm-tooltip {
-    position: absolute;
-    background-color: rgba(14, 16, 23, 0.95);
-    border-color: rgba(212, 204, 184, 0.72);
-    border-width: 1px;
-    border-top-width: 2px;
-    border-top-color: rgba(238, 206, 118, 0.92);
-    border-radius: 0;
-    padding: 12px 14px;
-    min-width: 230px;
-    max-width: 310px;
-    opacity: 0;
-    transition-property: opacity;
-    transition-duration: 0.08s;
-    transition-timing-function: ease-out-cubic;
-    -unity-font-definition: var(--wm-font-bold);
-}
-
-.wm-tooltip--visible {
-    opacity: 1;
-}
-
-.wm-tooltip__header {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 4px;
-}
-
-.wm-tooltip__icon-box {
-    width: 44px;
-    height: 44px;
-    margin-right: 10px;
-    padding: 4px;
-    background-color: rgba(28, 31, 42, 0.95);
-    border-width: 1px;
-    border-color: rgba(232, 197, 104, 0.65);
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.wm-tooltip__icon {
-    width: 34px;
-    height: 34px;
-    -unity-background-scale-mode: scale-to-fit;
-    flex-shrink: 0;
-}
-
-.wm-tooltip__title-col {
-    flex-grow: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-}
-
-.wm-tooltip__name {
-    color: rgb(248, 228, 134);
-    font-size: 18px;
-    white-space: normal;
-    margin: 0;
-    padding: 0;
-}
-
-.wm-tooltip__badge {
-    margin-top: 3px;
-    padding: 1px 6px;
-    background-color: rgba(255, 255, 255, 0.09);
-    border-width: 1px;
-    border-color: rgba(232, 197, 104, 0.45);
-    color: rgb(228, 224, 210);
-    font-size: 11px;
-}
-
-.wm-tooltip__badge--new {
-    background-color: rgba(88, 206, 138, 0.22);
-    border-color: rgba(126, 240, 174, 0.8);
-    color: rgb(164, 252, 198);
-}
-
-.wm-tooltip__divider {
-    height: 1px;
-    margin-top: 8px;
-    margin-bottom: 8px;
-    background-color: rgba(255, 255, 255, 0.16);
-}
-
-.wm-tooltip__description {
-    color: rgb(232, 234, 240);
-    font-size: 13px;
-    white-space: normal;
-    margin: 0;
-    padding: 0;
-}
-
-.wm-tooltip__section-row {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-}
-
-.wm-tooltip__section-title {
-    color: rgb(174, 182, 198);
-    font-size: 12px;
-    margin: 0;
-    padding: 0;
-}
-
-.wm-tooltip__section-count {
-    color: rgb(248, 222, 126);
-    font-size: 13px;
-    margin: 0;
-    padding: 0;
-}
-
-.wm-tooltip__upgrade-grid {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.wm-tooltip__upgrade-item {
-    position: relative;
-    width: 34px;
-    height: 34px;
-    margin-right: 4px;
-    margin-bottom: 4px;
-    padding: 3px;
-    background-color: rgba(24, 26, 34, 0.9);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.18);
-    opacity: 0.48;
-    align-items: center;
-    justify-content: center;
-}
-
-.wm-tooltip__upgrade-item--owned {
-    opacity: 1;
-    border-color: rgba(232, 197, 104, 0.72);
-    background-color: rgba(44, 38, 26, 0.92);
-}
-
-.wm-tooltip__upgrade-icon {
-    width: 26px;
-    height: 26px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-tooltip__upgrade-count {
-    position: absolute;
-    right: 1px;
-    bottom: 0;
-    padding: 0 2px;
-    background-color: rgba(10, 12, 16, 0.85);
-    color: rgb(252, 232, 146);
-    font-size: 10px;
-    margin: 0;
-}
-
-.wm-tooltip__grade {
-    color: rgb(169, 168, 178);
-    font-size: 12px;
-    margin-top: 4px;
 }
 
 /* ===== Dev Window ===== */
@@ -812,8 +675,8 @@
 }
 
 /* ===== Setting View ===== */
-/* 시안 wm/design/setting-refs-20261123/draft/mock.html. 기준 무대 1920x1080.
-   위 가운데 아이콘 탭, 왼쪽 묶음 목록, 넓은 줄, 알약 값 칸, 노란 초점 테두리 */
+/* 기준 무대 1080. 제목, 닫기, 흐린 배경, 색은 FullMenu/MenuWindow.uss 와 같이 씀.
+   위 가운데 탭, 왼쪽 묶음 목록, 넓은 줄, 각진 값 칸, 밝은 초점 테두리. 노란색은 고른 묶음 하나 */
 
 .wm-setting-view {
     position: absolute;
@@ -821,13 +684,13 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgb(11, 11, 14);
     opacity: 0;
     transition-property: opacity;
     transition-duration: 0.15s;
     transition-timing-function: ease-out;
     display: none;
     -unity-font-definition: var(--wm-font-bold);
+    color: var(--wm-menu-ink);
 }
 
 .wm-setting-view--active {
@@ -838,26 +701,43 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: 1920px;
-    height: 1080px;
     transform-origin: 0 0;
 }
 
+/* 줄, 목록, 버튼, 상자의 바탕. 전체 화면 창의 wm-menu-tile 과 같은 판. 줄을 만드는 곳이 많아 클래스 대신 여기서 묶음 */
+.wm-setting-side-item,
+.wm-setting-row,
+.wm-setting-btn,
+.wm-setting-shaderpack-list,
+.wm-setting-shaderpack-detail,
+.wm-setting-confirm,
+.wm-setting-credit-group,
+.wm-setting-credit {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("FullMenu/Art/Icons/menu-tile.png");
+    -unity-slice-left: 4;
+    -unity-slice-top: 4;
+    -unity-slice-right: 24;
+    -unity-slice-bottom: 24;
+    -unity-slice-scale: 0.92px;
+    -unity-background-image-tint-color: var(--wm-menu-tile);
+    border-width: 0;
+    border-top-width: 1px;
+    border-top-color: var(--wm-menu-edge);
+    border-radius: 0;
+}
+
 .wm-setting-title {
-    position: absolute;
-    left: 36px;
-    top: 24px;
-    color: rgb(216, 216, 220);
-    font-size: 24px;
+    left: 80px;
 }
 
 /* 판은 틀 없이 본문 자리만 잡음. 왼쪽 목록과 본문이 나란히 */
 .wm-setting-panel {
     position: absolute;
-    left: 86px;
-    top: 150px;
-    right: 86px;
-    bottom: 130px;
+    left: 80px;
+    top: 200px;
+    right: 80px;
+    bottom: 82px;
     flex-direction: row;
 }
 
@@ -865,39 +745,42 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: 0;
-    height: 80px;
+    top: 56px;
+    height: 96px;
     flex-direction: row;
     justify-content: center;
     align-items: center;
 }
 
 .wm-setting-tab {
-    width: 82px;
-    height: 80px;
+    width: 132px;
+    height: 96px;
     margin: 0;
-    padding: 0;
+    padding: 0 0 10px 0;
     background-color: rgba(0, 0, 0, 0);
-    background-size: 40px 40px;
-    background-position: center center;
+    background-size: 44px 44px;
+    background-position-x: center;
+    background-position-y: top 10px;
     background-repeat: no-repeat;
-    -unity-background-image-tint-color: rgb(185, 185, 192);
+    -unity-background-image-tint-color: var(--wm-menu-ink-off);
     border-width: 0;
     border-radius: 0;
+    border-bottom-width: 4px;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    color: var(--wm-menu-ink-off);
+    font-size: 20px;
+    -unity-text-align: lower-center;
+    -unity-font-definition: var(--wm-font);
 }
 
-.wm-setting-tab:hover {
-    -unity-background-image-tint-color: rgb(255, 255, 255);
+.wm-setting-tab:hover,
+.wm-setting-tab--active {
+    -unity-background-image-tint-color: var(--wm-menu-ink);
+    color: var(--wm-menu-ink);
 }
 
 .wm-setting-tab--active {
-    width: 98px;
-    background-color: rgb(242, 226, 122);
-    -unity-background-image-tint-color: rgb(20, 20, 26);
-}
-
-.wm-setting-tab--active:hover {
-    -unity-background-image-tint-color: rgb(20, 20, 26);
+    border-bottom-color: var(--wm-menu-ink);
 }
 
 .wm-setting-tab--general { background-image: url("/Assets/_WitchMendokusai/Domain/Item/Assets/_Common/Sprite/game-icons.net/gears.png"); }
@@ -912,16 +795,15 @@
     width: 34px;
     height: 34px;
     margin: 0 16px;
-    border-width: 2px;
-    border-color: rgb(140, 140, 148);
-    border-radius: 4px;
-    color: rgb(200, 200, 206);
+    border-width: 1px;
+    border-color: var(--wm-menu-ink-off);
+    color: var(--wm-menu-ink-soft);
     font-size: 18px;
     -unity-text-align: middle-center;
 }
 
 .wm-setting-side {
-    width: 320px;
+    width: 360px;
     flex-shrink: 0;
     margin-right: 40px;
 }
@@ -931,25 +813,23 @@
 }
 
 .wm-setting-side-item {
-    height: 50px;
-    margin: 0 0 6px 0;
+    height: 60px;
+    margin: 0 0 8px 0;
     padding: 0 20px;
-    background-color: rgb(42, 42, 46);
-    color: rgb(228, 228, 232);
-    border-width: 0;
-    border-radius: 0;
+    color: var(--wm-menu-ink);
     font-size: 24px;
     -unity-text-align: middle-left;
 }
 
 .wm-setting-side-item:hover {
-    background-color: rgb(58, 58, 64);
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
 }
 
 .wm-setting-side-item--active,
 .wm-setting-side-item--active:hover {
-    background-color: rgb(242, 226, 122);
-    color: rgb(20, 20, 26);
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-top-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
 }
 
 .wm-setting-content-area {
@@ -988,6 +868,31 @@
 .wm-setting-view .unity-scroller__slider {
     margin: 0;
     flex-grow: 1;
+    top: 0;
+    bottom: 0;
+}
+
+/* 스크롤 막대만 (설정 값 막대 제외). 다른 창 (wm-window) 과 같은 굵기와 색 */
+.wm-setting-view .unity-scroller .unity-base-slider__tracker,
+.wm-setting-view .unity-scroller .unity-base-slider__dragger {
+    width: 8px;
+    left: 0;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+}
+
+.wm-setting-view .unity-scroller .unity-base-slider__tracker {
+    background-color: rgb(14, 14, 18);
+}
+
+.wm-setting-view .unity-scroller .unity-base-slider__dragger {
+    background-color: rgb(169, 168, 178);
+}
+
+.wm-setting-view .unity-scroller .unity-base-slider__drag-container {
+    flex-basis: 0;
+    min-height: 0;
 }
 
 /* 머리글이 하나인 묶음. 왼쪽 목록이 이 묶음 하나만 보임 */
@@ -996,16 +901,17 @@
     flex-direction: column;
 }
 
+/* 왼쪽 목록이 같은 이름을 이미 보임 */
+.wm-setting-page--listed > .wm-setting-header {
+    display: none;
+}
+
 .wm-setting-header {
     margin-top: 0;
-    margin-bottom: 14px;
-    padding: 0 0 10px 14px;
-    color: rgb(242, 226, 122);
-    font-size: 26px;
-    border-left-width: 6px;
-    border-left-color: rgb(242, 226, 122);
-    border-bottom-width: 1px;
-    border-bottom-color: rgb(58, 58, 64);
+    margin-bottom: 16px;
+    padding: 0;
+    color: var(--wm-menu-ink);
+    font-size: 28px;
 }
 
 .wm-setting-row {
@@ -1013,35 +919,34 @@
     align-items: center;
     flex-shrink: 0;
     height: 76px;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
     padding: 0 28px;
-    background-color: rgb(42, 42, 46);
 }
 
 .wm-setting-slider {
     flex-grow: 1;
     margin: 0;
     font-size: 28px;
-    color: rgb(240, 240, 242);
+    color: var(--wm-menu-ink);
 }
 
 .wm-setting-slider > Label {
     min-width: 360px;
     width: 360px;
-    color: rgb(240, 240, 242);
+    color: var(--wm-menu-ink);
     font-size: 28px;
 }
 
 .wm-setting-slider .unity-base-slider__tracker {
     height: 6px;
     margin-top: -3px;
-    background-color: rgb(20, 20, 24);
+    background-color: rgb(64, 64, 72);
     border-width: 0;
     border-radius: 0;
 }
 
 .wm-setting-slider .unity-base-slider__fill {
-    background-color: rgb(242, 226, 122);
+    background-color: var(--wm-menu-ink);
     border-radius: 0;
 }
 
@@ -1050,25 +955,21 @@
     height: 24px;
     margin-top: -12px;
     rotate: 45deg;
-    background-color: rgb(240, 240, 242);
+    background-color: var(--wm-menu-ink);
     border-width: 3px;
-    border-color: rgb(20, 20, 26);
+    border-color: var(--wm-menu-ink-dark);
     border-radius: 0;
 }
 
-.wm-setting-slider:focus .unity-base-slider__dragger {
-    background-color: rgb(242, 226, 122);
-}
-
-/* 칸 단위로 고르는 줄은 막대 없이 알약 값 칸만. 누르면 다음 칸, 키보드 좌우는 한 칸씩 */
+/* 칸 단위로 고르는 줄은 막대 없이 값 칸만. 누르면 다음 칸, 키보드 좌우는 한 칸씩 */
 .wm-setting-slider--step .unity-base-slider__drag-container {
     display: none;
 }
 
 .wm-setting-value {
     width: 130px;
-    color: rgb(242, 226, 122);
-    font-size: 36px;
+    color: var(--wm-menu-ink);
+    font-size: 28px;
     -unity-text-align: middle-right;
 }
 
@@ -1077,34 +978,33 @@
     height: 56px;
     margin: 0;
     padding: 0 24px;
-    background-color: rgb(240, 240, 242);
-    color: rgb(20, 20, 26);
-    border-radius: 28px;
+    background-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink);
     font-size: 24px;
     -unity-text-align: middle-center;
 }
 
 .wm-setting-pill:hover {
-    background-color: rgb(255, 255, 255);
+    background-color: rgb(64, 64, 72);
 }
 
 /* 다른 설정 때문에 쓸 수 없는 줄 (수직 동기가 켜진 동안의 FPS 제한). 막대 흐림은 Unity 의 :disabled 몫 */
 .wm-setting-row--disabled .wm-setting-pill {
-    background-color: rgb(71, 71, 77);
-    color: rgb(160, 160, 168);
+    background-color: rgb(28, 28, 33);
+    color: rgb(139, 143, 155);
 }
 
 .wm-setting-toggle {
     flex-grow: 1;
     margin: 0;
-    color: rgb(240, 240, 242);
+    color: var(--wm-menu-ink);
     font-size: 28px;
 }
 
 .wm-setting-toggle > Label {
     flex-grow: 1;
     min-width: 360px;
-    color: rgb(240, 240, 242);
+    color: var(--wm-menu-ink);
     font-size: 28px;
 }
 
@@ -1112,21 +1012,20 @@
     display: none;
 }
 
-/* 켬과 끔은 알약 하나. 켬은 밝은 칠, 끔은 어두운 칠 */
+/* 켬과 끔은 칸 하나. 켬은 밝은 칠, 끔은 어두운 칠 */
 .wm-setting-toggle-state {
     width: 400px;
     height: 56px;
     margin: 0;
-    background-color: rgb(71, 71, 77);
-    color: rgb(194, 194, 200);
-    border-radius: 28px;
+    background-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink-soft);
     font-size: 24px;
     -unity-text-align: middle-center;
 }
 
 .wm-setting-toggle-state--on {
-    background-color: rgb(240, 240, 242);
-    color: rgb(20, 20, 26);
+    background-color: var(--wm-menu-ink);
+    color: var(--wm-menu-ink-dark);
 }
 
 .wm-setting-buttons {
@@ -1139,75 +1038,50 @@
     height: 64px;
     padding: 0 40px;
     margin: 0 14px 0 0;
-    background-color: rgba(0, 0, 0, 0);
-    color: rgb(255, 255, 255);
-    border-color: rgb(216, 216, 220);
-    border-width: 2px;
-    border-radius: 32px;
+    color: var(--wm-menu-ink);
     font-size: 24px;
 }
 
 .wm-setting-btn:hover {
-    background-color: rgb(44, 42, 50);
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
 }
 
 .wm-setting-btn--danger {
-    color: rgb(226, 88, 76);
-    border-color: rgb(226, 88, 76);
+    color: var(--wm-menu-short);
 }
 
 .wm-setting-btn--danger:hover {
-    background-color: rgb(60, 28, 26);
+    -unity-background-image-tint-color: rgb(60, 28, 26);
 }
 
 /* 지금 쓸 수 없는 버튼 (월드에서의 세이브 초기화). 위험 색이 남으면 꺼진 줄 모름. 흐림은 Unity 의 :disabled 몫 */
 .wm-setting-btn:disabled {
-    background-color: rgba(0, 0, 0, 0);
-    color: rgb(160, 160, 168);
-    border-color: rgb(71, 71, 77);
-}
-
-.wm-setting-close {
-    position: absolute;
-    right: 36px;
-    top: 11px;
-    width: 224px;
-    height: 58px;
-    margin: 0;
-    padding: 0;
-    background-color: rgb(240, 240, 242);
-    color: rgb(20, 20, 26);
-    border-width: 0;
-    border-radius: 29px;
-    font-size: 24px;
-    -unity-text-align: middle-center;
-}
-
-.wm-setting-close:hover {
-    background-color: rgb(255, 255, 255);
+    color: rgb(139, 143, 155);
 }
 
 .wm-setting-footer {
     position: absolute;
-    right: 86px;
-    bottom: 40px;
-    color: rgb(200, 200, 206);
-    font-size: 22px;
+    right: 80px;
+    bottom: 32px;
+    color: var(--wm-menu-ink-soft);
+    font-size: 20px;
+    -unity-font-definition: var(--wm-font);
 }
 
 .wm-setting-note {
     flex-shrink: 0;
     margin: 0 0 7px 28px;
-    color: rgb(170, 170, 178);
+    color: var(--wm-menu-ink-soft);
     font-size: 20px;
     white-space: normal;
+    -unity-font-definition: var(--wm-font);
 }
 
-/* 키보드 초점 틀. 줄 전체를 노란 테두리로 */
+/* 키보드 초점 틀. 줄 전체를 밝은 테두리로 */
 .wm-setting-frame {
     position: absolute;
     border-width: 3px;
-    border-color: rgb(242, 226, 122);
+    border-color: var(--wm-menu-ink);
     transition-property: left, top, width, height;
     transition-duration: 0.11s;
     transition-timing-function: ease-out;
@@ -1227,15 +1101,12 @@
     flex-shrink: 0;
     height: 72px;
     margin-bottom: 14px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.25);
 }
 
 .wm-setting-shaderpack-header .wm-setting-header {
     flex-grow: 1;
     margin: 0;
     padding: 0;
-    border-bottom-width: 0;
 }
 
 .wm-setting-shaderpack-header .wm-setting-btn {
@@ -1254,11 +1125,10 @@
     flex-shrink: 0;
     margin-right: 20px;
     padding: 12px;
-    background-color: rgb(22, 21, 26);
 }
 
 .wm-setting-shaderpack-empty {
-    color: rgb(200, 200, 206);
+    color: var(--wm-menu-ink-soft);
     font-size: 20px;
     white-space: normal;
 }
@@ -1267,46 +1137,44 @@
     height: 70px;
     margin: 0 0 8px 0;
     padding: 0 22px;
-    background-color: rgb(29, 85, 83);
-    color: rgb(255, 255, 255);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.3);
+    background-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink);
+    border-width: 0;
     border-radius: 0;
     font-size: 28px;
     -unity-text-align: middle-left;
 }
 
 .wm-setting-shaderpack-item--active {
-    background-color: rgb(87, 184, 180);
-    color: rgb(20, 20, 25);
+    background-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
 }
 
 .wm-setting-shaderpack-detail {
     flex-grow: 1;
     padding: 32px;
-    background-color: rgb(22, 21, 26);
 }
 
 .wm-setting-shaderpack-hint {
-    color: rgb(200, 200, 206);
+    color: var(--wm-menu-ink-soft);
     font-size: 24px;
 }
 
 .wm-setting-shaderpack-detail-name {
-    color: rgb(255, 255, 255);
-    font-size: 48px;
+    color: var(--wm-menu-ink);
+    font-size: 50px;
     margin-bottom: 18px;
 }
 
 .wm-setting-shaderpack-detail-author,
 .wm-setting-shaderpack-detail-version {
-    color: rgb(180, 180, 186);
+    color: var(--wm-menu-ink-soft);
     font-size: 24px;
     margin-bottom: 14px;
 }
 
 .wm-setting-shaderpack-detail-desc {
-    color: rgb(226, 226, 230);
+    color: var(--wm-menu-ink);
     font-size: 26px;
     white-space: normal;
 }
@@ -1325,39 +1193,47 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(0, 0, 0, 0.62);
+    background-color: rgba(4, 4, 7, 0.86);
 }
 
 .wm-setting-confirm {
     width: 720px;
-    height: 252px;
-    padding: 44px 46px 36px 46px;
-    background-color: rgb(20, 20, 24);
-    border-width: 3px;
-    border-color: rgb(226, 88, 76);
+    padding: 51px 55px 48px 55px;
+    min-height: 338px;
+    -unity-background-image-tint-color: rgb(23, 23, 30);
 }
 
 .wm-setting-confirm__title {
-    color: rgb(255, 255, 255);
-    font-size: 28px;
+    color: var(--wm-menu-ink);
+    font-size: 36px;
     margin-bottom: 14px;
+    white-space: normal;
 }
 
 .wm-setting-confirm__desc {
-    color: rgb(200, 200, 206);
-    font-size: 20px;
+    color: var(--wm-menu-ink-soft);
+    font-size: 24px;
+    white-space: normal;
+    -unity-font-definition: var(--wm-font);
 }
 
 .wm-setting-confirm__buttons {
     flex-direction: row;
     justify-content: flex-end;
     margin-top: auto;
+    padding-top: 38px;
 }
 
 .wm-setting-confirm__buttons .wm-setting-btn {
-    height: 58px;
+    height: 80px;
     padding: 0 24px;
     font-size: 24px;
+    min-width: 240px;
+    -unity-background-image-tint-color: rgb(44, 44, 50);
+}
+
+.wm-setting-confirm__buttons .wm-setting-btn:hover {
+    -unity-background-image-tint-color: rgb(64, 64, 72);
 }
 
 /* WMWindow Content 내 Label 기본 텍스트 색 — 어두운 창 배경 위 가독성 */
@@ -1366,111 +1242,7 @@
     font-size: 12px;
 }
 
-/* === Keybind Help === */
-.wm-keybind-help {
-    flex-grow: 1;
-}
-
-.wm-keybind-help__category {
-    margin-bottom: 8px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(80, 80, 95, 0.6);
-    padding-bottom: 4px;
-}
-
-.wm-keybind-help__category-label {
-    color: rgba(180, 200, 230, 1);
-    font-size: 13px;
-    -unity-font-style: bold;
-    margin-bottom: 2px;
-}
-
-.wm-keybind-help__row {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 2px 4px;
-}
-
-.wm-keybind-help__display-name {
-    flex-grow: 1;
-}
-
-.wm-keybind-help__key {
-    color: rgba(255, 220, 130, 1);
-    -unity-font-style: bold;
-    min-width: 80px;
-    -unity-text-align: middle-right;
-}
-
-/* === Quest Window === */
-.wm-quest-grid {
-    flex-grow: 1;
-    flex-direction: column;
-}
-
-.wm-quest-grid__list {
-    flex-grow: 1;
-}
-
-.wm-quest-entry {
-    padding: 4px 6px;
-    margin-bottom: 2px;
-    border-left-width: 2px;
-    border-left-color: rgba(80, 80, 95, 0.6);
-}
-
-.wm-quest-entry:hover {
-    background-color: rgba(60, 60, 80, 0.4);
-}
-
-.wm-quest-entry--selected {
-    background-color: rgba(70, 100, 140, 0.5);
-    border-left-color: rgba(180, 200, 230, 1);
-}
-
-.wm-quest-entry__name {
-    -unity-font-style: bold;
-}
-
-.wm-quest-entry__type {
-    color: rgba(160, 180, 200, 1);
-    font-size: 10px;
-    margin-right: 8px;
-}
-
-.wm-quest-entry__state {
-    color: rgba(255, 220, 130, 1);
-    font-size: 10px;
-}
-
-.wm-quest-entry__progress {
-    height: 3px;
-    background-color: rgba(40, 40, 50, 1);
-    margin-top: 2px;
-}
-
-.wm-quest-entry__progress-fill {
-    height: 100%;
-    background-color: rgba(120, 200, 140, 1);
-}
-
-.wm-quest-filter-bar {
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 4px;
-}
-
-.wm-quest-filter-bar__button {
-    margin: 2px;
-    padding: 2px 6px;
-    font-size: 11px;
-}
-
-.wm-quest-filter-bar__button--active {
-    background-color: rgba(70, 100, 140, 0.8);
-    color: rgba(255, 255, 255, 1);
-}
-
+/* 퀘스트 상세 (마도서 팝업). 퀘스트 창은 FullMenu/MenuWindow.uss */
 .wm-quest-detail {
     padding: 8px;
 }
@@ -1491,232 +1263,14 @@
     margin-bottom: 6px;
 }
 
-/* === Doll Window === */
-.wm-doll-list {
-    flex-grow: 1;
-    flex-direction: column;
-    padding: 0;
-    background-color: rgb(22, 21, 26);
-}
-
-.wm-doll-list__scroll {
-    flex-grow: 1;
-}
-
-.wm-doll-entry {
-    flex-direction: row;
-    align-items: center;
-    height: 60px;
-    padding: 4px 8px;
-    margin: 2px;
-    border-width: 2px;
-    border-color: rgba(0, 0, 0, 0);
-}
-
-.wm-doll-entry:hover {
-    background-color: rgb(46, 44, 52);
-}
-
-.wm-doll-entry--selected {
-    background-color: rgb(87, 184, 180);
-    color: rgb(13, 13, 17);
-}
-
-.wm-doll-entry--selected .wm-doll-entry__name {
-    color: rgb(13, 13, 17);
-}
-
-.wm-doll-entry--selected .wm-doll-entry__level {
-    color: rgb(13, 40, 40);
-}
-
-.wm-doll-entry__icon {
-    width: 44px;
-    height: 44px;
-    margin-right: 8px;
-    background-color: rgb(14, 14, 18);
-    -unity-background-scale-mode: scale-to-fit;
-}
-
-.wm-doll-entry__name {
-    font-size: 17px;
-}
-
-.wm-doll-entry__level {
-    color: rgb(169, 168, 178);
-    font-size: 13px;
-}
-
-.wm-doll-detail {
-    padding: 4px 4px 4px 14px;
-    flex-grow: 1;
-}
-
-.wm-doll-detail__name {
-    font-size: 26px;
-    color: rgb(255, 255, 255);
-}
-
-.wm-doll-detail__level {
-    color: rgb(242, 226, 122);
-    font-size: 16px;
-    margin-bottom: 6px;
-}
-
-.wm-doll-detail__section {
-    margin-top: 10px;
-}
-
-.wm-doll-detail__section-label {
-    color: rgb(226, 226, 230);
-    font-size: 15px;
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(255, 255, 255, 0.25);
-}
-
-.wm-doll-detail__signature {
-    width: 48px;
-    height: 48px;
-}
-
-.wm-doll-detail__signature-row {
-    flex-direction: row;
-    align-items: center;
-}
-
-.wm-doll-detail__signature-name {
-    margin-left: 10px;
-    font-size: 17px;
-}
-
-.wm-setting-key-guide {
-    margin-bottom: 8px;
-}
-
-.wm-doll-detail__select {
-    height: 42px;
-    margin: 12px 0 0 0;
-    background-color: rgb(20, 20, 24);
-    color: rgb(255, 255, 255);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.6);
-    border-radius: 0;
-    font-size: 17px;
-}
-
-.wm-doll-detail__select:hover {
-    background-color: rgb(44, 42, 50);
-}
-
-.wm-doll-detail__select:disabled {
-    opacity: 0.45;
-}
-
-/* === Status Window === */
-.wm-stat-row {
-    flex-direction: row;
-    align-items: center;
-    padding: 3px 6px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(60, 60, 75, 0.4);
-}
-
-.wm-stat-row__icon {
-    width: 20px;
-    height: 20px;
-    margin-right: 8px;
-    background-color: rgba(15, 15, 18, 0.6);
-    -unity-background-scale-mode: scale-to-fit;
+.wm-setting-key-buttons {
     flex-shrink: 0;
-}
-
-.wm-stat-row__name {
-    flex-grow: 1;
-}
-
-.wm-stat-row__value {
-    color: rgba(255, 220, 130, 1);
-    -unity-font-style: bold;
-    -unity-text-align: middle-right;
-    min-width: 60px;
-}
-
-/* === Popup Card === */
-.wm-popup-card {
-    position: absolute;
-    top: 60px;
-    left: 50%;
-    translate: -50% -10px;
     flex-direction: row;
-    align-items: center;
-    padding: 10px 16px;
-    background-color: rgba(20, 20, 28, 0.92);
-    border-color: rgba(255, 220, 130, 1);
-    border-width: 1px;
-    border-radius: 6px;
-    opacity: 0;
-    scale: 0.85 0.85;
-    transition-property: opacity, scale, translate;
-    transition-duration: 0.22s;
-    transition-timing-function: ease-out-cubic;
+    justify-content: flex-end;
 }
 
-.wm-popup-card--active {
-    opacity: 1;
-    scale: 1 1;
-    translate: -50% 0;
-}
-
-.wm-popup-card__icon {
-    width: 40px;
-    height: 40px;
-    margin-right: 12px;
-    background-color: rgba(15, 15, 18, 0.6);
-    -unity-background-scale-mode: scale-to-fit;
-    flex-shrink: 0;
-}
-
-.wm-popup-card__name {
-    color: rgba(255, 235, 180, 1);
-    font-size: 14px;
-    -unity-font-style: bold;
-}
-
-.wm-popup-card__desc {
-    color: rgba(180, 180, 190, 1);
-    font-size: 11px;
-    margin-top: 2px;
-    white-space: normal;
-}
-
-/* Stage 변형: 상단 띠. 플레이어를 가리지 않음 */
-.wm-popup-card--stage {
-    top: 74px;
-    padding: 8px 40px;
-    border-width: 2px;
-    border-color: rgb(227, 227, 230);
-    border-radius: 0;
-    background-color: rgba(23, 22, 26, 0.92);
-    flex-direction: column;
-    align-items: center;
-    -unity-font-definition: var(--wm-font-bold);
-}
-
-.wm-popup-card--stage .wm-popup-card__icon {
-    display: none;
-}
-
-.wm-popup-card--stage .wm-popup-card__name {
-    font-size: 24px;
-    color: rgb(241, 241, 243);
-    -unity-text-align: middle-center;
-}
-
-.wm-popup-card--stage .wm-popup-card__desc {
-    font-size: 13px;
-    -unity-text-align: middle-center;
+.wm-setting-key-buttons > .wm-setting-btn {
+    margin: 0 0 0 14px;
 }
 
 /* === Speech Bubble === */
@@ -1831,8 +1385,9 @@
 .wm-setting-credit-hint {
     flex-shrink: 0;
     margin-bottom: 12px;
-    color: rgb(170, 170, 178);
+    color: var(--wm-menu-ink-soft);
     font-size: 20px;
+    -unity-font-definition: var(--wm-font);
 }
 
 .wm-setting-credit-scroll {
@@ -1849,33 +1404,22 @@
     height: 62px;
     margin: 0 0 6px 0;
     padding: 0 22px;
-    background-color: rgb(46, 44, 52);
-    border-width: 0;
-    border-left-width: 6px;
-    border-left-color: rgba(0, 0, 0, 0);
-    border-radius: 0;
 }
 
 .wm-setting-credit-group--open {
-    background-color: rgb(62, 60, 70);
-    border-left-color: rgb(232, 232, 236);
+    -unity-background-image-tint-color: rgb(64, 64, 72);
 }
 
 .wm-setting-credit-group__title {
     flex-grow: 1;
-    color: rgb(226, 226, 230);
+    color: var(--wm-menu-ink);
     font-size: 26px;
     -unity-text-align: middle-left;
 }
 
 .wm-setting-credit-group__count {
-    color: rgb(170, 170, 178);
+    color: var(--wm-menu-ink-soft);
     font-size: 22px;
-}
-
-.wm-setting-credit-group--open .wm-setting-credit-group__title,
-.wm-setting-credit-group--open .wm-setting-credit-group__count {
-    color: rgb(255, 255, 255);
 }
 
 .wm-setting-credit-body {
@@ -1890,18 +1434,15 @@
     min-height: 58px;
     margin: 0 0 4px 0;
     padding: 8px 22px;
-    background-color: rgb(22, 21, 26);
-    border-width: 0;
-    border-radius: 0;
 }
 
 .wm-setting-credit--open {
-    background-color: rgb(40, 38, 46);
+    -unity-background-image-tint-color: var(--wm-menu-tile-hover);
 }
 
 .wm-setting-credit__name {
     width: 34%;
-    color: rgb(240, 240, 242);
+    color: var(--wm-menu-ink);
     font-size: 24px;
     -unity-text-align: middle-left;
     white-space: normal;
@@ -1911,7 +1452,7 @@
     flex-grow: 1;
     flex-shrink: 1;
     flex-basis: 0;
-    color: rgb(190, 190, 196);
+    color: var(--wm-menu-ink-soft);
     font-size: 20px;
     -unity-text-align: middle-left;
     white-space: normal;
@@ -1919,7 +1460,7 @@
 
 .wm-setting-credit__license {
     width: 30%;
-    color: rgb(170, 170, 178);
+    color: var(--wm-menu-ink-soft);
     font-size: 20px;
     -unity-text-align: middle-right;
     white-space: normal;
@@ -1929,7 +1470,7 @@
     flex-shrink: 0;
     margin: 0 0 10px 0;
     padding: 14px 22px;
-    background-color: rgb(14, 14, 18);
+    background-color: var(--wm-menu-tile-inner);
 }
 
 .wm-setting-credit-detail__line {
@@ -1940,7 +1481,7 @@
 .wm-setting-credit-detail__title {
     width: 170px;
     flex-shrink: 0;
-    color: rgb(150, 150, 158);
+    color: var(--wm-menu-ink-off);
     font-size: 20px;
     -unity-text-align: upper-left;
 }
@@ -1949,7 +1490,7 @@
     flex-grow: 1;
     flex-shrink: 1;
     flex-basis: 0;
-    color: rgb(220, 220, 226);
+    color: var(--wm-menu-ink);
     font-size: 20px;
     white-space: normal;
     -unity-text-align: upper-left;
@@ -1957,7 +1498,7 @@
 
 .wm-setting-license__text {
     margin-top: 10px;
-    color: rgb(200, 200, 206);
+    color: var(--wm-menu-ink-soft);
     font-size: 18px;
     white-space: normal;
     -unity-text-align: upper-left;
@@ -2004,7 +1545,7 @@
 
 .wm-setting-key-label {
     flex-grow: 1;
-    color: rgb(240, 240, 242);
+    color: var(--wm-menu-ink);
     font-size: 28px;
 }
 
@@ -2013,36 +1554,36 @@
     height: 56px;
     margin: 0 0 0 14px;
     padding: 0 20px;
-    background-color: rgb(240, 240, 242);
-    color: rgb(20, 20, 26);
+    background-color: rgb(44, 44, 50);
+    color: var(--wm-menu-ink);
     border-width: 0;
-    border-radius: 28px;
+    border-radius: 0;
     font-size: 24px;
 }
 
 .wm-setting-key:hover {
-    background-color: rgb(255, 255, 255);
+    background-color: rgb(64, 64, 72);
 }
 
 .wm-setting-key--waiting {
-    background-color: rgb(242, 226, 122);
-    color: rgb(20, 20, 26);
+    background-color: var(--wm-menu-ink);
+    color: var(--wm-menu-ink-dark);
 }
 
 .wm-setting-key-reset {
     width: 140px;
     height: 56px;
     margin: 0 0 0 14px;
-    background-color: rgb(71, 71, 77);
-    color: rgb(240, 240, 242);
+    background-color: rgb(28, 28, 33);
+    color: var(--wm-menu-ink-soft);
     border-width: 0;
-    border-radius: 28px;
+    border-radius: 0;
     font-size: 22px;
 }
 
 .wm-setting-key-fixed {
     margin-left: 14px;
-    color: rgb(170, 170, 178);
+    color: var(--wm-menu-ink-soft);
     font-size: 24px;
 }
 
@@ -2050,6 +1591,6 @@
     flex-shrink: 0;
     min-height: 32px;
     margin-top: 8px;
-    color: rgb(226, 88, 76);
+    color: var(--wm-menu-short);
     font-size: 22px;
 }

@@ -1,0 +1,215 @@
+/* 전체 화면 창의 물건 칸 (MenuItemGrid.cs) 과 인벤토리 화면 (InventoryView.cs). 치수는 1920x1080 기준.
+   칸의 색과 모양은 ChestStorage.uss 의 wm-menu-chest__grid, 틀은 MenuWindow.uss */
+
+/* ===== 물건 칸 ===== */
+
+.wm-menu .wm-menu-items {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: 100%;
+}
+
+/* 고른 칸은 포커스가 단추로 떠나도 금색 */
+.wm-menu-items .wm-slot--selected {
+    -unity-background-image-tint-color: var(--wm-menu-gold);
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-gold);
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-menu-items .wm-slot--empty.wm-slot--selected {
+    -unity-background-image-tint-color: rgba(58, 58, 70, 0.72);
+    border-width: 3px;
+    border-color: var(--wm-menu-ink);
+}
+
+.wm-menu-chest--held .wm-menu-items .wm-slot--selected {
+    -unity-background-image-tint-color: var(--wm-menu-tile);
+    border-width: 0;
+    border-top-width: 1px;
+    border-color: var(--wm-menu-edge);
+    color: var(--wm-menu-ink);
+}
+
+
+/* ===== 인벤토리 ===== */
+
+.wm-menu-bag__title {
+    left: 80px;
+}
+
+.wm-menu-bag__tabs {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+}
+
+.wm-menu-bag__icon--all {
+    background-image: url("../../../UI/FullMenu/Art/Icons/squares-four.png");
+}
+
+.wm-menu-bag__icon--loot {
+    background-image: url("../../../UI/FullMenu/Art/Icons/cube.png");
+}
+
+.wm-menu-bag__icon--potion {
+    background-image: url("../../../UI/FullMenu/Art/Icons/flask.png");
+}
+
+.wm-menu-bag__icon--equipment {
+    background-image: url("../../../UI/FullMenu/Art/Icons/sword.png");
+}
+
+.wm-menu-bag__icon--aspects {
+    background-image: url("../../../UI/FullMenu/Art/Icons/hexagon.png");
+}
+
+.wm-menu .wm-menu-bag__count {
+    position: absolute;
+    left: 200px;
+    top: 158px;
+    height: 28px;
+    font-size: 22px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu-bag__wallet {
+    position: absolute;
+    /* 다른 화면의 냥과 같은 자리 (오른쪽 판의 왼쪽 끝) */
+    right: 80px;
+    top: 78px;
+    width: 620px;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-menu .wm-menu-bag__wallet-value {
+    font-size: 32px;
+}
+
+/* 칸 150, 사이 12, 한 줄에 여섯, 다섯 줄. 마지막 줄의 아래 여백까지라 30칸이면 막대가 없음 */
+.wm-menu-bag__list {
+    position: absolute;
+    left: 200px;
+    top: 200px;
+    width: 1000px;
+    height: 811px;
+}
+
+.wm-menu .wm-menu-bag__grid {
+    width: 980px;
+}
+
+.wm-menu-bag__grid .wm-slot {
+    width: 150px;
+    height: 150px;
+    margin: 0 12px 12px 0;
+}
+
+.wm-menu .wm-menu-bag__grid .wm-slot__amount {
+    right: 18px;
+    bottom: 6px;
+}
+
+/* 핫바 칸을 쓰는 빌드에서만 */
+.wm-menu-bag__hotbar {
+    position: absolute;
+    left: 200px;
+    top: 1012px;
+    height: 60px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-menu .wm-menu-bag__hotbar-label {
+    margin-right: 16px;
+    font-size: 20px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-menu-bag__hotbar .wm-menu-items {
+    width: 600px;
+}
+
+.wm-menu-bag__hotbar .wm-slot {
+    width: 56px;
+    height: 56px;
+    margin: 0 8px 0 0;
+    -unity-slice-scale: 0.3px;
+}
+
+.wm-menu .wm-menu-bag__hotbar .wm-slot__amount {
+    right: 5px;
+    bottom: 0;
+    font-size: 18px;
+}
+
+/* ===== 인벤토리 상세 ===== */
+
+.wm-menu-bag-detail {
+    left: 1220px;
+    padding: 48px;
+}
+
+.wm-menu-bag-detail__frame {
+    flex-shrink: 0;
+    height: 300px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-menu-bag-detail__diamond {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 212px;
+    height: 212px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* 크기는 MenuWindow.SetPicture */
+.wm-menu-bag-detail__picture {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.wm-menu .wm-menu-bag-detail__name {
+    margin-top: 44px;
+    font-size: 46px;
+    white-space: normal;
+}
+
+.wm-menu .wm-menu-bag-detail__desc {
+    margin-top: 16px;
+    font-size: 24px;
+    white-space: pre-wrap;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu-bag-detail__foot {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 44px;
+    min-height: 40px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.wm-menu .wm-menu-bag-detail__fact {
+    font-size: 24px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}

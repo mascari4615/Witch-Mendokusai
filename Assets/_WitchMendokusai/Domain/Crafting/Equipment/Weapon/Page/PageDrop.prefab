@@ -315,3 +315,7 @@ MonoBehaviour:
   explosionPrefab: {fileID: 5516240549996909404, guid: e056579f555925b4c809d01ce4cc1e8d, type: 3}
   fuseSeconds: 0
   explodeOnContact: 0
+  playSplashSfx: 1
+  debrisPushRadius: 2
+  igniteGoop: 0
+  shockGoop: 0

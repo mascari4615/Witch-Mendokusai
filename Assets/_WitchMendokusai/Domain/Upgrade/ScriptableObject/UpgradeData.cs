@@ -60,6 +60,10 @@ namespace WitchMendokusai
 		[field: SerializeField] public UpgradeCategory Category { get; private set; } = UpgradeCategory.Attack;
 		[field: SerializeField] public int DisplayOrder { get; private set; } = 0;
 		[field: SerializeField] public bool EffectPending { get; private set; } = false;
+		// 화면에 적을 값 = 수치 x DisplayScale + DisplayUnit (무적 시간 100 은 0.1초)
+		[field: SerializeField] public float DisplayScale { get; private set; } = 1f;
+		[field: SerializeField] public string DisplayUnit { get; private set; } = "%";
+		[field: SerializeField] public bool IsReduction { get; private set; } = false;
 
 		[field: NonSerialized] public int CurLevel { get; set; }
 
@@ -68,17 +72,29 @@ namespace WitchMendokusai
 
 		public static int BonusOf(UpgradeType type) => Get<UpgradeData>((int)type).TotalValue;
 
-		public int TotalValue
+		public int TotalValue => TotalValueAt(CurLevel);
+
+		private int TotalValueAt(int level)
 		{
-			get
+			int total = 0;
+			for (int i = 0; i < level; i++)
 			{
-				int total = 0;
-				for (int i = 0; i < CurLevel; i++)
-				{
-					total += (int)ValuePerLevel[i];
-				}
-				return total;
+				total += (int)ValuePerLevel[i];
 			}
+			return total;
+		}
+
+		public bool IsMaxLevel => CurLevel >= MaxLevel;
+
+		/// <summary>지금 레벨까지 쓴 냥. 초기화하면 돌려받는 값</summary>
+		public int SpentNyang => PricePerLevel.Take(CurLevel).Sum();
+
+		/// <summary>그 레벨의 효과를 화면에 적는 글 (+12%, -3%, +0.1초). 0 은 부호 없음</summary>
+		public string ValueTextAt(int level)
+		{
+			int total = TotalValueAt(level);
+			string sign = total == 0 ? string.Empty : IsReduction ? "-" : "+";
+			return $"{sign}{total * DisplayScale:0.#}{DisplayUnit}";
 		}
 
 		// TASK-WM-107 Slice 3-3 — static Effect.ApplyEffect 우회 폐기. UpgradeData 는 순수 데이터,
@@ -142,7 +158,7 @@ namespace WitchMendokusai
 				return false;
 			}
 
-			refundedNyang = PricePerLevel.Take(CurLevel).Sum();
+			refundedNyang = SpentNyang;
 			gameStat[GameStatType.NYANG] += refundedNyang;
 			CurLevel = 0;
 			return true;

@@ -174,17 +174,16 @@ namespace WitchMendokusai.Tests
 			{
 				if (placeable.Kind == PlaceableKind.Building)
 					continue;
-				List<(string Name, int Have, int Need)> parts = new();
+				List<string> lines = new();
 				foreach (KeyValuePair<string, int> pair in placeable.Cost.Goods)
-					parts.Add((catalog.Get<GoodsDef>(pair.Key).Name, WIDE_HAVE, pair.Value));
-				string[] lines = BuildSlotText.Cost(parts).Split('\n');
+					lines.Add(BuildSlotText.Cost(catalog.Get<GoodsDef>(pair.Key).Name, pair.Value));
 				float used = icon + Lines(placeable.Name, nameSize, innerWidth) * nameSize * LINE_SPACING_FACTOR;
 				foreach (string line in lines)
 				{
 					Assert.LessOrEqual(TextWidth(line, costSize), innerWidth, $"{placeable.Name}: '{line}'");
 					used += costSize * LINE_SPACING_FACTOR;
 				}
-				Assert.LessOrEqual(used, innerHeight, $"{placeable.Name}: 글자 {lines.Length}줄");
+				Assert.LessOrEqual(used, innerHeight, $"{placeable.Name}: 글자 {lines.Count}줄");
 				checkedCount++;
 			}
 			Assert.Greater(checkedCount, 0);
@@ -198,13 +197,6 @@ namespace WitchMendokusai.Tests
 			float[] padding = Sides(SLOT, "padding");
 			float innerWidth = Px(SLOT, "width") - padding[1] - padding[3] - Px(SLOT, "border-width") * 2f;
 			Assert.Greater(TextWidth($"나무 {WIDE_HAVE}/2  이파리 {WIDE_HAVE}/4", Px(".wm-hs-build__cost", "font-size")), innerWidth);
-		}
-
-		[Test]
-		public void Cost_text_puts_one_good_per_line()
-		{
-			Assert.AreEqual("나무 0/2\n이파리 3/4", BuildSlotText.Cost(new List<(string, int, int)> { ("나무", 0, 2), ("이파리", 3, 4) }));
-			Assert.AreEqual(string.Empty, BuildSlotText.Cost(new List<(string, int, int)>()));
 		}
 
 		private static int Lines(string text, float size, float width) => Math.Max(1, (int)Math.Ceiling(TextWidth(text, size) / width));

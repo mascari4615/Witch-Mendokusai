@@ -11,6 +11,9 @@ namespace WitchMendokusai
 		private const int AVATAR_FORM_INDEX_3D = 0;
 		private const int AVATAR_FORM_INDEX_2D = 1;
 
+		// 개발자 전용 줄이라 번역 표에 안 올림
+		private const string FOLLOW_DOLL_LABEL = "인형 따라";
+
 		private VisualElement playerModelRow;
 
 		// 개발 기능 PlayerModels 를 켜고 끌 때 (DevContent.Changed) 모델 고르기 줄을 보이거나 숨김
@@ -33,9 +36,10 @@ namespace WitchMendokusai
 			// 모델 고르기는 개발자 설정. 줄은 늘 만들어 두고 보임만 개발 기능에 맞춤
 			PlayerAvatarModels avatarModels = PlayerAvatarModels.Load();
 			IReadOnlyList<PlayerAvatarModels.Entry> models = avatarModels.Entries;
-			int modelIndex = avatarModels.ResolveIndex(true, PlayerAvatarSettings.ModelId);
-			playerModelRow = CreateStepSlider(WMLoc.UI("setting.avatar.model_dev"), models.Count, modelIndex, index => models[index].DisplayName,
-				index => PlayerAvatarSettings.ModelId = models[index].Id, out Slider _, out Label _);
+			// 첫 칸은 조작 인형을 따름
+			int modelIndex = avatarModels.IndexOf(PlayerAvatarSettings.ModelId) + 1;
+			playerModelRow = CreateStepSlider(WMLoc.UI("setting.avatar.model_dev"), models.Count + 1, modelIndex, index => index == 0 ? FOLLOW_DOLL_LABEL : models[index - 1].DisplayName,
+				index => PlayerAvatarSettings.ModelId = index == 0 ? string.Empty : models[index - 1].Id, out Slider _, out Label _);
 			parent.Add(playerModelRow);
 			RefreshPlayerModelRow();
 

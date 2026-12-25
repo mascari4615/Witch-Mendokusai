@@ -87,6 +87,8 @@ namespace WitchMendokusai
 			public Vector3 Position;
 			public Vector3 Forward;
 			public float Ground;
+			// Ground 의 높이를 잰 자리에서 여기까지 수평 거리
+			public float Travel;
 			public float StartTime;
 			public float Seed;
 			public float Scale;
@@ -195,7 +197,7 @@ namespace WitchMendokusai
 			tracer.Shot = null;
 			tracer.EndTime = Time.time;
 			tracer.Shown = tracer.Head;
-			bursts.Add(new Burst { Position = tracer.Head, Forward = Vector3.up, Ground = tracer.Head.y - shotHeight + groundLift, StartTime = Time.time, Seed = Random.value, Scale = tracer.Scale });
+			bursts.Add(new Burst { Position = tracer.Head, Forward = Vector3.up, Ground = tracer.Head.y - shotHeight + groundLift, Travel = new Vector2(tracer.Head.x - owner.position.x, tracer.Head.z - owner.position.z).magnitude, StartTime = Time.time, Seed = Random.value, Scale = tracer.Scale });
 			for (int i = 0; i < sparksPerImpact; i++)
 			{
 				Vector3 velocity = (Vector3.up * 0.8f + Random.onUnitSphere).normalized * Random.Range(2f, 8f);

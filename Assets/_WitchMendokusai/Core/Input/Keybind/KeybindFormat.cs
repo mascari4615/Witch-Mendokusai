@@ -49,9 +49,12 @@ namespace WitchMendokusai
 				"space" => "Space",
 				"tab" => "Tab",
 				"delete" => "Delete",
-				_ => key.Length == 1 ? key.ToUpper() : key
+				_ => key.Length == 1 || IsFunctionKey(key) ? key.ToUpper() : key
 			};
 		}
+
+		// f1 부터 f12
+		private static bool IsFunctionKey(string key) => key[0] == 'f' && int.TryParse(key.Substring(1), out _);
 
 		private static string PrettifyMouseKey(string key)
 		{

@@ -478,6 +478,14 @@ namespace WitchMendokusai
 			PrepareShots();
 		}
 
+		// 바닥에 눕는 층. 지형에 투영
+		private FxQuadBatch GroundLayer(string layerName, Texture texture, int queue)
+		{
+			FxQuadBatch batch = FxQuadBatch.Ground("Volley" + layerName, root, art.Shader, texture, art.Noise, queue);
+			batches.Add(batch);
+			return batch;
+		}
+
 		// 인물 그림은 큐 3000. 그보다 작으면 뒤
 		private FxQuadBatch Layer(string layerName, Texture texture, int queue, bool onTop = false)
 		{

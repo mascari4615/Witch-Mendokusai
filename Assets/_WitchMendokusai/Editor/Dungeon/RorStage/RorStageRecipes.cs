@@ -22,9 +22,9 @@ namespace WitchMendokusai.EditorTools
 			DungeonId = 9019,
 			FolderName = "1099_Roost",
 			StageName = "Roost",
-			DisplayName = "노을 능선 (시험)",
-			DungeonName = "노을 능선 (시험)",
-			DungeonDescription = "구름바다 위에 뜬 세 단의 섬을 달리며 생존하세요.",
+			DisplayName = "노을 능선",
+			DungeonName = "노을 능선",
+			DungeonDescription = "구름바다 위 섬에서 10분을 버티고 보스를 쓰러뜨려라.",
 			// 노을빛 지형: 라벤더 핑크 수평 지층 띠 (옅은 대비), 따뜻한 연두 풀, 보랏빛 그늘
 			WallLight = new Color(0.64f, 0.52f, 0.62f),
 			WallDark = new Color(0.46f, 0.36f, 0.50f),

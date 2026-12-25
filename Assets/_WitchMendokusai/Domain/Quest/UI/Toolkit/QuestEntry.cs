@@ -1,63 +1,33 @@
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace WitchMendokusai
 {
+	/// <summary>퀘스트 목록 한 줄. 이름과 진행 값, 아래에 진행 막대. 버튼으로 할 일이 있으면 값 대신 그 말</summary>
 	public class QuestEntry : VisualElement
 	{
-		public const string USS_CLASS = "wm-quest-entry";
-		public const string USS_SELECTED = "wm-quest-entry--selected";
-		public const string USS_NAME = "wm-quest-entry__name";
-		public const string USS_TYPE = "wm-quest-entry__type";
-		public const string USS_STATE = "wm-quest-entry__state";
-		public const string USS_PROGRESS_BG = "wm-quest-entry__progress";
-		public const string USS_PROGRESS_FILL = "wm-quest-entry__progress-fill";
+		private const string USS_CLASS = "wm-quest-entry";
+		private const string USS_SELECTED = MenuWindow.ROW_SELECTED_CLASS;
+		private const string USS_READY = "wm-quest-entry--ready";
 
 		private readonly Label nameLabel;
-		private readonly Label typeLabel;
-		private readonly Label stateLabel;
-		private readonly VisualElement progressFill;
+		private readonly Label valueLabel;
+		private readonly VisualElement bar;
+		private readonly QuestManager questManager;
 
 		public RuntimeQuest Quest { get; private set; }
-
-		private readonly QuestManager questManager;
 
 		public QuestEntry(QuestManager questManager)
 		{
 			this.questManager = questManager;
 			AddToClassList(USS_CLASS);
+			AddToClassList(MenuWindow.ROW_CLASS);
+			AddToClassList(MenuWindow.TILE_CLASS);
+			AddToClassList(WMWindow.NAV_CLASS);
 			focusable = true;
-			pickingMode = PickingMode.Position;
 
-			nameLabel = new Label();
-			nameLabel.AddToClassList(USS_NAME);
-			nameLabel.pickingMode = PickingMode.Ignore;
-			Add(nameLabel);
-
-			VisualElement footer = new();
-			footer.style.flexDirection = FlexDirection.Row;
-			footer.pickingMode = PickingMode.Ignore;
-			Add(footer);
-
-			typeLabel = new Label();
-			typeLabel.AddToClassList(USS_TYPE);
-			typeLabel.pickingMode = PickingMode.Ignore;
-			footer.Add(typeLabel);
-
-			stateLabel = new Label();
-			stateLabel.AddToClassList(USS_STATE);
-			stateLabel.pickingMode = PickingMode.Ignore;
-			footer.Add(stateLabel);
-
-			VisualElement progressBg = new();
-			progressBg.AddToClassList(USS_PROGRESS_BG);
-			progressBg.pickingMode = PickingMode.Ignore;
-			Add(progressBg);
-
-			progressFill = new VisualElement();
-			progressFill.AddToClassList(USS_PROGRESS_FILL);
-			progressFill.pickingMode = PickingMode.Ignore;
-			progressBg.Add(progressFill);
+			nameLabel = MenuWindow.Text(this, "wm-menu-row__name");
+			valueLabel = MenuWindow.Text(this, "wm-quest-entry__value");
+			bar = MenuWindow.Part(MenuWindow.Part(this, "wm-quest-bar-track"), "wm-quest-bar");
 		}
 
 		public void Bind(RuntimeQuest quest)
@@ -68,21 +38,21 @@ namespace WitchMendokusai
 
 		public void Refresh()
 		{
-			if (Quest == null)
-				return;
-
-			nameLabel.text = Quest.Name ?? "?";
-			typeLabel.text = QuestDetail.TypeText(Quest.Type);
-			stateLabel.text = QuestDetail.StateText(Quest.State);
-			progressFill.style.width = new StyleLength(new Length(questManager.ProgressOf(Quest) * 100f, LengthUnit.Percent));
+			nameLabel.text = Quest.Name;
+			bool isReady = Quest.State == RuntimeQuestState.CanWork || Quest.State == RuntimeQuestState.CanComplete;
+			EnableInClassList(USS_READY, isReady);
+			valueLabel.text = Quest.State switch
+			{
+				RuntimeQuestState.CanWork => "작업 가능",
+				RuntimeQuestState.CanComplete => "보상",
+				_ => questManager.ProgressTextOf(Quest),
+			};
+			SetBar(bar, isReady ? 0f : questManager.ProgressOf(Quest));
 		}
 
-		public void SetSelected(bool selected)
-		{
-			if (selected)
-				AddToClassList(USS_SELECTED);
-			else
-				RemoveFromClassList(USS_SELECTED);
-		}
+		public void SetSelected(bool selected) => EnableInClassList(USS_SELECTED, selected);
+
+		/// <summary>판 아래의 진행 막대. 누적 기록은 목표를 넘어 쌓이므로 끝에서 멈춤</summary>
+		public static void SetBar(VisualElement bar, float progress) => bar.style.width = Length.Percent(UnityEngine.Mathf.Clamp01(progress) * 100f);
 	}
 }

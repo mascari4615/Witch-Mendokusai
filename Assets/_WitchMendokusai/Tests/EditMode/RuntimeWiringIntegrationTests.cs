@@ -71,12 +71,6 @@ namespace WitchMendokusai.Tests
 			Assert.AreEqual(SteamAchievementId.HighSingleHit, second[0]);
 			Assert.AreEqual(3, SteamAchievementStorage.LoadUnlocked(TEST_ACH_KEY).Count);
 			Assert.IsFalse(string.IsNullOrEmpty(SteamAchievementRules.TitleOf(SteamAchievementId.FirstClear)));
-
-			System.Collections.Generic.List<DungeonHistoryEntry> history = new()
-			{
-				new DungeonHistoryEntry("숲", true, 310, 200, 88000, 4200),
-			};
-			StringAssert.Contains("88,000", UIDungeonResult.FormatHistorySummary(history));
 		}
 
 		[Test]
@@ -115,7 +109,7 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void CombatCooldownsAndCompactDamageFormatWork()
+		public void CombatCooldownsWork()
 		{
 			ElementalReactionRules.ResetCooldowns();
 			Assert.IsTrue(ElementalReactionRules.TryConsumeCooldown(42, 10f));
@@ -126,9 +120,6 @@ namespace WitchMendokusai.Tests
 			Assert.IsTrue(EnemyWeaknessRules.TryConsumeCooldown(99, 5f));
 			Assert.IsFalse(EnemyWeaknessRules.TryConsumeCooldown(99, 5.5f));
 			Assert.IsTrue(EnemyWeaknessRules.TryConsumeCooldown(99, 6.1f));
-
-			Assert.AreEqual("1.2M", UIDungeonResult.FormatCompactDamage(1200000L));
-			Assert.AreEqual("88,000", UIDungeonResult.FormatCompactDamage(88000L));
 		}
 
 		[Test]
@@ -243,17 +234,8 @@ namespace WitchMendokusai.Tests
 		}
 
 		[Test]
-		public void BossHpTrailPhaseLabelAndTelegraphUrgencyCueWork()
+		public void TelegraphUrgencyCueWorks()
 		{
-			Assert.AreEqual(0.8f, UIBossHpBar.ComputeDamageTrailFill(0.8f, 0.5f, 0.1f, 1f, 0.1f), 0.001f);
-			Assert.AreEqual(0.7f, UIBossHpBar.ComputeDamageTrailFill(0.8f, 0.5f, 0f, 1f, 0.1f), 0.001f);
-			Assert.AreEqual(0.5f, UIBossHpBar.ComputeDamageTrailFill(0.55f, 0.5f, 0f, 1f, 0.2f), 0.001f);
-			Assert.AreEqual(0.9f, UIBossHpBar.ComputeDamageTrailFill(0.6f, 0.9f, 0.2f, 1f, 0.1f), 0.001f);
-
-			Assert.AreEqual("슬라임 킹", UIBossHpBar.FormatBossNameWithPhase("슬라임 킹", 1));
-			Assert.AreEqual("슬라임 킹  [PHASE 2]", UIBossHpBar.FormatBossNameWithPhase("슬라임 킹", 2));
-			Assert.AreEqual("[PHASE 3]", UIBossHpBar.FormatBossNameWithPhase(string.Empty, 3));
-
 			Assert.IsTrue(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 0.8f, 0.78f, 0.9f));
 			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.8f, 0.9f, 0.78f, 0.9f));
 			Assert.IsFalse(GroundTelegraph.ShouldTriggerUrgencyCue(0.72f, 0.8f, 0.78f, 0.3f));

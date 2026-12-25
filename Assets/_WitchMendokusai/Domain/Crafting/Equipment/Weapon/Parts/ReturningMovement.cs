@@ -3,8 +3,10 @@ using VContainer;
 
 namespace WitchMendokusai
 {
-	public class ReturningMovement : SkillComponent
+	public class ReturningMovement : SkillComponent, IFlyingShot
 	{
+		public bool IsFlying => true;
+
 		[SerializeField, Min(0f)] private float outboundSpeed = 16f;
 		[SerializeField, Min(0.01f)] private float outboundSeconds = 0.6f;
 		[SerializeField, Min(0f)] private float returnSpeed = 18f;
@@ -26,7 +28,6 @@ namespace WitchMendokusai
 		public override void InitContext(SkillObject skillObject)
 		{
 			direction = transform.forward;
-			direction.y = 0f;
 			elapsed = 0f;
 		}
 
@@ -44,7 +45,6 @@ namespace WitchMendokusai
 			}
 
 			Vector3 toPlayer = playerProvider.Current.transform.position - transform.position;
-			toPlayer.y = 0f;
 			if (toPlayer.sqrMagnitude <= catchDistance * catchDistance)
 			{
 				gameObject.SetActive(false);

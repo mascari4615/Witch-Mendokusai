@@ -20,13 +20,16 @@ namespace WitchMendokusai
 			RegisterCallback<FocusInEvent>(_ => MoveHoldingHere());
 		}
 
-		// Enter는 왼쪽 클릭과 동일. 집은 물건 표시는 선택 칸으로 이동
+		private const int LEFT_BUTTON = 0;
+		private const int RIGHT_BUTTON = 1;
+
+		// Enter는 왼쪽 클릭과 동일, Shift 와 같이 누르면 오른쪽 클릭 (절반 집기, 하나 놓기). 집은 물건 표시는 선택 칸으로 이동
 		private void OnSubmit(NavigationSubmitEvent evt)
 		{
 			if (Inventory == null)
 				return;
 
-			HoldingManager.Instance.HandleSlotClick(this, Inventory, 0, 1);
+			HoldingManager.Instance.HandleSlotClick(this, Inventory, InputManager.Instance.IsShiftHeld ? RIGHT_BUTTON : LEFT_BUTTON, 1);
 			MoveHoldingHere();
 			evt.StopPropagation();
 		}

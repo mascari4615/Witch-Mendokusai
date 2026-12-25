@@ -1,0 +1,224 @@
+/* 제작 화면 (CraftPanel.cs). 치수는 1920x1080 기준. 틀과 줄, 버튼은 MenuWindow.uss */
+
+.wm-craft__title {
+    left: 80px;
+}
+
+.wm-craft__works {
+    position: absolute;
+    left: 80px;
+    top: 200px;
+}
+
+.wm-craft__list {
+    position: absolute;
+    left: 200px;
+    top: 200px;
+    right: 56.25%;
+    /* 마지막 줄의 아래 여백까지. 798 이면 8줄에서도 막대가 생김 */
+    height: 809px;
+}
+
+/* 분류가 하나뿐인 시설은 그 자리까지 목록 */
+.wm-craft--single .wm-craft__list {
+    left: 80px;
+}
+
+.wm-menu .wm-craft__empty {
+    height: 90px;
+    font-size: 28px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+/* 크기는 MenuWindow.SetPicture */
+.wm-craft__picture {
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* ===== 목록 ===== */
+
+.wm-craft-row {
+    width: auto;
+    margin-right: 20px;
+    padding-left: 20px;
+}
+
+.wm-craft-row__frame {
+    width: 64px;
+    height: 64px;
+    margin-right: 22px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-menu .wm-craft-row__state {
+    margin-left: 20px;
+    font-size: 24px;
+    color: var(--wm-menu-gold);
+}
+
+.wm-menu .wm-menu-row--selected .wm-craft-row__state {
+    color: var(--wm-menu-ink-dark);
+}
+
+.wm-craft-row--blocked {
+    color: rgb(163, 167, 178);
+}
+
+.wm-craft-row--blocked .wm-craft-row__frame {
+    opacity: 0.5;
+}
+
+/* ===== 상세 ===== */
+
+.wm-menu .wm-craft-detail {
+    left: 44.8%;
+}
+
+.wm-menu .wm-craft-detail__desc {
+    margin-top: 14px;
+    font-size: 28px;
+    white-space: pre-wrap;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-craft-detail__flow {
+    position: absolute;
+    left: 56px;
+    right: 56px;
+    top: 220px;
+    height: 400px;
+}
+
+.wm-craft-detail__needs {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 50.7%;
+    justify-content: center;
+}
+
+.wm-craft-need {
+    height: 112px;
+    margin: 6px 0;
+    padding: 0 24px 0 16px;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--wm-menu-tile-inner);
+}
+
+.wm-craft-need__frame {
+    width: 72px;
+    height: 72px;
+    margin-right: 18px;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-menu .wm-craft-need__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 26px;
+    white-space: normal;
+}
+
+.wm-menu .wm-craft-need__count {
+    margin-left: 12px;
+    font-size: 30px;
+    color: var(--wm-menu-gold);
+}
+
+.wm-menu .wm-craft-need--short .wm-craft-need__count {
+    color: var(--wm-menu-short);
+}
+
+.wm-craft-detail__arrow {
+    position: absolute;
+    left: 53.9%;
+    top: 172px;
+    width: 56px;
+    height: 56px;
+}
+
+.wm-craft-detail__output {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 36.9%;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-craft-detail__diamond {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    top: 100px;
+    width: 200px;
+    height: 200px;
+    rotate: 45deg;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.wm-craft-detail--win .wm-craft-detail__diamond {
+    background-color: rgba(242, 178, 58, 0.32);
+    border-color: var(--wm-menu-gold);
+}
+
+.wm-craft-detail__verdict {
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    width: 36.9%;
+    height: 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.wm-menu .wm-craft-detail__verdict-text {
+    margin: 0 6px;
+    font-size: 28px;
+}
+
+.wm-menu .wm-craft-detail--win .wm-craft-detail__verdict-text {
+    color: var(--wm-menu-gold);
+}
+
+.wm-menu .wm-craft-detail--lose .wm-craft-detail__verdict-text {
+    color: var(--wm-menu-short);
+}
+
+.wm-craft-detail__odds {
+    position: absolute;
+    left: 56px;
+    bottom: 44px;
+    height: 88px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.wm-menu .wm-craft-detail__caption {
+    margin-right: 12px;
+    font-size: 22px;
+    -unity-font-definition: var(--wm-font);
+    color: var(--wm-menu-ink-soft);
+}
+
+.wm-menu .wm-craft-detail__percent {
+    margin-right: 40px;
+    font-size: 34px;
+}
+
+.wm-craft-detail__small-arrow {
+    width: 28px;
+    height: 28px;
+    margin: 0 12px;
+}

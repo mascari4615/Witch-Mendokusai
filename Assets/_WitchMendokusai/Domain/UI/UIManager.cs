@@ -57,9 +57,9 @@ namespace WitchMendokusai
 		/// 호출 시점 = panel-group Init(Awake, Construct 후) → uiRoot/container 보장.
 		/// TASK-WM-113 S2 substrate.
 		/// </summary>
-		private readonly List<UIToolkitPanel> createdToolkitPanels = new();
+		private readonly List<MonoBehaviour> createdToolkitPanels = new();
 
-		public T CreateToolkitPanel<T>() where T : UIToolkitPanel
+		public T CreateToolkitPanel<T>() where T : MonoBehaviour, IUIPanel
 		{
 			T panel = uiRoot.gameObject.AddComponent<T>();
 			createdToolkitPanels.Add(panel);
@@ -82,7 +82,6 @@ namespace WitchMendokusai
 		private DollView dollView;
 		// 인형 창. 키 말고 마을 인형 공방에서도 엶
 		public DollView Dolls => dollView;
-		private StatusView statusView;
 		private PopupView popupView;
 		private StagePopupView stagePopupView;
 		private ChestStorageView chestStorageView;
@@ -91,6 +90,8 @@ namespace WitchMendokusai
 		{
 			get
 			{
+				if (windowManager.IsFullScreenOpen)
+					return true;
 				PanelGroups.RemoveAll(ui => ui == null || ui.Equals(null));
 				return PanelGroups.Any(ui => ui.IsPanelOpen && ui.TryGetCurPanel(out IUIPanel panel) && IsLivePanelFullscreen(panel));
 			}
@@ -157,8 +158,6 @@ namespace WitchMendokusai
 				Destroy(achievementView);
 			if (dollView != null)
 				Destroy(dollView);
-			if (statusView != null)
-				Destroy(statusView);
 			if (popupView != null)
 				Destroy(popupView);
 			if (stagePopupView != null)
@@ -225,7 +224,7 @@ namespace WitchMendokusai
 			// container 의존 UI 생성/주입 — Awake(container null) 도 Construct(SceneLifetimeScope Build 중 →
 			// 대량 container.Inject 재진입 = ValueFactory catastrophe) 도 아닌 Start.
 			// Start = Construct 후 + Build 완료 후 → container valid, 재진입 0 (캐스케이드 d405bfde 검증 패턴, TASK-WM-078 2026-05-16).
-			// Content UIs — 계층 전체 inject (UIDungeonRuntime / UIDungeonResult / UIDungeonEntrance 등)
+			// Content UIs — 계층 전체 inject (UIDungeonRuntime 등)
 			// TASK-WM-115 R2 — 비활성 Instantiate → 자식 전체 Inject → 활성. active prefab 을
 			// 그냥 Instantiate 하면 자식 OnEnable 이 container.Inject *전* 발화 → deps null NRE
 			// (UIQuestGrid.OnEnable timeManager null). ObjectPoolManager.CreateObject 와 동일 검증 패턴.
@@ -262,8 +261,6 @@ namespace WitchMendokusai
 			container.Inject(achievementView);
 			dollView = uiRootGameObject.AddComponent<DollView>();
 			container.Inject(dollView);
-			statusView = uiRootGameObject.AddComponent<StatusView>();
-			container.Inject(statusView);
 			popupView = uiRootGameObject.AddComponent<PopupView>();
 			container.Inject(popupView);
 			stagePopupView = uiRootGameObject.AddComponent<StagePopupView>();

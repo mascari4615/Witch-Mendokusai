@@ -16,14 +16,6 @@ namespace WitchMendokusai
 		private UnitStat unitStat;
 		private CanvasGroup lowerGroup;
 
-		// 모델을 입은 뒤 자세와 표정이 자리 잡을 때까지 기다리는 프레임
-		private const int PORTRAIT_POSE_FRAMES = 2;
-		[SerializeField] private PlayerPortraitSettings portraitSettings = new();
-		private PlayerObject player;
-		private PlayerPortraitCamera portraitCamera;
-		// 0 이상이면 그만큼 프레임을 기다린 뒤 초상을 찍음
-		private int portraitWaitFrames = -1;
-
 		private void Awake()
 		{
 			EventBusBridge.Subscribe<PlayerObjectBoundEvent>(OnObjectBound);
@@ -34,8 +26,6 @@ namespace WitchMendokusai
 		{
 			EventBusBridge.Unsubscribe<PlayerObjectBoundEvent>(OnObjectBound);
 			EventBusBridge.Unsubscribe<PlayerDespawnedEvent>(OnDespawned);
-			UnbindPlayer();
-			portraitCamera?.Dispose();
 			hud?.RemoveFromHierarchy();
 		}
 
@@ -43,45 +33,12 @@ namespace WitchMendokusai
 		{
 			hud ??= new PlayerVitalsHud();
 			unitStat = boundEvent.UnitStat;
-			// 2D 표현이면 인형 그림. 3D 면 그 모델을 찍어 덮음
-			hud.SetPortrait(boundEvent.UnitData.Sprite);
-			UnbindPlayer();
-			player = boundEvent.Object as PlayerObject;
-			if (player != null)
-				player.OnAvatarApplied += RequestPortrait;
-			RequestPortrait();
-		}
-
-		private void UnbindPlayer()
-		{
-			if (player != null)
-				player.OnAvatarApplied -= RequestPortrait;
-			player = null;
-		}
-
-		private void RequestPortrait() => portraitWaitFrames = PORTRAIT_POSE_FRAMES;
-
-		private void UpdatePortrait()
-		{
-			if (portraitWaitFrames < 0 || portraitWaitFrames-- > 0)
-				return;
-			if (player == null || player.IsAvatar3D == false || player.TryGetHatMount(out HatMount mount) == false)
-				return;
-			// 맞은 얼굴이나 감은 눈이 초상으로 굳지 않게 평소 모습이 될 때까지 다음 프레임에 다시 봄
-			if (player.IsAvatarAtRest == false)
-			{
-				portraitWaitFrames = 0;
-				return;
-			}
-			portraitCamera ??= new PlayerPortraitCamera(portraitSettings);
-			portraitCamera.Shoot(mount.Parent, player.ModelPivot);
-			hud.SetPortraitTexture(portraitCamera.Texture);
+			hud.ResetShown();
 		}
 
 		private void OnDespawned(PlayerDespawnedEvent despawnedEvent)
 		{
 			unitStat = null;
-			UnbindPlayer();
 			hud?.RemoveFromHierarchy();
 		}
 
@@ -90,7 +47,6 @@ namespace WitchMendokusai
 		{
 			if (unitStat == null || UIRoot.Instance == null || UIRoot.Instance.HudLayer == null)
 				return;
-			UpdatePortrait();
 			if (lowerGroup == null && FindLowerGroup() == false)
 				return;
 

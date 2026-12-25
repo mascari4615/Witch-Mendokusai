@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 3344588800
-    m_Localized: // Settings
+    m_Localized: Settings
     m_Metadata:
       m_Items: []
   - m_Id: 3516555264
@@ -583,6 +583,34 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6751602857271301
+    m_Localized: Show Key Guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124304117760
+    m_Localized: Unstuck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124404781056
+    m_Localized: Return to Entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124404781057
+    m_Localized: Return to Entry (In Game Only)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124404781058
+    m_Localized: Return to where you entered?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124404781059
+    m_Localized: Moves you to the entry point of this stage if you are stuck or fell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124404781060
+    m_Localized: Return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7238124404781061
     m_Localized: Show Key Guide
     m_Metadata:
       m_Items: []

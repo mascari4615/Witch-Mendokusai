@@ -206,7 +206,7 @@ namespace WitchMendokusai
 				card.clicked += () => openDetail(achievement);
 				card.Bind(achievement, book, manager.CurrentValue(achievement));
 				// 방향 키로 화면 밖 카드에 가면 따라 내려감
-				card.RegisterCallback<FocusInEvent>(_ => scroll.ScrollTo(card));
+				card.RegisterCallback<FocusInEvent>(_ => scroll.Reveal(card));
 				focus.Register(card);
 				grid.Add(card);
 				cards.Add(card);

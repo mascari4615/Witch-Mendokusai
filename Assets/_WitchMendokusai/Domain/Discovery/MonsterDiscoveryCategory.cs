@@ -44,7 +44,7 @@ namespace WitchMendokusai
 				string entryId = ENTRY_PREFIX + monster.ID;
 				entries.Add(new EntryDescriptor(
 					id: entryId,
-					displayName: monster.Name,
+					displayName: monster.DisplayName,
 					icon: monster.Sprite,
 					source: monster,
 					subGroup: TypeLabelOf(monster),

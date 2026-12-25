@@ -72,7 +72,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d492e87d06f23b14e8f7f9a3ad7ddb04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WM.Domain::WitchMendokusai.Spawner
+  moveAimFollowRate: 15
+  reverseAim: 0
+  behindDistance: 1
+  clusterRadius: 2.5
+  clusterMinCount: 1
+  shotStepDegrees: 0
+  volleyStepDegrees: 0
+  muzzleHeight: 0.9
+  muzzleForwardDistance: 0.4
+  slopeReach: 2
+  slopeMaxDegrees: 50
+  silhouettePrefab: {fileID: 0}
+  nextSpotTelegraph: {fileID: 0}
+  telegraphRadius: 1.5
+  telegraphLeadSeconds: 1
   prefabToSpawn: {fileID: 4129693203667436436, guid: ddcffe7974cf93a48ba5869c27586266, type: 3}
+  playThrowSfx: 1
   spawnPositionStrategy: 0
   spawnAimStrategy: 0
   <RandomRange>k__BackingField: 7
@@ -89,6 +105,9 @@ MonoBehaviour:
   scaleBonusStatType: 11903
   scalePerStack: 0.1
   damageBonusStatType: 11901
+  pierceBonusStatType: -1
+  fanStatType: -1
+  fanDegrees: 15
 --- !u!114 &2429828471881884879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104,6 +123,8 @@ MonoBehaviour:
   spawner: {fileID: 6817407104223607595}
   spawnCountStat: 11900
   baseCount: 1
+  minCount: 0
+  gateStat: -1
 --- !u!114 &3412545944608951063
 MonoBehaviour:
   m_ObjectHideFlags: 0

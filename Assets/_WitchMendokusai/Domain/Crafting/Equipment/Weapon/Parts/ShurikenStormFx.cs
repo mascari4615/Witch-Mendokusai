@@ -245,7 +245,8 @@ namespace WitchMendokusai
 				return;
 			root = new GameObject("ShurikenStormFx").transform;
 			root.SetParent(transform, false);
-			groundBatch = Batch("Ground", brushSheet, GROUND_QUEUE, false);
+			groundBatch = FxQuadBatch.Ground("ShurikenStormGround", root, art.Shader, brushSheet, art.Noise, GROUND_QUEUE);
+			batches.Add(groundBatch);
 			swirlBatch = Batch("Swirl", brushSheet, SWIRL_QUEUE, false);
 			trailBatch = Batch("Trail", trailTexture, TRAIL_QUEUE, false);
 			sparkBatch = Batch("Spark", sparkTexture, FRONT_QUEUE, true);

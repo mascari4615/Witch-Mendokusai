@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,6 +14,19 @@ namespace WitchMendokusai.EditorTools
 	public sealed class AvatarOutlineNormalImporter : AssetPostprocessor
 	{
 		public const string MARKER = "wm-outline-normals";
+		// 얼굴 살의 노멀도 매끈하게 (AvatarFaceNormals). 윤곽선 노멀을 구운 뒤에 바꿈. 규칙을 바꾸면 AvatarFaceNormals.VERSION 을 올림
+		public const string FACE_MARKER = "wm-outline-normals;face-normals";
+
+		// 머리 살이 따로 한 메시인 모델 (알리사). 텍스처 대신 메시 이름으로 살을 가림
+		public const string HEAD_MESH_MARKER = "wm-outline-normals;face-normals;head-mesh";
+
+		// 얼굴 노멀 규칙의 버전. 메타에 번호를 적으면 코드보다 메타가 먼저 읽힐 때 옛 코드가 몰라보고 건너뜀. 의존값으로 두면 새 코드가 올라온 뒤 다시 임포트됨
+		private const string FACE_VERSION_DEPENDENCY = "wm-avatar-face-normals";
+
+		private const string HEAD_BONE = "Head";
+		private const string HEAD_MESH_PREFIX = "Fitted head";
+		private const string MODEL_SUFFIX = "ChibiRig";
+		private const string TEXTURE_SUFFIX = "_basecolor.jpg";
 
 		// 같은 자리로 보는 정점 간격 (모델 단위의 역수)
 		private const float POSITION_PRECISION = 100000f;
@@ -20,16 +34,52 @@ namespace WitchMendokusai.EditorTools
 		private const float CREASE_FADE_START = 0.08f;
 		private const float CREASE_FADE_END = 0.2f;
 
-		public override uint GetVersion() => 2;
+		// 올리면 프로젝트의 모델 전부가 다시 임포트됨
+		public override uint GetVersion() => 3;
+
+		[InitializeOnLoadMethod]
+		private static void RegisterFaceVersion()
+			=> AssetDatabase.RegisterCustomDependency(FACE_VERSION_DEPENDENCY, Hash128.Compute(AvatarFaceNormals.VERSION));
 
 		private void OnPostprocessModel(GameObject root)
 		{
-			if (assetImporter.userData != MARKER)
+			bool smoothsFace = assetImporter.userData == FACE_MARKER;
+			bool smoothsHeadMesh = assetImporter.userData == HEAD_MESH_MARKER;
+			if (assetImporter.userData != MARKER && smoothsFace == false && smoothsHeadMesh == false)
 				return;
+			if (smoothsFace || smoothsHeadMesh)
+				context.DependsOnCustomDependency(FACE_VERSION_DEPENDENCY);
 			foreach (SkinnedMeshRenderer skinned in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
 				Bake(skinned.sharedMesh);
 			foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
 				Bake(filter.sharedMesh);
+			if (smoothsFace)
+				SmoothFace(root);
+			if (smoothsHeadMesh)
+				SmoothHeadMesh(root);
+		}
+
+		private void SmoothHeadMesh(GameObject root)
+		{
+			SkinnedMeshRenderer skin = System.Array.Find(root.GetComponentsInChildren<SkinnedMeshRenderer>(true), skinned => skinned.name.StartsWith(HEAD_MESH_PREFIX));
+			if (skin == null)
+				throw new System.InvalidOperationException("머리 살 메시가 없음: " + assetPath);
+			AvatarFaceNormals.ApplyWhole(skin.sharedMesh);
+		}
+
+		private void SmoothFace(GameObject root)
+		{
+			string name = Path.GetFileNameWithoutExtension(assetPath).Replace(MODEL_SUFFIX, string.Empty).ToLowerInvariant();
+			string texturePath = assetPath.Substring(0, assetPath.LastIndexOf('/') + 1) + name + TEXTURE_SUFFIX;
+			context.DependsOnSourceAsset(texturePath);
+			foreach (SkinnedMeshRenderer skinned in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+			{
+				int head = System.Array.FindIndex(skinned.bones, bone => bone.name == HEAD_BONE);
+				if (head < 0)
+					throw new System.InvalidOperationException("머리뼈가 없음: " + assetPath);
+				Vector3 headPosition = skinned.sharedMesh.bindposes[head].inverse.GetColumn(3);
+				AvatarFaceNormals.Apply(skinned.sharedMesh, headPosition, texturePath);
+			}
 		}
 
 		private static void Bake(Mesh mesh)
