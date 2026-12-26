@@ -58,8 +58,12 @@ namespace WitchMendokusai
 			restSinceTime = flashUntil;
 		}
 
-		/// <summary> 다음 깜빡임 시각을 새로 잡음. 자식이 준비를 마친 때 한 번 부름 </summary>
-		protected void ScheduleBlink() => nextBlinkTime = Time.time + Random.Range(blinkIntervalMinSeconds, blinkIntervalMaxSeconds);
+		/// <summary> 하던 깜빡임을 끊고 다음 시각을 새로 잡음. 자식이 준비를 마친 때와, 표정을 바꾸느라 눈을 감았다 뜰 때 부름 </summary>
+		protected void ScheduleBlink()
+		{
+			isBlinking = false;
+			nextBlinkTime = Time.time + Random.Range(blinkIntervalMinSeconds, blinkIntervalMaxSeconds);
+		}
 
 		/// <summary> 지금 표정. Flash 가 끝났으면 평소 표정으로 돌려놓고 돌려줌 </summary>
 		protected AvatarExpression UpdateExpression(float now)

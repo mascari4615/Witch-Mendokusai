@@ -173,6 +173,172 @@ namespace WitchMendokusai.Tests
 			Assert.That(driver.Blink, Is.EqualTo(0f));
 		}
 
+		private const float FRAME = 1f / 60f;
+
+		// Sad 와 Surprised 를 감은 눈 표정으로 정함. 저절로 하는 깜빡임은 첫 예정 시각 (2.5초 뒤) 전이라 안 끼어듦
+		private void CloseSadAndSurprised()
+		{
+			SerializedObject serialized = new(driver);
+			SerializedProperty closed = serialized.FindProperty("closedEyeExpressions");
+			closed.arraySize = 2;
+			closed.GetArrayElementAtIndex(0).intValue = (int)AvatarExpression.Sad;
+			closed.GetArrayElementAtIndex(1).intValue = (int)AvatarExpression.Surprised;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		// 뜬 눈과 감은 눈의 키가 섞인 칸이 하나라도 있으면 선이 갈라져 보임
+		private void AssertNotMixed()
+		{
+			foreach (string shapeName in new[] { "sad", "surprised" })
+			{
+				float weight = Weight(lid, shapeName);
+				Assert.That(weight == 0f || weight == 100f, Is.True, shapeName + " " + weight);
+				if (weight == 100f)
+				{
+					Assert.That(Weight(lid, "blink"), Is.EqualTo(0f), "감은 눈을 또 감기지 않음");
+					Assert.That(Weight(lid, "determined"), Is.EqualTo(0f));
+				}
+			}
+		}
+
+		[Test]
+		public void The_lids_shut_before_a_closed_expression_replaces_an_open_one()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Determined, 0f);
+			driver.SetBaseExpression(AvatarExpression.Sad);
+			float lastBlink = 0f;
+			int frames = 0;
+			while (Weight(lid, "sad") == 0f)
+			{
+				driver.Tick(Time.time, FRAME);
+				AssertNotMixed();
+				if (Weight(lid, "sad") > 0f)
+					break;
+				Assert.That(Weight(lid, "determined"), Is.EqualTo(100f), "다 감길 때까지 이전 표정");
+				Assert.That(driver.Blink, Is.GreaterThan(lastBlink));
+				lastBlink = driver.Blink;
+				Assert.That(++frames, Is.LessThan(10), "감는 데 너무 오래 걸림");
+			}
+			Assert.That(lastBlink, Is.EqualTo(1f), "다 감긴 칸을 보인 뒤에 바뀜");
+		}
+
+		[Test]
+		public void The_lids_open_after_a_closed_expression_gives_way_to_an_open_one()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Sad, 0f);
+			driver.SetBaseExpression(AvatarExpression.Determined);
+			driver.Tick(Time.time, FRAME);
+			Assert.That(Weight(lid, "sad"), Is.EqualTo(0f));
+			Assert.That(Weight(lid, "determined"), Is.EqualTo(100f));
+			Assert.That(driver.Blink, Is.EqualTo(1f), "감긴 채로 바뀜");
+			for (int frame = 0; frame < 12; frame++)
+			{
+				float before = driver.Blink;
+				driver.Tick(Time.time, FRAME);
+				AssertNotMixed();
+				Assert.That(driver.Blink, Is.LessThanOrEqualTo(before));
+			}
+			Assert.That(driver.Blink, Is.EqualTo(0f), "다 뜸");
+		}
+
+		[Test]
+		public void A_closed_expression_replaces_another_closed_one_at_once()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Sad, 0f);
+			driver.SetBaseExpression(AvatarExpression.Surprised);
+			driver.Tick(Time.time, FRAME);
+			AssertNotMixed();
+			Assert.That(Weight(lid, "surprised"), Is.EqualTo(100f));
+			Assert.That(driver.Blink, Is.EqualTo(0f));
+		}
+
+		[Test]
+		public void The_lids_open_again_when_the_closed_expression_is_dropped_halfway()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Neutral, 0f);
+			driver.SetBaseExpression(AvatarExpression.Sad);
+			driver.Tick(Time.time, FRAME);
+			Assert.That(driver.Blink, Is.GreaterThan(0f));
+			driver.SetBaseExpression(AvatarExpression.Neutral);
+			for (int frame = 0; frame < 12; frame++)
+			{
+				driver.Tick(Time.time, FRAME);
+				Assert.That(Weight(lid, "sad"), Is.EqualTo(0f));
+			}
+			Assert.That(driver.Blink, Is.EqualTo(0f));
+		}
+
+		// 한 프레임이 길어도 (끊김) 감긴 칸을 거침
+		[Test]
+		public void A_long_frame_still_shows_the_shut_lids_before_the_swap()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Neutral, 0f);
+			driver.SetBaseExpression(AvatarExpression.Sad);
+			driver.Tick(Time.time, 1f);
+			Assert.That(Weight(lid, "sad"), Is.EqualTo(0f));
+			Assert.That(driver.Blink, Is.EqualTo(1f));
+			driver.Tick(Time.time, 1f);
+			Assert.That(Weight(lid, "sad"), Is.EqualTo(100f));
+			AssertNotMixed();
+		}
+
+		[Test]
+		public void A_blink_due_while_leaving_a_closed_expression_does_not_shut_the_lids_again()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Sad, 0f);
+			// 깜빡임 예정 시각을 이미 넘김. 감은 표정이라 보이지는 않지만 일정은 돌고 있음
+			float later = Time.time + 60f;
+			driver.SetBaseExpression(AvatarExpression.Determined);
+			SerializedObject serialized = new(driver);
+			serialized.FindProperty("blinkIntervalMinSeconds").floatValue = 120f;
+			serialized.FindProperty("blinkIntervalMaxSeconds").floatValue = 120f;
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+			float before = 1f;
+			for (int frame = 0; frame < 20; frame++)
+			{
+				driver.Tick(later + frame * FRAME, FRAME);
+				Assert.That(driver.Blink, Is.LessThanOrEqualTo(before), "프레임 " + frame);
+				before = driver.Blink;
+			}
+			Assert.That(before, Is.EqualTo(0f));
+		}
+
+		[Test]
+		public void A_target_changed_while_the_lids_close_is_the_one_shown()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Neutral, 0f);
+			driver.SetBaseExpression(AvatarExpression.Sad);
+			driver.Tick(Time.time, FRAME);
+			driver.SetBaseExpression(AvatarExpression.Surprised);
+			for (int frame = 0; frame < 10; frame++)
+			{
+				driver.Tick(Time.time, FRAME);
+				AssertNotMixed();
+				Assert.That(Weight(lid, "sad"), Is.EqualTo(0f));
+			}
+			Assert.That(Weight(lid, "surprised"), Is.EqualTo(100f));
+			Assert.That(driver.Blink, Is.EqualTo(0f));
+		}
+
+		// 시간이 멈춘 화면에서 표정만 바뀌면 눈을 감은 채 굳지 않아야 함
+		[Test]
+		public void The_face_stays_as_it_is_while_time_is_stopped()
+		{
+			CloseSadAndSurprised();
+			driver.Show(AvatarExpression.Sad, 0f);
+			driver.SetBaseExpression(AvatarExpression.Neutral);
+			driver.Tick(Time.time, 0f);
+			Assert.That(Weight(lid, "sad"), Is.EqualTo(100f));
+			Assert.That(driver.Blink, Is.EqualTo(0f));
+		}
+
 		[Test]
 		public void The_eyeball_is_hidden_only_while_the_eyes_are_shut()
 		{

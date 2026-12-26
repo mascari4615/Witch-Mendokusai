@@ -8,7 +8,8 @@ namespace WitchMendokusai
 	/// 3D 아바타 얼굴의 표정을 한 벌 부품 메시의 블렌드셰이프로 만듦. 부품 (눈 층, 입, 눈썹, 주름) 은 갈아 끼우지 않고 키 값만 바뀜
 	/// - 표정표는 표정마다 쓸 키 이름 하나 (비우면 기본 얼굴). 표정이 바뀌면 키 값이 expressionSpeed 로 따라감
 	/// - 깜빡임은 blink 키. 표정 중 깜빡임은 보정 키 "blink@표정" 에 (표정 값 x 깜빡임 값) 을 더 씀 (굽기의 rig.weights 와 같은 식)
-	/// - 눈을 이미 감은 표정 (closedEyeExpressions) 은 깜빡이지 않음. 표정이 바뀌는 중이면 바뀐 만큼만 줄임
+	/// - 눈을 이미 감은 표정 (closedEyeExpressions) 은 깜빡이지 않음
+	/// - 감은 눈 표정으로 들어가고 나올 때는 키를 섞지 않음. 뜬 눈과 섞인 중간 모양은 선이 갈라짐. 눈꺼풀을 먼저 감고, 다 감긴 칸에서 표정을 바꾸고, 새 표정이 뜬 눈이면 다시 뜸
 	/// - 키가 부품마다 다 있지는 않음 (눈알은 blink 가 없음). blink 키가 어느 부품에도 없으면 오류 (얼굴이 아님)
 	/// - 표정 키 (포즈와 blink@포즈 한 쌍) 가 어느 부품에도 없는 표정, 표정표에 없는 표정은 한 번만 경고하고 기본 얼굴. 캐릭터마다 FBX 가 가진 표정 수가 달라도 안 죽음
 	/// - 부품은 프리팹에서 꺼 두고 몸 렌더러를 따라 켬. 그래서 PlayerAvatar.Renderers (1인칭 숨김, 색 합성, 잔상) 에 안 들어가며, 몸의 색 (_BaseColor 속성 블록) 은 여기서 따라 씀
@@ -47,14 +48,20 @@ namespace WitchMendokusai
 		[SerializeField, Tooltip("표정표. 표정마다 한 줄 (같은 표정이 두 번이면 오류). 표에 없거나 키가 FBX 에 없는 표정은 기본 얼굴. 기본 값은 표정 이름의 소문자 (DefaultLooks)")]
 		private Look[] looks = DefaultLooks();
 		[SerializeField, Tooltip("깜빡임 블렌드셰이프 이름. 표정 보정 키는 이 이름 뒤에 @표정")] private string blinkShapeName = "blink";
-		[SerializeField, Tooltip("눈을 이미 감은 표정 (호, > <). 이 표정이 된 만큼 깜빡임을 줄임. 감은 선을 또 감기면 선이 찢어짐")] private AvatarExpression[] closedEyeExpressions = Array.Empty<AvatarExpression>();
+		[SerializeField, Tooltip("눈을 이미 감은 표정 (호, > <). 깜빡이지 않고, 눈꺼풀이 감긴 칸에서 한 번에 바뀜. 감은 선을 또 감기거나 뜬 눈과 섞으면 선이 찢어짐")] private AvatarExpression[] closedEyeExpressions = Array.Empty<AvatarExpression>();
 		[SerializeField, Min(0.1f), Tooltip("표정이 바뀔 때 키 값이 따라가는 빠르기 (초당 0 에서 1 사이 변화량)")] private float expressionSpeed = 8f;
+		[SerializeField, Min(0.01f), Tooltip("감은 눈 표정으로 바뀌기 전에 눈꺼풀을 감는 시간 (초)")] private float lidCloseSeconds = 0.06f;
+		[SerializeField, Min(0.01f), Tooltip("감은 눈 표정에서 나온 뒤 눈꺼풀을 뜨는 시간 (초)")] private float lidOpenSeconds = 0.1f;
 
 		private readonly Dictionary<AvatarExpression, int> poseByExpression = new();
 		private readonly HashSet<string> warned = new();
 		private PartShapes[] partShapes;
 		private float[] poseWeights;
 		private bool[] isClosedPose;
+		// 얼굴이 따라가는 표정. 감은 눈 표정으로 바뀔 때는 눈꺼풀이 다 감길 때까지 이전 표정에 머묾
+		private int shownPose = -1;
+		// 표정을 바꾸려고 감은 정도 (0 이면 안 감음). 저절로 하는 깜빡임과 따로
+		private float lidShut;
 		private MaterialPropertyBlock bodyBlock;
 		private MaterialPropertyBlock partBlock;
 		private Color shownTint = Color.white;
@@ -85,32 +92,61 @@ namespace WitchMendokusai
 		public void Tick(float now, float deltaTime)
 		{
 			EnsureInitialized();
-			AvatarExpression expression = UpdateExpression(now);
-			int target = PoseOf(expression);
+			int target = PoseOf(UpdateExpression(now));
+			float blink = UpdateBlink(now, true);
+			AdvancePose(target, blink, deltaTime);
 			for (int pose = 0; pose < poseWeights.Length; pose++)
-				poseWeights[pose] = Mathf.MoveTowards(poseWeights[pose], pose == target ? 1f : 0f, expressionSpeed * deltaTime);
-			Write(UpdateBlink(now, true) * OpenEyeAmount());
+				poseWeights[pose] = Mathf.MoveTowards(poseWeights[pose], pose == shownPose ? 1f : 0f, expressionSpeed * deltaTime);
+			Write(IsClosed(shownPose) ? 0f : Mathf.Max(blink, lidShut));
 		}
 
-		// 눈을 뜬 정도. 감은 표정의 키가 다 들어가면 0
-		private float OpenEyeAmount()
+		private bool IsClosed(int pose) => pose >= 0 && isClosedPose[pose];
+
+		// 따라갈 표정과 눈꺼풀을 한 프레임 옮김. 시간이 멈춰 있으면 얼굴도 그대로
+		private void AdvancePose(int target, float blink, float deltaTime)
 		{
-			float closed = 0f;
-			for (int pose = 0; pose < poseWeights.Length; pose++)
+			if (deltaTime <= 0f)
+				return;
+			if (target != shownPose && IsClosed(shownPose))
 			{
-				if (isClosedPose[pose])
-					closed += poseWeights[pose];
+				// 이미 감은 눈이라 바로 바꿈. 새 표정이 뜬 눈이면 감긴 채로 시작해 다음 프레임부터 뜸
+				SnapPose(target);
+				lidShut = IsClosed(target) ? 0f : 1f;
+				// 뜨는 도중에 저절로 하는 깜빡임이 겹치면 눈꺼풀이 떨림
+				ScheduleBlink();
+				return;
 			}
-			return 1f - Mathf.Clamp01(closed);
+			if (IsClosed(target) && target != shownPose)
+			{
+				// 다 감긴 칸을 한 번 보인 다음 프레임에 바꿈
+				if (lidShut >= 1f)
+				{
+					SnapPose(target);
+					lidShut = 0f;
+					ScheduleBlink();
+					return;
+				}
+				// 깜빡이던 중이면 그만큼 감긴 데서 이어 감음
+				lidShut = Mathf.MoveTowards(Mathf.Max(lidShut, blink), 1f, deltaTime / lidCloseSeconds);
+				return;
+			}
+			shownPose = target;
+			lidShut = Mathf.MoveTowards(lidShut, 0f, deltaTime / lidOpenSeconds);
+		}
+
+		private void SnapPose(int target)
+		{
+			shownPose = target;
+			for (int pose = 0; pose < poseWeights.Length; pose++)
+				poseWeights[pose] = pose == target ? 1f : 0f;
 		}
 
 		/// <summary> 표정과 깜빡임 세기 (0 에서 1) 를 바로 씀. 시험과 화면 확인용이며 다음 Tick 이 덮음 </summary>
 		public void Show(AvatarExpression expression, float blink)
 		{
 			EnsureInitialized();
-			int target = PoseOf(expression);
-			for (int pose = 0; pose < poseWeights.Length; pose++)
-				poseWeights[pose] = pose == target ? 1f : 0f;
+			SnapPose(PoseOf(expression));
+			lidShut = 0f;
 			Write(blink);
 		}
 
