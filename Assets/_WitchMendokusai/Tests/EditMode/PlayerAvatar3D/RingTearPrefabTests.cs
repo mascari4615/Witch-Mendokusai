@@ -7,12 +7,15 @@ using WitchMendokusai.EditorTools;
 namespace WitchMendokusai.Tests
 {
 	// 링 프리팹에 구운 눈물 (AvatarTearSetup) 이 바르게 붙었는지 구조로 확인. 화면은 시험이 아니라 Game 뷰 그림으로 판정
+	[TestFixture("ring")]
+	[TestFixture("ringtall")]
 	public class RingTearPrefabTests
 	{
-		private const string FOLDER = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/Ring/";
-		private const string PREFAB_PATH = FOLDER + "RingChibiRig.prefab";
+		private readonly AvatarFaceCharacter character;
 
-		private static GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
+		public RingTearPrefabTests(string id) => character = AvatarFaceCharacters.All.Single(candidate => candidate.Id == id);
+
+		private GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(character.RigPrefabPath);
 
 		private static SkinnedMeshRenderer Body(GameObject root) =>
 			AvatarTearSetup.FindBody(root, root.GetComponentsInChildren<Transform>(true).Single(node => node.name == "Head"));
@@ -26,7 +29,7 @@ namespace WitchMendokusai.Tests
 			SerializedObject serialized = new(driver);
 			Assert.That(serialized.FindProperty("face").objectReferenceValue, Is.SameAs(prefab.GetComponent<AvatarFace>()));
 			Assert.That(serialized.FindProperty("bodyRenderer").objectReferenceValue, Is.SameAs(Body(prefab)));
-			Assert.That(serialized.FindProperty("data").objectReferenceValue, Is.SameAs(AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(FOLDER, "ring"))));
+			Assert.That(serialized.FindProperty("data").objectReferenceValue, Is.SameAs(AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(character.Folder, character.Id))));
 			Renderer tear = (Renderer)serialized.FindProperty("tearRenderer").objectReferenceValue;
 			Assert.That(tear, Is.Not.Null);
 			Assert.That(tear.transform.parent.name, Is.EqualTo("Head"), "패치는 머리뼈 자식");
@@ -37,7 +40,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void The_baked_data_has_the_shapes_the_shader_and_timeline_expect()
 		{
-			AvatarTearData data = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(FOLDER, "ring"));
+			AvatarTearData data = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(character.Folder, character.Id));
 			Assert.That(data, Is.Not.Null);
 			Assert.DoesNotThrow(data.Validate);
 			Assert.That(data.PathLength, Is.GreaterThan(1f));
@@ -49,7 +52,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void The_shut_lid_reaches_the_lower_lid_so_no_water_is_left_on_the_closed_eye()
 		{
-			AvatarTearData data = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(FOLDER, "ring"));
+			AvatarTearData data = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(character.Folder, character.Id));
 			float lowestLower = float.MinValue;
 			foreach (float edge in data.LowerLid)
 				lowestLower = Mathf.Max(lowestLower, edge);
@@ -156,7 +159,7 @@ namespace WitchMendokusai.Tests
 		[Test]
 		public void The_patch_mesh_carries_path_and_eye_coordinates_and_downhill_tangents()
 		{
-			Mesh mesh = AssetDatabase.LoadAllAssetsAtPath(AvatarTearSetup.PatchPath(FOLDER, "ring")).OfType<Mesh>().Single();
+			Mesh mesh = AssetDatabase.LoadAllAssetsAtPath(AvatarTearSetup.PatchPath(character.Folder, character.Id)).OfType<Mesh>().Single();
 			System.Collections.Generic.List<Vector2> path = new();
 			System.Collections.Generic.List<Vector2> eye = new();
 			mesh.GetUVs(0, path);

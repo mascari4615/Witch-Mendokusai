@@ -55,6 +55,7 @@ namespace WitchMendokusai.Tests
 
 		[TestCase("Yon/yonChibiRig.controller")]
 		[TestCase("Ring/ringChibiRig.controller")]
+		[TestCase("RingTall/ringtallChibiRig.controller")]
 		[TestCase("Timeto/timetoChibiRig.controller")]
 		[TestCase("Alisa/AlisaChibiRig.controller")]
 		[TestCase("Geomdaengi/geomdaengiChibiRig.controller")]

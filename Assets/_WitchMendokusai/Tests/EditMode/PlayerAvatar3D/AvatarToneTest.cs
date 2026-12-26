@@ -1,6 +1,8 @@
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
+using WitchMendokusai.EditorTools;
 
 namespace WitchMendokusai.Tests
 {
@@ -13,6 +15,7 @@ namespace WitchMendokusai.Tests
 
 		[TestCase("yon_chibi")]
 		[TestCase("ring_chibi")]
+		[TestCase("ringtall_chibi")]
 		[TestCase("timeto_face_chibi")]
 		[TestCase("rabbit_chibi")]
 		[TestCase("island_chibi")]
@@ -32,6 +35,21 @@ namespace WitchMendokusai.Tests
 					Assert.That(part.GetFloat(property), Is.EqualTo(body.GetFloat(property)), part.name + " " + property);
 				Assert.That(part.GetColor("_ShadowColor"), Is.EqualTo(body.GetColor("_ShadowColor")), part.name);
 			}
+		}
+
+		// 몸은 임포터 표시, 얼굴 부품은 재질에서 머리 크기를 읽음. 둘이 다르면 눈꺼풀 명암이 살과 어긋남
+		[TestCase("ring_chibi", 1f)]
+		[TestCase("ringtall_chibi", 0.65f)]
+		public void Body_and_face_parts_agree_on_the_head_size(string entryId, float expected)
+		{
+			PlayerAvatarModels.Entry entry = PlayerAvatarModels.Load().Entries.Single(candidate => candidate.Id == entryId);
+			Mesh bodyMesh = entry.Prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(renderer => renderer.sharedMaterials.Any(material => material.shader.name == BODY_SHADER)).sharedMesh;
+			string userData = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(bodyMesh)).userData;
+			Assert.That(AvatarOutlineNormalImporter.TryReadFaceMarker(userData, out float headScale), Is.True, userData);
+			Assert.That(headScale, Is.EqualTo(expected));
+			Assert.That(AvatarOutlineNormalImporter.FaceMarker(headScale), Is.EqualTo(userData));
+			foreach (Material part in entry.Prefab.GetComponentsInChildren<Renderer>(true).SelectMany(renderer => renderer.sharedMaterials).Distinct().Where(material => material.shader.name == FACE_SHADER))
+				Assert.That(part.GetFloat("_HeadScale"), Is.EqualTo(headScale), part.name);
 		}
 	}
 }

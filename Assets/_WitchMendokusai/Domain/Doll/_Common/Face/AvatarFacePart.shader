@@ -15,6 +15,7 @@ Shader "WM/Avatar Face Part"
         _LineSoft ("Line Soft", Float) = 0
         _CoverDistance ("Show through covers within (m)", Range(0, 0.3)) = 0
         [ToggleUI] _ToonLit ("Lit like the toon body", Float) = 0
+        _HeadScale ("Head size (chibi = 1)", Range(0.1, 2)) = 1
         _ShadowColor ("Shade tint", Color) = (0.8, 0.86, 0.98, 1)
         _ShadowExtend ("Shade extent", Range(0, 1)) = 0.5
         _ShadeSoftness ("Shade edge softness", Range(0.001, 0.3)) = 0.04
@@ -74,6 +75,7 @@ Shader "WM/Avatar Face Part"
                 float _CoverDistance;
                 float _WM_AvatarFade;
                 half _ToonLit;
+                float _HeadScale;
                 half4 _ShadowColor;
                 half _ShadowExtend;
                 half _ShadeSoftness;
@@ -115,7 +117,7 @@ Shader "WM/Avatar Face Part"
                 output.color.rgb = SRGBToLinear(input.color.rgb);
                 #endif
                 output.uv = input.uv;
-                output.normalWS = TransformObjectToWorldNormal(WMFaceNormal(input.positionOS.xyz));
+                output.normalWS = TransformObjectToWorldNormal(WMFaceNormal(input.positionOS.xyz / _HeadScale));
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.bodyShadow = _ToonLit > 0.5h && _LightBound > 0.5h ? WMBodyShadow(output.positionWS) : 1.0h;
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);

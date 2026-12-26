@@ -163,3 +163,13 @@ MonoBehaviour:
     <HeadBoneName>k__BackingField: Head
     <HatWidthRatio>k__BackingField: 0.36
     <HatSinkRatio>k__BackingField: 0.03
+  - <Id>k__BackingField: ringtall_chibi
+    <DisplayName>k__BackingField: "\uB9C1 (\uAE34 \uCCB4\uD615)"
+    <IsBuiltIn>k__BackingField: 0
+    <Prefab>k__BackingField: {fileID: 1691070708106284247, guid: 990a9508eae1e374f9e0b630097b56d8, type: 3}
+    <TakesDollTint>k__BackingField: 0
+    <Scale>k__BackingField: 1.42
+    <Offset>k__BackingField: {x: 0, y: 0, z: 0}
+    <HeadBoneName>k__BackingField: Head
+    <HatWidthRatio>k__BackingField: 0.234
+    <HatSinkRatio>k__BackingField: 0.0195

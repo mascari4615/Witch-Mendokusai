@@ -8,15 +8,18 @@ using WitchMendokusai.EditorTools;
 namespace WitchMendokusai.Tests
 {
 	// 링 프리팹에 벡터 얼굴 부품 (AvatarShapeFaceSetup) 이 바르게 붙었는지 구조로 확인. 화면은 시험이 아니라 Game 뷰 그림으로 판정
+	[TestFixture("ring")]
+	[TestFixture("ringtall")]
 	public class RingFacePrefabTests
 	{
-		private const string FOLDER = "Assets/_WitchMendokusai/Domain/Doll/_Common/Avatars3D/Ring/";
-		private const string PREFAB_PATH = FOLDER + "RingChibiRig.prefab";
+		private readonly AvatarFaceCharacter character;
+
+		public RingFacePrefabTests(string id) => character = AvatarFaceCharacters.All.Single(candidate => candidate.Id == id);
 
 		private static readonly string[] POSES = { "happy", "joy", "sparkle", "smug", "surprised", "determined", "angry", "hurt", "sad", "sweat", "sleepy" };
 		private static readonly string[] SYMBOLS = { "sparkle", "angry", "sweat", "sleepy" };
 
-		private static GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
+		private GameObject Prefab() => AssetDatabase.LoadAssetAtPath<GameObject>(character.RigPrefabPath);
 
 		private static List<SkinnedMeshRenderer> Parts(GameObject root) => root.GetComponent<AvatarFaceShapeDriver>().Parts.ToList();
 
@@ -42,12 +45,12 @@ namespace WitchMendokusai.Tests
 				Assert.That(part.transform.parent.parent.name, Is.EqualTo("Head"), part.name);
 				Assert.That(part.enabled, Is.False, part.name + " 은 구동자가 켬");
 				string layer = AvatarShapeFaceSetup.LayerOf(part.name);
-				Assert.That(part.sharedMaterial, Is.SameAs(AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(FOLDER, "ring", layer))), part.name);
+				Assert.That(part.sharedMaterial, Is.SameAs(AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(character.Folder, character.Id, layer))), part.name);
 				Assert.That(part.sharedMaterial.shader.name, Is.EqualTo(layer == "mask" ? "WM/Face Stencil Mask" : "WM/Avatar Face Part"), part.name);
 				Assert.That(part.sharedMaterial.renderQueue, Is.InRange(2501, 2511), part.name + " 은 불투명 뒤, 효과 앞");
 				Assert.That(part.sharedMesh.colors32.Length, Is.EqualTo(part.sharedMesh.vertexCount), part.name + " 정점 색");
 			}
-			int Queue(string layer) => AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(FOLDER, "ring", layer)).renderQueue;
+			int Queue(string layer) => AssetDatabase.LoadAssetAtPath<Material>(AvatarShapeFaceSetup.MaterialPath(character.Folder, character.Id, layer)).renderQueue;
 			Assert.That(Queue("mask"), Is.LessThan(Queue("sclera")), "눈구멍을 먼저 씀");
 			Assert.That(Queue("iris"), Is.LessThan(Queue("line")), "선은 홍채가 쓴 값 위에만");
 			Assert.That(Queue("highlight"), Is.LessThan(Queue("upper_lid")), "윗눈꺼풀이 눈알을 덮음");
@@ -161,7 +164,7 @@ namespace WitchMendokusai.Tests
 				// 몸 메시 대각선의 3% 안: 부품은 피부 바로 위에 얹혔고 몸 꼭짓점 간격보다 넉넉함
 				float tolerance = body.sharedMesh.bounds.size.magnitude * 0.03f;
 				Matrix4x4 bindPose = body.sharedMesh.bindposes[System.Array.IndexOf(body.bones, head)];
-				AvatarTearData tear = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(FOLDER, "ring"));
+				AvatarTearData tear = AssetDatabase.LoadAssetAtPath<AvatarTearData>(AvatarTearSetup.DataPath(character.Folder, character.Id));
 				foreach (SkinnedMeshRenderer part in Parts(instance))
 				{
 					Matrix4x4 local = Matrix4x4.TRS(part.transform.parent.localPosition, part.transform.parent.localRotation, part.transform.parent.localScale);

@@ -10,7 +10,7 @@ namespace WitchMendokusai.EditorTools
 	/// 얼굴 부품 (WM/Avatar Face Part) 은 노멀이 없어 셰이더 WMFaceNormal 이 같은 식으로 만듦. SIDE_BEND, UP_TILT, HALF_WIDTH 를 바꾸면 거기도 같이
 	/// 살은 텍스처 색으로 가림. 볼에서 기준색을 읽고 붉은 기 (빨강 - 파랑) 가 기준에 가까운 정점만
 	/// 코와 입 둘레는 머리카락이 안 오는 자리라 색을 안 봄 (그려진 입 선이나 하얀 콧등이 빠지지 않게)
-	/// 좌표는 키 1, 얼굴이 -Y, 위가 +Z 인 치비 리그 기준
+	/// 좌표는 키 1, 얼굴이 -Y, 위가 +Z 인 치비 리그 기준. 머리가 더 작은 리그는 headScale (치비 머리 = 1) 로 나눠 같은 수치를 씀. 부품 쪽은 재질의 _HeadScale
 	/// </summary>
 	public static class AvatarFaceNormals
 	{
@@ -60,13 +60,15 @@ namespace WitchMendokusai.EditorTools
 			=> new Vector3(Mathf.Clamp(position.x / HALF_WIDTH, -1f, 1f) * SIDE_BEND, -1f, UP_TILT).normalized;
 
 		/// <summary> 바꾼 정점 수를 돌려줌. 볼에서 기준색을 못 읽으면 예외 </summary>
-		public static int Apply(Mesh mesh, Vector3 head, string texturePath)
+		public static int Apply(Mesh mesh, Vector3 head, string texturePath, float headScale = 1f)
 		{
 			Texture2D texture = new(2, 2);
 			try
 			{
 				texture.LoadImage(File.ReadAllBytes(texturePath));
 				Vector3[] vertices = mesh.vertices;
+				for (int i = 0; i < vertices.Length; i++)
+					vertices[i] = new Vector3(vertices[i].x / headScale, vertices[i].y / headScale, head.z + (vertices[i].z - head.z) / headScale);
 				Vector3[] normals = mesh.normals;
 				Vector2[] uvs = mesh.uv;
 				Color cheek = MedianColor(vertices, normals, uvs, head, texture, IsCheek, mesh.name);

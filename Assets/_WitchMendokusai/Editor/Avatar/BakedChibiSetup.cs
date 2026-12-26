@@ -25,6 +25,8 @@ namespace WitchMendokusai.EditorTools
 			public string DisplayName;
 			public AvatarFaceCharacter Face;
 			public bool IsToon;
+			// 머리 크기. 치비 머리 = 1. 얼굴 살의 빛 (AvatarFaceNormals, _HeadScale) 과 처음 등록할 때의 모자 비율이 씀
+			public float HeadScale = 1f;
 			public string Folder => Face.Folder;
 			public string Prefix => Face.Id;
 		}
@@ -36,6 +38,7 @@ namespace WitchMendokusai.EditorTools
 		private const string TOON_SHADER_NAME = "WM/Toon Surface";
 		private const string FACE_PART_SHADER_NAME = "WM/Avatar Face Part";
 		private const string FACE_LIT_PROPERTY = "_ToonLit";
+		private const string HEAD_SCALE_PROPERTY = "_HeadScale";
 		private const string SHADE_TINT_PROPERTY = "_ShadowColor";
 		private static readonly string[] SHADE_FLOAT_PROPERTIES = { "_ShadowExtend", "_ShadeSoftness", "_ShadeRichness", "_LightStrength", "_AmbientStrength",
 			"_LightBound", "_ToneFloor", "_ToneCeiling", "_ToneReference", "_StageTint" };
@@ -48,6 +51,8 @@ namespace WitchMendokusai.EditorTools
 		{
 			new Character { Key = "yon_chibi", DisplayName = "욘 치비", Face = AvatarFaceCharacters.Yon, IsToon = true },
 			new Character { Key = "ring_chibi", DisplayName = "링 치비", Face = AvatarFaceCharacters.Ring, IsToon = true },
+			// 링의 다른 체형 (작은 머리, 긴 다리, 손가락). 치비 링은 그대로 두고 고를 수 있는 외형으로만
+			new Character { Key = "ringtall_chibi", DisplayName = "링 (긴 체형)", Face = AvatarFaceCharacters.RingTall, IsToon = true, HeadScale = 0.65f },
 			// 티메토의 새 얼굴 부품판. 옛 티메토 (TimetoDummy 폴더, timeto_chibi, TimetoChibiSetup) 는 그대로 두고 새 폴더에 따로 둠
 			new Character { Key = "timeto_face_chibi", DisplayName = "티메토 치비 (얼굴 부품)", Face = AvatarFaceCharacters.Timeto, IsToon = true },
 			// 얼굴 부품이 생기기 전까지는 몸 텍스처에 구워진 얼굴
@@ -99,9 +104,9 @@ namespace WitchMendokusai.EditorTools
 			AvatarShapeFaceSetup.ApplyIfBaked(character.Folder, character.Prefix, prefabPath, log);
 			AvatarTearSetup.ApplyIfBaked(character.Folder, character.Prefix, prefabPath, log);
 			if (character.IsToon)
-				LightFaceParts(prefabPath, body, log);
+				LightFaceParts(prefabPath, body, log, character.HeadScale);
 			prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, character.Key, character.DisplayName, prefab, HEAD_BONE, HAT_WIDTH_RATIO, HAT_SINK_RATIO, log);
+			AvatarSetupCommon.RegisterEntry(MODELS_ASSET, character.Key, character.DisplayName, prefab, HEAD_BONE, HAT_WIDTH_RATIO * character.HeadScale, HAT_SINK_RATIO * character.HeadScale, log);
 			AssetDatabase.SaveAssets();
 			AssetDatabase.ImportAsset(character.Folder + Path.GetFileNameWithoutExtension(FbxPath(character)) + ".prefab", ImportAssetOptions.ForceUpdate);
 		}
@@ -153,7 +158,7 @@ namespace WitchMendokusai.EditorTools
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(fbxPath);
 			if (importer == null)
 				throw new InvalidOperationException("모델이 없음: " + fbxPath);
-			importer.userData = character.IsToon ? AvatarOutlineNormalImporter.FACE_MARKER : string.Empty;
+			importer.userData = character.IsToon ? AvatarOutlineNormalImporter.FaceMarker(character.HeadScale) : string.Empty;
 			importer.globalScale = 1f;
 			importer.useFileScale = true;
 			importer.importCameras = false;
@@ -185,7 +190,7 @@ namespace WitchMendokusai.EditorTools
 		}
 
 		// 눈꺼풀처럼 살색인 부품이 몸과 어긋나지 않게 몸과 같은 빛 계산을 씀
-		public static void LightFaceParts(string prefabPath, Material body, StringBuilder log)
+		public static void LightFaceParts(string prefabPath, Material body, StringBuilder log, float headScale = 1f)
 		{
 			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 			Material[] parts = prefab.GetComponentsInChildren<Renderer>(true)
@@ -196,6 +201,7 @@ namespace WitchMendokusai.EditorTools
 			foreach (Material part in parts)
 			{
 				part.SetFloat(FACE_LIT_PROPERTY, 1f);
+				part.SetFloat(HEAD_SCALE_PROPERTY, headScale);
 				part.SetColor(SHADE_TINT_PROPERTY, body.GetColor(SHADE_TINT_PROPERTY));
 				foreach (string property in SHADE_FLOAT_PROPERTIES)
 					part.SetFloat(property, body.GetFloat(property));

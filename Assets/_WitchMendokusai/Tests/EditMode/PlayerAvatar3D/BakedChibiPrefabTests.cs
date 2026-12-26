@@ -19,6 +19,7 @@ namespace WitchMendokusai.Tests
 		{
 			new object[] { "yon_chibi", "Yon/YonChibiRig.prefab" },
 			new object[] { "ring_chibi", "Ring/RingChibiRig.prefab" },
+			new object[] { "ringtall_chibi", "RingTall/RingtallChibiRig.prefab" },
 			new object[] { "timeto_face_chibi", "Timeto/TimetoChibiRig.prefab" },
 			new object[] { "rabbit_chibi", "Rabbit/RabbitChibiRig.prefab" },
 			new object[] { "island_chibi", "Island/IslandChibiRig.prefab" },
